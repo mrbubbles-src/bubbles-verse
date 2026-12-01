@@ -11,7 +11,7 @@ import {
 
 describe('supabase access auth helpers', () => {
   it('derives shared cookie domains for local app subdomains', () => {
-    expect(getSharedAuthCookieDomain('bubblophy.mrbubbles.test')).toBe(
+    expect(getSharedAuthCookieDomain('studio.mrbubbles.test')).toBe(
       '.mrbubbles.test'
     );
   });
@@ -43,7 +43,7 @@ describe('supabase access auth helpers', () => {
   });
 
   it('returns an optimistic Next proxy response with the session-cookie flag', () => {
-    const request = new NextRequest('http://bubblophy.mrbubbles.test:3005/', {
+    const request = new NextRequest('http://studio.mrbubbles.test:3005/', {
       headers: {
         cookie: 'sb-test-auth-token=value',
       },

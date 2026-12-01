@@ -12,7 +12,6 @@ Current workspace count: **15**
 ```text
 bubbles-verse
 ├── apps/
-│   ├── bubblophy
 │   ├── dashboard
 │   ├── it-counts
 │   ├── portfolio
@@ -73,7 +72,6 @@ Shared TypeScript baselines for apps and internal packages.
 
 | App                | Primary state                            | Persistence                                |
 | ------------------ | ---------------------------------------- | ------------------------------------------ |
-| `bubblophy`        | DB-backed project and run-control state  | PostgreSQL + Supabase Auth                 |
 | `dashboard`        | DB-backed editorial and access state     | PostgreSQL + Supabase Auth                 |
 | `it-counts`        | Zustand stores                           | `localStorage` + custom PWA service worker |
 | `portfolio`        | Server-rendered content + server actions | env-backed integrations                    |

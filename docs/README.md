@@ -26,7 +26,6 @@ is a dated snapshot, not the canonical home for new app or package documentation
 
 | Workspace         | Entry point                                       | Deeper docs                                                |
 | ----------------- | ------------------------------------------------- | ---------------------------------------------------------- |
-| Bubblophy         | [README](../apps/bubblophy/README.md)             | [Docs index](../apps/bubblophy/docs/README.md)             |
 | Dashboard         | [README](../apps/dashboard/README.md)             | [Docs index](../apps/dashboard/docs/README.md)             |
 | It Counts         | [README](../apps/it-counts/README.md)             | [Docs index](../apps/it-counts/docs/README.md)             |
 | Portfolio         | [README](../apps/portfolio/README.md)             | [Docs index](../apps/portfolio/docs/README.md)             |

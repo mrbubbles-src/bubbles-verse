@@ -35,15 +35,15 @@ describe('database access Postgres client helpers', () => {
 
   it('passes shared defaults and option overrides to postgres', () => {
     const client = getCachedBubblesPostgresClient({
-      appKey: 'bubblophy',
-      databaseUrl: 'postgres://example/bubblophy',
+      appKey: 'studio',
+      databaseUrl: 'postgres://example/studio',
       options: {
         idle_timeout: 15,
       },
     });
 
     expect(client).toEqual({
-      databaseUrlOrOptions: 'postgres://example/bubblophy',
+      databaseUrlOrOptions: 'postgres://example/studio',
       options: {
         prepare: false,
         idle_timeout: 15,
@@ -51,7 +51,7 @@ describe('database access Postgres client helpers', () => {
         max_lifetime: 1800,
       },
     });
-    expect(postgresMock).toHaveBeenCalledWith('postgres://example/bubblophy', {
+    expect(postgresMock).toHaveBeenCalledWith('postgres://example/studio', {
       prepare: false,
       idle_timeout: 15,
       connect_timeout: 10,
@@ -78,12 +78,12 @@ describe('database access Postgres client helpers', () => {
       appKey: 'dashboard',
       databaseUrl: 'postgres://example/dashboard',
     });
-    const bubblophyClient = getCachedBubblesPostgresClient({
-      appKey: 'bubblophy',
-      databaseUrl: 'postgres://example/bubblophy',
+    const studioClient = getCachedBubblesPostgresClient({
+      appKey: 'studio',
+      databaseUrl: 'postgres://example/studio',
     });
 
-    expect(dashboardClient).not.toBe(bubblophyClient);
+    expect(dashboardClient).not.toBe(studioClient);
     expect(postgresMock).toHaveBeenCalledTimes(2);
   });
 
