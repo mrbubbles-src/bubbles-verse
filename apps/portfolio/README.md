@@ -38,7 +38,7 @@ See [`docs/development/overview.md`](docs/development/overview.md) for how routi
 | `bun run build` | Production build; **`postbuild`** runs `next-sitemap`. |
 | `bun run start` | Serve production build. |
 | `bun run lint` | ESLint. |
-| `bun run typecheck` | `tsc --noEmit`. |
+| `bun run typecheck` | Generate Next.js types for routes and image imports, then run `tsc --noEmit`. |
 
 ## App structure (high level)
 

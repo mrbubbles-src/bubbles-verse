@@ -9,7 +9,7 @@
     "postbuild": "bun --bun next-sitemap",
     "start": "bun --bun next start",
     "lint": "bun --bun eslint .",
-    "typecheck": "bun --bun tsc --noEmit"
+    "typecheck": "bun --bun next typegen && bun --bun tsc --noEmit"
   },
   "dependencies": {
     "@bubbles/ui": "workspace:*",
