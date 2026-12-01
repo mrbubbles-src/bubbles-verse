@@ -6,7 +6,8 @@
   "scripts": {
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@base-ui/react": "^1.3.0",
@@ -25,17 +26,22 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@bubbles/eslint-config": "workspace:*",
+    "@bubbles/typescript-config": "workspace:*",
     "@tailwindcss/postcss": "^4.1.18",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
     "@turbo/gen": "^2.8.1",
     "@types/node": "^25.1.0",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
-    "@bubbles/eslint-config": "workspace:*",
-    "@bubbles/typescript-config": "workspace:*",
+    "@vitejs/plugin-react": "^5.1.3",
     "eslint": "^9.39.2",
+    "jsdom": "^28.0.0",
     "next": "16.2.3",
     "tailwindcss": "^4.1.18",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.18"
   },
   "exports": {
     "./globals.css": "./src/styles/globals.css",
@@ -44,7 +50,9 @@
     "./lib/*": "./src/lib/*.ts",
     "./components/*": "./src/components/*.tsx",
     "./shadcn/*": "./src/components/shadcn/*.tsx",
-    "./hooks/*": "./src/hooks/*.ts"
+    "./hooks/*": "./src/hooks/*.ts",
+    "./components/bubbles-app-header": "./src/components/bubbles-sidebar/bubbles-app-header.tsx",
+    "./components/bubbles-breadcrumbs": "./src/components/bubbles-sidebar/bubbles-breadcrumbs.tsx"
   },
   "overrides": {
     "@types/react": "19.2.14",
