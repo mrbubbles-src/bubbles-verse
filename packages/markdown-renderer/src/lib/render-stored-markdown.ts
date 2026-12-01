@@ -33,6 +33,31 @@ const nativeTags = new Set(
   )
 );
 
+const storedBlockComponents = new Set([
+  'MarkdownAlerts',
+  'VaultAlerts',
+  'MarkdownChecklist',
+  'VaultChecklist',
+  'MarkdownCodeBlock',
+  'VaultCodeBlock',
+  'MarkdownEmbed',
+  'VaultEmbed',
+  'MarkdownImage',
+  'VaultImage',
+  'MarkdownToggle',
+  'VaultDetailsToggle',
+]);
+
+/** Older serializers put block components on the same line as their content. */
+function isStoredBlock(node: RootContent, registry: MdxRendererComponents) {
+  return (
+    (node.type === 'mdxJsxTextElement' || node.type === 'mdxJsxFlowElement') &&
+    node.name !== null &&
+    storedBlockComponents.has(node.name) &&
+    Object.hasOwn(registry, node.name)
+  );
+}
+
 /** Convert a parsed Markdown node to React using trusted components and filtered literal props. */
 function renderNode(
   node: RootContent,
@@ -48,6 +73,32 @@ function renderNode(
     node.type !== 'mdxJsxFlowElement'
   )
     return null;
+
+  if (
+    node.type === 'element' &&
+    node.tagName === 'p' &&
+    node.children.some((child) => isStoredBlock(child, registry))
+  ) {
+    const siblings: ReactNode[] = [];
+    let inline: ReactNode[] = [];
+    const flushParagraph = () => {
+      if (!inline.length) return;
+      siblings.push(
+        createElement(registry.p ?? 'p', { key: siblings.length }, ...inline)
+      );
+      inline = [];
+    };
+    for (const child of node.children) {
+      if (isStoredBlock(child, registry)) {
+        flushParagraph();
+        siblings.push(renderNode(child, registry, siblings.length));
+      } else {
+        inline.push(renderNode(child, registry, inline.length));
+      }
+    }
+    flushParagraph();
+    return createElement(Fragment, { key }, ...siblings);
+  }
 
   const name = node.type === 'element' ? node.tagName : node.name;
   const children = node.children.map((child, index) =>

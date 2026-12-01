@@ -31,6 +31,28 @@ describe('MdxRenderer', () => {
     expect(await screen.findByText('Heads up')).toBeInTheDocument();
   });
 
+  it('keeps a legacy inline Vault alert out of surrounding paragraphs with links and emphasis', () => {
+    const { container } = render(
+      <MdxRenderer
+        content={
+          'Before [link](/docs) <VaultAlerts type="info">Notice</VaultAlerts> **after**'
+        }
+        components={{
+          a: 'a',
+          VaultAlerts: ({ children }: { children?: ReactNode }) => (
+            <aside>{children}</aside>
+          ),
+        }}
+      />
+    );
+
+    expect(
+      Array.from(container.children, (element) => element.tagName)
+    ).toEqual(['P', 'ASIDE', 'P']);
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/docs');
+    expect(container.querySelector('p strong')).toHaveTextContent('after');
+  });
+
   it('uses the client-safe preview image component by default', async () => {
     render(
       <MdxRenderer

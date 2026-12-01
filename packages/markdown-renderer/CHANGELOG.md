@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Preserved paragraphs and inline formatting around older Vault block components during server rendering and hydration.
+
 - Added a browser-only preview entry point and a separate URL helper export for client bundles.
 
 - Render saved Markdown and existing editor component records as data with a shared syntax-tree renderer. Links, media, literal component attributes and block anchors use explicit prop contracts.
