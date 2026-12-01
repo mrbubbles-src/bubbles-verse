@@ -87,6 +87,34 @@ describe('database access Postgres client helpers', () => {
     expect(postgresMock).toHaveBeenCalledTimes(2);
   });
 
+  it.each(['toString', '__proto__', 'constructor'])(
+    'creates and reuses a real client for app key %s',
+    (appKey) => {
+      const client = getCachedBubblesPostgresClient({ appKey });
+
+      expect(postgresMock).toHaveBeenCalledTimes(1);
+      expect(client).toBe(postgresMock.mock.results[0]?.value);
+      expect(getCachedBubblesPostgresClient({ appKey })).toBe(client);
+      expect(postgresMock).toHaveBeenCalledTimes(1);
+    }
+  );
+
+  it('preserves existing clients from a pre-reload plain object cache', () => {
+    const existing = getCachedBubblesPostgresClient({ appKey: 'studio' });
+    Object.assign(globalThis, {
+      __bubblesDatabaseAccessPostgresClientCache: { studio: existing },
+    });
+    const newClient = getCachedBubblesPostgresClient({ appKey: '__proto__' });
+
+    expect(postgresMock).toHaveBeenCalledTimes(2);
+    expect(newClient).toBe(postgresMock.mock.results[1]?.value);
+    expect(getCachedBubblesPostgresClient({ appKey: 'studio' })).toBe(existing);
+    expect(getCachedBubblesPostgresClient({ appKey: '__proto__' })).toBe(
+      newClient
+    );
+    expect(postgresMock).toHaveBeenCalledTimes(2);
+  });
+
   it('keeps Postgres.js env/default URL behavior when no URL is passed', () => {
     const client = getCachedBubblesPostgresClient({
       appKey: 'dashboard',

@@ -41,16 +41,18 @@ export function BubblesBreadcrumbs({
           return (
             <React.Fragment key={`${breadcrumb.label}-${index}`}>
               <BreadcrumbItem>
-                {breadcrumb.href && !isLast ? (
+                {isLast ? (
+                  <BreadcrumbPage className="text-base font-semibold text-primary">
+                    {breadcrumb.label}
+                  </BreadcrumbPage>
+                ) : breadcrumb.href ? (
                   <BreadcrumbLink
                     render={<Link href={breadcrumb.href} />}
                     className="font-medium text-muted-foreground/80 hover:text-foreground">
                     {breadcrumb.label}
                   </BreadcrumbLink>
                 ) : (
-                  <BreadcrumbPage className="text-base font-semibold text-primary">
-                    {breadcrumb.label}
-                  </BreadcrumbPage>
+                  breadcrumb.label
                 )}
               </BreadcrumbItem>
               {!isLast ? <BreadcrumbSeparator /> : null}

@@ -20,4 +20,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Render unlinked ancestor breadcrumbs as plain text and mark the final segment as the current page.
+
 - Use the workspace ESLint and TypeScript configuration packages in UI checks.

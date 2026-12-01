@@ -20,10 +20,9 @@ const POSTGRES_CLIENT_CACHE_PROPERTY =
   '__bubblesDatabaseAccessPostgresClientCache';
 
 type BubblesDatabaseAccessGlobal = typeof globalThis & {
-  __bubblesDatabaseAccessPostgresClientCache?: Record<
-    string,
-    BubblesPostgresClient
-  >;
+  __bubblesDatabaseAccessPostgresClientCache?:
+    | Map<string, BubblesPostgresClient>
+    | Record<string, BubblesPostgresClient>;
 };
 
 /**
@@ -86,7 +85,7 @@ export function getCachedBubblesPostgresClient({
   }
 
   const cache = getBubblesPostgresClientCache();
-  const cachedClient = cache[appKey];
+  const cachedClient = cache.get(appKey);
 
   if (cachedClient) {
     return cachedClient;
@@ -94,7 +93,7 @@ export function getCachedBubblesPostgresClient({
 
   const client = createBubblesPostgresClient({ databaseUrl, options });
 
-  cache[appKey] = client;
+  cache.set(appKey, client);
 
   return client;
 }
@@ -105,7 +104,7 @@ export function getCachedBubblesPostgresClient({
  * @returns Nothing.
  */
 export function clearCachedBubblesPostgresClientsForTests() {
-  getBubblesPostgresGlobal().__bubblesDatabaseAccessPostgresClientCache = {};
+  delete getBubblesPostgresGlobal()[POSTGRES_CLIENT_CACHE_PROPERTY];
 }
 
 /**
@@ -116,11 +115,13 @@ export function clearCachedBubblesPostgresClientsForTests() {
 function getBubblesPostgresClientCache() {
   const bubblesGlobal = getBubblesPostgresGlobal();
 
-  if (!bubblesGlobal[POSTGRES_CLIENT_CACHE_PROPERTY]) {
-    bubblesGlobal[POSTGRES_CLIENT_CACHE_PROPERTY] = {};
-  }
+  const previous = bubblesGlobal[POSTGRES_CLIENT_CACHE_PROPERTY];
+  if (previous instanceof Map) return previous;
 
-  return bubblesGlobal[POSTGRES_CLIENT_CACHE_PROPERTY];
+  // A hot reload may retain the plain object created by an earlier module version.
+  const cache = new Map(Object.entries(previous ?? {}));
+  bubblesGlobal[POSTGRES_CLIENT_CACHE_PROPERTY] = cache;
+  return cache;
 }
 
 /**

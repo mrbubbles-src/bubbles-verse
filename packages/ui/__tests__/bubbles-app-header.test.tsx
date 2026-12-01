@@ -1,10 +1,9 @@
 import type { ComponentProps, ReactNode } from 'react';
 
-import { render, screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
-
 import { BubblesAppHeader } from '@bubbles/ui/components/bubbles-app-header';
 import { SidebarProvider } from '@bubbles/ui/shadcn/sidebar';
+import { render, screen, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('next/link', () => ({
   default: ({
@@ -47,6 +46,26 @@ describe('BubblesAppHeader', () => {
     expect(
       screen.getByRole('button', { name: 'Open page info' })
     ).toBeVisible();
+  });
+
+  it('marks only the last breadcrumb as current when ancestors have no link', () => {
+    renderHeader(
+      <BubblesAppHeader
+        breadcrumbs={[
+          { label: 'Workspace' },
+          { label: 'Reports' },
+          { label: 'Weekly' },
+        ]}
+      />
+    );
+
+    const trail = screen.getByRole('navigation', { name: 'breadcrumb' });
+    expect(within(trail).getByText('Workspace')).toBeVisible();
+    expect(within(trail).getByText('Reports')).toBeVisible();
+    expect(trail.querySelectorAll('[aria-current]')).toHaveLength(1);
+    expect(within(trail).getAllByRole('link')).toEqual([
+      within(trail).getByRole('link', { name: 'Weekly', current: 'page' }),
+    ]);
   });
 
   it('renders injected mobile top actions and shared actions', () => {
