@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Keep nested toggle children inside their own disclosure on public article pages.
 - Render published article content through the data-only Markdown renderer. Legacy code samples retain literal braces and quotes, and nested checklist links use the same URL validation as ordinary links.
 
 - Restricted article embeds to the configured external players and retained links to existing GitHub Gists.

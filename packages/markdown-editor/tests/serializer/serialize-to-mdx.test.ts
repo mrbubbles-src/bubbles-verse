@@ -262,6 +262,31 @@ describe('serializeToMdx', () => {
     expect(result).toContain('### Nested anchor heading');
   });
 
+  it('keeps the nested heading inside both toggles and the next sibling outside', () => {
+    const result = serializeToMdx(
+      {
+        blocks: [
+          createToggleBlock({ id: 'outer', text: 'Outer', items: 2 }),
+          createToggleBlock({ id: 'inner', text: 'Inner', items: 1 }),
+          createHeaderBlock({ id: 'nested', text: 'Nested heading', level: 2 }),
+          createParagraphBlock({ id: 'sibling', text: 'After both toggles' }),
+        ],
+      },
+      { headingAnchorIdsByBlockId: { nested: 'nested-anchor' } }
+    );
+
+    const body = new DOMParser().parseFromString(result, 'text/html').body;
+    expect(
+      body.querySelector(
+        '[data-block-id="outer"] > markdowntoggle > [data-block-id="inner"] > markdowntoggle > #nested-anchor'
+      )?.textContent
+    ).toContain('## Nested heading');
+    expect(
+      body.querySelector(':scope > [data-block-id="sibling"]')?.textContent
+    ).toContain('After both toggles');
+    expect(body.querySelectorAll('[data-block-id]')).toHaveLength(4);
+  });
+
   it('serializes tables with padded GFM headings', () => {
     const result = serializeToMdx({
       blocks: [createTableBlock({ withHeadings: true })],

@@ -44,6 +44,7 @@ Public Vault entries now render stored Editor.js content through
 **`@bubbles/markdown-renderer`**. The app imports
 **`@bubbles/markdown-renderer/styles/renderer`** from the Vault layout instead
 of maintaining local Shiki renderer variables.
+Published articles preserve the same nested toggle groups as the editor preview.
 
 ## Environment (summary)
 

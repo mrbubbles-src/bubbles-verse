@@ -83,15 +83,13 @@ const ConvertEditorJsToMDX = (editorData: {
       case 'toggle': {
         const data = block.data as { text?: string; items?: number };
         const text = data.text?.trim() || 'Details';
-        const itemsCount = data.items ?? 0;
+        const itemsCount = Math.max(0, data.items ?? 0);
         const toggleBlocks = editorData.blocks.slice(i + 1, i + 1 + itemsCount);
-        const inner = toggleBlocks
-          .map((b) => ConvertEditorJsToMDX({ blocks: [b] }))
-          .join('\n\n');
+        const inner = ConvertEditorJsToMDX({ blocks: toggleBlocks });
         resultArray.push(
           `<VaultDetailsToggle text="${text}">\n\n${replaceLinksWithVaultLinks(inner)}\n\n</VaultDetailsToggle>`,
         );
-        i += itemsCount;
+        i += toggleBlocks.length;
         break;
       }
       case 'table': {

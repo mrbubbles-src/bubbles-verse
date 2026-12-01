@@ -332,6 +332,10 @@ The split-pane preview renders the serialized content synchronously with
 `renderStoredMarkdown` and the client-side preview components. After each edit,
 scroll sync uses the new content and its block IDs while the pane stays mounted.
 
+Toggle blocks group the following `data.items` positions in the saved block
+list. Inner toggles consume their own portion of that range, so collapsing an
+inner toggle hides its children and leaves following siblings visible.
+
 The serializer preserves the current security boundary from the reference
 implementation:
 

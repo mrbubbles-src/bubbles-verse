@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Preserve nested toggle contents, heading anchors, and following sibling blocks during serialization.
 - Preserve the last saved draft when browser storage rejects an autosave.
 - Render live previews with the shared stored Markdown parser. Text edits and block scroll anchors update together.
 - Keep metadata fields editable in apps using React Compiler.

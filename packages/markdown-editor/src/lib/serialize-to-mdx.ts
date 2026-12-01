@@ -235,20 +235,16 @@ ${message}
           text?: string;
         };
         const text = data.text?.trim() || 'Details';
-        const itemsCount = data.items ?? 0;
+        const itemsCount = Math.max(0, data.items ?? 0);
         const toggleBlocks = blocks.slice(index + 1, index + 1 + itemsCount);
-        const inner = toggleBlocks
-          .map((nestedBlock) =>
-            serializeToMdx({ blocks: [nestedBlock] }, options)
-          )
-          .join('\n\n');
+        const inner = serializeToMdx({ blocks: toggleBlocks }, options);
 
         content = `<MarkdownToggle ${serializeMdxStringProp('text', text)}>
 
 ${inner}
 
 </MarkdownToggle>`;
-        index += itemsCount;
+        index += toggleBlocks.length;
         break;
       }
 
