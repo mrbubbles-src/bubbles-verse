@@ -71,33 +71,18 @@ function buildStoredDraft(draft: MarkdownEditorDraft, scope?: string) {
 }
 
 /**
- * Remove all legacy and current storage keys for one draft mode.
+ * Remove the unscoped and scoped legacy keys for one draft mode.
  *
- * @param storageKey - Current mode storage key.
  * @param legacyStorageKey - Historical mode storage key prefix.
  */
-function clearDraftStorageFamily(
-  storageKey: string,
-  legacyStorageKey: string
-): void {
-  if (!canUseDraftStorage()) {
-    return;
-  }
-
-  const keysToRemove = new Set<string>();
-
-  keysToRemove.add(storageKey);
-  keysToRemove.add(legacyStorageKey);
+function clearLegacyDrafts(legacyStorageKey: string): void {
+  const keysToRemove = [legacyStorageKey];
 
   for (let index = 0; index < window.localStorage.length; index += 1) {
     const localStorageKey = window.localStorage.key(index);
 
-    if (
-      localStorageKey?.startsWith(`${legacyStorageKey}:`) ||
-      localStorageKey === storageKey ||
-      localStorageKey === legacyStorageKey
-    ) {
-      keysToRemove.add(localStorageKey);
+    if (localStorageKey?.startsWith(`${legacyStorageKey}:`)) {
+      keysToRemove.push(localStorageKey);
     }
   }
 
@@ -127,15 +112,20 @@ function saveDraft(
   }
 
   try {
-    clearDraftStorageFamily(storageKey, legacyStorageKey);
     window.localStorage.setItem(
       storageKey,
       JSON.stringify(buildStoredDraft(draft, scope))
     );
-    window.dispatchEvent(new Event(eventName));
   } catch {
-    /* Ignore storage failures so editing stays interactive. */
+    return;
   }
+
+  try {
+    clearLegacyDrafts(legacyStorageKey);
+  } catch {
+    /* A later save can retry cleanup. The new draft is already available. */
+  }
+  window.dispatchEvent(new Event(eventName));
 }
 
 /**
@@ -289,7 +279,8 @@ function clearDraft(
   }
 
   try {
-    clearDraftStorageFamily(storageKey, legacyStorageKey);
+    window.localStorage.removeItem(storageKey);
+    clearLegacyDrafts(legacyStorageKey);
     window.dispatchEvent(new Event(eventName));
   } catch {
     /* Ignore storage failures so clearing does not crash the editor. */
