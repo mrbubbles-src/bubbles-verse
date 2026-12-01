@@ -6,6 +6,9 @@ type SupabaseCookieLike = {
   name: string;
 };
 
+// Supabase SSR uses a plain key or a canonical decimal chunk number.
+const sessionCookieName = /^sb-[a-zA-Z0-9-]+-auth-token(?:\.(?:0|[1-9]\d*))?$/;
+
 /**
  * Checks whether cookie names include a Supabase SSR auth session cookie.
  *
@@ -15,9 +18,7 @@ type SupabaseCookieLike = {
 export function hasSupabaseAuthSessionCookie(
   cookies: readonly SupabaseCookieLike[]
 ) {
-  return cookies.some(
-    ({ name }) => name.startsWith('sb-') && name.includes('-auth-token')
-  );
+  return cookies.some(({ name }) => sessionCookieName.test(name));
 }
 
 /**

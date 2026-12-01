@@ -119,5 +119,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Mount shared header actions once so inputs and subscriptions survive layout changes.
+
+- Render unlinked ancestor breadcrumbs as plain text and mark the final segment as the current page.
+
 - Fixed shared right-side `SheetContent` classes so desktop sheets render and animate correctly again instead of only the mobile bottom-sheet path working reliably.
 - Relaxed the shared sidebar header subtitle clamp so longer app descriptions stay readable instead of collapsing into a single aggressively truncated line.

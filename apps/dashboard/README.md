@@ -136,9 +136,11 @@ SUPABASE_SERVICE_ROLE_KEY=...
 DATABASE_URL=...
 ```
 
-`NEXT_PUBLIC_AUTH_COOKIE_DOMAIN` is optional. When it is omitted, the dashboard
-derives a shared parent domain from `NEXT_PUBLIC_APP_URL`, which works for
-hosts like `dashboard.mrbubbles.test` and `dashboard.mrbubbles-src.dev`.
+With `NEXT_PUBLIC_AUTH_COOKIE_DOMAIN` unset, direct subdomains such as
+`dashboard.mrbubbles.test` and `dashboard.mrbubbles-src.dev` share cookies with
+sibling apps on the same parent domain. Other hosts, including preview
+deployments and localhost, use host-only cookies. Set the variable explicitly
+to share cookies on another domain you control.
 
 If you change `NEXT_PUBLIC_*` values while `next dev` is already running,
 restart the dashboard dev server so the browser bundle picks up the new values.

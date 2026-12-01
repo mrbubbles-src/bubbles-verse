@@ -3,20 +3,15 @@ export type SupabaseAuthCookieOptionsInput = {
   cookieDomain?: string;
 };
 
-/**
- * Derives the shared parent cookie domain from a subdomain hostname.
- *
- * @param hostname Hostname from the app URL, for example `app.mrbubbles.test`.
- * @returns Parent cookie domain for sibling subdomains, or `undefined`.
- */
+const sharedAppDomains = new Set(['mrbubbles.test', 'mrbubbles-src.dev']);
+
+/** Returns the owned parent domain for a direct app subdomain. */
 export function getSharedAuthCookieDomain(hostname: string) {
-  const labels = hostname.split('.').filter(Boolean);
+  const firstDot = hostname.indexOf('.');
+  if (firstDot <= 0) return undefined;
 
-  if (labels.length < 3) {
-    return undefined;
-  }
-
-  return `.${labels.slice(1).join('.')}`;
+  const parent = hostname.slice(firstDot + 1).toLowerCase();
+  return sharedAppDomains.has(parent) ? `.${parent}` : undefined;
 }
 
 /**

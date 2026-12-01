@@ -188,3 +188,7 @@ behavior opinionated while route metadata, timers, help affordances, theme
 controls, and similar extras stay app-owned. Both shared components expose
 focused `classNames` hook points so small per-app alignment tweaks no longer
 require package edits.
+
+Use `mobileTopActions` for mobile-only utilities. The shared `actions` slot
+appears below the title on small screens and beside it from the `md` breakpoint.
+Its controls stay mounted as the layout changes, preserving state and focus.

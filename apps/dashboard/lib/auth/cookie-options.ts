@@ -6,8 +6,9 @@ export { getSharedAuthCookieDomain } from '@bubbles/supabase-access/auth';
  * Returns the dashboard auth cookie options shared by browser and server
  * Supabase clients.
  *
- * The cookie domain can be forced with `NEXT_PUBLIC_AUTH_COOKIE_DOMAIN`. When
- * that is omitted, the value is derived from the configured dashboard app URL.
+ * Direct subdomains of mrbubbles.test and mrbubbles-src.dev share cookies
+ * by default. Other hosts use host-only cookies unless the caller supplies
+ * a cookie domain via NEXT_PUBLIC_AUTH_COOKIE_DOMAIN.
  */
 export function getDashboardAuthCookieOptions({
   appUrl,

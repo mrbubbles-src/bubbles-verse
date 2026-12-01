@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react';
 
 import { render, screen, within } from '@testing-library/react';
+import { useEffect } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { BubblesAppHeader } from '../src/components/bubbles-sidebar/bubbles-app-header';
@@ -49,43 +50,50 @@ describe('BubblesAppHeader', () => {
     ).toBeVisible();
   });
 
-  it('renders injected mobile top actions and shared actions', () => {
+  it('marks only the last breadcrumb as current when ancestors have no link', () => {
     renderHeader(
       <BubblesAppHeader
-        mobileTopActions={<button type="button">Theme</button>}
-        actions={<button type="button">Timer</button>}
+        breadcrumbs={[
+          { label: 'Workspace' },
+          { label: 'Reports' },
+          { label: 'Weekly' },
+        ]}
       />
     );
 
-    expect(screen.getByRole('button', { name: 'Theme' })).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: 'Timer' })).toHaveLength(2);
+    const trail = screen.getByRole('navigation', { name: 'breadcrumb' });
+    expect(within(trail).getByText('Workspace')).toBeVisible();
+    expect(within(trail).getByText('Reports')).toBeVisible();
+    expect(trail.querySelectorAll('[aria-current]')).toHaveLength(1);
+    expect(within(trail).getAllByRole('link')).toEqual([
+      within(trail).getByRole('link', { name: 'Weekly', current: 'page' }),
+    ]);
   });
 
-  it('uses responsive-only flex classes for mobile action wrappers', () => {
-    renderHeader(
+  it('mounts shared actions once alongside mobile top actions', () => {
+    const subscribe = vi.fn();
+    const unsubscribe = vi.fn();
+
+    function Timer() {
+      useEffect(() => {
+        subscribe();
+        return unsubscribe;
+      }, []);
+      return <button type="button">Timer</button>;
+    }
+
+    const { unmount } = renderHeader(
       <BubblesAppHeader
         mobileTopActions={<button type="button">Theme</button>}
-        actions={<button type="button">Timer</button>}
-        classNames={{
-          mobileTopActions: 'header-mobile-top-actions',
-          actions: 'header-actions',
-        }}
+        actions={<Timer />}
       />
     );
 
-    const mobileTopActions = document.querySelector(
-      '.header-mobile-top-actions'
-    );
-    const actionContainers = document.querySelectorAll('.header-actions');
-    const mobileActions = [...actionContainers].find((container) =>
-      container.className.includes('max-md:flex')
-    );
-
-    expect(mobileTopActions).toHaveClass('max-md:flex', 'md:hidden');
-    expect(mobileTopActions).not.toHaveClass('flex');
-    expect(mobileActions).toBeDefined();
-    expect(mobileActions).toHaveClass('max-md:flex', 'md:hidden');
-    expect(mobileActions).not.toHaveClass('flex');
+    expect(subscribe).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Timer' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Theme' })).toBeInTheDocument();
+    unmount();
+    expect(unsubscribe).toHaveBeenCalledTimes(1);
   });
 
   it('merges header class name hooks onto the expected wrappers', () => {
