@@ -112,6 +112,7 @@ describe('vault entry helpers', () => {
     }
 
     expect(parsedPayload.data.tags).toEqual(['react', 'rendering']);
+    expect(parsedPayload.data).not.toHaveProperty('serializedContent');
   });
 
   it('validates an update-entry payload from the markdown editor route', () => {

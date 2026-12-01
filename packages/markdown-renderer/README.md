@@ -65,14 +65,9 @@ its open state from Base UI `data-open` attributes. Its panel height transitions
 from Base UI's `--collapsible-panel-height` CSS variable so closed toggles do
 not leave invisible layout space behind.
 
-`MdxRenderer` is a client component. It therefore compiles with the
-client-safe `previewComponents` registry by default, so saved MDX strings can
-render markdown images without tripping async server-component errors in client
-runtime paths such as previews or interactive app shells.
+Stored articles are parsed into a Markdown/GFM tree and rendered as React elements. The renderer accepts standard formatting, editor block anchors, registered components and their supported literal props. It displays document expressions as text. Component attributes can carry JSON strings, numbers and checklist data. Runtime JavaScript, imports, raw frames and arbitrary DOM properties are excluded from the format.
 
-For client-only MDX compilation flows such as the shared editor live preview,
-use `previewComponents`. It mirrors the default registry but swaps the async
-server-side `MarkdownImage` path for a synchronous preview-safe image component.
+`renderStoredMarkdown(content, components?)` exposes the same rendering path to the live editor. The default `previewComponents` image works in the browser. Server pages can override individual components through the registry.
 
 Override or extend the default MDX registry per render:
 

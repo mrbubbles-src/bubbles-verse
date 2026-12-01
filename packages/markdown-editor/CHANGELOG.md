@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Preserve the last saved draft when browser storage rejects an autosave.
+- Render live previews with the shared stored Markdown parser. Text edits and block scroll anchors update together.
 - Keep metadata fields editable in apps using React Compiler.
 - Normalize EditorJS rich-text line breaks as `<br />` while preserving code samples and literal component props such as captions, filenames, and checklist data.
 - Preserve existing permalinks when reopening entries and drafts. New drafts remember automatic slug generation and retain explicitly cleared tags.

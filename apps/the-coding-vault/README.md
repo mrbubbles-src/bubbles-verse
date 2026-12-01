@@ -6,6 +6,8 @@ Knowledge / CMS-style application: **Next.js 16**, shared **`@bubbles/markdown-r
 
 Current baseline in this workspace is validated against **Next.js 16.2.3**.
 
+Vault articles render editor embeds from supported HTTPS player URLs. Older GitHub Gist embeds open as links to the original Gist.
+
 ## Quick start (monorepo)
 
 ```bash
@@ -59,3 +61,5 @@ Cross-check new vars with root [`turbo.json`](../../turbo.json) `env` lists if b
 
 - **[docs/development/overview.md](docs/development/overview.md)** — Drizzle workflow, content stack, auth/media notes, troubleshooting.
 - **[CHANGELOG.md](CHANGELOG.md)** — app-scoped history.
+
+Public vault articles render stored EditorJS blocks through the shared data-only Markdown renderer. Code samples preserve literal text and checklist links accept the same web, email, telephone and relative targets as article links.

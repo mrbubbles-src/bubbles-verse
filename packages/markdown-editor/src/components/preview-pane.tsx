@@ -1,12 +1,14 @@
 'use client';
 
 import type { OutputData } from '@editorjs/editorjs';
-import type { ComponentType, RefObject } from 'react';
+import type { RefObject } from 'react';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import * as runtime from 'react/jsx-runtime';
+import { useMemo, useRef } from 'react';
 
-import { previewComponents } from '@bubbles/markdown-renderer';
+import {
+  previewComponents,
+  renderStoredMarkdown,
+} from '@bubbles/markdown-renderer';
 import {
   Card,
   CardContent,
@@ -14,8 +16,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@bubbles/ui/shadcn/card';
-import { evaluate } from '@mdx-js/mdx';
-import remarkGfm from 'remark-gfm';
 
 import { useScrollSync } from '../hooks/use-scroll-sync';
 import { serializeToMdx } from '../lib/serialize-to-mdx';
@@ -59,46 +59,19 @@ export function PreviewPane({
     () => serializeToMdx(effectiveContent),
     [effectiveContent]
   );
-  const [Compiled, setCompiled] = useState<ComponentType | null>(null);
-  const [compileError, setCompileError] = useState<Error | null>(null);
-  const [compiledVersion, setCompiledVersion] = useState(0);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function compilePreview(): Promise<void> {
-      try {
-        const evaluated = await evaluate(mdxContent, {
-          ...runtime,
-          remarkPlugins: [remarkGfm],
-          useMDXComponents: () => previewComponents,
-        });
-
-        if (cancelled) {
-          return;
-        }
-
-        setCompileError(null);
-        setCompiled(() => evaluated.default as ComponentType);
-        setCompiledVersion((version) => version + 1);
-      } catch (value) {
-        if (cancelled) {
-          return;
-        }
-
-        setCompileError(
-          value instanceof Error
-            ? value
-            : new Error('Unknown markdown preview compilation error.')
-        );
-      }
+  const preview = useMemo(() => {
+    try {
+      return {
+        content: renderStoredMarkdown(mdxContent, previewComponents),
+        error: null,
+      };
+    } catch (error) {
+      return {
+        content: null,
+        error:
+          error instanceof Error ? error.message : 'Invalid markdown content.',
+      };
     }
-
-    void compilePreview();
-
-    return () => {
-      cancelled = true;
-    };
   }, [mdxContent]);
 
   useScrollSync({
@@ -106,9 +79,9 @@ export function PreviewPane({
     previewScrollRef,
     editorHolderRef,
     blockIds,
-    enabled: blockIds.length > 0 && compiledVersion > 0,
+    enabled: blockIds.length > 0 && preview.error === null,
     direction: 'bidirectional',
-    contentVersion: compiledVersion,
+    contentVersion: mdxContent,
     anchorRatio: 0.35,
   });
 
@@ -117,8 +90,7 @@ export function PreviewPane({
       <CardHeader>
         <CardTitle>Live preview</CardTitle>
         <CardDescription>
-          Rendered from the current EditorJS output through the shared MDX
-          pipeline.
+          Rendered from the current editor content.
         </CardDescription>
       </CardHeader>
       <CardContent
@@ -126,18 +98,12 @@ export function PreviewPane({
         className="markdown-editor-preview-scroll max-h-[60dvh] overflow-y-auto overscroll-contain"
         data-testid="markdown-editor-preview">
         <div className="markdown-editor-preview-content">
-          {Compiled ? (
-            <Compiled />
-          ) : compileError ? (
-            <section data-state="error" role="status">
-              <p>{`Failed to render markdown preview: ${compileError.message}`}</p>
-            </section>
+          {preview.error === null ? (
+            preview.content
           ) : (
-            <div
-              aria-hidden="true"
-              className="mx-auto my-4 h-48 w-full max-w-3xl animate-pulse rounded-md bg-muted"
-              data-testid="markdown-editor-preview-loading"
-            />
+            <section data-state="error" role="status">
+              <p>{`Failed to render markdown preview: ${preview.error}`}</p>
+            </section>
           )}
         </div>
       </CardContent>

@@ -1,144 +1,67 @@
 import type { OutputData } from '@editorjs/editorjs';
 
-import { render, screen, waitFor } from '@testing-library/react';
+import { renderStoredMarkdown } from '@bubbles/markdown-renderer';
+import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { PreviewPane } from '../../src/components/preview-pane';
+import { useScrollSync } from '../../src/hooks/use-scroll-sync';
 
-const evaluateMock = vi.fn();
-
-vi.mock('@mdx-js/mdx', () => {
-  return {
-    evaluate: (...args: unknown[]) => evaluateMock(...args),
-  };
-});
-
-vi.mock('@bubbles/markdown-renderer', () => {
-  return {
-    previewComponents: {},
-  };
-});
-
-vi.mock('../../src/hooks/use-scroll-sync', () => {
-  return {
-    useScrollSync: vi.fn(),
-  };
-});
-
-type Deferred<T> = {
-  promise: Promise<T>;
-  resolve: (value: T) => void;
-  reject: (reason?: unknown) => void;
-};
+vi.mock('@bubbles/markdown-renderer', { spy: true });
+vi.mock('../../src/hooks/use-scroll-sync', () => ({ useScrollSync: vi.fn() }));
 
 /**
- * Create a manually controlled promise for compile timing tests.
- *
- * @returns Deferred promise plus resolve and reject handles.
+ * Build a one-block editor view to exercise the real serializer and renderer.
+ * The stable ID also lets the test track scroll anchors across text edits.
  */
-function createDeferred<T>(): Deferred<T> {
-  let resolve!: (value: T) => void;
-  let reject!: (reason?: unknown) => void;
-
-  const promise = new Promise<T>((resolvePromise, rejectPromise) => {
-    resolve = resolvePromise;
-    reject = rejectPromise;
-  });
-
-  return {
-    promise,
-    resolve,
-    reject,
+function previewOf(text: string) {
+  const output: OutputData = {
+    blocks: [{ id: 'intro', type: 'header', data: { level: 1, text } }],
   };
+  return (
+    <PreviewPane
+      editorContent={output}
+      editorHolderRef={{ current: null }}
+      editorScrollRef={{ current: null }}
+    />
+  );
 }
-
-/**
- * Build a minimal evaluated MDX module for preview rendering tests.
- *
- * @param text - Text rendered by the compiled preview component.
- * @returns MDX evaluate-like module shape.
- */
-function createEvaluatedModule(text: string) {
-  return {
-    default: function CompiledPreview() {
-      return <div>{text}</div>;
-    },
-  };
-}
-
-const FIRST_OUTPUT: OutputData = {
-  blocks: [
-    {
-      id: 'first-heading',
-      type: 'header',
-      data: {
-        level: 1,
-        text: 'First Title',
-      },
-    },
-  ],
-  time: 1,
-  version: '2.31.0',
-};
-
-const SECOND_OUTPUT: OutputData = {
-  blocks: [
-    {
-      id: 'second-heading',
-      type: 'header',
-      data: {
-        level: 1,
-        text: 'Second Title',
-      },
-    },
-  ],
-  time: 2,
-  version: '2.31.0',
-};
 
 describe('PreviewPane', () => {
-  it('keeps the previous successful preview mounted while the next compile is pending', async () => {
-    const pendingCompile =
-      createDeferred<ReturnType<typeof createEvaluatedModule>>();
-
-    evaluateMock
-      .mockResolvedValueOnce(createEvaluatedModule('First preview'))
-      .mockReturnValueOnce(pendingCompile.promise);
-
-    const editorHolderRef = {
-      current: document.createElement('div'),
-    };
-    const editorScrollRef = {
-      current: document.createElement('div'),
-    };
-
-    const { rerender } = render(
-      <PreviewPane
-        editorContent={FIRST_OUTPUT}
-        editorHolderRef={editorHolderRef}
-        editorScrollRef={editorScrollRef}
-      />
+  it('updates the visible text and scroll anchors together in the same pane', () => {
+    const { rerender } = render(previewOf('First title'));
+    const pane = screen.getByTestId('markdown-editor-preview');
+    const heading = screen.getByRole('heading', { name: 'First title' });
+    expect(heading.closest('[data-block-id]')).toHaveAttribute(
+      'data-block-id',
+      'intro'
     );
 
-    expect(await screen.findByText('First preview')).toBeInTheDocument();
-
-    rerender(
-      <PreviewPane
-        editorContent={SECOND_OUTPUT}
-        editorHolderRef={editorHolderRef}
-        editorScrollRef={editorScrollRef}
-      />
+    rerender(previewOf('Edited title'));
+    expect(screen.getByTestId('markdown-editor-preview')).toBe(pane);
+    expect(screen.getByRole('heading', { name: 'Edited title' })).toBeVisible();
+    expect(screen.queryByText('First title')).toBeNull();
+    expect(useScrollSync).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        enabled: true,
+        blockIds: ['intro'],
+        contentVersion: expect.stringContaining('# Edited title'),
+      })
     );
+  });
 
-    expect(screen.getByText('First preview')).toBeInTheDocument();
-    expect(
-      screen.queryByTestId('markdown-editor-preview-loading')
-    ).not.toBeInTheDocument();
-
-    pendingCompile.resolve(createEvaluatedModule('Second preview'));
-
-    await waitFor(() => {
-      expect(screen.getByText('Second preview')).toBeInTheDocument();
+  it('shows a rendering error and recovers when the author edits again', () => {
+    vi.mocked(renderStoredMarkdown).mockImplementationOnce(() => {
+      throw new Error('Invalid markup');
     });
+    const { rerender } = render(previewOf('First title'));
+    expect(screen.getByRole('status')).toHaveTextContent('Invalid markup');
+    expect(useScrollSync).toHaveBeenLastCalledWith(
+      expect.objectContaining({ enabled: false })
+    );
+
+    rerender(previewOf('Valid title'));
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Valid title' })).toBeVisible();
   });
 });

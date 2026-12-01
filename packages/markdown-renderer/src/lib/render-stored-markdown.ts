@@ -1,0 +1,107 @@
+import type { RootContent } from 'hast';
+import type { ReactNode } from 'react';
+
+import { createElement, Fragment } from 'react';
+
+import remarkGfm from 'remark-gfm';
+import remarkMdx from 'remark-mdx';
+import remarkParse from 'remark-parse';
+import remarkRehype from 'remark-rehype';
+import { unified } from 'unified';
+
+import type { MdxRendererComponents } from '../types/mdx-components';
+import type { StoredValue } from './stored-component-props';
+import { previewComponents } from '../default-components';
+import { getStoredComponentProps } from './stored-component-props';
+
+const processor = unified()
+  .use(remarkParse)
+  .use(remarkMdx)
+  .use(remarkGfm)
+  .use(remarkRehype, {
+    passThrough: [
+      'mdxJsxFlowElement',
+      'mdxJsxTextElement',
+      'mdxFlowExpression',
+      'mdxTextExpression',
+      'mdxjsEsm',
+    ],
+  });
+const nativeTags = new Set(
+  'a b blockquote br code del details div em h1 h2 h3 h4 h5 h6 hr i img input kbd li mark ol p pre s section small span strong sub summary sup table tbody td th thead tr u ul'.split(
+    ' '
+  )
+);
+
+/** Convert a parsed Markdown node to React using trusted components and filtered literal props. */
+function renderNode(
+  node: RootContent,
+  registry: MdxRendererComponents,
+  key: number
+): ReactNode {
+  if (node.type === 'text') return node.value;
+  if (node.type === 'mdxTextExpression' || node.type === 'mdxFlowExpression')
+    return '{' + node.value + '}';
+  if (
+    node.type !== 'element' &&
+    node.type !== 'mdxJsxTextElement' &&
+    node.type !== 'mdxJsxFlowElement'
+  )
+    return null;
+
+  const name = node.type === 'element' ? node.tagName : node.name;
+  const children = node.children.map((child, index) =>
+    renderNode(child, registry, index)
+  );
+  if (
+    !name ||
+    (!nativeTags.has(name) &&
+      !(/^[A-Z][A-Za-z0-9]*$/u.test(name) && Object.hasOwn(registry, name)))
+  )
+    return createElement(Fragment, { key }, ...children);
+
+  const attributes = new Map<string, StoredValue>();
+  if (node.type === 'element') {
+    for (const [prop, value] of Object.entries(node.properties))
+      if (value != null) attributes.set(prop, value);
+  } else {
+    for (const attribute of node.attributes) {
+      if (attribute.type !== 'mdxJsxAttribute') continue;
+      const { name: prop, value } = attribute;
+      if (typeof value === 'object' && value !== null) {
+        try {
+          attributes.set(prop, JSON.parse(value.value) as StoredValue);
+        } catch {
+          // Older Vault serializers wrapped code samples in template delimiters.
+          const expression = value.data?.estree?.body[0];
+          if (
+            prop === 'code' &&
+            (name === 'VaultCodeBlock' || name === 'MarkdownCodeBlock') &&
+            expression?.type === 'ExpressionStatement' &&
+            expression.expression.type === 'TemplateLiteral'
+          ) {
+            attributes.set(prop, value.value.trim().slice(1, -1));
+          }
+        }
+      } else {
+        attributes.set(prop, value ?? true);
+      }
+    }
+  }
+
+  const props = getStoredComponentProps(name, attributes);
+  const component = Object.hasOwn(registry, name) ? registry[name]! : name;
+  return createElement(component, { ...props, key }, ...children);
+}
+
+/** Parse Markdown and the editor's literal component tags into React, without running document code. */
+export function renderStoredMarkdown(
+  content: string,
+  components?: MdxRendererComponents
+): ReactNode {
+  const registry = { ...previewComponents, ...components };
+  const tree = processor.runSync(processor.parse(content));
+  return tree.children.map((child, index) =>
+    renderNode(child, registry, index)
+  );
+}

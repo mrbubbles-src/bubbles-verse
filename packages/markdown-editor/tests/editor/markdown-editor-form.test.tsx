@@ -1,5 +1,4 @@
 import type { OutputData } from '@editorjs/editorjs';
-import type { ComponentPropsWithoutRef } from 'react';
 
 import { useState } from 'react';
 
@@ -13,15 +12,6 @@ import type {
 } from '../../src/types/editor';
 import { MarkdownEditor } from '../../src/components/markdown-editor';
 import { CREATE_DRAFT_KEY, EDIT_DRAFT_KEY } from '../../src/lib/draft-storage';
-
-vi.mock('@bubbles/markdown-renderer', () => {
-  return {
-    previewComponents: {
-      h1: (props: ComponentPropsWithoutRef<'h1'>) => <h1 {...props} />,
-      p: (props: ComponentPropsWithoutRef<'p'>) => <p {...props} />,
-    },
-  };
-});
 
 const INITIAL_OUTPUT: OutputData = {
   blocks: [

@@ -13,13 +13,16 @@
     "./styles/renderer": "./src/styles/renderer.css"
   },
   "dependencies": {
-    "@mdx-js/mdx": "catalog:markdown",
     "@bubbles/ui": "workspace:*",
     "next": "catalog:",
     "next-cloudinary": "catalog:cloudinary",
     "react": "catalog:",
     "remark-gfm": "catalog:markdown",
-    "shiki": "catalog:markdown"
+    "shiki": "catalog:markdown",
+    "unified": "^11.0.5",
+    "remark-parse": "^11.0.0",
+    "remark-mdx": "^3.1.1",
+    "remark-rehype": "^11.1.2"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "catalog:testing",
@@ -34,6 +37,7 @@
     "jsdom": "catalog:testing",
     "react-dom": "catalog:",
     "typescript": "catalog:tooling",
-    "vitest": "catalog:testing"
+    "vitest": "catalog:testing",
+    "@types/hast": "^3.0.4"
   }
 }

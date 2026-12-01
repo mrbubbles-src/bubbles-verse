@@ -51,7 +51,7 @@ const ConvertEditorJsToMDX = (editorData: {
 
         resultArray.push(
           `<VaultCodeBlock
-            code={\`${data.code}\`}
+            code={${JSON.stringify(data.code)}}
             language="${data.language || 'plaintext'}"
           />`,
         );

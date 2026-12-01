@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Registered the dashboard RLS policies and home indexes in the Drizzle migration journal.
 - Limited home and navigation actions to the destinations available to each dashboard role.
 - Kept profile creation idempotent on reload and concurrent first requests.
+- Derived Vault content on the server for creates, updates and copies and rendered existing previews with the literal-only Markdown reader.
 - Restored the selected Vault category, custom slug and explicitly empty tag list when reopening a local draft.
 - Updated the shared content timestamp on Vault saves so recent changes appear in the intended order.
 

@@ -292,6 +292,7 @@ Run `bun --bun drizzle-kit migrate` from `apps/dashboard` against the intended S
 - Entry updates go through `/api/vault/entries/[id]` and keep the original author while updating the latest editor, category, tags, and serialized content.
 - Entry duplicates go through `/api/vault/entries/[id]/duplicate` and reuse content, tags, and category while always creating a new draft copy with a free slug.
 - Entry deletes also go through `/api/vault/entries/[id]` and remove the shared `content_items` row, letting the existing schema cascades clean up `vault_entries` and `content_item_tags`.
+- The save API validates the EditorJS blocks and derives the stored article from those blocks. Previews render the supported Markdown and component data as React elements.
 - Reopening a local Vault draft restores the category, custom URL and edited tags. Saving an existing entry refreshes its modification time in the recent activity list.
 - Editor image uploads require an active Owner or Editor session. The dashboard checks access before reading the file and uploads to its fixed `dashboard/editor` Cloudinary folder.
 - Published Vault content, tags, taxonomy, and author data are now readable

@@ -13,10 +13,12 @@ import {
 import { ensureDashboardProfile } from '@/lib/profile/profile';
 import { listVaultCategories } from '@/lib/vault/categories';
 import { buildVaultCategoryTree } from '@/lib/vault/category-tree';
+import { vaultEntryEditorContentSchema } from '@/lib/vault/editor-content';
 import { getVaultEntryPreviewHref as getVaultEntryDashboardPreviewHref } from '@/lib/vault/entry-drafts';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
+import { serializeToMdx } from '@bubbles/markdown-editor/serialize-to-mdx';
 import { and, count, desc, eq, ilike } from 'drizzle-orm';
 import * as z from 'zod';
 
@@ -33,14 +35,6 @@ const VAULT_APP_MODULE_SLUG = 'vault';
 const VAULT_CONTENT_TYPE = 'vault_entry';
 const VAULT_ENTRY_PAGE_SIZE_OPTIONS = [20, 50, 100] as const;
 
-const vaultEntryEditorContentSchema = z
-  .object({
-    blocks: z.array(z.record(z.string(), z.json())),
-    time: z.union([z.number(), z.string()]).optional(),
-    version: z.string().optional(),
-  })
-  .passthrough();
-
 const createVaultEntryRequestSchema = z.object({
   title: z.string().trim().min(1).max(160),
   slug: z.string().trim().min(1).max(240),
@@ -48,7 +42,6 @@ const createVaultEntryRequestSchema = z.object({
   tags: z.array(z.string().trim().min(1).max(60)).max(20),
   status: z.enum(['published', 'unpublished']),
   editorContent: vaultEntryEditorContentSchema,
-  serializedContent: z.string().trim().min(1),
   primaryCategoryId: z.string().trim().min(1),
 });
 
@@ -801,7 +794,9 @@ export async function createVaultEntry(input: {
         description: input.payload.description,
         status: toContentStatus(input.payload.status),
         editorContent: toJsonValue(input.payload.editorContent),
-        serializedContent: input.payload.serializedContent,
+        serializedContent: serializeToMdx({
+          blocks: input.payload.editorContent.blocks,
+        }),
         authorProfileId: profile.id,
         createdByProfileId: profile.id,
         updatedByProfileId: profile.id,
@@ -897,7 +892,9 @@ export async function updateVaultEntry(input: {
         description: input.payload.description,
         status: toContentStatus(input.payload.status),
         editorContent: toJsonValue(input.payload.editorContent),
-        serializedContent: input.payload.serializedContent,
+        serializedContent: serializeToMdx({
+          blocks: input.payload.editorContent.blocks,
+        }),
         authorProfileId: existingEntry.authorProfileId,
         createdByProfileId: existingEntry.createdByProfileId,
         updatedByProfileId: profile.id,
@@ -1006,7 +1003,6 @@ export async function duplicateVaultEntry(input: {
       slug: contentItems.slug,
       description: contentItems.description,
       editorContent: contentItems.editorContent,
-      serializedContent: contentItems.serializedContent,
       primaryCategoryId: vaultEntries.primaryCategoryId,
     })
     .from(vaultEntries)
@@ -1018,7 +1014,10 @@ export async function duplicateVaultEntry(input: {
     return null;
   }
 
-  if (!isMarkdownEditorContentData(sourceEntry.editorContent)) {
+  const editorContent = vaultEntryEditorContentSchema.safeParse(
+    sourceEntry.editorContent
+  );
+  if (!editorContent.success) {
     throw new Error('Der gespeicherte Editor-Inhalt ist ungültig.');
   }
 
@@ -1034,8 +1033,6 @@ export async function duplicateVaultEntry(input: {
     duplicateSlug.copyIndex === 1
       ? `${sourceEntry.title} (Kopie)`
       : `${sourceEntry.title} (Kopie ${duplicateSlug.copyIndex})`;
-  const duplicateEditorContent =
-    sourceEntry.editorContent as unknown as CreateVaultEntryInput['editorContent'];
 
   return createVaultEntry({
     payload: {
@@ -1044,8 +1041,7 @@ export async function duplicateVaultEntry(input: {
       description: sourceEntry.description,
       tags: tagRows.map((tagRow) => tagRow.tag),
       status: 'unpublished',
-      editorContent: duplicateEditorContent,
-      serializedContent: sourceEntry.serializedContent,
+      editorContent: editorContent.data,
       primaryCategoryId: sourceEntry.primaryCategoryId,
     },
     user: input.user,

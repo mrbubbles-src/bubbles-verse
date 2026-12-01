@@ -73,7 +73,7 @@ Shared client wrapper around the reference EditorJS setup from
   fullscreen preview routes that need to react to the current local draft state
 - imports `.md`, `.mdx`, and `.markdown` files through the portal-ref modal flow
 - previews converted block counts, image placeholders, and import warnings
-- renders a live MDX preview through a reference-style local compile step
+- renders the current EditorJS output with the shared stored Markdown renderer
 - uses a client-safe preview component registry so markdown image blocks work
   inside the client-rendered editor preview
 - keeps editor and preview scroll positions aligned by shared block ids
@@ -325,11 +325,12 @@ Richtung ist die app-lokale dünne Route plus Shared-Helper.
 Converts EditorJS `OutputData` into the MDX dialect consumed by
 `@bubbles/markdown-renderer`.
 
-For editor UX parity with the working references, the split-pane preview keeps
-its last successful compiled output mounted while the next MDX update compiles.
-Scroll re-sync runs from a stable compiled version instead of the raw MDX
-string, which avoids transient preview collapse and editor scroll jumps during
-block insertion.
+Server code can import `serializeToMdx` from
+`@bubbles/markdown-editor/serialize-to-mdx` without loading the editor UI.
+
+The split-pane preview renders the serialized content synchronously with
+`renderStoredMarkdown` and the client-side preview components. After each edit,
+scroll sync uses the new content and its block IDs while the pane stays mounted.
 
 The serializer preserves the current security boundary from the reference
 implementation:
@@ -405,8 +406,9 @@ bun run --cwd packages/markdown-editor lint src tests --max-warnings=0
 
 Draft persistence now keeps exactly one active create draft and one active edit
 draft. The package stores those in the simplified localStorage keys
-`editor-create-draft` and `editor-edit-draft`, while preserving legacy key
-cleanup during migration.
+`editor-create-draft` and `editor-edit-draft`. Each save replaces the active
+slot before removing legacy keys. If storage is full, the previous draft
+remains available to restore.
 
 Or from the monorepo root:
 

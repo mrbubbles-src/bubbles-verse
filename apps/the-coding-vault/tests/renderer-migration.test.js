@@ -34,6 +34,17 @@ test('vault entry page uses the shared markdown renderer package', () => {
     '<MdxRenderer content={mdx} components={components} />',
   );
   expect(pageSource).not.toContain('next-mdx-remote-client');
+
+  // The page passes server component functions in its Vault registry.
+  const renderer = readAppFile(
+    '..',
+    '..',
+    'packages',
+    'markdown-renderer',
+    'src',
+    'mdx-renderer.tsx',
+  );
+  expect(renderer).not.toMatch(/^\s*['"]use client['"]/m);
 });
 
 test('vault layout imports renderer.css before app globals consume its vars', () => {

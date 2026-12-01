@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Render saved Markdown and existing editor component records as data with a shared syntax-tree renderer. Links, media, literal component attributes and block anchors use explicit prop contracts.
+
 - Increase nested markdown list indentation so deeper `ul` and `ol` levels stay
   visually separated from inline code chips.
 - Fix `MarkdownToggle` open and close styling for Base UI collapsibles by using
