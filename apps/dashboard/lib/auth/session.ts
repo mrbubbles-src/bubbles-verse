@@ -6,6 +6,7 @@ import {
   normalizeDashboardEmail,
   normalizeGithubUsername,
 } from '@/lib/account/dashboard-access';
+import { canManageDashboardVault } from '@/lib/account/dashboard-access.shared';
 import { getGithubIdentityUsername } from '@/lib/auth/allowed-identities';
 import { createDashboardServerSupabaseClient } from '@/lib/supabase/server';
 
@@ -21,23 +22,22 @@ export type DashboardSession = {
 
 export type DashboardManagerSession = DashboardSession;
 
+type DashboardAccessResult =
+  | { session: DashboardSession; status: 200 }
+  | { status: 401 | 403 };
+
 /**
- * Loads the current dashboard session and resolves the matching access row.
- *
- * This is the secure, DB-backed authorization check. It verifies the signed-in
- * Supabase user, matches the normalized GitHub identity against the private
- * allowlist, and logs out stale or unauthorized sessions before private routes
- * render.
+ * Checks the signed-in user and current allowlist row for pages and API routes.
+ * Returns the session or the HTTP status that explains why access was denied.
  */
-async function loadDashboardSession(): Promise<DashboardSession> {
+export async function checkDashboardAccess(): Promise<DashboardAccessResult> {
   const supabase = await createDashboardServerSupabaseClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect('/login');
-    throw new Error('Missing dashboard session.');
+    return { status: 401 };
   }
 
   const githubUsername = normalizeGithubUsername(
@@ -52,8 +52,7 @@ async function loadDashboardSession(): Promise<DashboardSession> {
   const email = normalizeDashboardEmail(user.email);
 
   if (!githubUsername || !email) {
-    redirect('/auth/logout?next=/login');
-    throw new Error('Incomplete GitHub identity.');
+    return { status: 403 };
   }
 
   const accessEntry = await getDashboardAccessEntryByIdentity({
@@ -62,18 +61,22 @@ async function loadDashboardSession(): Promise<DashboardSession> {
   });
 
   if (!accessEntry?.dashboardAccess) {
-    redirect('/auth/logout?next=/login');
-    throw new Error('Dashboard access denied.');
+    return { status: 403 };
   }
 
-  return {
-    user,
-    accessEntry,
-    githubUsername,
-  };
+  return { session: { user, accessEntry, githubUsername }, status: 200 };
 }
 
-const getDashboardSession = cache(loadDashboardSession);
+/** Redirects protected page requests to login or logout when access is denied. */
+const getDashboardSession = cache(async () => {
+  const result = await checkDashboardAccess();
+
+  if (result.status !== 200) {
+    redirect(result.status === 401 ? '/login' : '/auth/logout?next=/login');
+  }
+
+  return result.session;
+});
 
 /**
  * Returns the signed-in dashboard user plus the matching access row.
@@ -95,10 +98,7 @@ export async function requireDashboardSession() {
 export async function requireDashboardManagerSession() {
   const session = await getDashboardSession();
 
-  if (
-    session.accessEntry.userRole !== 'owner' &&
-    session.accessEntry.userRole !== 'editor'
-  ) {
+  if (!canManageDashboardVault(session.accessEntry.userRole)) {
     redirect('/');
     throw new Error('Dashboard manager access required.');
   }

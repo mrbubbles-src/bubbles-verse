@@ -7,6 +7,11 @@ export const DASHBOARD_ACCESS_ROLE_VALUES = [
 ] as const;
 
 export type DashboardAccessRole = (typeof DASHBOARD_ACCESS_ROLE_VALUES)[number];
+/** Whether an allowlisted role may access the editorial Vault routes. */
+export function canManageDashboardVault(role: string) {
+  return role === 'owner' || role === 'editor';
+}
+
 export type DashboardAccessSummary = {
   total: number;
   active: number;

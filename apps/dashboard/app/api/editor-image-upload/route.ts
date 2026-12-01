@@ -1,3 +1,6 @@
+import { canManageDashboardVault } from '@/lib/account/dashboard-access.shared';
+import { checkDashboardAccess } from '@/lib/auth/session';
+
 import { NextResponse } from 'next/server';
 
 import {
@@ -15,10 +18,27 @@ import {
  * @returns EditorJS-compatible upload response JSON.
  */
 export async function POST(request: Request) {
+  const access = await checkDashboardAccess();
+  if (access.status !== 200) {
+    return NextResponse.json(
+      {
+        message: 'Für diesen Upload ist Dashboard-Zugriff erforderlich.',
+        success: 0,
+      },
+      { status: access.status }
+    );
+  }
+
+  if (!canManageDashboardVault(access.session.accessEntry.userRole)) {
+    return NextResponse.json(
+      { message: 'Für diesen Upload fehlen die Redaktionsrechte.', success: 0 },
+      { status: 403 }
+    );
+  }
+
   try {
     const formData = await request.formData();
     const image = formData.get('image');
-    const imageFolder = formData.get('imageFolder');
 
     if (!isUploadFile(image)) {
       return NextResponse.json(
@@ -30,18 +50,8 @@ export async function POST(request: Request) {
       );
     }
 
-    if (typeof imageFolder !== 'string' || !imageFolder.trim()) {
-      return NextResponse.json(
-        {
-          message: 'Das Upload-Ziel fehlt.',
-          success: 0,
-        },
-        { status: 400 }
-      );
-    }
-
     const uploadResult = await uploadEditorImageToCloudinary(image, {
-      folder: imageFolder,
+      folder: 'dashboard/editor',
     });
 
     return NextResponse.json(createEditorImageUploadResponse(uploadResult));
