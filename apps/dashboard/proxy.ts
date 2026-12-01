@@ -1,25 +1,26 @@
 import type { NextRequest } from 'next/server';
 
-import { getOptimisticDashboardSession } from '@/lib/supabase/proxy';
+import { getDashboardLoginResponse } from '@/lib/supabase/proxy';
 
 import { NextResponse } from 'next/server';
+
+import { getOptimisticSupabaseSession } from '@bubbles/supabase-access/auth';
 
 /**
  * Applies optimistic auth redirects before dashboard routes render.
  *
- * This proxy only checks for the presence of a Supabase session cookie. The
- * authoritative owner validation still happens in server code through
- * `requireOwnerSession()`, which handles stale or unauthorized sessions.
+ * Protected pages use a cookie-presence check before their server-side access
+ * gate. On the login page, only a verified user is redirected home.
  *
  * @param request Incoming dashboard request.
  * @returns A redirect response when the route/session combination is invalid.
  */
 export function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
-  const { hasSession, response } = getOptimisticDashboardSession(request);
+  const { hasSession, response } = getOptimisticSupabaseSession(request);
 
   if (pathname === '/login' && hasSession) {
-    return NextResponse.redirect(new URL('/', request.url));
+    return getDashboardLoginResponse(request);
   }
 
   if (!hasSession && pathname !== '/login') {

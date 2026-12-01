@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Restored access to login when a stale Supabase cookie remains and kept older open drafts visible after newer articles were published.
+
 - Restricted editor image uploads to active dashboard Owners and Editors and fixed the Cloudinary destination on the server.
 - Registered the dashboard RLS policies and home indexes in the Drizzle migration journal.
 - Limited home and navigation actions to the destinations available to each dashboard role.

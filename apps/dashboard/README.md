@@ -152,6 +152,8 @@ hooks.
 
 The home page, sidebar and search follow the current allowlist role. Guest authors can open their profile, editors can manage Vault content and owners can also manage dashboard access.
 
+The dashboard and Vault overview show the five latest drafts independently of the five latest updates.
+
 New user profiles are created on demand. Reloading the profile page or opening it in two tabs reuses the same profile.
 
 ## Row Level Security
@@ -178,11 +180,8 @@ Run `bun --bun drizzle-kit migrate` from `apps/dashboard` against the intended S
 
 ## Auth flow
 
-- `proxy.ts` handles the fast, optimistic redirect between `/login` and the
-  protected dashboard page routes. Keep the matcher explicit and page-only so
-  API, asset, and `_next` development requests never trigger auth work.
-- Proxy auth only checks for Supabase auth-cookie presence. The secure
-  Supabase user and allowlist validation remains in request-time server code.
+- Protected pages use a fast cookie-presence check in the proxy, followed by server-side user and allowlist validation. On `/login`, a browser with an auth cookie returns to the dashboard only after Supabase confirms the user. An expired session can sign in again.
+- The proxy matcher covers page routes. API handlers perform their own authorization.
 - The request-time allowlist read logs slow development timings and retries one
   transient Postgres statement timeout before surfacing the auth error.
 - GitHub OAuth returns to `/auth/callback`, where the PKCE auth code is exchanged for the dashboard session cookie before redirecting to `/`.

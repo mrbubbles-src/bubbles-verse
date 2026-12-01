@@ -3,14 +3,9 @@ import {
   DASHBOARD_CACHE_TAGS,
 } from '@/lib/cache/tags';
 import { listVaultCategories } from '@/lib/vault/categories';
-import { getVaultEntries } from '@/lib/vault/entries';
+import { getRecentVaultActivity } from '@/lib/vault/recent-activity';
 
 import { cacheLife, cacheTag } from 'next/cache';
-
-import { count, eq } from 'drizzle-orm';
-
-import { db } from '@/drizzle/db';
-import { contentItems, vaultEntries } from '@/drizzle/db/schema';
 
 export type VaultOverviewQuickAction = {
   label: string;
@@ -37,7 +32,8 @@ type VaultOverviewInput = {
   draftEntries: number;
   publishedEntries: number;
   totalCategories: number;
-  recentEntries: VaultOverviewRecentEntry[];
+  recentDrafts: VaultOverviewRecentEntry[];
+  recentUpdates: VaultOverviewRecentEntry[];
 };
 
 export type VaultOverviewModel = {
@@ -84,39 +80,9 @@ export function buildVaultOverviewModel(
         value: String(input.totalCategories),
       },
     ],
-    recentDrafts: input.recentEntries
-      .filter((entry) => entry.status === 'draft')
-      .slice(0, 5),
-    recentUpdates: input.recentEntries.slice(0, 5),
+    recentDrafts: input.recentDrafts.slice(0, 5),
+    recentUpdates: input.recentUpdates.slice(0, 5),
   };
-}
-
-/**
- * Counts Vault entries for either all statuses or one specific status.
- *
- * @param status Optional content status filter.
- * @returns Number of matching Vault entries.
- */
-async function countVaultEntries(status?: 'draft' | 'published') {
-  'use cache';
-
-  cacheLife(DASHBOARD_CACHE_PROFILE);
-  cacheTag(
-    DASHBOARD_CACHE_TAGS.vaultOverview,
-    DASHBOARD_CACHE_TAGS.vaultEntries
-  );
-
-  const baseQuery = db
-    .select({ total: count() })
-    .from(vaultEntries)
-    .innerJoin(contentItems, eq(vaultEntries.contentItemId, contentItems.id));
-
-  const [result] =
-    status === undefined
-      ? await baseQuery
-      : await baseQuery.where(eq(contentItems.status, status));
-
-  return result?.total ?? 0;
 }
 
 /**
@@ -134,24 +100,15 @@ export async function getVaultOverviewModel(): Promise<VaultOverviewModel> {
     DASHBOARD_CACHE_TAGS.vaultCategories
   );
 
-  const [categories, recentEntries, draftEntries, publishedEntries] =
-    await Promise.all([
-      listVaultCategories(),
-      getVaultEntries({
-        query: '',
-        status: 'all',
-        categoryId: null,
-        page: 1,
-        pageSize: 5,
-      }),
-      countVaultEntries('draft'),
-      countVaultEntries('published'),
-    ]);
-
+  const [categories, activity] = await Promise.all([
+    listVaultCategories(),
+    getRecentVaultActivity(),
+  ]);
   return buildVaultOverviewModel({
-    draftEntries,
-    publishedEntries,
+    draftEntries: activity.draftCount,
+    publishedEntries: activity.publishedCount,
     totalCategories: categories.length,
-    recentEntries,
+    recentDrafts: activity.recentDrafts,
+    recentUpdates: activity.recentUpdates,
   });
 }

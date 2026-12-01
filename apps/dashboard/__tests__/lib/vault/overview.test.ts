@@ -4,21 +4,24 @@ import { describe, expect, it } from 'vitest';
 
 describe('buildVaultOverviewModel', () => {
   it('returns capped work queues, top actions, and a compact status line', () => {
+    const draft = {
+      id: 'entry-1',
+      title: 'One',
+      slug: 'one',
+      status: 'draft' as const,
+      categoryId: 'guides',
+      categoryLabel: 'Guides',
+      updatedAt: '2026-04-18T10:00:00.000Z',
+      updatedAtLabel: '18. Apr. 2026, 10:00',
+    };
+
     const model = buildVaultOverviewModel({
       draftEntries: 3,
       publishedEntries: 5,
       totalCategories: 6,
-      recentEntries: [
-        {
-          id: 'entry-1',
-          title: 'One',
-          slug: 'one',
-          status: 'draft',
-          categoryId: 'guides',
-          categoryLabel: 'Guides',
-          updatedAt: '2026-04-18T10:00:00.000Z',
-          updatedAtLabel: '18. Apr. 2026, 10:00',
-        },
+      recentDrafts: [draft],
+      recentUpdates: [
+        draft,
         {
           id: 'entry-2',
           title: 'Two',

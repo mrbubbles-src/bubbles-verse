@@ -1,5 +1,6 @@
 import type { DashboardAccessRole } from '@/lib/account/dashboard-access';
 import type { DashboardSession } from '@/lib/auth/session';
+import type { VaultEntryListItem } from '@/lib/vault/entries';
 
 import {
   canManageDashboardVault,
@@ -11,18 +12,14 @@ import {
 } from '@/lib/cache/tags';
 import { getDashboardProfileByAuthUserId } from '@/lib/profile/profile';
 import { listVaultCategories } from '@/lib/vault/categories';
-import { getVaultEntries } from '@/lib/vault/entries';
+import { getRecentVaultActivity } from '@/lib/vault/recent-activity';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
 import { count, eq } from 'drizzle-orm';
 
 import { db } from '@/drizzle/db';
-import {
-  contentItems,
-  profileSocialLinks,
-  vaultEntries,
-} from '@/drizzle/db/schema';
+import { profileSocialLinks } from '@/drizzle/db/schema';
 
 export type DashboardHomeRecentItem = {
   id: string;
@@ -69,7 +66,8 @@ export type DashboardHomeProfileStatus = {
 
 type DashboardHomeInput = {
   identity: DashboardHomeIdentity;
-  recentItems: DashboardHomeRecentItem[];
+  recentDrafts: DashboardHomeRecentItem[];
+  recentUpdates: DashboardHomeRecentItem[];
   appSummaries: DashboardHomeSummary[];
   draftCount: number;
   publishedCount: number;
@@ -123,30 +121,6 @@ export function getDashboardRoleLabel(role: DashboardAccessRole) {
     case 'guest_author':
       return 'Gastautor';
   }
-}
-
-/**
- * Counts Vault entries for either all statuses or one specific status.
- *
- * @param status Optional shared content status filter.
- * @returns Number of matching Vault entries.
- */
-async function countVaultEntries(status?: 'draft' | 'published') {
-  'use cache';
-
-  cacheLife(DASHBOARD_CACHE_PROFILE);
-  cacheTag(DASHBOARD_CACHE_TAGS.home, DASHBOARD_CACHE_TAGS.vaultEntries);
-
-  const baseQuery = db
-    .select({ total: count() })
-    .from(vaultEntries)
-    .innerJoin(contentItems, eq(vaultEntries.contentItemId, contentItems.id));
-  const [result] =
-    status === undefined
-      ? await baseQuery
-      : await baseQuery.where(eq(contentItems.status, status));
-
-  return result?.total ?? 0;
 }
 
 /**
@@ -286,36 +260,31 @@ export function buildDashboardHomeModel(
       nextStepLabel: 'Profil vervollständigen',
       nextStepHref: '/profile',
     },
-    recentDrafts: input.recentItems
-      .filter((item) => item.status === 'draft')
-      .slice(0, 5),
-    recentUpdates: input.recentItems.slice(0, 5),
+    recentDrafts: input.recentDrafts.slice(0, 5),
+    recentUpdates: input.recentUpdates.slice(0, 5),
     appSummaries: input.appSummaries,
   };
 }
 
+/** Projects a Vault list row into the cross-app home activity list. */
+function toHomeRecentItem({
+  id,
+  title,
+  status,
+  updatedAt,
+}: VaultEntryListItem): DashboardHomeRecentItem {
+  return { id, title, appSlug: 'vault', status, updatedAt };
+}
+
+/** Loads the two work queues and summary counts for Vault managers. */
 async function getHomeVaultData() {
-  const [recentItems, categories, draftCount, publishedCount] =
-    await Promise.all([
-      getVaultEntries({
-        query: '',
-        status: 'all',
-        categoryId: null,
-        page: 1,
-        pageSize: 5,
-      }),
-      listVaultCategories(),
-      countVaultEntries('draft'),
-      countVaultEntries('published'),
-    ]);
+  const [
+    { recentDrafts, recentUpdates, draftCount, publishedCount },
+    categories,
+  ] = await Promise.all([getRecentVaultActivity(), listVaultCategories()]);
   return {
-    recentItems: recentItems.map((item) => ({
-      id: item.id,
-      title: item.title,
-      appSlug: 'vault',
-      status: item.status,
-      updatedAt: item.updatedAt,
-    })),
+    recentDrafts: recentDrafts.map(toHomeRecentItem),
+    recentUpdates: recentUpdates.map(toHomeRecentItem),
     appSummaries: [
       {
         appSlug: 'vault',
@@ -356,7 +325,8 @@ export async function getDashboardHomeModel(
       role,
       roleLabel: getDashboardRoleLabel(role),
     },
-    recentItems: vault?.recentItems ?? [],
+    recentDrafts: vault?.recentDrafts ?? [],
+    recentUpdates: vault?.recentUpdates ?? [],
     appSummaries: vault?.appSummaries ?? [],
     draftCount: vault?.draftCount ?? 0,
     publishedCount: vault?.publishedCount ?? 0,

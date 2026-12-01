@@ -313,7 +313,7 @@ function buildVaultEntryListWhereClauses(filters: {
  * @param filters Normalized list filters without pagination data.
  * @returns Totals for all matches plus their draft/published split.
  */
-async function getVaultEntryListSummary(filters: {
+export async function getVaultEntryListSummary(filters: {
   query: string;
   status: VaultEntryListFilterStatus;
   categoryId: string | null;

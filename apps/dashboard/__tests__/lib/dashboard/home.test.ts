@@ -1,3 +1,5 @@
+import type { VaultEntryListItem } from '@/lib/vault/entries';
+
 import {
   buildDashboardHomeModel,
   getDashboardHomeModel,
@@ -5,9 +7,10 @@ import {
 } from '@/lib/dashboard/home';
 import { getDashboardProfileByAuthUserId } from '@/lib/profile/profile';
 import { listVaultCategories } from '@/lib/vault/categories';
-import { getVaultEntries } from '@/lib/vault/entries';
+import { getVaultEntries, getVaultEntryListSummary } from '@/lib/vault/entries';
+import { getVaultOverviewModel } from '@/lib/vault/overview';
 
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { db } from '@/drizzle/db';
 
@@ -15,40 +18,151 @@ vi.mock('@/lib/profile/profile', () => ({
   getDashboardProfileByAuthUserId: vi.fn(),
 }));
 vi.mock('@/lib/vault/categories', () => ({ listVaultCategories: vi.fn() }));
-vi.mock('@/lib/vault/entries', () => ({ getVaultEntries: vi.fn() }));
+vi.mock('@/lib/vault/entries', () => ({
+  getVaultEntries: vi.fn(),
+  getVaultEntryListSummary: vi.fn(),
+}));
 vi.mock('@/drizzle/db', () => ({ db: { select: vi.fn() } }));
 
+const guestSession = {
+  user: {
+    id: 'auth-guest',
+    aud: 'authenticated',
+    created_at: '2026-01-01',
+    app_metadata: {},
+    user_metadata: {},
+  },
+  githubUsername: 'guest',
+  accessEntry: {
+    githubUsername: 'guest',
+    email: 'guest@example.test',
+    note: null,
+    userRole: 'guest_author',
+    dashboardAccess: true,
+    createdAt: '2026-01-01',
+  },
+};
+
+/** Builds a Vault list fixture in most-recent-first order. */
+function entry(
+  index: number,
+  status: VaultEntryListItem['status']
+): VaultEntryListItem {
+  const id = String(index);
+  return {
+    id,
+    title: `Entry ${id}`,
+    slug: id,
+    description: '',
+    status,
+    categoryId: 'guides',
+    categoryLabel: 'Guides',
+    updatedAt: new Date(Date.UTC(2026, 3, 25 - index)).toISOString(),
+    updatedAtLabel: id,
+    previewHref: null,
+  };
+}
+
 describe('dashboard home model', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+
   it('loads only profile data for a guest author on their first visit', async () => {
     vi.mocked(getDashboardProfileByAuthUserId).mockResolvedValue(null);
-    const model = await getDashboardHomeModel({
-      user: {
-        id: 'auth-guest',
-        aud: 'authenticated',
-        created_at: '2026-01-01',
-        app_metadata: {},
-        user_metadata: {},
-      },
-      githubUsername: 'guest',
-      accessEntry: {
-        githubUsername: 'guest',
-        email: 'guest@example.test',
-        note: null,
-        userRole: 'guest_author',
-        dashboardAccess: true,
-        createdAt: '2026-01-01',
-      },
-    });
+    const model = await getDashboardHomeModel(guestSession);
     expect(model.quickActions.map(({ href }) => href)).toEqual(['/profile']);
     expect(model.appSummaries).toEqual([]);
     expect(model.recentUpdates).toEqual([]);
     expect(getDashboardProfileByAuthUserId).toHaveBeenCalledWith('auth-guest');
     expect(getVaultEntries).not.toHaveBeenCalled();
+    expect(getVaultEntryListSummary).not.toHaveBeenCalled();
     expect(listVaultCategories).not.toHaveBeenCalled();
     expect(db.select).not.toHaveBeenCalled();
   });
 
+  it.each(['home', 'vault'])(
+    'shows older drafts behind five recent publications on %s',
+    async (surface) => {
+      const rows = Array.from({ length: 11 }, (_, i) =>
+        entry(i, i < 5 ? 'published' : 'draft')
+      );
+      vi.mocked(getVaultEntryListSummary).mockResolvedValue({
+        totalEntries: 11,
+        draftEntries: 6,
+        publishedEntries: 5,
+      });
+      vi.mocked(getVaultEntries).mockImplementation(async (filters) =>
+        rows
+          .filter(
+            (row) => filters?.status === 'all' || row.status === filters?.status
+          )
+          .slice(0, filters?.pageSize)
+      );
+      vi.mocked(getDashboardProfileByAuthUserId).mockResolvedValue(null);
+      vi.mocked(listVaultCategories).mockResolvedValue([]);
+
+      const model =
+        surface === 'home'
+          ? await getDashboardHomeModel({
+              ...guestSession,
+              accessEntry: { ...guestSession.accessEntry, userRole: 'editor' },
+            })
+          : await getVaultOverviewModel();
+
+      expect(model.recentDrafts.map(({ id }) => id)).toEqual([
+        '5',
+        '6',
+        '7',
+        '8',
+        '9',
+      ]);
+      expect(model.recentUpdates.map(({ id }) => id)).toEqual([
+        '0',
+        '1',
+        '2',
+        '3',
+        '4',
+      ]);
+      expect(getVaultEntries).toHaveBeenCalledTimes(2);
+      expect(getVaultEntries).toHaveBeenCalledWith(
+        expect.objectContaining({ status: 'draft', page: 1, pageSize: 5 })
+      );
+    }
+  );
+
+  it.each([0, 2, 7])(
+    'uses one entry query when all required drafts are already visible (%i available)',
+    async (draftCount) => {
+      const rows = Array.from({ length: 5 }, (_, i) =>
+        entry(i, i < draftCount ? 'draft' : 'published')
+      );
+      vi.mocked(getVaultEntryListSummary).mockResolvedValue({
+        draftEntries: draftCount,
+        publishedEntries: 5,
+        totalEntries: draftCount + 5,
+      });
+      vi.mocked(getVaultEntries).mockResolvedValue(rows);
+      vi.mocked(listVaultCategories).mockResolvedValue([]);
+
+      const model = await getVaultOverviewModel();
+
+      expect(model.recentDrafts).toEqual(
+        rows.filter((row) => row.status === 'draft')
+      );
+      expect(getVaultEntries).toHaveBeenCalledTimes(1);
+    }
+  );
+
   it('builds role-aware quick actions and profile completion stats', () => {
+    const draft = {
+      id: 'entry-1',
+      title: 'One',
+      appSlug: 'vault',
+      status: 'draft' as const,
+      updatedAt: '2026-04-18T08:00:00.000Z',
+    };
+
     const model = buildDashboardHomeModel({
       identity: {
         displayName: 'Manuel Fahrenholz',
@@ -57,14 +171,9 @@ describe('dashboard home model', () => {
         role: 'owner',
         roleLabel: getDashboardRoleLabel('owner'),
       },
-      recentItems: [
-        {
-          id: 'entry-1',
-          title: 'One',
-          appSlug: 'vault',
-          status: 'draft',
-          updatedAt: '2026-04-18T08:00:00.000Z',
-        },
+      recentDrafts: [draft],
+      recentUpdates: [
+        draft,
         {
           id: 'entry-2',
           title: 'Two',

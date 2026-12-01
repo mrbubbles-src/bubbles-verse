@@ -7,22 +7,23 @@ import { VaultOverview } from '@/components/vault/vault-overview';
 
 describe('VaultOverview', () => {
   it('renders the flatter Vault work area with tabs and compact actions', () => {
+    const draft = {
+      id: 'entry-1',
+      title: 'Editor hints',
+      slug: 'editor-hints',
+      status: 'draft' as const,
+      categoryId: 'guides',
+      categoryLabel: 'Guides',
+      updatedAt: '2026-04-18T09:40:00.000Z',
+      updatedAtLabel: '18. Apr. 2026, 09:40',
+    };
+
     const model = buildVaultOverviewModel({
       draftEntries: 1,
       publishedEntries: 3,
       totalCategories: 3,
-      recentEntries: [
-        {
-          id: 'entry-1',
-          title: 'Editor hints',
-          slug: 'editor-hints',
-          status: 'draft',
-          categoryId: 'guides',
-          categoryLabel: 'Guides',
-          updatedAt: '2026-04-18T09:40:00.000Z',
-          updatedAtLabel: '18. Apr. 2026, 09:40',
-        },
-      ],
+      recentDrafts: [draft],
+      recentUpdates: [draft],
     });
 
     render(<VaultOverview model={model} />);

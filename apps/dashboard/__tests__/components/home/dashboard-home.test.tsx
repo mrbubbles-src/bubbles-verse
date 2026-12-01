@@ -8,6 +8,14 @@ import { describe, expect, it } from 'vitest';
 import { DashboardHome } from '@/components/home/dashboard-home';
 
 function modelFor(role: DashboardAccessRole) {
+  const draft = {
+    id: 'entry-1',
+    title: 'Async rendering notes',
+    appSlug: 'vault',
+    status: 'draft' as const,
+    updatedAt: '2026-04-18T08:00:00.000Z',
+  };
+
   return buildDashboardHomeModel({
     identity: {
       displayName: 'Manuel Fahrenholz',
@@ -16,14 +24,9 @@ function modelFor(role: DashboardAccessRole) {
       role,
       roleLabel: 'Owner',
     },
-    recentItems: [
-      {
-        id: 'entry-1',
-        title: 'Async rendering notes',
-        appSlug: 'vault',
-        status: 'draft',
-        updatedAt: '2026-04-18T08:00:00.000Z',
-      },
+    recentDrafts: [draft],
+    recentUpdates: [
+      draft,
       {
         id: 'entry-2',
         title: 'Released design review',
