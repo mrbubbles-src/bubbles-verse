@@ -112,6 +112,28 @@ describe('serializeToMdx', () => {
     expect(result).toContain('language={"ts"}');
   });
 
+  it('normalizes rich-text breaks and preserves literal tags in component props', () => {
+    const literal = '<br class="sample">';
+    const result = serializeToMdx({
+      blocks: [
+        createParagraphBlock({ text: `one${literal}two` }),
+        createListBlock({ items: [{ content: `three${literal}four` }] }),
+        createTableBlock({ content: [[`five${literal}six`]] }),
+        createToggleBlock({ items: 1, text: literal }),
+        createCodeBlock({ code: literal, filename: 'tag-<br>.html' }),
+        createImageBlock({ caption: literal }),
+      ],
+    });
+
+    expect(result).toContain('one<br />two');
+    expect(result).toContain('three<br />four');
+    expect(result).toContain('five<br />six');
+    expect(result).toContain(`code={${JSON.stringify(literal)}}`);
+    expect(result).toContain('filename={"tag-<br>.html"}');
+    expect(result).toContain(`text={${JSON.stringify(literal)}}`);
+    expect(result).toContain(`caption={${JSON.stringify(literal)}}`);
+  });
+
   it('serializes code blocks with optional filename metadata', () => {
     const result = serializeToMdx({
       blocks: [

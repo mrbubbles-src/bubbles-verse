@@ -888,6 +888,7 @@ export async function updateVaultEntry(input: {
   const normalizedTags = normalizeVaultEntryTags(input.payload.tags);
 
   return db.transaction(async (tx) => {
+    const updatedAt = new Date().toISOString();
     const [updatedContentItem] = await tx
       .update(contentItems)
       .set({
@@ -900,9 +901,10 @@ export async function updateVaultEntry(input: {
         authorProfileId: existingEntry.authorProfileId,
         createdByProfileId: existingEntry.createdByProfileId,
         updatedByProfileId: profile.id,
+        updatedAt,
         publishedAt:
           input.payload.status === 'published'
-            ? (existingEntry.publishedAt ?? new Date().toISOString())
+            ? (existingEntry.publishedAt ?? updatedAt)
             : null,
       })
       .where(eq(contentItems.id, input.id))
@@ -919,7 +921,7 @@ export async function updateVaultEntry(input: {
       .update(vaultEntries)
       .set({
         primaryCategoryId: input.payload.primaryCategoryId,
-        updatedAt: new Date().toISOString(),
+        updatedAt,
       })
       .where(eq(vaultEntries.contentItemId, input.id));
 

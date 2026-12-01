@@ -64,9 +64,13 @@ export type MarkdownEditorStatus = 'published' | 'unpublished';
  * editor content or a richer edit-mode payload into `initialData`.
  */
 export type MarkdownEditorInitialData = {
+  /** App-owned fields restored from the local draft. */
+  draftMetadata?: Record<string, string>;
   content?: MarkdownEditorContentInput;
   title?: string;
   slug?: string;
+  /** Whether a restored slug was explicitly chosen by the author. */
+  slugManuallyEdited?: boolean;
   description?: string;
   tags?: string[];
   status?: MarkdownEditorStatus;
@@ -173,6 +177,8 @@ export type EditorRenderFormProps = {
  */
 export type EditorFormProps = EditorRenderFormProps & {
   draftStorageScope?: string;
+  /** App-owned string fields saved alongside the scoped local draft. */
+  draftMetadata?: Record<string, string>;
   onSuccess?: (data: MarkdownEditorSubmitData) => void;
   slugStrategy?: MarkdownEditorSlugStrategy;
   slugStrategyContext?: MarkdownEditorSlugStrategyContext;
@@ -247,6 +253,8 @@ export type MarkdownEditorProps = {
   initialData?: MarkdownEditorInitialDataInput;
   isEditMode?: boolean;
   draftStorageScope?: string;
+  /** App-owned string fields saved alongside the scoped local draft. */
+  draftMetadata?: Record<string, string>;
   onChange?: MarkdownEditorChangeHandler;
   onReady?: MarkdownEditorReadyHandler;
   onSuccess?: MarkdownEditorSuccessHandler;

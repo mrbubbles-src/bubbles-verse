@@ -208,7 +208,7 @@ describe('MarkdownEditor form surface', () => {
   it('passes slug strategy props through to the default EditorForm', async () => {
     render(
       <MarkdownEditor
-        initialData={INITIAL_DATA}
+        initialData={{ ...INITIAL_DATA, slug: undefined }}
         slugStrategy={({ context, title }) => [
           String(context?.section ?? ''),
           title,
@@ -383,7 +383,7 @@ describe('MarkdownEditor form surface', () => {
       isEditMode: false,
       serializedContent:
         '<div data-block-id="intro-heading">\n\n# Story Driven Editor\n\n</div>\n\n<div data-block-id="intro-body">\n\nBody copy\n\n</div>',
-      slug: 'story-driven-editor',
+      slug: 'existing-slug',
       status: 'published',
       tags: ['alpha', 'beta'],
       title: 'Story Driven Editor',
@@ -474,6 +474,76 @@ describe('MarkdownEditor form surface', () => {
     ).toBeGreaterThanOrEqual(1);
   });
 
+  it('preserves custom slugs from drafts saved before ownership was recorded', async () => {
+    window.localStorage.setItem(
+      EDIT_DRAFT_KEY,
+      JSON.stringify({
+        ...INITIAL_DATA,
+        slug: 'published/permalink',
+      })
+    );
+
+    render(<MarkdownEditor isEditMode />);
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /save/i })).toBeEnabled()
+    );
+    expect(screen.getByLabelText('Slug')).toHaveValue('published/permalink');
+  });
+
+  it('retains user edits, cleared tags and app metadata after reopening the draft', async () => {
+    const { unmount } = render(
+      <MarkdownEditor
+        initialData={INITIAL_DATA}
+        isEditMode
+        draftMetadata={{ primaryCategoryId: 'updated-category' }}
+      />
+    );
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /save/i })).toBeEnabled()
+    );
+    fireEvent.change(screen.getByLabelText('Slug'), {
+      target: { value: 'my/permalink' },
+    });
+    fireEvent.change(screen.getByLabelText('Tags'), { target: { value: '' } });
+    expect(
+      JSON.parse(window.localStorage.getItem(EDIT_DRAFT_KEY) ?? 'null')
+    ).toMatchObject({
+      slug: 'my/permalink',
+      slugManuallyEdited: true,
+      tags: [],
+      draftMetadata: { primaryCategoryId: 'updated-category' },
+    });
+    unmount();
+
+    render(<MarkdownEditor initialData={INITIAL_DATA} isEditMode />);
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /save/i })).toBeEnabled()
+    );
+    expect(screen.getByLabelText('Slug')).toHaveValue('my/permalink');
+    expect(screen.getByLabelText('Tags')).toHaveValue('');
+    expect(
+      JSON.parse(window.localStorage.getItem(EDIT_DRAFT_KEY) ?? 'null')
+        .draftMetadata
+    ).toEqual({ primaryCategoryId: 'updated-category' });
+  });
+
+  it('continues deriving automatic slugs after a draft is restored', async () => {
+    window.localStorage.setItem(
+      CREATE_DRAFT_KEY,
+      JSON.stringify({
+        ...INITIAL_DATA,
+        slug: 'old/automatic-path',
+        slugManuallyEdited: false,
+      })
+    );
+    render(<MarkdownEditor slugStrategy={({ title }) => ['new', title]} />);
+    await waitFor(() =>
+      expect(screen.getByLabelText('Slug')).toHaveValue(
+        'new/story-driven-editor'
+      )
+    );
+  });
+
   it('only restores the active edit draft when the stored scope matches', async () => {
     window.localStorage.setItem(
       EDIT_DRAFT_KEY,
@@ -528,7 +598,7 @@ describe('MarkdownEditor form surface', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByLabelText('Slug')).toHaveValue('story-driven-editor');
+      expect(screen.getByLabelText('Slug')).toHaveValue('existing-slug');
       expect(screen.getByLabelText('Description')).toHaveValue(
         'Existing description'
       );

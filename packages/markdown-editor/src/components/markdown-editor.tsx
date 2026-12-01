@@ -44,6 +44,7 @@ import { PreviewPane } from './preview-pane';
 export function MarkdownEditor({
   autofocus = true,
   className,
+  draftMetadata,
   draftStorageScope,
   imageUploader,
   initialData,
@@ -370,6 +371,7 @@ export function MarkdownEditor({
       ) : (
         <div className="xl:col-span-2">
           <EditorForm
+            draftMetadata={draftMetadata}
             draftStorageScope={draftStorageScope}
             editorOutput={editorOutput}
             editorContent={editorContent}

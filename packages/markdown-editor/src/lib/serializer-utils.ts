@@ -1,8 +1,5 @@
 import type { EditorJsListItem } from '../types/serializer';
-import {
-  escapeMdxBraces,
-  normalizeHtmlClassAttributes,
-} from '../serializer/security';
+import { escapeMdxBraces, normalizeInlineHtml } from '../serializer/security';
 
 export { escapeMdxBraces } from '../serializer/security';
 
@@ -44,7 +41,7 @@ export function renderListItems(
       }
 
       const content = replaceLinksWithMarkdownLinks(
-        normalizeHtmlClassAttributes(escapeMdxBraces(item.content))
+        normalizeInlineHtml(escapeMdxBraces(item.content))
       );
       const prefix = ' '.repeat(depth * 4);
       const line = `${prefix}${bullet} ${content}`;

@@ -13,6 +13,7 @@ import { parseEditorContent } from '../lib/editor-content';
 type DraftFormValues = {
   title: string;
   slug: string;
+  slugManuallyEdited: boolean;
   description: string;
   tags: string[];
   status: MarkdownEditorStatus;
@@ -20,6 +21,7 @@ type DraftFormValues = {
 
 type UseDraftAutosaveOptions = {
   draftStorageScope?: string;
+  draftMetadata?: Record<string, string>;
   editorContent: OutputData | null;
   formValues: DraftFormValues;
   initialData?: MarkdownEditorInitialData;
@@ -71,8 +73,9 @@ function buildDraftFromFormValues(
     content: contentFromEditor ?? fallbackContent ?? undefined,
     description: formValues.description ?? initialData?.description,
     slug: formValues.slug ?? initialData?.slug,
+    slugManuallyEdited: formValues.slugManuallyEdited,
     status: formValues.status ?? initialData?.status,
-    tags: formValues.tags.length > 0 ? formValues.tags : initialData?.tags,
+    tags: formValues.tags,
     title: formValues.title ?? initialData?.title,
   };
 }
@@ -88,6 +91,7 @@ function buildDraftFromFormValues(
 export function useDraftAutosave({
   editorContent,
   draftStorageScope,
+  draftMetadata,
   formValues,
   initialData,
   isEditMode,
@@ -98,11 +102,10 @@ export function useDraftAutosave({
       return;
     }
 
-    const draft = buildDraftFromFormValues(
-      formValues,
-      editorContent,
-      initialData
-    );
+    const draft = {
+      ...buildDraftFromFormValues(formValues, editorContent, initialData),
+      draftMetadata: draftMetadata ?? initialData?.draftMetadata,
+    };
 
     if (isEditMode) {
       saveEditDraft(draft, draftStorageScope);
@@ -112,6 +115,7 @@ export function useDraftAutosave({
     saveCreateDraft(draft, draftStorageScope);
   }, [
     disabled,
+    draftMetadata,
     draftStorageScope,
     editorContent,
     formValues,

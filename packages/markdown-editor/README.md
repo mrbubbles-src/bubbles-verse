@@ -143,6 +143,10 @@ provided.
 - create mode uses `editor-create-draft`; edit mode uses `editor-edit-draft`
 - `draftStorageScope` is stored alongside the active draft payload so apps can
   detect foreign drafts and warn before replacing them
+- pass `draftMetadata` for app-owned string fields such as a category ID. Scoped draft loaders return those fields alongside the content.
+- a saved slug or legacy draft permalink survives reopening. New drafts remember which slugs should still follow the title or slug strategy.
+- clearing all tags persists an empty list in the local draft
+- the default metadata form opts out of React Compiler memoization so controlled fields reflect each keystroke
 - successful submits clear the active draft and stop stale post-submit rewrites
 - loading a new `initialData` session resets form-local overrides instead of relying on a remount key
 - apps can shape the default-form slug through `slugStrategy` and optional
@@ -333,7 +337,7 @@ implementation:
 - escapes `{` and `}` before MDX serialization
 - only expands explicitly allowlisted inline component shortcodes
 - rejects malformed shortcode JSON props and falls back to plain text
-- normalizes `<br>` tags to `<br />` in the final MDX output
+- normalizes rich-text HTML line breaks to `<br />` and preserves literal text in code samples and component props such as captions, filenames, and checklist data
 - rewrites raw inline HTML `class="..."` attributes to `className="..."`
   so the compiled MDX does not emit React DOM warnings
 - optionally accepts `headingAnchorIdsByBlockId` so heading wrapper elements

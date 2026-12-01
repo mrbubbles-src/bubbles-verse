@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 
 import { Button } from '@bubbles/ui/shadcn/button';
 import {
@@ -48,6 +48,7 @@ import {
 type EditorFormValues = {
   description: string;
   slug: string;
+  slugManuallyEdited: boolean;
   status: MarkdownEditorStatus;
   tagsText: string;
   title: string;
@@ -78,6 +79,8 @@ function buildDefaultValues(
   return {
     description: initialData?.description ?? '',
     slug: initialData?.slug ?? '',
+    slugManuallyEdited:
+      initialData?.slugManuallyEdited ?? Boolean(initialData?.slug),
     status: initialData?.status ?? 'unpublished',
     tagsText: (initialData?.tags ?? []).join(', '),
     title: initialData?.title ?? '',
@@ -148,6 +151,7 @@ function resolveDerivedSlug({
  * @returns Metadata form for the shared markdown editor surface.
  */
 export function EditorForm({
+  draftMetadata,
   draftStorageScope,
   editorContent,
   editorOutput,
@@ -158,11 +162,13 @@ export function EditorForm({
   slugStrategy,
   slugStrategyContext,
 }: EditorFormProps) {
+  'use no memo';
+  // React Hook Form's mutable controller fields must rerender on each edit.
+
   const defaultValues = useMemo(
     () => buildDefaultValues(initialData),
     [initialData]
   );
-  const slugManuallyEditedRef = useRef(false);
   const [draftSavingDisabledSessionId, setDraftSavingDisabledSessionId] =
     useState<string | null>(null);
   const statusLabelId = useId();
@@ -179,6 +185,7 @@ export function EditorForm({
   } = form;
   const description = useWatch({ control, name: 'description' }) ?? '';
   const slug = useWatch({ control, name: 'slug' }) ?? '';
+  const slugManuallyEdited = useWatch({ control, name: 'slugManuallyEdited' });
   const status = useWatch({ control, name: 'status' }) ?? 'unpublished';
   const tagsText = useWatch({ control, name: 'tagsText' }) ?? '';
   const title = useWatch({ control, name: 'title' }) ?? '';
@@ -195,7 +202,6 @@ export function EditorForm({
     derivedTitle ?? (title || 'The first H1 block becomes the entry title.');
 
   useEffect(() => {
-    slugManuallyEditedRef.current = false;
     reset(defaultValues);
   }, [defaultValues, reset]);
 
@@ -223,8 +229,7 @@ export function EditorForm({
           shouldTouch: false,
         });
 
-        const currentSlug = getValues('slug');
-        if (!slugManuallyEditedRef.current || currentSlug.length === 0) {
+        if (!getValues('slugManuallyEdited')) {
           setValue(
             'slug',
             resolveDerivedSlug({
@@ -250,7 +255,7 @@ export function EditorForm({
         shouldTouch: false,
       });
 
-      if (!slugManuallyEditedRef.current) {
+      if (!getValues('slugManuallyEdited')) {
         setValue('slug', '', {
           shouldDirty: false,
           shouldTouch: false,
@@ -277,11 +282,13 @@ export function EditorForm({
 
   useDraftAutosave({
     disabled: draftSavingDisabled,
+    draftMetadata,
     draftStorageScope,
     editorContent,
     formValues: {
       description,
       slug,
+      slugManuallyEdited,
       status,
       tags: parseTags(tagsText),
       title,
@@ -389,7 +396,10 @@ export function EditorForm({
                       field.onBlur();
                     }}
                     onChange={(event) => {
-                      slugManuallyEditedRef.current = true;
+                      setValue(
+                        'slugManuallyEdited',
+                        Boolean(event.target.value)
+                      );
                       field.onChange(event.target.value);
                     }}
                   />

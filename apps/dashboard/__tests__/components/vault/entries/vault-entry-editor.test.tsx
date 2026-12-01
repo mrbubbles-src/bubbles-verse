@@ -14,6 +14,8 @@ const clearCreateDraftMock = vi.fn();
 const clearEditDraftMock = vi.fn();
 const peekCreateDraftMock = vi.fn();
 const peekEditDraftMock = vi.fn();
+const loadCreateDraftMock = vi.fn();
+const loadEditDraftMock = vi.fn();
 const searchParamsMock = vi.fn(() => new URLSearchParams());
 const originalFetch = globalThis.fetch;
 
@@ -62,6 +64,8 @@ vi.mock('@bubbles/markdown-editor', () => ({
       </button>
     );
   },
+  loadCreateDraft: (scope: string) => loadCreateDraftMock(scope),
+  loadEditDraft: (scope: string) => loadEditDraftMock(scope),
   peekCreateDraft: () => peekCreateDraftMock(),
   peekEditDraft: () => peekEditDraftMock(),
 }));
@@ -77,6 +81,8 @@ describe('VaultEntryEditor', () => {
     clearEditDraftMock.mockReset();
     peekCreateDraftMock.mockReset();
     peekEditDraftMock.mockReset();
+    loadCreateDraftMock.mockReset();
+    loadEditDraftMock.mockReset();
     searchParamsMock.mockReset();
     peekCreateDraftMock.mockReturnValue(null);
     peekEditDraftMock.mockReturnValue(null);
@@ -205,6 +211,83 @@ describe('VaultEntryEditor', () => {
     expect(pushMock).toHaveBeenCalledWith('/vault/entries?entry=updated');
     expect(refreshMock).toHaveBeenCalledTimes(1);
   });
+
+  it.each(['create', 'edit'] as const)(
+    'restores a valid category from the matching %s draft',
+    (mode) => {
+      const loader = mode === 'edit' ? loadEditDraftMock : loadCreateDraftMock;
+      loader.mockReturnValue({
+        draftMetadata: { primaryCategoryId: 'category-b' },
+      });
+      render(
+        <VaultEntryEditor
+          mode={mode}
+          initialData={
+            mode === 'edit'
+              ? {
+                  id: 'entry-id',
+                  slug: 'saved',
+                  title: 'Saved title',
+                  description: '',
+                  tags: [],
+                  status: 'unpublished',
+                  primaryCategoryId: 'category-a',
+                  editorContent: { blocks: [] },
+                }
+              : undefined
+          }
+          categories={[
+            {
+              id: 'category-a',
+              label: 'Basics',
+              name: 'Basics',
+              topLevelSlug: 'basics',
+              childSlug: null,
+            },
+            {
+              id: 'category-b',
+              label: 'Advanced',
+              name: 'Advanced',
+              topLevelSlug: 'advanced',
+              childSlug: null,
+            },
+          ]}
+        />
+      );
+      expect(loader).toHaveBeenCalledWith(
+        mode === 'edit' ? 'vault-entry:entry-id' : 'vault-entry:create'
+      );
+      expect(screen.getByRole('combobox')).toHaveTextContent('Advanced');
+      expect(markdownEditorPropsMock.mock.lastCall?.[0].draftMetadata).toEqual({
+        primaryCategoryId: 'category-b',
+      });
+    }
+  );
+
+  it.each([undefined, 'deleted'])(
+    'falls back to an available category for an older or removed category (%s)',
+    (primaryCategoryId) => {
+      loadCreateDraftMock.mockReturnValue({
+        draftMetadata: { primaryCategoryId },
+      });
+      render(
+        <VaultEntryEditor
+          categories={[
+            {
+              id: 'category-a',
+              label: 'Basics',
+              name: 'Basics',
+              topLevelSlug: 'basics',
+              childSlug: null,
+            },
+          ]}
+        />
+      );
+      expect(markdownEditorPropsMock.mock.lastCall?.[0].draftMetadata).toEqual({
+        primaryCategoryId: 'category-a',
+      });
+    }
+  );
 
   it('allows an existing create draft while editing another entry', () => {
     peekCreateDraftMock.mockReturnValue({

@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Keep metadata fields editable in apps using React Compiler.
+- Normalize EditorJS rich-text line breaks as `<br />` while preserving code samples and literal component props such as captions, filenames, and checklist data.
+- Preserve existing permalinks when reopening entries and drafts. New drafts remember automatic slug generation and retain explicitly cleared tags.
+- Accept app-owned `draftMetadata` and store it with the matching create or edit draft.
+
 - Run the shared EditorJS mount lifecycle through `useLayoutEffect` so route
   transitions tear down the live holder before React disconnects it, avoiding
   intermittent browser `removeChild` errors when apps navigate into entry

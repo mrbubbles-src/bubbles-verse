@@ -4,8 +4,7 @@ import { serializeToMdx } from '../../src';
 import {
   DEFAULT_ALLOWED_MDX_COMPONENTS,
   escapeMdxBraces,
-  normalizeHtmlClassAttributes,
-  sanitizeSerializedMdx,
+  normalizeInlineHtml,
   tryParseInlineComponent,
 } from '../../src/serializer/security';
 import { createParagraphBlock } from './fixtures/blocks';
@@ -48,18 +47,21 @@ describe('tryParseInlineComponent', () => {
   });
 });
 
-describe('sanitizeSerializedMdx', () => {
-  it('normalizes br tags to self-closing form in one dedicated pass', () => {
+describe('normalizeInlineHtml', () => {
+  it('normalizes br tags to self-closing form in authored markup', () => {
     expect(
-      sanitizeSerializedMdx('<div>Line one<br class="soft">Line two</div>')
+      normalizeInlineHtml('<div>Line one<br class="soft">Line two</div>')
     ).toBe('<div>Line one<br />Line two</div>');
   });
-});
 
-describe('normalizeHtmlClassAttributes', () => {
+  it('preserves break-like custom tags and literal text in quoted attributes', () => {
+    const text = `<br-example title='Use <br class="soft"> to wrap'>Example</br-example>`;
+    expect(normalizeInlineHtml(text)).toBe(text);
+  });
+
   it('rewrites HTML class attributes to className for MDX runtime compatibility', () => {
     expect(
-      normalizeHtmlClassAttributes(
+      normalizeInlineHtml(
         '<span class="inline-code">npm init</span><kbd class="editorjs-inline-hotkey">CMD+K</kbd>'
       )
     ).toBe(
@@ -87,7 +89,7 @@ describe('serializeToMdx security integration', () => {
     expect(result).not.toContain('<FormBeispiel');
   });
 
-  it('applies the final br sanitization pass to serialized paragraph output', () => {
+  it('normalizes breaks in rich-text paragraphs', () => {
     const result = serializeToMdx({
       blocks: [createParagraphBlock({ text: 'Line one<br>Line two' })],
     });

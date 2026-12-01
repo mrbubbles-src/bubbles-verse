@@ -10,12 +10,14 @@ import type {
   MarkdownEditorSubmitData,
 } from '@bubbles/markdown-editor';
 
-import { useEffect, useMemo, useReducer, useState } from 'react';
+import { useEffect, useMemo, useReducer } from 'react';
 
 import {
   clearCreateDraft,
   clearEditDraft,
   createEditorImageUploader,
+  loadCreateDraft,
+  loadEditDraft,
   MarkdownEditor,
   peekCreateDraft,
   peekEditDraft,
@@ -67,19 +69,23 @@ type VaultEntryDraftConflict = {
 };
 
 type VaultEntryDraftConflictState = {
-  checked: boolean;
+  checkedHref: string | null;
+  selectedCategoryId: string;
   conflict: VaultEntryDraftConflict | null;
   resolvedHref: string | null;
 };
 
 type VaultEntryDraftConflictAction =
+  | { type: 'selectCategory'; categoryId: string }
   | {
       type: 'sync';
+      categoryId: string;
       currentHref: string;
       conflict: VaultEntryDraftConflict | null;
     }
   | {
       type: 'resolve';
+      categoryId?: string;
       currentHref: string;
     };
 
@@ -95,16 +101,22 @@ function reduceVaultEntryDraftConflict(
   state: VaultEntryDraftConflictState,
   action: VaultEntryDraftConflictAction
 ): VaultEntryDraftConflictState {
+  if (action.type === 'selectCategory') {
+    return { ...state, selectedCategoryId: action.categoryId };
+  }
+
   if (action.type === 'resolve') {
     return {
       ...state,
+      selectedCategoryId: action.categoryId ?? state.selectedCategoryId,
       conflict: null,
       resolvedHref: action.currentHref,
     };
   }
 
   return {
-    checked: true,
+    checkedHref: action.currentHref,
+    selectedCategoryId: action.categoryId,
     conflict: action.conflict,
     resolvedHref: action.conflict === null ? action.currentHref : null,
   };
@@ -160,13 +172,29 @@ export function VaultEntryEditor({
 }: VaultEntryEditorProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [selectedCategoryId, setSelectedCategoryId] = useState(
-    initialData?.primaryCategoryId ?? categories[0]?.id ?? ''
+  const defaultCategoryId =
+    categories.find(
+      (category) => category.id === initialData?.primaryCategoryId
+    )?.id ??
+    categories[0]?.id ??
+    '';
+  const editorInitialData = useMemo(
+    () =>
+      initialData && {
+        content: initialData.editorContent,
+        title: initialData.title,
+        slug: initialData.slug,
+        description: initialData.description,
+        tags: initialData.tags,
+        status: initialData.status,
+      },
+    [initialData]
   );
   const [draftConflictState, dispatchDraftConflict] = useReducer(
     reduceVaultEntryDraftConflict,
     {
-      checked: false,
+      checkedHref: null,
+      selectedCategoryId: defaultCategoryId,
       conflict: null,
       resolvedHref: null,
     }
@@ -179,6 +207,7 @@ export function VaultEntryEditor({
     mode === 'edit' && initialData
       ? (`/vault/entries/${initialData.id}` as const)
       : '/vault/entries/new';
+  const { selectedCategoryId } = draftConflictState;
   const selectedCategory = useMemo(
     () =>
       categories.find((category) => category.id === selectedCategoryId) ?? null,
@@ -209,8 +238,16 @@ export function VaultEntryEditor({
         ? getVaultEntryDraftConflict(peekCreateDraft(), 'create')
         : getVaultEntryDraftConflict(peekEditDraft(), 'edit');
 
+    const currentDraft =
+      mode === 'edit'
+        ? loadEditDraft(draftStorageScope)
+        : loadCreateDraft(draftStorageScope);
+    const draftCategoryId = currentDraft?.draftMetadata?.primaryCategoryId;
     dispatchDraftConflict({
       type: 'sync',
+      categoryId:
+        categories.find((category) => category.id === draftCategoryId)?.id ??
+        defaultCategoryId,
       currentHref: currentDraftHref,
       conflict: shouldResumeCurrentCreateDraft
         ? null
@@ -219,7 +256,14 @@ export function VaultEntryEditor({
           ? nextDraftConflict
           : null,
     });
-  }, [currentDraftHref, mode, shouldResumeCurrentCreateDraft]);
+  }, [
+    categories,
+    currentDraftHref,
+    defaultCategoryId,
+    draftStorageScope,
+    mode,
+    shouldResumeCurrentCreateDraft,
+  ]);
 
   /**
    * Returns the current category path as a short editorial label.
@@ -244,6 +288,7 @@ export function VaultEntryEditor({
 
     dispatchDraftConflict({
       type: 'resolve',
+      categoryId: defaultCategoryId,
       currentHref: currentDraftHref,
     });
   }
@@ -340,7 +385,7 @@ export function VaultEntryEditor({
     <div className="flex flex-col gap-8">
       <AlertDialog
         open={
-          draftConflictState.checked &&
+          draftConflictState.checkedHref === currentDraftHref &&
           draftConflict !== null &&
           draftConflictState.resolvedHref !== currentDraftHref
         }>
@@ -400,7 +445,12 @@ export function VaultEntryEditor({
               </span>
               <Select
                 value={selectedCategoryId}
-                onValueChange={(value) => setSelectedCategoryId(value ?? '')}>
+                onValueChange={(value) =>
+                  dispatchDraftConflict({
+                    type: 'selectCategory',
+                    categoryId: value ?? '',
+                  })
+                }>
                 <SelectTrigger
                   id="vault-entry-category"
                   className="h-9 w-auto min-w-56 rounded-full bg-transparent px-3 text-sm shadow-none">
@@ -435,25 +485,15 @@ export function VaultEntryEditor({
         </div>
       </header>
 
-      {!draftConflictState.checked ||
+      {draftConflictState.checkedHref !== currentDraftHref ||
       (draftConflict &&
         draftConflictState.resolvedHref !== currentDraftHref) ? null : (
         <MarkdownEditor
           key={mode === 'edit' && initialData ? initialData.id : 'create'}
           draftStorageScope={draftStorageScope}
           imageUploader={imageUploader}
-          initialData={
-            initialData
-              ? {
-                  content: initialData.editorContent,
-                  title: initialData.title,
-                  slug: initialData.slug,
-                  description: initialData.description,
-                  tags: initialData.tags,
-                  status: initialData.status,
-                }
-              : undefined
-          }
+          draftMetadata={{ primaryCategoryId: selectedCategoryId }}
+          initialData={editorInitialData}
           isEditMode={mode === 'edit'}
           onSuccess={handleSuccess}
           slugStrategy={({ title }) => [

@@ -6,8 +6,7 @@ import type {
 } from '../types/serializer';
 import {
   escapeMdxBraces,
-  normalizeHtmlClassAttributes,
-  sanitizeSerializedMdx,
+  normalizeInlineHtml,
   tryParseInlineComponent,
 } from '../serializer/security';
 import {
@@ -24,7 +23,7 @@ import {
  */
 function processTextForMdx(text: string): string {
   return replaceLinksWithMarkdownLinks(
-    normalizeHtmlClassAttributes(escapeMdxBraces(text))
+    normalizeInlineHtml(escapeMdxBraces(text))
   );
 }
 
@@ -92,7 +91,7 @@ function serializeMdxNumberProp(
  * @returns Normalized cell text safe for row concatenation.
  */
 function normalizeTableCell(cell: string): string {
-  return normalizeHtmlClassAttributes(cell.trim())
+  return normalizeInlineHtml(cell.trim())
     .replace(/\r?\n/g, '<br />')
     .replace(/\|/g, '\\|');
 }
@@ -356,5 +355,5 @@ ${inner}
     result.push(wrapWithBlockId(blockId, content, headingAnchorId));
   }
 
-  return sanitizeSerializedMdx(result.join('\n\n'));
+  return result.join('\n\n');
 }

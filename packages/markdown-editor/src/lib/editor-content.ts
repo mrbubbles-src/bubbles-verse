@@ -38,7 +38,8 @@ function isInitialDataEnvelope(
   return (
     typeof value === 'object' &&
     value !== null &&
-    ('title' in value ||
+    ('draftMetadata' in value ||
+      'title' in value ||
       'slug' in value ||
       'description' in value ||
       'tags' in value ||
@@ -84,7 +85,9 @@ export function normalizeInitialFormData(
   return {
     content: initialData.content,
     description: initialData.description,
+    draftMetadata: initialData.draftMetadata,
     slug: initialData.slug,
+    slugManuallyEdited: initialData.slugManuallyEdited,
     status: initialData.status,
     tags: Array.isArray(initialData.tags) ? initialData.tags : undefined,
     title: initialData.title,

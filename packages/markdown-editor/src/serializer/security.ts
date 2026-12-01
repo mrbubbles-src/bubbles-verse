@@ -21,19 +21,20 @@ export function escapeMdxBraces(text: string): string {
 }
 
 /**
- * Rewrite raw HTML `class` attributes so embedded HTML stays React/MDX-safe.
- *
- * Use this on user-authored HTML fragments before they are inserted into MDX
- * source. Do not run it across the final serialized document because that
- * would also mutate code examples stored inside MDX prop strings.
+ * Normalize HTML tags in an EditorJS rich-text field before generating MDX.
  *
  * @param text - Raw inline HTML fragment from EditorJS text fields.
- * @returns Fragment with HTML `class` attributes rewritten to `className`.
+ * @returns Fragment with self-closing breaks and React-style class attributes.
  */
-export function normalizeHtmlClassAttributes(text: string): string {
-  return text.replace(
-    /(<[A-Za-z][^>]*?)\bclass=(["'][^"']*["'])/g,
-    '$1className=$2'
+export function normalizeInlineHtml(text: string): string {
+  return text.replace(/<[a-z](?:[^<>"']|"[^"]*"|'[^']*')*>/gi, (tag) =>
+    /^<br[\s/>]/i.test(tag)
+      ? '<br />'
+      : tag.replace(
+          /"[^"]*"|'[^']*'|(\s)class(?==["'])/g,
+          (match, space: string | undefined) =>
+            space ? `${space}className` : match
+        )
   );
 }
 
@@ -85,14 +86,4 @@ export function tryParseInlineComponent(text: string): string | null {
   }
 
   return null;
-}
-
-/**
- * Normalize serializer output for MDX compatibility.
- *
- * @param text - Serialized MDX string before the final sanitization pass.
- * @returns MDX string with reference-compatible `<br />` normalization.
- */
-export function sanitizeSerializedMdx(text: string): string {
-  return text.replace(/<br\b([^>]*)>/gi, '<br />');
 }
