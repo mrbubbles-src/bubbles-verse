@@ -3,6 +3,7 @@ import type { ComponentProps, ReactNode } from 'react';
 import { BubblesAppHeader } from '@bubbles/ui/components/bubbles-app-header';
 import { SidebarProvider } from '@bubbles/ui/shadcn/sidebar';
 import { render, screen, within } from '@testing-library/react';
+import { useEffect } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('next/link', () => ({
@@ -68,43 +69,30 @@ describe('BubblesAppHeader', () => {
     ]);
   });
 
-  it('renders injected mobile top actions and shared actions', () => {
-    renderHeader(
+  it('mounts shared actions once alongside mobile top actions', () => {
+    const subscribe = vi.fn();
+    const unsubscribe = vi.fn();
+
+    function Timer() {
+      useEffect(() => {
+        subscribe();
+        return unsubscribe;
+      }, []);
+      return <button type="button">Timer</button>;
+    }
+
+    const { unmount } = renderHeader(
       <BubblesAppHeader
         mobileTopActions={<button type="button">Theme</button>}
-        actions={<button type="button">Timer</button>}
+        actions={<Timer />}
       />
     );
 
+    expect(subscribe).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Timer' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Theme' })).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: 'Timer' })).toHaveLength(2);
-  });
-
-  it('uses responsive-only flex classes for mobile action wrappers', () => {
-    renderHeader(
-      <BubblesAppHeader
-        mobileTopActions={<button type="button">Theme</button>}
-        actions={<button type="button">Timer</button>}
-        classNames={{
-          mobileTopActions: 'header-mobile-top-actions',
-          actions: 'header-actions',
-        }}
-      />
-    );
-
-    const mobileTopActions = document.querySelector(
-      '.header-mobile-top-actions'
-    );
-    const actionContainers = document.querySelectorAll('.header-actions');
-    const mobileActions = [...actionContainers].find((container) =>
-      container.className.includes('max-md:flex')
-    );
-
-    expect(mobileTopActions).toHaveClass('max-md:flex', 'md:hidden');
-    expect(mobileTopActions).not.toHaveClass('flex');
-    expect(mobileActions).toBeDefined();
-    expect(mobileActions).toHaveClass('max-md:flex', 'md:hidden');
-    expect(mobileActions).not.toHaveClass('flex');
+    unmount();
+    expect(unsubscribe).toHaveBeenCalledTimes(1);
   });
 
   it('merges header class name hooks onto the expected wrappers', () => {

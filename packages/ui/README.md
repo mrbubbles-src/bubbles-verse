@@ -34,7 +34,7 @@ From [`package.json`](package.json) `exports` (wildcard = any file under that tr
 
 Import `BubblesAppHeader` from `@bubbles/ui/components/bubbles-app-header` and render it inside the `SidebarProvider` exported by `@bubbles/ui/shadcn/sidebar`. Pass `breadcrumbs` as an ordered array of `{ label, href? }` segments, with the current page last. `BubblesBreadcrumbs` is also available on its own from `@bubbles/ui/components/bubbles-breadcrumbs`.
 
-Use `mobileTopActions` for a control in the mobile top row. Use `actions` for controls that move from below the title on small screens to the desktop action area at the `md` breakpoint. `subtitle`, `subtitleAction`, and `classNames` let each app supply its own content and styling.
+Use `mobileTopActions` for a control in the mobile top row. Use `actions` for controls that move from below the title on small screens to the desktop action area at the `md` breakpoint. Those controls stay mounted as the layout changes, preserving their state and keyboard focus. `subtitle`, `subtitleAction`, and `classNames` let each app supply its own content and styling.
 
 ### Example
 

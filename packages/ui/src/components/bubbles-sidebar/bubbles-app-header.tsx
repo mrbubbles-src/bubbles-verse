@@ -97,22 +97,12 @@ export function BubblesAppHeader({
               {mobileTopActions}
             </div>
           ) : null}
-
-          {actions ? (
-            <div
-              className={cn(
-                'hidden md:col-start-2 md:row-start-1 md:flex md:shrink-0 md:items-center md:justify-self-end',
-                classNames?.actions
-              )}>
-              {actions}
-            </div>
-          ) : null}
         </div>
 
         {actions ? (
           <div
             className={cn(
-              'justify-center max-md:flex md:hidden',
+              'flex min-w-0 justify-center md:items-center md:justify-self-end',
               classNames?.actions
             )}>
             {actions}
