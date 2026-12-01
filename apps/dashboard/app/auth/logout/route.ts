@@ -4,19 +4,19 @@ import { createDashboardServerSupabaseClient } from '@/lib/supabase/server';
 import { NextRequest, NextResponse } from 'next/server';
 
 /**
- * Normalizes the post-logout target to a safe same-origin dashboard path.
- *
- * Only relative paths inside the dashboard are allowed. Invalid values fall
- * back to the default login screen.
+ * Resolves the requested path against the configured dashboard and returns the
+ * exact URL used for the redirect, or the login URL for an invalid destination.
  */
-function getLogoutRedirectPath(request: NextRequest): string {
-  const next = request.nextUrl.searchParams.get('next');
+function getLogoutRedirectUrl(next: string | null, appUrl: string): URL {
+  const loginUrl = new URL('/login', appUrl);
+  if (!next?.startsWith('/') || next.startsWith('//')) return loginUrl;
 
-  if (!next || !next.startsWith('/') || next.startsWith('//')) {
-    return '/login';
+  try {
+    const destination = new URL(next, loginUrl);
+    return destination.origin === loginUrl.origin ? destination : loginUrl;
+  } catch {
+    return loginUrl;
   }
-
-  return next;
 }
 
 /**
@@ -28,9 +28,13 @@ function getLogoutRedirectPath(request: NextRequest): string {
 export async function GET(request: NextRequest) {
   const env = getPublicDashboardEnv();
   const supabase = await createDashboardServerSupabaseClient();
-  const redirectPath = getLogoutRedirectPath(request);
 
   await supabase.auth.signOut();
 
-  return NextResponse.redirect(new URL(redirectPath, env.NEXT_PUBLIC_APP_URL));
+  return NextResponse.redirect(
+    getLogoutRedirectUrl(
+      request.nextUrl.searchParams.get('next'),
+      env.NEXT_PUBLIC_APP_URL
+    )
+  );
 }

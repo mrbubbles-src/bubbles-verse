@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Bound logout redirects to the configured dashboard origin after URL normalization.
+
 - Restored access to login when a stale Supabase cookie remains and kept older open drafts visible after newer articles were published.
 
 - Restricted editor image uploads to active dashboard Owners and Editors and fixed the Cloudinary destination on the server.
