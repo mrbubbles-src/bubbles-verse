@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 
 describe('dashboard sidebar helpers', () => {
   it('keeps profile out of the primary sidebar and renames account access', () => {
-    const sidebarData = getDashboardSidebarData();
+    const sidebarData = getDashboardSidebarData('owner');
     const overviewSection = sidebarData.sections.find(
       (section) => section.id === 'overview'
     );
@@ -19,7 +19,7 @@ describe('dashboard sidebar helpers', () => {
   });
 
   it('injects one separate draft group below the Vault entries item', () => {
-    const sidebarData = getDashboardSidebarData([
+    const sidebarData = getDashboardSidebarData('editor', [
       {
         key: 'create',
         kind: 'create',

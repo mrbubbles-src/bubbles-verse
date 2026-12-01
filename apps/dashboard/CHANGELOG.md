@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Restricted editor image uploads to active dashboard Owners and Editors and fixed the Cloudinary destination on the server.
+- Registered the dashboard RLS policies and home indexes in the Drizzle migration journal.
+- Limited home and navigation actions to the destinations available to each dashboard role.
+- Kept profile creation idempotent on reload and concurrent first requests.
+- Restored the selected Vault category, custom slug and explicitly empty tag list when reopening a local draft.
+- Updated the shared content timestamp on Vault saves so recent changes appear in the intended order.
+
 ### Added
 
 - Added the shared markdown renderer stylesheet to dashboard styles so

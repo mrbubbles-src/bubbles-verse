@@ -2,6 +2,10 @@ import type { DashboardAccessRole } from '@/lib/account/dashboard-access';
 import type { DashboardSession } from '@/lib/auth/session';
 
 import {
+  canManageDashboardVault,
+  toDashboardAccessRole,
+} from '@/lib/account/dashboard-access.shared';
+import {
   DASHBOARD_CACHE_PROFILE,
   DASHBOARD_CACHE_TAGS,
 } from '@/lib/cache/tags';
@@ -80,6 +84,7 @@ type DashboardHomeInput = {
 
 export type DashboardHomeModel = {
   greetingName: string;
+  canManageVault: boolean;
   quickActions: DashboardHomeQuickAction[];
   workspaceStats: DashboardHomeStat[];
   profileStatus: DashboardHomeProfileStatus;
@@ -176,15 +181,17 @@ function buildDashboardQuickActions(input: {
 }) {
   const actions: DashboardHomeQuickAction[] = [];
 
-  if (!input.profileComplete) {
+  if (!input.profileComplete || !canManageDashboardVault(input.role)) {
     actions.push({
-      label: 'Profil vervollständigen',
+      label: input.profileComplete
+        ? 'Profil bearbeiten'
+        : 'Profil vervollständigen',
       href: '/profile',
-      description: 'Avatar, Bio und Social Links sauber fertigziehen.',
+      description: 'Avatar, Bio und Social Links pflegen.',
     });
   }
 
-  if (input.role === 'owner' || input.role === 'editor') {
+  if (canManageDashboardVault(input.role)) {
     actions.push(
       {
         label: 'Neuer Eintrag',
@@ -202,13 +209,6 @@ function buildDashboardQuickActions(input: {
         description: 'Struktur prüfen und neue Themen sauber einsortieren.',
       }
     );
-  } else {
-    actions.push({
-      label: 'Vault öffnen',
-      href: '/vault',
-      description:
-        'Aktuelle Inhalte ansehen und die bestehende Struktur im Blick behalten.',
-    });
   }
 
   if (input.role === 'owner') {
@@ -257,6 +257,7 @@ export function buildDashboardHomeModel(
 
   return {
     greetingName: getGreetingName(input.identity.displayName),
+    canManageVault: canManageDashboardVault(input.identity.role),
     quickActions: buildDashboardQuickActions({
       role: input.identity.role,
       profileComplete,
@@ -293,18 +294,9 @@ export function buildDashboardHomeModel(
   };
 }
 
-/**
- * Loads the live dashboard home model for the authenticated user.
- *
- * @param session Authenticated dashboard session from the server layout.
- * @returns Home model with live Vault data and current profile readiness.
- */
-export async function getDashboardHomeModel(
-  session: DashboardSession
-): Promise<DashboardHomeModel> {
-  const [profile, recentItems, categories, draftCount, publishedCount] =
+async function getHomeVaultData() {
+  const [recentItems, categories, draftCount, publishedCount] =
     await Promise.all([
-      getDashboardProfileByAuthUserId(session.user.id),
       getVaultEntries({
         query: '',
         status: 'all',
@@ -316,20 +308,7 @@ export async function getDashboardHomeModel(
       countVaultEntries('draft'),
       countVaultEntries('published'),
     ]);
-  const socialLinkCount = profile
-    ? await countProfileSocialLinks(profile.id)
-    : 0;
-
-  return buildDashboardHomeModel({
-    identity: {
-      displayName: profile?.displayName ?? session.githubUsername,
-      githubUsername: session.githubUsername,
-      email: session.user.email ?? session.accessEntry.email,
-      role: session.accessEntry.userRole as DashboardAccessRole,
-      roleLabel: getDashboardRoleLabel(
-        session.accessEntry.userRole as DashboardAccessRole
-      ),
-    },
+  return {
     recentItems: recentItems.map((item) => ({
       id: item.id,
       title: item.title,
@@ -348,6 +327,40 @@ export async function getDashboardHomeModel(
     draftCount,
     publishedCount,
     categoryCount: categories.length,
+  };
+}
+
+/**
+ * Loads the live dashboard home model for the authenticated user.
+ *
+ * @param session Authenticated dashboard session from the server layout.
+ * @returns Home model with live Vault data and current profile readiness.
+ */
+export async function getDashboardHomeModel(
+  session: DashboardSession
+): Promise<DashboardHomeModel> {
+  const role = toDashboardAccessRole(session.accessEntry.userRole);
+  const [profile, vault] = await Promise.all([
+    getDashboardProfileByAuthUserId(session.user.id),
+    canManageDashboardVault(role) ? getHomeVaultData() : null,
+  ]);
+  const socialLinkCount = profile
+    ? await countProfileSocialLinks(profile.id)
+    : 0;
+
+  return buildDashboardHomeModel({
+    identity: {
+      displayName: profile?.displayName ?? session.githubUsername,
+      githubUsername: session.githubUsername,
+      email: session.user.email ?? session.accessEntry.email,
+      role,
+      roleLabel: getDashboardRoleLabel(role),
+    },
+    recentItems: vault?.recentItems ?? [],
+    appSummaries: vault?.appSummaries ?? [],
+    draftCount: vault?.draftCount ?? 0,
+    publishedCount: vault?.publishedCount ?? 0,
+    categoryCount: vault?.categoryCount ?? 0,
     profileStatus: {
       slug: profile?.slug ?? null,
       bioComplete: Boolean(profile?.bio.trim()),

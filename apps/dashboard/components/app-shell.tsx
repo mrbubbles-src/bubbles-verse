@@ -1,9 +1,11 @@
 'use client';
 
+import type { DashboardAccessRole } from '@/lib/account/dashboard-access.shared';
 import type { DashboardDraftNavigationItem } from '@/lib/sidebar';
 import type { BubblesSidebarUser } from '@bubbles/ui/lib/bubbles-sidebar';
 import type { FormEvent } from 'react';
 
+import { canManageDashboardVault } from '@/lib/account/dashboard-access.shared';
 import { getDashboardPageInfoByPath } from '@/lib/page-meta';
 import {
   getDashboardBreadcrumbs,
@@ -162,8 +164,10 @@ function getDashboardDraftNavigationItems(
  */
 export default function AppShell({
   children,
+  role,
   user,
 }: {
+  role: DashboardAccessRole;
   children: React.ReactNode;
   user: BubblesSidebarUser;
 }) {
@@ -175,11 +179,14 @@ export default function AppShell({
   const breadcrumbs = getDashboardBreadcrumbs(pathname);
   const isDashboardHome = pathname === '/';
   const sidebarData = useMemo(
-    () => getDashboardSidebarData(draftItems),
-    [draftItems]
+    () => getDashboardSidebarData(role, draftItems),
+    [role, draftItems]
   );
 
+  const canManageVault = canManageDashboardVault(role);
   useEffect(() => {
+    if (!canManageVault) return;
+
     const syncDraftItems = () => {
       setDraftItems(getDashboardDraftNavigationItems(pathname));
     };
@@ -204,7 +211,7 @@ export default function AppShell({
       );
       window.removeEventListener('storage', syncDraftItems);
     };
-  }, [pathname]);
+  }, [pathname, canManageVault]);
 
   return (
     <BubblesSidebarLayout
@@ -224,7 +231,7 @@ export default function AppShell({
         content: 'dashboard-shell-content',
       }}
       header={
-        isDashboardHome ? (
+        isDashboardHome && canManageVault ? (
           <DashboardHomeHeader />
         ) : (
           <BubblesAppHeader

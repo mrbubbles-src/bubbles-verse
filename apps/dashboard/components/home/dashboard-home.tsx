@@ -21,13 +21,17 @@ export function DashboardHome({ model }: { model: DashboardHomeModel }) {
         <div className="flex min-w-0 flex-col gap-6">
           <QuickActions actions={model.quickActions} variant="strip" />
 
-          <HomeWorkArea
-            recentDrafts={model.recentDrafts}
-            recentUpdates={model.recentUpdates}
-          />
+          {model.canManageVault && (
+            <HomeWorkArea
+              recentDrafts={model.recentDrafts}
+              recentUpdates={model.recentUpdates}
+            />
+          )}
         </div>
 
-        <ModuleStatusLine summaries={model.appSummaries} />
+        {model.canManageVault && (
+          <ModuleStatusLine summaries={model.appSummaries} />
+        )}
       </div>
     </div>
   );

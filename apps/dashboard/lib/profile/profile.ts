@@ -132,18 +132,7 @@ function resolveDashboardProfileSlug(githubUsername: string, user: User) {
   return slugifyDashboardProfile(githubUsername || fallbackValue);
 }
 
-/**
- * Loads one profile row by its auth-user mapping.
- *
- * @param authUserId Supabase auth user identifier.
- * @returns Matching profile or `null`.
- */
-export async function getDashboardProfileByAuthUserId(authUserId: string) {
-  'use cache';
-
-  cacheLife(DASHBOARD_CACHE_PROFILE);
-  cacheTag(DASHBOARD_CACHE_TAGS.profile(authUserId));
-
+async function selectDashboardProfileByAuthUserId(authUserId: string) {
   const [profile] = await db
     .select()
     .from(profiles)
@@ -151,6 +140,20 @@ export async function getDashboardProfileByAuthUserId(authUserId: string) {
     .limit(1);
 
   return profile ?? null;
+}
+
+/** Caches stable profiles for display; a first visit can create a missing row at any time. */
+export async function getDashboardProfileByAuthUserId(authUserId: string) {
+  'use cache';
+
+  const profile = await selectDashboardProfileByAuthUserId(authUserId);
+  cacheTag(DASHBOARD_CACHE_TAGS.profile(authUserId));
+  if (!profile) {
+    cacheLife({ stale: 0, revalidate: 0, expire: 0 });
+    return null;
+  }
+  cacheLife(DASHBOARD_CACHE_PROFILE);
+  return profile;
 }
 
 /**
@@ -164,7 +167,9 @@ export async function ensureDashboardProfile(input: {
   accessEntry: DashboardAccessEntry;
   githubUsername: string;
 }) {
-  const existingProfile = await getDashboardProfileByAuthUserId(input.user.id);
+  const existingProfile = await selectDashboardProfileByAuthUserId(
+    input.user.id
+  );
 
   if (existingProfile) {
     return existingProfile;
@@ -195,13 +200,17 @@ export async function ensureDashboardProfile(input: {
       avatarUrl,
       role: toProfileRole(input.accessEntry.userRole),
     })
+    .onConflictDoNothing({ target: profiles.authUserId })
     .returning();
 
-  if (!createdProfile) {
+  // A concurrent first visit can insert between our read and write.
+  const profile =
+    createdProfile ?? (await selectDashboardProfileByAuthUserId(input.user.id));
+  if (!profile) {
     throw new Error('Das Profil konnte nicht angelegt werden.');
   }
 
-  return createdProfile;
+  return profile;
 }
 
 /**

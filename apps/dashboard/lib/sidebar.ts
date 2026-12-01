@@ -1,9 +1,11 @@
+import type { DashboardAccessRole } from '@/lib/account/dashboard-access.shared';
 import type {
   BubblesBreadcrumb,
   BubblesSidebarData,
   BubblesSidebarItem,
 } from '@bubbles/ui/lib/bubbles-sidebar';
 
+import { canManageDashboardVault } from '@/lib/account/dashboard-access.shared';
 import {
   getDashboardRoutePath,
   ROUTE_PAGE_META_BY_PATH,
@@ -100,13 +102,70 @@ function getDashboardDraftSidebarItems(
  * The shared shell keeps the primary navigation intentionally small and only
  * injects temporary draft children below `Einträge` while draft work exists.
  *
+ * @param role - The current dashboard user's allowlist role.
  * @param drafts - Optional temporary entry drafts from local storage.
  * @returns Sidebar structure for the current shell render.
  */
 export function getDashboardSidebarData(
+  role: DashboardAccessRole,
   drafts: DashboardDraftNavigationItem[] = []
 ): BubblesSidebarData {
-  const draftItems = getDashboardDraftSidebarItems(drafts);
+  const overviewItems: BubblesSidebarItem[] = [
+    {
+      id: 'dashboard',
+      title: 'Dashboard',
+      href: '/',
+      icon: DashboardSquare01Icon,
+    },
+  ];
+  if (role === 'owner') {
+    overviewItems.push({
+      id: 'account',
+      title: 'Zugangsverwaltung',
+      href: '/account',
+      icon: UserGroupIcon,
+    });
+  }
+  const sections: BubblesSidebarData['sections'] = [
+    { id: 'overview', title: 'Übersicht', items: overviewItems },
+  ];
+  if (canManageDashboardVault(role)) {
+    const draftItems = getDashboardDraftSidebarItems(drafts);
+    sections.push({
+      id: 'coding-vault',
+      title: 'Coding Vault',
+      items: [
+        {
+          id: 'vault-overview',
+          title: 'Übersicht',
+          href: '/vault',
+          icon: BookOpen01Icon,
+        },
+        {
+          id: 'vault-entries',
+          title: 'Einträge',
+          href: '/vault/entries',
+          match: 'prefix',
+          icon: Files02Icon,
+        },
+        ...(draftItems.length > 0
+          ? [
+              {
+                id: 'vault-entry-drafts',
+                title: 'Entwürfe',
+                children: draftItems,
+              } satisfies BubblesSidebarItem,
+            ]
+          : []),
+        {
+          id: 'vault-categories',
+          title: 'Kategorien',
+          href: '/vault/categories',
+          icon: TagsIcon,
+        },
+      ],
+    });
+  }
 
   return {
     brand: {
@@ -120,60 +179,7 @@ export function getDashboardSidebarData(
         alt: 'BubblesVerse Dashboard logo',
       },
     },
-    sections: [
-      {
-        id: 'overview',
-        title: 'Übersicht',
-        items: [
-          {
-            id: 'dashboard',
-            title: 'Dashboard',
-            href: '/',
-            icon: DashboardSquare01Icon,
-          },
-          {
-            id: 'account',
-            title: 'Zugangsverwaltung',
-            href: '/account',
-            icon: UserGroupIcon,
-          },
-        ],
-      },
-      {
-        id: 'coding-vault',
-        title: 'Coding Vault',
-        items: [
-          {
-            id: 'vault-overview',
-            title: 'Übersicht',
-            href: '/vault',
-            icon: BookOpen01Icon,
-          },
-          {
-            id: 'vault-entries',
-            title: 'Einträge',
-            href: '/vault/entries',
-            match: 'prefix',
-            icon: Files02Icon,
-          },
-          ...(draftItems.length > 0
-            ? [
-                {
-                  id: 'vault-entry-drafts',
-                  title: 'Entwürfe',
-                  children: draftItems,
-                } satisfies BubblesSidebarItem,
-              ]
-            : []),
-          {
-            id: 'vault-categories',
-            title: 'Kategorien',
-            href: '/vault/categories',
-            icon: TagsIcon,
-          },
-        ],
-      },
-    ],
+    sections,
   };
 }
 

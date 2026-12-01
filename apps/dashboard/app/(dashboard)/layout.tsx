@@ -1,3 +1,4 @@
+import { toDashboardAccessRole } from '@/lib/account/dashboard-access.shared';
 import { requireDashboardSession } from '@/lib/auth/session';
 
 import { Suspense } from 'react';
@@ -78,7 +79,7 @@ async function AuthenticatedDashboardShell({
 }) {
   await connection();
 
-  const { user } = await requireDashboardSession();
+  const { accessEntry, user } = await requireDashboardSession();
   const metadata = {
     name:
       typeof user.user_metadata?.full_name === 'string'
@@ -98,7 +99,11 @@ async function AuthenticatedDashboardShell({
 
   return (
     <ThemeProvider attribute="class" defaultTheme="dark">
-      <AppShell user={metadata}>{children}</AppShell>
+      <AppShell
+        user={metadata}
+        role={toDashboardAccessRole(accessEntry.userRole)}>
+        {children}
+      </AppShell>
     </ThemeProvider>
   );
 }

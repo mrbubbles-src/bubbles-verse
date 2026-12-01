@@ -150,7 +150,13 @@ checks. Access now comes from the private Supabase table
 `private.dashboard_github_allowlist`, which should also back your Supabase auth
 hooks.
 
+The home page, sidebar and search follow the current allowlist role. Guest authors can open their profile, editors can manage Vault content and owners can also manage dashboard access.
+
+New user profiles are created on demand. Reloading the profile page or opening it in two tabs reuses the same profile.
+
 ## Row Level Security
+
+Run `bun --bun drizzle-kit migrate` from `apps/dashboard` against the intended Supabase database. The migration journal applies schema changes, indexes and RLS policies in order. Existing databases that ran the original RLS SQL manually can apply the registered policy migration again.
 
 - All dashboard tables in `public` now have RLS enabled, plus the private
   `dashboard_github_allowlist` table as defense in depth.
@@ -286,6 +292,7 @@ hooks.
 - Entry updates go through `/api/vault/entries/[id]` and keep the original author while updating the latest editor, category, tags, and serialized content.
 - Entry duplicates go through `/api/vault/entries/[id]/duplicate` and reuse content, tags, and category while always creating a new draft copy with a free slug.
 - Entry deletes also go through `/api/vault/entries/[id]` and remove the shared `content_items` row, letting the existing schema cascades clean up `vault_entries` and `content_item_tags`.
-- Editor image uploads go through `/api/editor-image-upload` and use the shared Cloudinary helper from `@bubbles/markdown-editor`.
+- Reopening a local Vault draft restores the category, custom URL and edited tags. Saving an existing entry refreshes its modification time in the recent activity list.
+- Editor image uploads require an active Owner or Editor session. The dashboard checks access before reading the file and uploads to its fixed `dashboard/editor` Cloudinary folder.
 - Published Vault content, tags, taxonomy, and author data are now readable
   for unauthenticated apps through RLS, while drafts stay dashboard-only.

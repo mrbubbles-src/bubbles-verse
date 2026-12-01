@@ -57,6 +57,7 @@ describe('AppShell', () => {
     render(
       <ThemeProvider attribute="class" defaultTheme="dark">
         <AppShell
+          role="owner"
           user={{
             name: 'Mr Bubbles',
             email: 'dashboard@mrbubbles.test',
@@ -84,12 +85,43 @@ describe('AppShell', () => {
     expect(screen.getByText('Dashboard content')).toBeInTheDocument();
   });
 
+  it('keeps Vault, stored drafts and account management out of the guest shell', () => {
+    window.localStorage.setItem(
+      'editor-edit-draft',
+      JSON.stringify({ scope: 'vault-entry:entry-123' })
+    );
+    render(
+      <ThemeProvider attribute="class" defaultTheme="dark">
+        <AppShell
+          role="guest_author"
+          user={{
+            name: 'Gastautor',
+            email: 'gast@example.test',
+            dashboardHref: '/',
+            settingsHref: '/profile',
+            logoutHref: '/auth/logout',
+          }}>
+          <div>Dashboard content</div>
+        </AppShell>
+      </ThemeProvider>
+    );
+
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+    expect(
+      document.querySelector('a[href^="/vault"], a[href="/account"]')
+    ).toBeNull();
+    expect(
+      screen.getAllByRole('link', { name: 'Dashboard' }).length
+    ).toBeGreaterThan(0);
+  });
+
   it('submits the dashboard home search to the Vault entry list', async () => {
     const user = userEvent.setup();
 
     render(
       <ThemeProvider attribute="class" defaultTheme="dark">
         <AppShell
+          role="editor"
           user={{
             name: 'Mr Bubbles',
             email: 'dashboard@mrbubbles.test',
@@ -106,6 +138,13 @@ describe('AppShell', () => {
       name: 'Dashboard suchen oder erstellen',
     });
 
+    expect(
+      screen.queryByRole('link', { name: 'Zugangsverwaltung' })
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Kategorien' })).toHaveAttribute(
+      'href',
+      '/vault/categories'
+    );
     await user.type(searchInput, 'tables{enter}');
 
     expect(pushMock).toHaveBeenCalledWith('/vault/entries?query=tables');
@@ -125,6 +164,7 @@ describe('AppShell', () => {
     render(
       <ThemeProvider attribute="class" defaultTheme="dark">
         <AppShell
+          role="editor"
           user={{
             name: 'Mr Bubbles',
             email: 'dashboard@mrbubbles.test',
@@ -159,6 +199,7 @@ describe('AppShell', () => {
     render(
       <ThemeProvider attribute="class" defaultTheme="dark">
         <AppShell
+          role="editor"
           user={{
             name: 'Mr Bubbles',
             email: 'dashboard@mrbubbles.test',
@@ -191,6 +232,7 @@ describe('AppShell', () => {
     render(
       <ThemeProvider attribute="class" defaultTheme="dark">
         <AppShell
+          role="editor"
           user={{
             name: 'Mr Bubbles',
             email: 'dashboard@mrbubbles.test',
@@ -231,6 +273,7 @@ describe('AppShell', () => {
     render(
       <ThemeProvider attribute="class" defaultTheme="dark">
         <AppShell
+          role="editor"
           user={{
             name: 'Mr Bubbles',
             email: 'dashboard@mrbubbles.test',

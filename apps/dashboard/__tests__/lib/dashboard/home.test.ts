@@ -1,11 +1,53 @@
 import {
   buildDashboardHomeModel,
+  getDashboardHomeModel,
   getDashboardRoleLabel,
 } from '@/lib/dashboard/home';
+import { getDashboardProfileByAuthUserId } from '@/lib/profile/profile';
+import { listVaultCategories } from '@/lib/vault/categories';
+import { getVaultEntries } from '@/lib/vault/entries';
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+import { db } from '@/drizzle/db';
+
+vi.mock('@/lib/profile/profile', () => ({
+  getDashboardProfileByAuthUserId: vi.fn(),
+}));
+vi.mock('@/lib/vault/categories', () => ({ listVaultCategories: vi.fn() }));
+vi.mock('@/lib/vault/entries', () => ({ getVaultEntries: vi.fn() }));
+vi.mock('@/drizzle/db', () => ({ db: { select: vi.fn() } }));
 
 describe('dashboard home model', () => {
+  it('loads only profile data for a guest author on their first visit', async () => {
+    vi.mocked(getDashboardProfileByAuthUserId).mockResolvedValue(null);
+    const model = await getDashboardHomeModel({
+      user: {
+        id: 'auth-guest',
+        aud: 'authenticated',
+        created_at: '2026-01-01',
+        app_metadata: {},
+        user_metadata: {},
+      },
+      githubUsername: 'guest',
+      accessEntry: {
+        githubUsername: 'guest',
+        email: 'guest@example.test',
+        note: null,
+        userRole: 'guest_author',
+        dashboardAccess: true,
+        createdAt: '2026-01-01',
+      },
+    });
+    expect(model.quickActions.map(({ href }) => href)).toEqual(['/profile']);
+    expect(model.appSummaries).toEqual([]);
+    expect(model.recentUpdates).toEqual([]);
+    expect(getDashboardProfileByAuthUserId).toHaveBeenCalledWith('auth-guest');
+    expect(getVaultEntries).not.toHaveBeenCalled();
+    expect(listVaultCategories).not.toHaveBeenCalled();
+    expect(db.select).not.toHaveBeenCalled();
+  });
+
   it('builds role-aware quick actions and profile completion stats', () => {
     const model = buildDashboardHomeModel({
       identity: {
