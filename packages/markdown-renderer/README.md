@@ -65,7 +65,7 @@ its open state from Base UI `data-open` attributes. Its panel height transitions
 from Base UI's `--collapsible-panel-height` CSS variable so closed toggles do
 not leave invisible layout space behind.
 
-Stored articles are parsed into a Markdown/GFM tree and rendered as React elements. The renderer accepts standard formatting, editor block anchors, registered components and their supported literal props. It displays document expressions as text. Component attributes can carry JSON strings, numbers and checklist data. Runtime JavaScript, imports, raw frames and arbitrary DOM properties are excluded from the format. Checklist text and link targets decode EditorJS HTML entities once.
+Stored articles are parsed into a Markdown/GFM tree and rendered as React elements. The renderer accepts standard formatting, editor block anchors, registered components and their supported literal props. Inside marked editor import blocks, quoted string literals supply the original text. Other document expressions display verbatim. Component attributes can carry JSON strings, numbers and checklist data. Runtime JavaScript, imports, raw frames and arbitrary DOM properties are excluded from the format. Checklist text and link targets decode EditorJS HTML entities once. GFM tables preserve whitespace inside cells and render structural elements directly for browser hydration.
 
 `renderStoredMarkdown(content, components?)` exposes the same rendering path to the live editor. Client components import `MdxRenderer` or `renderStoredMarkdown` from `@bubbles/markdown-renderer/preview` so their bundles use the browser image component. Server pages can override individual components through the registry.
 

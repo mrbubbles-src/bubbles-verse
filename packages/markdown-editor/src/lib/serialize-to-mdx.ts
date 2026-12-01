@@ -4,28 +4,12 @@ import type {
   SerializeOptions,
   SerializeToMdxInput,
 } from '../types/serializer';
-import {
-  escapeMdxBraces,
-  normalizeInlineHtml,
-  tryParseInlineComponent,
-} from '../serializer/security';
+import { tryParseInlineComponent } from '../serializer/security';
 import {
   normalizeAlertMessage,
   renderListItems,
-  replaceLinksWithMarkdownLinks,
+  serializeInlineText,
 } from './serializer-utils';
-
-/**
- * Escape user text first, then swap inline anchors for `MarkdownLink`.
- *
- * @param text - Raw EditorJS text payload.
- * @returns Serialized MDX-safe text.
- */
-function processTextForMdx(text: string): string {
-  return replaceLinksWithMarkdownLinks(
-    normalizeInlineHtml(escapeMdxBraces(text))
-  );
-}
 
 /**
  * Serialize a string prop as an MDX expression so embedded quotes stay valid.
@@ -90,10 +74,11 @@ function serializeMdxNumberProp(
  * @param cell - Raw table cell text.
  * @returns Normalized cell text safe for row concatenation.
  */
-function normalizeTableCell(cell: string): string {
-  return normalizeInlineHtml(cell.trim())
-    .replace(/\r?\n/g, '<br />')
-    .replace(/\|/g, '\\|');
+function normalizeTableCell(cell: string, literalText: boolean): string {
+  return serializeInlineText(
+    cell.trim().replace(/\r?\n/g, '<br />'),
+    literalText
+  ).replace(/\|/g, '\\|');
 }
 
 /**
@@ -101,19 +86,22 @@ function normalizeTableCell(cell: string): string {
  *
  * @param blockId - EditorJS block id used for preview scroll targeting.
  * @param content - Serialized MDX content for the block.
+ * @param literalText - Marks imported rich text for the stored renderer.
  * @param headingAnchorId - Optional hash target id taken from the caller map.
  * @returns Wrapped block markup.
  */
 function wrapWithBlockId(
   blockId: string,
   content: string,
+  literalText: boolean,
   headingAnchorId?: string
 ): string {
   const anchorIdAttribute = headingAnchorId
     ? ` id="${headingAnchorId}" className="topic-anchor-target"`
     : '';
 
-  return `<div data-block-id="${blockId}"${anchorIdAttribute}>\n\n${content}\n\n</div>`;
+  const importAttribute = literalText ? ' data-markdown-import' : '';
+  return `<div data-block-id="${blockId}"${anchorIdAttribute}${importAttribute}>\n\n${content}\n\n</div>`;
 }
 
 /**
@@ -149,19 +137,22 @@ export function serializeToMdx(
     }
 
     const blockId = block.id ?? '';
+    const literalText = block.tunes?.markdownImport?.literalText === true;
     let content = '';
 
     switch (block.type) {
       case 'paragraph': {
         const data = block.data as { text: string };
-        const inlineComponent = tryParseInlineComponent(data.text);
-        content = inlineComponent ?? processTextForMdx(data.text);
+        const text = serializeInlineText(data.text, literalText);
+        content = literalText
+          ? `<p>${text}</p>`
+          : (tryParseInlineComponent(data.text) ?? text);
         break;
       }
 
       case 'header': {
         const data = block.data as { level: number; text: string };
-        content = `${'#'.repeat(data.level)} ${processTextForMdx(data.text)}`;
+        content = `${'#'.repeat(data.level)} ${serializeInlineText(data.text, literalText)}`;
         break;
       }
 
@@ -175,7 +166,7 @@ export function serializeToMdx(
           const checklistItems = data.items as EditorJsListItem[];
           content = `<MarkdownChecklist items={${JSON.stringify(checklistItems)}} />`;
         } else {
-          content = renderListItems(data.items, data.style);
+          content = renderListItems(data.items, data.style, literalText);
         }
         break;
       }
@@ -203,7 +194,7 @@ export function serializeToMdx(
           caption?: string;
           text: string;
         };
-        content = `> ${processTextForMdx(data.text)}\n>\n> — ${processTextForMdx(data.caption || '')}`;
+        content = `> ${serializeInlineText(data.text, literalText)}\n>\n> — ${serializeInlineText(data.caption || '', literalText)}`;
         break;
       }
 
@@ -213,7 +204,7 @@ export function serializeToMdx(
           type?: 'danger' | 'info' | 'success' | 'warning';
         };
         const normalized = normalizeAlertMessage(data.message || '');
-        const message = processTextForMdx(normalized);
+        const message = serializeInlineText(normalized, literalText);
         const type = data.type || 'info';
 
         content = `<MarkdownAlerts ${serializeMdxStringProp('type', type)}>
@@ -253,49 +244,33 @@ ${inner}
           content: string[][];
           withHeadings?: boolean;
         };
-        const tableData = {
-          content: data.content,
-          withHeadings:
-            data.withHeadings === undefined ? true : data.withHeadings,
-        };
+        const cells = data.content.map((row) =>
+          row.map((cell) => normalizeTableCell(cell, literalText))
+        );
         const columnWidths: number[] = [];
-
-        tableData.content.forEach((row: string[]) => {
-          row.forEach((cell: string, cellIndex: number) => {
-            const normalizedCell = normalizeTableCell(cell);
-            columnWidths[cellIndex] = Math.max(
-              columnWidths[cellIndex] || 0,
-              normalizedCell.length
+        for (const row of cells) {
+          row.forEach((cell, index) => {
+            columnWidths[index] = Math.max(
+              columnWidths[index] ?? 0,
+              cell.length
             );
           });
-        });
-
-        const rows = tableData.content.map(
-          (row: string[]) =>
-            `| ${row
-              .map((cell: string, cellIndex: number) =>
-                normalizeTableCell(cell).padEnd(
-                  columnWidths[cellIndex] ?? 0,
-                  ' '
-                )
-              )
-              .join(' | ')} |`
+        }
+        const rows = cells.map(
+          (row) =>
+            `| ${row.map((cell, index) => cell.padEnd(columnWidths[index] ?? 0)).join(' | ')} |`
         );
 
-        if (tableData.withHeadings && rows.length > 1) {
+        if ((data.withHeadings ?? true) && rows.length > 1) {
           const headerRow = rows[0] ?? '';
           const divider =
             '| ' +
             columnWidths.map((width) => '-'.repeat(width)).join(' | ') +
             ' |';
 
-          content = [
-            processTextForMdx(headerRow),
-            divider,
-            ...rows.slice(1).map(processTextForMdx),
-          ].join('\n');
+          content = [headerRow, divider, ...rows.slice(1)].join('\n');
         } else {
-          content = processTextForMdx(rows.join('\n'));
+          content = rows.join('\n');
         }
 
         break;
@@ -348,7 +323,9 @@ ${inner}
 
     const headingAnchorId = options?.headingAnchorIdsByBlockId?.[blockId];
 
-    result.push(wrapWithBlockId(blockId, content, headingAnchorId));
+    result.push(
+      wrapWithBlockId(blockId, content, literalText, headingAnchorId)
+    );
   }
 
   return result.join('\n\n');

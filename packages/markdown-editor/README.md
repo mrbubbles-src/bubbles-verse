@@ -336,6 +336,12 @@ The split-pane preview renders the serialized content synchronously with
 `renderStoredMarkdown` and the client-side preview components. After each edit,
 scroll sync uses the new content and its block IDs while the pane stays mounted.
 
+New Markdown imports record their origin in the EditorJS block tunes. Saving or
+reopening an imported paragraph, heading, list or table preserves escaped
+punctuation as literal text. The import dialog and rich-text tools supply actual
+formatting and links. Existing blocks and new manually created blocks continue
+to accept Markdown shortcuts such as backticks and bare URLs.
+
 Toggle blocks group the following `data.items` positions in the saved block
 list. Inner toggles consume their own portion of that range, so collapsing an
 inner toggle hides its children and leaves following siblings visible.

@@ -503,7 +503,10 @@ export function convertMarkdownToEditorJs(markdown: string): ConversionResult {
   return {
     data: {
       time: Date.now(),
-      blocks: blocks as OutputData['blocks'],
+      blocks: blocks.map((block) => ({
+        ...block,
+        tunes: { markdownImport: { literalText: true } },
+      })),
       version: '2.31.0',
     },
     warnings,

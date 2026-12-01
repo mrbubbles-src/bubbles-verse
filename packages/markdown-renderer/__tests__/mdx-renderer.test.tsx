@@ -94,6 +94,25 @@ describe('MdxRenderer', () => {
     );
   });
 
+  it('reads static strings inside imported editor blocks and displays other expressions verbatim', () => {
+    const { container } = render(
+      <MdxRenderer
+        content={[
+          '<div data-markdown-import>',
+          'Imported {"*literal*"} {2 + 3}',
+          '</div>',
+          'Original {"quoted"}',
+        ].join('\n\n')}
+      />
+    );
+    expect(
+      Array.from(
+        container.querySelectorAll('p'),
+        (paragraph) => paragraph.textContent
+      )
+    ).toEqual(['Imported *literal* {2 + 3}', 'Original {"quoted"}']);
+  });
+
   it('renders document expressions as text and only mounts registered tags', () => {
     const { container } = render(
       <MdxRenderer
@@ -132,6 +151,27 @@ describe('MdxRenderer', () => {
     ).toHaveTextContent('K');
     expect(screen.getByRole('cell', { name: 'right' })).toBeInTheDocument();
     expect(screen.getByText(code)).toBeInTheDocument();
+  });
+
+  it('keeps parser whitespace out of table structure and preserves spaces inside cells', () => {
+    const { container } = render(
+      <MdxRenderer
+        content={'| Name | Info |\n|---|---|\n| A | before **bold** after |'}
+      />
+    );
+
+    for (const element of container.querySelectorAll(
+      'table, thead, tbody, tr'
+    )) {
+      expect(
+        Array.from(element.childNodes).every(
+          (child) => child.nodeType === Node.ELEMENT_NODE
+        )
+      ).toBe(true);
+    }
+    const cell = screen.getByRole('cell', { name: 'before bold after' });
+    expect(cell.textContent).toBe('before bold after');
+    expect(cell.querySelector('strong')).toHaveTextContent('bold');
   });
 
   it('reads legacy JSON checklist rows and drops undeclared or computed attributes', () => {

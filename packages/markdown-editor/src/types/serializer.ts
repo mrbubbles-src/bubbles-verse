@@ -150,7 +150,7 @@ type UnknownBlock = {
  * Use this instead of the looser upstream EditorJS block types while keeping
  * structural compatibility with `OutputData`.
  */
-export type EditorBlock =
+export type EditorBlock = (
   | AlertBlock
   | CodeBlock
   | DelimiterBlock
@@ -162,7 +162,8 @@ export type EditorBlock =
   | QuoteBlock
   | TableBlock
   | ToggleBlock
-  | UnknownBlock;
+  | UnknownBlock
+) & { tunes?: { markdownImport?: { literalText?: boolean } } };
 
 /**
  * Public serializer input shape.

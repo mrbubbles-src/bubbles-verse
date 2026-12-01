@@ -1,3 +1,5 @@
+import { decodeHTMLStrict } from 'entities/decode';
+
 import type { EditorJsListItem } from '../types/serializer';
 import { escapeMdxBraces, normalizeInlineHtml } from '../serializer/security';
 
@@ -18,16 +20,47 @@ export function replaceLinksWithMarkdownLinks(text: string): string {
 }
 
 /**
+ * Serialize EditorJS inline HTML, keeping the already-parsed text of Markdown
+ * imports literal. Quoted JSX strings carry text through a second Markdown
+ * parse, including GFM autolinks, block markers and inline-code punctuation.
+ */
+export function serializeInlineText(
+  text: string,
+  literalText: boolean
+): string {
+  const html = replaceLinksWithMarkdownLinks(
+    normalizeInlineHtml(escapeMdxBraces(text))
+  );
+  if (!literalText) return html;
+
+  // Tags come from the rich-text tools. Split before decoding entities so a
+  // literal &lt;tag&gt; remains a text node after an EditorJS DOM save.
+  const tokens = html.split(/(<\/?[A-Za-z](?:[^<>"']|"[^"]*"|'[^']*')*>)/g);
+  return tokens
+    .map((token, index) => {
+      if (!token || index % 2 === 1) return token;
+      const value = JSON.stringify(decodeHTMLStrict(token)).replaceAll(
+        '|',
+        '\\u007c'
+      );
+      return `{${value}}`;
+    })
+    .join('');
+}
+
+/**
  * Render nested EditorJS list items as Markdown/GFM list text.
  *
  * @param items - List items from the EditorJS list tool.
  * @param style - Ordered, unordered, or checklist list mode.
+ * @param literalText - Preserve parsed text in Markdown import blocks.
  * @param depth - Current nesting depth.
  * @returns Markdown list string preserving nesting.
  */
 export function renderListItems(
   items: EditorJsListItem[],
   style: 'checklist' | 'ordered' | 'unordered',
+  literalText = false,
   depth = 0
 ): string {
   return items
@@ -40,14 +73,12 @@ export function renderListItems(
         bullet = item.meta?.checked ? '- [x]' : '- [ ]';
       }
 
-      const content = replaceLinksWithMarkdownLinks(
-        normalizeInlineHtml(escapeMdxBraces(item.content))
-      );
+      const content = serializeInlineText(item.content, literalText);
       const prefix = ' '.repeat(depth * 4);
       const line = `${prefix}${bullet} ${content}`;
       const children =
         item.items && item.items.length > 0
-          ? `\n${renderListItems(item.items, style, depth + 1)}`
+          ? `\n${renderListItems(item.items, style, literalText, depth + 1)}`
           : '';
 
       return `${line}${children}`;

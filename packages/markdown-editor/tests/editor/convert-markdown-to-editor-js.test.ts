@@ -31,6 +31,99 @@ describe('convertMarkdownToEditorJs', () => {
     expect(getHeaderLevelOneTitle(data)).toBe('Größe & <T>');
   });
 
+  it.each([
+    [
+      String.raw`Use \*literal\* and \_plain\_ here.`,
+      'Use *literal* and _plain_ here.',
+    ],
+    [
+      String.raw`\~\~plain\~\~ and \[label\](/docs) plus \\\*.`,
+      '~~plain~~ and [label](/docs) plus \\*.',
+    ],
+    ['\\`example\\`', '`example`'],
+    [String.raw`\# Not a heading`, '# Not a heading'],
+    [String.raw`\- Not a list`, '- Not a list'],
+    [String.raw`1\. Still a paragraph`, '1. Still a paragraph'],
+    [String.raw`\> Not a quote`, '> Not a quote'],
+    [String.raw`\---`, '---'],
+    ['import this paragraph', 'import this paragraph'],
+    ['export this paragraph', 'export this paragraph'],
+    ['&amp;ast; is text', '&ast; is text'],
+  ])(
+    'keeps %j as literal paragraph text across an editor DOM save',
+    (source, expected) => {
+      const { data } = convertMarkdownToEditorJs(source);
+      const block = data.blocks[0]!;
+      expect(block.type).toBe('paragraph');
+      const editable = document.createElement('div');
+      editable.innerHTML = block.data.text;
+      block.data.text = editable.innerHTML;
+      const { container } = render(renderStoredMarkdown(serializeToMdx(data)));
+      const paragraph = container.querySelector('p')!;
+      expect(paragraph.textContent).toBe(expected);
+      expect(paragraph.childElementCount).toBe(0);
+    }
+  );
+
+  it('keeps real inline formatting, code, and link destinations alongside literal marks', () => {
+    const source = [
+      '# **Real** and \\*literal\\*',
+      'A *real* ~~cut~~ `*a* [b](/docs) https://example.com` [\\*label\\*](/docs?a=1&b=2).',
+      '- \\[literal\\](/docs)\n  - **Strong**',
+      '> \\# quote content',
+      '| Left | Right |\n| --- | --- |\n| a\\|b \\*literal\\* | `[c](/d)` |',
+    ].join('\n\n');
+    const { data } = convertMarkdownToEditorJs(source);
+    const { container } = render(renderStoredMarkdown(serializeToMdx(data)));
+    expect(container.querySelector('h1')?.textContent).toBe(
+      'Real and *literal*'
+    );
+    expect(container.querySelector('h1 b')).toHaveTextContent('Real');
+    expect(container.querySelector('i')).toHaveTextContent('real');
+    expect(container.querySelector('s')).toHaveTextContent('cut');
+    const code = container.querySelector('p code')!;
+    expect(code.textContent).toBe('*a* [b](/docs) https://example.com');
+    expect(code.childElementCount).toBe(0);
+    expect(container.querySelectorAll('a')).toHaveLength(1);
+    expect(container.querySelector('a')).toHaveAttribute(
+      'href',
+      '/docs?a=1&b=2'
+    );
+    expect(container.querySelector('a')?.textContent).toBe('*label*');
+    expect(container.querySelector('ul > li')).toHaveTextContent(
+      '[literal](/docs)'
+    );
+    expect(container.querySelector('li ul li b')).toHaveTextContent('Strong');
+    expect(container.querySelector('blockquote')).toHaveTextContent(
+      '# quote content'
+    );
+    expect(
+      Array.from(container.querySelectorAll('td'), (cell) => cell.textContent)
+    ).toEqual(['a|b *literal*', '[c](/d)']);
+    expect(container.querySelector('td code')).toHaveTextContent('[c](/d)');
+  });
+
+  it('retains the Markdown shortcuts of existing and manually created EditorJS paragraphs', () => {
+    const { container } = render(
+      renderStoredMarkdown(
+        serializeToMdx({
+          blocks: [
+            {
+              type: 'paragraph',
+              data: { text: '**Bold** and `inline` with https://example.com' },
+            },
+          ],
+        })
+      )
+    );
+    expect(container.querySelector('strong')).toHaveTextContent('Bold');
+    expect(container.querySelector('code')).toHaveTextContent('inline');
+    expect(container.querySelector('a')).toHaveAttribute(
+      'href',
+      'https://example.com'
+    );
+  });
+
   it('keeps literal fenced code, filename metadata and image captions as plain text', () => {
     const { data } = convertMarkdownToEditorJs(
       [

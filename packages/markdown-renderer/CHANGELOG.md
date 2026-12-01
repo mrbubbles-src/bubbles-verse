@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Omit parser-generated whitespace between GFM table rows and sections to avoid React hydration errors.
+
+- Display imported editor text verbatim across rich formatting, code and table cells.
+
 - Display HTML entities in checklist labels and link targets as their original characters.
 - Preserved paragraphs and inline formatting around older Vault block components during server rendering and hydration.
 

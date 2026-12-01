@@ -33,6 +33,8 @@ const nativeTags = new Set(
   )
 );
 
+const tableStructure = new Set(['table', 'thead', 'tbody', 'tr']);
+
 const storedBlockComponents = new Set([
   'MarkdownAlerts',
   'VaultAlerts',
@@ -62,11 +64,21 @@ function isStoredBlock(node: RootContent, registry: MdxRendererComponents) {
 function renderNode(
   node: RootContent,
   registry: MdxRendererComponents,
-  key: number
+  key: number,
+  literalText = false
 ): ReactNode {
   if (node.type === 'text') return node.value;
-  if (node.type === 'mdxTextExpression' || node.type === 'mdxFlowExpression')
+  if (node.type === 'mdxTextExpression' || node.type === 'mdxFlowExpression') {
+    const statement = node.data?.estree?.body[0];
+    if (
+      literalText &&
+      statement?.type === 'ExpressionStatement' &&
+      statement.expression.type === 'Literal' &&
+      typeof statement.expression.value === 'string'
+    )
+      return statement.expression.value;
     return '{' + node.value + '}';
+  }
   if (
     node.type !== 'element' &&
     node.type !== 'mdxJsxTextElement' &&
@@ -91,9 +103,11 @@ function renderNode(
     for (const child of node.children) {
       if (isStoredBlock(child, registry)) {
         flushParagraph();
-        siblings.push(renderNode(child, registry, siblings.length));
+        siblings.push(
+          renderNode(child, registry, siblings.length, literalText)
+        );
       } else {
-        inline.push(renderNode(child, registry, inline.length));
+        inline.push(renderNode(child, registry, inline.length, literalText));
       }
     }
     flushParagraph();
@@ -101,9 +115,28 @@ function renderNode(
   }
 
   const name = node.type === 'element' ? node.tagName : node.name;
-  const children = node.children.map((child, index) =>
-    renderNode(child, registry, index)
-  );
+  const importedText =
+    literalText ||
+    (node.type === 'mdxJsxFlowElement' &&
+      name === 'div' &&
+      node.attributes.some(
+        (attribute) =>
+          attribute.type === 'mdxJsxAttribute' &&
+          attribute.name === 'data-markdown-import' &&
+          attribute.value === null
+      ));
+  const isTableStructure = name !== null && tableStructure.has(name);
+  const children = node.children.map((child, index) => {
+    // remark-rehype adds line breaks between rows and sections for pretty HTML.
+    if (
+      isTableStructure &&
+      child.type === 'text' &&
+      /^[\t\n\f\r ]*$/.test(child.value)
+    ) {
+      return null;
+    }
+    return renderNode(child, registry, index, importedText);
+  });
   if (
     !name ||
     (!nativeTags.has(name) &&
