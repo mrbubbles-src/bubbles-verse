@@ -1,5 +1,7 @@
 import type { OutputData } from '@editorjs/editorjs';
 
+import { decodeHTMLStrict } from 'entities/decode';
+
 /**
  * Remove HTML entities and normalize whitespace from derived title text.
  *
@@ -105,8 +107,15 @@ export function getHeaderLevelOneTitle(
       typeof block.data?.text === 'string'
   );
 
-  const headerRaw = headerBlock?.data?.text ?? '';
-  const headerText = sanitizeTitleText(headerRaw);
+  const headerRaw: string = headerBlock?.data?.text ?? '';
+  // Strip formatting before decoding, so an escaped tag stays literal text.
+  const headerText = decodeHTMLStrict(
+    headerRaw
+      .replace(/<br\s*\/?>/gi, ' ')
+      .replace(/<\/?(?:a|b|i|s|code)(?:\s(?:[^<>"']|"[^"]*"|'[^']*')*)?>/gi, '')
+  )
+    .replace(/\s+/g, ' ')
+    .trim();
 
   return headerText.length > 0 ? headerText : undefined;
 }

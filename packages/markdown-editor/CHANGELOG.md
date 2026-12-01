@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Preserve literal angle brackets and ampersands in imported rich text and derived H1 titles.
 - Preserve nested toggle contents, heading anchors, and following sibling blocks during serialization.
 - Preserve the last saved draft when browser storage rejects an autosave.
 - Render live previews with the shared stored Markdown parser. Text edits and block scroll anchors update together.

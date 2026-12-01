@@ -1,5 +1,6 @@
 import type { OutputData } from '@editorjs/editorjs';
 
+import { escapeAttribute, escapeText } from 'entities/escape';
 import remarkGfm from 'remark-gfm';
 import remarkParse from 'remark-parse';
 import { unified } from 'unified';
@@ -197,7 +198,7 @@ function phrasingToHtml(nodes: MarkdownPhrasingNode[]): string {
     .map((node) => {
       switch (node.type) {
         case 'text':
-          return node.value;
+          return escapeText(node.value);
         case 'strong':
           return `<b>${phrasingToHtml(node.children)}</b>`;
         case 'emphasis':
@@ -205,7 +206,7 @@ function phrasingToHtml(nodes: MarkdownPhrasingNode[]): string {
         case 'inlineCode':
           return `<code>${escapeHtmlForCode(node.value)}</code>`;
         case 'link':
-          return `<a href="${node.url}">${phrasingToHtml(node.children)}</a>`;
+          return `<a href="${escapeAttribute(node.url)}">${phrasingToHtml(node.children)}</a>`;
         case 'break':
           return '<br />';
         case 'delete':

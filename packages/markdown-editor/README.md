@@ -104,6 +104,10 @@ The editor header includes the same import affordances as `portal-ref`:
 - or use the import button to open the modal file picker
 - review converted block counts and warnings before replacing the current entry
 
+Imported text such as `Use &lt;T&gt; here` displays as `Use <T> here` in the
+editor and preview. Formatting and links stay active. The first H1 supplies a
+plain-text title, and fenced code and image captions retain their text values.
+
 ```tsx
 <MarkdownEditor
   draftStorageScope={`vault-entry:${existingEntry.id}`}

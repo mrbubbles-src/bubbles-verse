@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Display HTML entities in checklist labels and link targets as their original characters.
 - Preserved paragraphs and inline formatting around older Vault block components during server rendering and hydration.
 
 - Added a browser-only preview entry point and a separate URL helper export for client bundles.

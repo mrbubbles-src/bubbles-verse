@@ -35,6 +35,7 @@
     "editorjs-annotation": "^1.1.0",
     "editorjs-inline-hotkey": "^1.0.5",
     "editorjs-toggle-block": "^0.3.16",
+    "entities": "6.0.1",
     "mdast": "^3.0.0",
     "react": "catalog:",
     "react-hook-form": "catalog:forms-validation",

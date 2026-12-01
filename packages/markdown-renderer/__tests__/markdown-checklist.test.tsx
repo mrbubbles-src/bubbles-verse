@@ -33,6 +33,24 @@ vi.mock('@bubbles/ui/shadcn/tooltip', () => ({
 }));
 
 describe('MarkdownChecklist', () => {
+  it('decodes checklist text and link attributes once', () => {
+    const { container } = render(
+      <MarkdownChecklist
+        items={[
+          {
+            content:
+              'Use &lt;T&gt; <a href="/docs?a=1&amp;b=2">Öl &amp; Maß</a> &amp;lt;',
+          },
+        ]}
+      />
+    );
+    const link = container.querySelector('a');
+    expect(link).toHaveAttribute('href', '/docs?a=1&b=2');
+    expect(link).toHaveTextContent('Öl & Maß');
+    expect(container.querySelector('label')).toHaveTextContent('Use <T>');
+    expect(container.querySelector('label')?.textContent).toContain('&lt;');
+  });
+
   it('renders nested readonly checklist items and markdown links', () => {
     const { container } = render(
       <MarkdownChecklist
@@ -48,11 +66,15 @@ describe('MarkdownChecklist', () => {
             ],
           },
         ]}
-      />,
+      />
     );
 
     expect(screen.getByText('Module')).toBeInTheDocument();
-    expect(container.querySelectorAll('input[type="checkbox"]')).toHaveLength(2);
-    expect(container.querySelector('a')?.getAttribute('href')).toBe('/modules/foo');
+    expect(container.querySelectorAll('input[type="checkbox"]')).toHaveLength(
+      2
+    );
+    expect(container.querySelector('a')?.getAttribute('href')).toBe(
+      '/modules/foo'
+    );
   });
 });
