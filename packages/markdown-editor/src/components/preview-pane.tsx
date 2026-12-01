@@ -8,7 +8,7 @@ import { useMemo, useRef } from 'react';
 import {
   previewComponents,
   renderStoredMarkdown,
-} from '@bubbles/markdown-renderer';
+} from '@bubbles/markdown-renderer/preview';
 import {
   Card,
   CardContent,

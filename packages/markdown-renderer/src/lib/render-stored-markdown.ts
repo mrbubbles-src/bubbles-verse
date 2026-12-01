@@ -11,7 +11,7 @@ import { unified } from 'unified';
 
 import type { MdxRendererComponents } from '../types/mdx-components';
 import type { StoredValue } from './stored-component-props';
-import { previewComponents } from '../default-components';
+import { previewComponents } from '../preview-components';
 import { getStoredComponentProps } from './stored-component-props';
 
 const processor = unified()

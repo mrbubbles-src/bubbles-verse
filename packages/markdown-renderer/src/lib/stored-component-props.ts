@@ -1,4 +1,5 @@
 import type { ChecklistItem } from '../types/checklist';
+import { isSafeMarkdownUrl } from './markdown-url';
 
 export type StoredValue =
   | string
@@ -20,27 +21,6 @@ const inlineClasses = new Set([
   'footnotes',
   'sr-only',
 ]);
-
-/** Accept navigable web URLs, fragment links and ordinary relative paths in stored content. */
-export function isSafeMarkdownUrl(value: string, media = false): boolean {
-  if (
-    !value.trim() ||
-    Array.from(value).some((character) => character.charCodeAt(0) < 32) ||
-    value.includes('\\') ||
-    value.trimStart().startsWith('//')
-  )
-    return false;
-  try {
-    const { protocol } = new URL(value, 'https://markdown.invalid/');
-    return (
-      protocol === 'https:' ||
-      protocol === 'http:' ||
-      (!media && (protocol === 'mailto:' || protocol === 'tel:'))
-    );
-  } catch {
-    return false;
-  }
-}
 
 /** Copy only the text, checked state and nested rows consumed by the checklist renderer. */
 function readChecklist(items: StoredValue | undefined): ChecklistItem[] {

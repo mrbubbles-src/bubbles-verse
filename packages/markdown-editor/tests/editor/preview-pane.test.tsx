@@ -1,13 +1,13 @@
 import type { OutputData } from '@editorjs/editorjs';
 
-import { renderStoredMarkdown } from '@bubbles/markdown-renderer';
+import { renderStoredMarkdown } from '@bubbles/markdown-renderer/preview';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { PreviewPane } from '../../src/components/preview-pane';
 import { useScrollSync } from '../../src/hooks/use-scroll-sync';
 
-vi.mock('@bubbles/markdown-renderer', { spy: true });
+vi.mock('@bubbles/markdown-renderer/preview', { spy: true });
 vi.mock('../../src/hooks/use-scroll-sync', () => ({ useScrollSync: vi.fn() }));
 
 /**

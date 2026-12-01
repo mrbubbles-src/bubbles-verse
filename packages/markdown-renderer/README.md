@@ -67,7 +67,7 @@ not leave invisible layout space behind.
 
 Stored articles are parsed into a Markdown/GFM tree and rendered as React elements. The renderer accepts standard formatting, editor block anchors, registered components and their supported literal props. It displays document expressions as text. Component attributes can carry JSON strings, numbers and checklist data. Runtime JavaScript, imports, raw frames and arbitrary DOM properties are excluded from the format.
 
-`renderStoredMarkdown(content, components?)` exposes the same rendering path to the live editor. The default `previewComponents` image works in the browser. Server pages can override individual components through the registry.
+`renderStoredMarkdown(content, components?)` exposes the same rendering path to the live editor. Client components import `MdxRenderer` or `renderStoredMarkdown` from `@bubbles/markdown-renderer/preview` so their bundles use the browser image component. Server pages can override individual components through the registry.
 
 Override or extend the default MDX registry per render:
 

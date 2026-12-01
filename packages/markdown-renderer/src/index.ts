@@ -1,5 +1,5 @@
 export { renderStoredMarkdown } from './lib/render-stored-markdown';
-export { isSafeMarkdownUrl } from './lib/stored-component-props';
+export { isSafeMarkdownUrl } from './lib/markdown-url';
 export {
   defaultComponents,
   previewComponents,

@@ -11,7 +11,7 @@ import {
   loadEditDraft,
   serializeToMdx,
 } from '@bubbles/markdown-editor';
-import { MdxRenderer } from '@bubbles/markdown-renderer';
+import { MdxRenderer } from '@bubbles/markdown-renderer/preview';
 import { Badge } from '@bubbles/ui/shadcn/badge';
 
 type VaultEntryPreviewProps = {

@@ -10,6 +10,8 @@
   },
   "exports": {
     ".": "./src/index.ts",
+    "./preview": "./src/preview.ts",
+    "./urls": "./src/lib/markdown-url.ts",
     "./styles/renderer": "./src/styles/renderer.css"
   },
   "dependencies": {

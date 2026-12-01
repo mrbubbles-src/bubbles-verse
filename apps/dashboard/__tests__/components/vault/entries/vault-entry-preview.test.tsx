@@ -21,7 +21,7 @@ vi.mock('@bubbles/markdown-editor', () => ({
     serializeToMdxMock(content),
 }));
 
-vi.mock('@bubbles/markdown-renderer', () => ({
+vi.mock('@bubbles/markdown-renderer/preview', () => ({
   MdxRenderer: ({ content }: { content: string }) => (
     <div data-testid="mdx-renderer">{content}</div>
   ),

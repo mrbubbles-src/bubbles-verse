@@ -3,7 +3,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@bubbles/ui/shadcn/tooltip';
-import { isSafeMarkdownUrl } from '@bubbles/markdown-renderer';
+import { isSafeMarkdownUrl } from '@bubbles/markdown-renderer/urls';
 import { Route } from 'next';
 import Link from 'next/link';
 import { ComponentPropsWithoutRef } from 'react';
