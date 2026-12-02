@@ -1,10 +1,11 @@
 import type { ComponentProps, ReactNode } from 'react';
 
-import { BubblesAppHeader } from '@bubbles/ui/components/bubbles-app-header';
-import { SidebarProvider } from '@bubbles/ui/shadcn/sidebar';
 import { render, screen, within } from '@testing-library/react';
 import { useEffect } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+
+import { BubblesAppHeader } from '../src/components/bubbles-sidebar/bubbles-app-header';
+import { SidebarProvider } from '../src/components/shadcn/sidebar';
 
 vi.mock('next/link', () => ({
   default: ({

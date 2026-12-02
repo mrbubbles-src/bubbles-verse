@@ -27,14 +27,13 @@ From [`package.json`](package.json) `exports` (wildcard = any file under that tr
 | `@bubbles/ui/fonts`          | Shared `next/font/google` objects for Montserrat, Poppins, and Fira Code.  |
 | `@bubbles/ui/shadcn/*`       | Low-level primitives (buttons, forms, dialog, …).                          |
 | `@bubbles/ui/components/*`   | Higher-level composed components shipped with the package.                 |
-| `@bubbles/ui/lib/*`          | Utilities (`cn`, helpers).                                                 |
+| `@bubbles/ui/lib/*`          | Utilities (`cn`, helpers, shared Hugeicons exports).                       |
 | `@bubbles/ui/hooks/*`        | Hooks intended for reuse (forms, theme, etc.).                             |
 
-### Shared app header
-
-Import `BubblesAppHeader` from `@bubbles/ui/components/bubbles-app-header` and render it inside the `SidebarProvider` exported by `@bubbles/ui/shadcn/sidebar`. Pass `breadcrumbs` as an ordered array of `{ label, href? }` segments, with the current page last. `BubblesBreadcrumbs` is also available on its own from `@bubbles/ui/components/bubbles-breadcrumbs`.
-
-Use `mobileTopActions` for a control in the mobile top row. Use `actions` for controls that move from below the title on small screens to the desktop action area at the `md` breakpoint. Those controls stay mounted as the layout changes, preserving their state and keyboard focus. `subtitle`, `subtitleAction`, and `classNames` let each app supply its own content and styling.
+The global stylesheet also exposes runtime CSS tokens such as
+`--shadow-color`, `--bubbles-shadow`, and `--bubbles-inset-shadow` for package
+CSS that cannot use Tailwind utilities directly. Tailwind consumers can use the
+matching `shadow-bubbles` and `inset-shadow-bubbles` utilities.
 
 ### Example
 
@@ -71,7 +70,6 @@ Root Prettier config sets `tailwindStylesheet` to **`packages/ui/src/styles/glob
 | ------------------- | ------------------------- |
 | `bun run lint`      | ESLint                    |
 | `bun run format`    | Prettier for `ts` / `tsx` |
-| `bun run test`      | Header component tests    |
 | `bun run typecheck` | `tsc --noEmit`            |
 
 Via Turbo: `bunx turbo run lint typecheck --filter=@bubbles/ui`.
@@ -80,10 +78,117 @@ Via Turbo: `bunx turbo run lint typecheck --filter=@bubbles/ui`.
 
 - **Do:** Visual primitives, shared hooks, token tweaks, cross-app form controls.
 - **Don’t:** App routes, server-only data loading, or copy that belongs to a single marketing site — keep those in `apps/<name>`.
+  `SelectContent` defaults to popper-style content-fit positioning. Pass
+  `alignItemWithTrigger={true}` when a consumer needs the popup width/alignment to
+  track the trigger exactly.
 
 ## Typography baseline
 
 `globals.css` ships heading, body, and code defaults that read `--font-heading`, `--font-body`, and `--font-code`.
 Those variables stay inert until a consuming app applies the classes from `@bubbles/ui/fonts` on `<html>`.
 
-More detail: [documentation/overview.md](documentation/overview.md) · [CHANGELOG.md](CHANGELOG.md)
+Shared control primitives now default to a `text-sm`-first baseline for forms,
+menus, dialogs, cards, and sidebar navigation so app shells do not need to
+fight tiny desktop typography case by case.
+
+`Badge` now sits one step below body copy at `text-xs` with `font-semibold`, so
+inline status and category labels stay readable without overpowering adjacent
+text.
+
+More detail: [docs/architecture/overview.md](docs/architecture/overview.md) · [CHANGELOG.md](CHANGELOG.md)
+
+Shared sidebar layout docs: [docs/contracts/sidebar-v1-spec.md](docs/contracts/sidebar-v1-spec.md)
+
+Header API direction note: [docs/contracts/sidebar-header-direction.md](docs/contracts/sidebar-header-direction.md)
+
+Shared shell entrypoints:
+
+- `@bubbles/ui/components/bubbles-app-header`
+- `@bubbles/ui/components/bubbles-sidebar-layout`
+- `@bubbles/ui/components/bubbles-breadcrumbs`
+- `@bubbles/ui/components/form-dialog`
+- `@bubbles/ui/components/staged-confirm-dialog`
+- `@bubbles/ui/components/management-action-button`
+- `@bubbles/ui/components/management-table`
+- `@bubbles/ui/components/pagination`
+- `@bubbles/ui/lib/bubbles-sidebar`
+
+`FormDialog` and `StagedConfirmDialog` ship shared modal shells for:
+
+- create / edit forms with consistent header and sizing
+- staged destructive confirmations with one explicit pause step
+
+`Pagination` ships a shared classic list footer with:
+
+- prev / next actions
+- condensed page chips with ellipsis
+- optional page-size selector
+- support for either `href` builders, callbacks, or both
+
+`ManagementTable` ships a shared editorial table shell built on top of the
+shadcn CLI-installed `table` primitive:
+
+- responsive overflow wrapper from the shared shadcn base
+- consistent header-label styling for management screens
+- shared row and cell spacing so app tables stop repeating raw `<table>` setup
+
+`ManagementActionButton` ships the standard icon affordance for management
+table action columns. Use `tone="edit"`, `tone="create"`, `tone="preview"`, or
+`tone="delete"` so row actions stay color-coded through shared Catppuccin
+tokens.
+
+`Badge` includes status variants for editorial states:
+
+- `variant="draft"` uses the shared yellow token family.
+- `variant="published"` uses the shared green token family.
+
+Sidebar trailing actions can optionally define a shared confirmation dialog via
+`action.confirm`, including staged two-step confirms, so apps do not need to
+fall back to `window.confirm` for destructive draft-discard flows.
+
+Sidebar trailing actions now also render with a clear pointer cursor and a
+shared hover-state background when their parent item is hovered, so small
+destructive affordances like draft-dismiss icons stay readable in both themes.
+Nested sidebar items now also stretch to the full available subnav width while
+reserving trailing-action space, so indented child links do not collapse into
+narrow pills when apps attach actions like draft-dismiss buttons.
+
+Sidebar items may optionally expose a separate `navigateHref` when the visible
+link target should differ from the active-route matching href, for example when
+an app wants one draft item to reopen a route with query-state while still
+matching the clean pathname in the sidebar.
+
+Shared `SelectContent` now uses a more opaque popover surface and stronger
+highlight contrast, so hovered select options stay readable instead of fading
+into translucent backgrounds.
+
+`BubblesSidebarLayout` now stays focused on the shell itself:
+
+- sidebar provider + inset layout
+- centered logo behavior in expanded/collapsed states
+- recursive navigation
+- optional authenticated footer menu
+- icon-collapse mode without top-level text bleed
+- `min-w-0` on the inset shell so wide inner content cannot force horizontal
+  page scrolling beside the desktop sidebar
+- no browser-default `title` tooltip on the sidebar rail; shell interactions
+  should rely on the shared tooltip primitives instead
+
+Destructive dropdown items now keep their own destructive text treatment even
+when they render nested links or other child content, so footer actions like
+sidebar logout remain visibly dangerous.
+
+Normal dropdown hover and focus states now keep `foreground` text instead of
+switching to `accent-foreground`, which avoids low-contrast menu labels on the
+shared translucent hover background.
+
+App-specific top bars now belong in `BubblesAppHeader`, which apps inject into
+the layout through the `header` prop. That keeps package-level sidebar
+behavior opinionated while route metadata, timers, help affordances, theme
+controls, and similar extras stay app-owned. Both shared components expose
+focused `classNames` hook points so small per-app alignment tweaks no longer
+require package edits.
+
+Use `mobileTopActions` for mobile-only utilities. The shared `actions` slot
+appears below the title on small screens and beside it from the `md` breakpoint.
+Its controls stay mounted as the layout changes, preserving state and focus.

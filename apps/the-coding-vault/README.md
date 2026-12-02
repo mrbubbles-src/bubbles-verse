@@ -1,8 +1,12 @@
 # The Coding Vault (`apps/the-coding-vault`)
 
-Knowledge / CMS-style application: **Next.js 16**, **MDX**, **Editor.js**, **Drizzle ORM**, **PostgreSQL** (often via Supabase or any hosted Postgres), **JWT** auth (**jose**), **bcryptjs**, **Cloudinary** media, and shared **`@bubbles/ui`**.
+Knowledge / CMS-style application: **Next.js 16**, shared **`@bubbles/markdown-renderer`** + **MDX**, **Editor.js**, **Drizzle ORM**, **PostgreSQL** (often via Supabase or any hosted Postgres), **JWT** auth (**jose**), **bcryptjs**, **Cloudinary** media, and shared **`@bubbles/ui`**.
 
 **Status:** Active development — verify `drizzle/` and routes in source when docs and code disagree.
+
+Current baseline in this workspace is validated against **Next.js 16.2.3**.
+
+Vault articles render editor embeds from supported HTTPS player URLs. Older GitHub Gist embeds open as links to the original Gist.
 
 ## Quick start (monorepo)
 
@@ -36,6 +40,12 @@ bun run dev
 
 Database schema and migrations live under **`drizzle/`**. Use Drizzle Kit (`bunx drizzle-kit …`) after schema changes; commit generated SQL.
 
+Public Vault entries now render stored Editor.js content through
+**`@bubbles/markdown-renderer`**. The app imports
+**`@bubbles/markdown-renderer/styles/renderer`** from the Vault layout instead
+of maintaining local Shiki renderer variables.
+Published articles preserve the same nested toggle groups as the editor preview.
+
 ## Environment (summary)
 
 Required shape depends on features you enable; **`.env.example`** is authoritative. Commonly:
@@ -50,5 +60,7 @@ Cross-check new vars with root [`turbo.json`](../../turbo.json) `env` lists if b
 
 ## Documentation
 
-- **[documentation/overview.md](documentation/overview.md)** — Drizzle workflow, content stack, auth/media notes, troubleshooting.
+- **[docs/development/overview.md](docs/development/overview.md)** — Drizzle workflow, content stack, auth/media notes, troubleshooting.
 - **[CHANGELOG.md](CHANGELOG.md)** — app-scoped history.
+
+Public vault articles render stored EditorJS blocks through the shared data-only Markdown renderer. Code samples preserve literal text and checklist links accept the same web, email, telephone and relative targets as article links.

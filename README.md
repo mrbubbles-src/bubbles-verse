@@ -4,15 +4,49 @@ Monorepo for personal web apps and shared frontend packages. Installs run throug
 
 ## Requirements
 
-| Tool | Version | Notes |
-| ---- | ------- | ----- |
+| Tool    | Version    | Notes                                               |
+| ------- | ---------- | --------------------------------------------------- |
 | Node.js | `>=22 <25` | [`.nvmrc`](.nvmrc) pins `24.14.1` for local parity. |
-| Bun | `1.3.11` | Declared as the root `packageManager`. |
+| Bun     | `1.3.14`   | Declared as the root `packageManager`.              |
 
 ## First-time setup
 
 ```bash
 nvm use
+bun install
+```
+
+Root installs use [`bunfig.toml`](bunfig.toml) to require a 3-day minimum
+package release age.
+
+Run dependency installs and adds from the repository root only. For workspace
+dependencies, prefer Bun's root-level filter syntax instead of changing into an
+app or package folder first:
+
+```bash
+bun add <dependency> --filter=<workspace-name>
+bun add -d <dependency> --filter=<workspace-name>
+```
+
+Shared framework versions live in the root `catalog` field. Workspaces should
+reference `next`, React, React DOM, React types, `eslint-config-next`,
+`@next/mdx`, and the React Compiler with `catalog:` so patch/security updates
+only require one root version change plus `bun install`.
+Shared tooling and test runner versions live in named `tooling` and `testing`
+catalogs and should be referenced with `catalog:tooling` or `catalog:testing`.
+Shared database, icon, and Editor.js package groups live in the `database`,
+`icons`, and `editorjs` catalogs.
+Shared Markdown and syntax-highlighting packages live in the `markdown` catalog.
+Shared forms, validation, UI runtime, Supabase, Cloudinary, email, PDF,
+Node-type, and app-runtime package groups live in their matching named catalogs.
+
+For Next.js maintenance updates, run the official Next codemod in each Next app
+workspace, then run one root install so Bun can consolidate the lockfile:
+
+```bash
+cd apps/<next-app>
+bunx @next/codemod@canary upgrade latest
+cd ../..
 bun install
 ```
 
@@ -26,13 +60,14 @@ bunx turbo run typecheck --filter=it-counts
 
 Run from the repository root unless you are intentionally working inside one app or package.
 
-| Script | What it does |
-| ------ | ------------- |
-| `bun run dev` | Starts every workspace that exposes `dev`. |
-| `bun run build` | Builds the dependency graph in `^build` order. |
-| `bun run lint` | Runs the lint graph. |
-| `bun run format` | Runs formatting where a workspace defines `format`. |
-| `bun run typecheck` | Runs `tsc --noEmit` where configured. |
+| Script              | What it does                                        |
+| ------------------- | --------------------------------------------------- |
+| `bun run dev`       | Starts every workspace that exposes `dev`.          |
+| `bun run build`     | Builds the dependency graph in `^build` order.      |
+| `bun run lint`      | Runs the lint graph.                                |
+| `bun run test`      | Runs every workspace `test` script through Turbo.   |
+| `bun run format`    | Runs formatting where a workspace defines `format`. |
+| `bun run typecheck` | Runs `tsc --noEmit` where configured.               |
 
 Single-workspace examples:
 
@@ -40,7 +75,7 @@ Single-workspace examples:
 bunx turbo dev --filter=it-counts
 bunx turbo build --filter=teacherbuddy
 bunx turbo lint --filter=@bubbles/ui
-cd apps/it-counts && bun run test:run
+bunx turbo test --filter=@bubbles/markdown-editor
 ```
 
 ## Repository layout
@@ -63,13 +98,15 @@ Dependency rule: apps may depend on packages; packages must not import app code.
 
 ## Documentation map
 
-| Scope | Start here |
-| ----- | ---------- |
-| Monorepo overview and setup | [`documentation/README.md`](documentation/README.md) |
-| Generated repo knowledge snapshot | [`docs/index.md`](docs/index.md) |
-| Coding and documentation rules | [`AGENTS.md`](AGENTS.md) |
-| Cross-cutting changes only | [`CHANGELOG.md`](CHANGELOG.md) |
-| `it-counts` app docs | [`apps/it-counts/README.md`](apps/it-counts/README.md) |
+| Scope                             | Start here                                                                                                                           |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Monorepo overview and setup       | [`docs/README.md`](docs/README.md)                                                                                                   |
+| Markdown package remediation plan | [`docs/contracts/markdown-packages-remediation-plan-2026-04-13.md`](docs/contracts/markdown-packages-remediation-plan-2026-04-13.md) |
+| Generated repo knowledge snapshot | [`docs/archive/repository-scan-2026-04/index.md`](docs/archive/repository-scan-2026-04/index.md)                                     |
+| Coding and documentation rules    | [`AGENTS.md`](AGENTS.md)                                                                                                             |
+| Story implementation artifacts    | `_bmad-output/implementation-artifacts/*.md`                                                                                         |
+| Cross-cutting changes only        | [`CHANGELOG.md`](CHANGELOG.md)                                                                                                       |
+| `it-counts` app docs              | [`apps/it-counts/README.md`](apps/it-counts/README.md)                                                                               |
 
 ## Workspace notes
 
@@ -77,6 +114,7 @@ Dependency rule: apps may depend on packages; packages must not import app code.
 - `portfolio` and `the-coding-vault` use server-side integrations and environment variables.
 - `teacherbuddy` and `it-counts` both ship Vitest suites, but their state models differ: reducer/context vs Zustand stores.
 - Shared UI, theme, and footer concerns live in packages, not in app-local component folders.
+- Story files in `_bmad-output/implementation-artifacts/` should explicitly tell implementers to follow `AGENTS.md`.
 
 ## Common issues
 
@@ -84,4 +122,4 @@ Dependency rule: apps may depend on packages; packages must not import app code.
 - A workspace import cannot be resolved: rerun `bun install` from the repo root, not from one app.
 - A dev server hostname does not resolve: check the workspace `dev` script in its `package.json`; some apps bind to fixed `*.mrbubbles.test` hosts and ports.
 
-See [`documentation/troubleshooting.md`](documentation/troubleshooting.md) for more detail.
+See [`docs/development/troubleshooting.md`](docs/development/troubleshooting.md) for more detail.

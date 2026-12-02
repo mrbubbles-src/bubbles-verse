@@ -1,47 +1,49 @@
 {
   "name": "@bubbles/ui",
-  "version": "0.0.0",
+  "version": "1.1.0",
   "type": "module",
   "private": true,
   "scripts": {
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@base-ui/react": "^1.3.0",
-    "@hugeicons/core-free-icons": "^4.0.0",
-    "@hugeicons/react": "^1.1.6",
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
-    "next-themes": "^0.4.6",
-    "react": "19.2.5",
-    "react-dom": "19.2.5",
-    "react-hook-form": "^7.68.0",
-    "shadcn": "^4.1.0",
-    "sonner": "^2.0.7",
-    "tailwind-merge": "^3.5.0",
-    "tw-animate-css": "^1.4.0",
-    "zod": "^3.25.76"
+    "@base-ui/react": "catalog:ui-runtime",
+    "@hugeicons/core-free-icons": "catalog:ui-runtime",
+    "@hugeicons/react": "catalog:ui-runtime",
+    "@toolwind/corner-shape": "catalog:ui-runtime",
+    "class-variance-authority": "catalog:ui-runtime",
+    "clsx": "catalog:ui-runtime",
+    "next-themes": "catalog:ui-runtime",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-hook-form": "catalog:forms-validation",
+    "shadcn": "catalog:ui-runtime",
+    "sonner": "catalog:ui-runtime",
+    "tailwind-merge": "catalog:ui-runtime",
+    "tw-animate-css": "catalog:ui-runtime",
+    "zod": "catalog:forms-validation"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "catalog:tooling",
+    "@testing-library/jest-dom": "catalog:testing",
+    "@testing-library/react": "catalog:testing",
+    "@testing-library/user-event": "catalog:testing",
+    "@turbo/gen": "catalog:tooling",
+    "@types/node": "catalog:node-types",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:testing",
     "@bubbles/eslint-config": "workspace:*",
     "@bubbles/typescript-config": "workspace:*",
-    "@tailwindcss/postcss": "^4.1.18",
-    "@testing-library/jest-dom": "^6.9.1",
-    "@testing-library/react": "^16.3.2",
-    "@turbo/gen": "^2.8.1",
-    "@types/node": "^25.1.0",
-    "@types/react": "19.2.14",
-    "@types/react-dom": "19.2.3",
-    "@vitejs/plugin-react": "^5.1.3",
-    "eslint": "^9.39.2",
-    "jsdom": "^28.0.0",
-    "next": "16.2.3",
-    "tailwindcss": "^4.1.18",
-    "typescript": "^5.9.3",
-    "vitest": "^4.0.18"
+    "eslint": "catalog:tooling",
+    "jsdom": "catalog:testing",
+    "next": "catalog:",
+    "tailwindcss": "catalog:tooling",
+    "typescript": "catalog:tooling",
+    "vitest": "catalog:testing"
   },
   "exports": {
     "./globals.css": "./src/styles/globals.css",
@@ -49,13 +51,10 @@
     "./fonts": "./src/fonts.ts",
     "./lib/*": "./src/lib/*.ts",
     "./components/*": "./src/components/*.tsx",
-    "./shadcn/*": "./src/components/shadcn/*.tsx",
-    "./hooks/*": "./src/hooks/*.ts",
     "./components/bubbles-app-header": "./src/components/bubbles-sidebar/bubbles-app-header.tsx",
-    "./components/bubbles-breadcrumbs": "./src/components/bubbles-sidebar/bubbles-breadcrumbs.tsx"
-  },
-  "overrides": {
-    "@types/react": "19.2.14",
-    "@types/react-dom": "19.2.3"
+    "./components/bubbles-breadcrumbs": "./src/components/bubbles-sidebar/bubbles-breadcrumbs.tsx",
+    "./components/bubbles-sidebar-layout": "./src/components/bubbles-sidebar/bubbles-sidebar-layout.tsx",
+    "./shadcn/*": "./src/components/shadcn/*.tsx",
+    "./hooks/*": "./src/hooks/*.ts"
   }
 }

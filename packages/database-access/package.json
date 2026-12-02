@@ -13,13 +13,13 @@
     "./postgres": "./src/postgres.ts"
   },
   "dependencies": {
-    "postgres": "^3.4.7"
+    "postgres": "catalog:database"
   },
   "devDependencies": {
     "@bubbles/eslint-config": "workspace:*",
     "@bubbles/typescript-config": "workspace:*",
-    "eslint": "^9.39.2",
-    "typescript": "^5.9.3",
-    "vitest": "^4.0.18"
+    "eslint": "catalog:tooling",
+    "typescript": "catalog:tooling",
+    "vitest": "catalog:testing"
   }
 }

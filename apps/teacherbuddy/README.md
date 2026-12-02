@@ -24,7 +24,7 @@ cd apps/teacherbuddy
 bun install
 ```
 
-> Use **Bun** as the package manager: `bun install`, `bun add`, `bun run` (see [AGENTS.md](AGENTS.md)).
+> Use **Bun** as the package manager: `bun install`, `bun add`, `bun run` (see [AGENTS.md](../../AGENTS.md)).
 
 ---
 
@@ -40,15 +40,15 @@ Open [http://localhost:3000](http://localhost:3000) and use the dashboard to nav
 
 ### Features
 
-| Route             | Description                                          |
-| ----------------- | ---------------------------------------------------- |
-| `/`               | Dashboard with links to all features                 |
-| `/students`       | Manage classes and class-scoped student rosters      |
-| `/generator`      | Draw random students with no-repeat logic per class  |
-| `/quizzes`        | Build and edit quiz question sets                    |
-| `/play`           | Run live quiz sessions scoped to selected class      |
-| `/breakout-rooms` | Generate random student groups per class             |
-| `/projects`       | Create and manage project lists per class            |
+| Route             | Description                                         |
+| ----------------- | --------------------------------------------------- |
+| `/`               | Dashboard with links to all features                |
+| `/students`       | Manage classes and class-scoped student rosters     |
+| `/generator`      | Draw random students with no-repeat logic per class |
+| `/quizzes`        | Build and edit quiz question sets                   |
+| `/play`           | Run live quiz sessions scoped to selected class     |
+| `/breakout-rooms` | Generate random student groups per class            |
+| `/projects`       | Create and manage project lists per class           |
 
 ### Usage Examples
 
@@ -60,7 +60,7 @@ Open [http://localhost:3000](http://localhost:3000) and use the dashboard to nav
 - **Timer**: Use the **timer in the header** (on every page): set time, start countdown; alerts at 10min, 5min, 1min, and 0 (with optional sound).
 - **Breakout groups**: In `/breakout-rooms`, set group size and generate; copy groups or full list to clipboard.
 - **Project lists**: In `/projects`, create lists, assign students, and organize into groups.
-- **In-app help**: Click the **?** (help) button next to the page title in the header to open a short tutorial for the current page (purpose, steps, outcome). Content is defined in `lib/page-info.tsx`.
+- **In-app help**: Click the **?** beside the header description to open a short tutorial for the current page (purpose, steps, outcome). Content is defined in `lib/page-info.tsx`.
 
 ---
 
@@ -79,7 +79,7 @@ teacherbuddy/
 ├── components/             # React components
 │   ├── ui/                 # Shared UI primitives (Button, Card, Sidebar, etc.)
 │   ├── loading/            # Hydration skeleton components
-│   ├── navigation/        # Sidebar navigation
+│   ├── navigation/        # Sidebar-specific app wrappers and legacy nav pieces
 │   ├── dashboard/         # Dashboard cards (server component)
 │   ├── students/          # Student management
 │   ├── classes/           # Class selector
@@ -88,9 +88,7 @@ teacherbuddy/
 │   ├── breakout/          # Breakout groups
 │   ├── projects/           # Project lists
 │   ├── utility/           # Theme toggle, etc.
-│   ├── app-shell.tsx      # Layout shell (sidebar + header + main)
-│   ├── header.tsx         # Page title, timer, theme toggle
-│   └── footer.tsx         # Credits
+│   └── app-shell.tsx      # Layout shell (shared sidebar/header + main)
 ├── context/                # React context
 │   ├── app-store.tsx      # Global state and reducer
 │   └── theme-provider.tsx  # next-themes
@@ -101,7 +99,7 @@ teacherbuddy/
 │   ├── type-guards.ts     # Runtime validation
 │   └── utils.ts           # Helpers (e.g. cn)
 ├── __tests__/              # Test utilities (e.g. renderWithProvider)
-├── documentation/          # Guides (components, state, testing, SEO, …)
+├── docs/                   # Guides (components, state, testing, SEO, …)
 ├── vitest.config.ts
 └── vitest.setup.ts
 ```
@@ -111,9 +109,12 @@ teacherbuddy/
 - **App Store**: `context/app-store.tsx` holds global state with `useReducer`, hydrated from `localStorage` on mount.
 - **Hydration**: Components check `state.ui.isHydrated` and show skeletons until data is loaded.
 - **Server components**: Dashboard cards are server-rendered; feature pages are client-driven.
+- **Shared app shell**: `components/app-shell.tsx` now composes `@bubbles/ui/components/bubbles-sidebar-layout` with an injected `@bubbles/ui/components/bubbles-app-header`, so TeacherBuddy keeps route-specific breadcrumbs, subtitle copy, help trigger, timer controls, and theme toggles app-local.
+- **Collapsed navigation**: When the shared sidebar is collapsed, TeacherBuddy now renders a clean icon-only rail instead of partially visible labels.
+- **Shared footer**: Root layout now renders `@bubbles/footer` with TeacherBuddy-specific legal links and source attribution.
 - **Type guards**: `lib/type-guards.ts` validates persisted data from `localStorage`.
 
-**Developer documentation:** [documentation/README.md](documentation/README.md) (index of all guides).
+**Developer documentation:** [docs/README.md](docs/README.md) (index of all guides).
 
 ---
 
@@ -152,7 +153,7 @@ Tests live in `__tests__/` next to source:
 
 Use `renderWithProvider` from `__tests__/test-utils.tsx` for components that need `AppStoreProvider`.
 
-Full testing guide: [documentation/testing.md](documentation/testing.md).
+Full testing guide: [docs/development/testing.md](docs/development/testing.md).
 
 ---
 
@@ -171,9 +172,9 @@ Run these before submitting changes.
 
 ## Contribution Guidelines
 
-1. **Follow conventions** – See [documentation/conventions.md](documentation/conventions.md) (Bun, TypeScript, naming, where to put code).
+1. **Follow conventions** – See [docs/development/conventions.md](docs/development/conventions.md) (Bun, TypeScript, naming, where to put code).
 2. **Keep changes focused** – Match existing patterns.
-3. **Update documentation** – Adjust `documentation/*.md` when behavior or structure changes.
+3. **Update documentation** – Adjust `docs/*.md` when behavior or structure changes.
 4. **Update CHANGELOG.md** – Record notable changes.
 5. **Run quality checks** – `lint`, `typecheck`, and `test:run` must pass.
 6. **Add tests** – Especially for new logic in `lib/`, `hooks/`, and `context/`.
@@ -189,17 +190,17 @@ Run these before submitting changes.
 
 ## Tech Stack
 
-| Category        | Technology                    |
-| --------------- | ----------------------------- |
-| Framework       | Next.js 16 (App Router)       |
-| UI              | React 19                      |
-| Styling         | Tailwind CSS v4, shadcn       |
-| Components      | Base UI, Lucide icons         |
-| State           | React Context + useReducer    |
-| Persistence     | localStorage                  |
-| Testing         | Vitest, React Testing Library |
-| Language        | TypeScript                    |
-| Package manager | Bun                           |
+| Category        | Technology                                       |
+| --------------- | ------------------------------------------------ |
+| Framework       | Next.js 16 (App Router)                          |
+| UI              | React 19                                         |
+| Styling         | Tailwind CSS v4, shadcn                          |
+| Components      | Base UI, Hugeicons, shared `@bubbles/*` packages |
+| State           | React Context + useReducer                       |
+| Persistence     | localStorage                                     |
+| Testing         | Vitest, React Testing Library                    |
+| Language        | TypeScript                                       |
+| Package manager | Bun                                              |
 
 ---
 

@@ -85,7 +85,7 @@ describe('supabase access auth helpers', () => {
   });
 
   it('returns an optimistic Next proxy response with the session-cookie flag', () => {
-    const request = new NextRequest('http://studio.mrbubbles.test/', {
+    const request = new NextRequest('http://studio.mrbubbles.test:3005/', {
       headers: {
         cookie: 'sb-test-auth-token=value',
       },

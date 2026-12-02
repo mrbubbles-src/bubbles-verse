@@ -21,6 +21,7 @@ coverage
 
 # Vercel
 .vercel
+next-env.d.ts
 
 # Build Outputs
 .next/
@@ -28,10 +29,15 @@ out/
 build
 dist
 
-
 # Debug
 npm-debug.log*
 
 # Misc
 .DS_Store
 *.pem
+to-be-integrated/
+portal-ref
+lms-ref
+backend-ref
+.superpowers/
+.playwright-mcp/

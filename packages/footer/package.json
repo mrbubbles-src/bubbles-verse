@@ -1,6 +1,6 @@
 {
   "name": "@bubbles/footer",
-  "version": "0.0.0",
+  "version": "1.0.1",
   "type": "module",
   "private": true,
   "scripts": {
@@ -12,14 +12,14 @@
   },
   "dependencies": {
     "@bubbles/ui": "workspace:*",
-    "next": "16.2.3",
-    "react": "19.2.5"
+    "next": "catalog:",
+    "react": "catalog:"
   },
   "devDependencies": {
     "@bubbles/eslint-config": "workspace:*",
     "@bubbles/typescript-config": "workspace:*",
-    "@types/react": "^19.2.10",
-    "eslint": "^9.39.2",
-    "typescript": "^5.9.3"
+    "@types/react": "catalog:",
+    "eslint": "catalog:tooling",
+    "typescript": "catalog:tooling"
   }
 }
