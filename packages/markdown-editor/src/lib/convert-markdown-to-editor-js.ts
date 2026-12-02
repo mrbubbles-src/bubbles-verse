@@ -1,5 +1,5 @@
 import type { OutputData } from '@editorjs/editorjs';
-import type { ListItem, PhrasingContent } from 'mdast';
+import type { List, PhrasingContent } from 'mdast';
 
 import { escapeAttribute, escapeText } from 'entities/escape';
 import remarkGfm from 'remark-gfm';
@@ -9,6 +9,14 @@ import { unified } from 'unified';
 import type { EditorBlock, EditorJsListItem } from '../types/serializer';
 
 type ReportSkipped = (type: string, context?: string) => void;
+
+type ListStyle = 'checklist' | 'ordered' | 'unordered';
+
+type ListImportContext = {
+  style: ListStyle;
+  reportSkipped: ReportSkipped;
+  warn: (message: string) => void;
+};
 
 /**
  * Conversion details returned after parsing Markdown into EditorJS blocks.
@@ -115,47 +123,73 @@ function phrasingToHtml(
 }
 
 /**
- * Convert a single mdast list item into the nested EditorJS list structure.
- *
- * @param item - mdast list item.
- * @param isChecklist - Whether the parent list is a task list.
- * @param reportSkipped - Records unsupported children at every list depth.
- * @returns EditorJS list item shape expected by `@editorjs/list`.
+ * Determine the single EditorJS list style from Markdown task markers and numbering.
  */
-function convertListItem(
-  item: ListItem,
-  isChecklist: boolean,
-  reportSkipped: ReportSkipped
-): EditorJsListItem {
-  let content = '';
-  const nestedItems: EditorJsListItem[] = [];
+function getListStyle(list: List): ListStyle {
+  if (list.children.some((item) => item.checked != null)) return 'checklist';
+  return list.ordered ? 'ordered' : 'unordered';
+}
 
-  for (const child of item.children) {
-    if (child.type === 'paragraph') {
-      content += phrasingToHtml(child.children, reportSkipped);
-      continue;
-    }
+/**
+ * Import list items using the shared style of one EditorJS list block. The
+ * plugin stores each item's inline content before all its nested items.
+ */
+function convertListItems(
+  list: List,
+  context: ListImportContext
+): EditorJsListItem[] {
+  const { style, reportSkipped, warn } = context;
+  if (getListStyle(list) !== style) {
+    warn('Nested lists will use the style of the outer list.');
+  }
+  if (list.ordered && list.start != null && list.start !== 1) {
+    warn('Custom starting numbers on ordered lists will be lost.');
+  }
+  if (list.ordered && style === 'checklist') {
+    warn('Ordered items in checklists will lose their numbering.');
+  }
+  if (
+    style === 'checklist' &&
+    list.children.some((item) => item.checked == null)
+  ) {
+    warn('Items without checkboxes in checklists will become unchecked tasks.');
+  }
 
-    if (child.type === 'list') {
-      for (const nestedItem of child.children) {
-        nestedItems.push(
-          convertListItem(nestedItem, isChecklist, reportSkipped)
-        );
+  return list.children.map((item) => {
+    const paragraphs: string[] = [];
+    const nestedItems: EditorJsListItem[] = [];
+
+    for (const child of item.children) {
+      switch (child.type) {
+        case 'paragraph': {
+          const html = phrasingToHtml(child.children, reportSkipped);
+          if (html.trim()) {
+            if (nestedItems.length > 0) {
+              warn('Text following a nested list will move before that list.');
+            }
+            paragraphs.push(html);
+          }
+          break;
+        }
+        case 'list':
+          if (nestedItems.length > 0) {
+            warn('Separate nested lists within one item will be combined.');
+          }
+          for (const nestedItem of convertListItems(child, context)) {
+            nestedItems.push(nestedItem);
+          }
+          break;
+        default:
+          reportSkipped(child.type, 'list items');
       }
-    } else {
-      reportSkipped(child.type, 'list items');
     }
-  }
 
-  if (!content.trim()) {
-    content = '\u200B';
-  }
-
-  return {
-    content,
-    items: nestedItems,
-    meta: isChecklist ? { checked: item.checked === true } : {},
-  };
+    return {
+      content: paragraphs.join('<br /><br />') || '\u200B',
+      items: nestedItems,
+      meta: style === 'checklist' ? { checked: item.checked === true } : {},
+    };
+  });
 }
 
 /**
@@ -172,14 +206,16 @@ export function convertMarkdownToEditorJs(markdown: string): ConversionResult {
   const unsupportedElements = new Set<string>();
   let imagePlaceholders = 0;
 
-  /** Include each skipped element type and context once in the import preview. */
+  /** Show a repeated limitation once in the import preview. */
+  const warn = (message: string): void => {
+    if (!warnings.includes(message)) warnings.push(message);
+  };
+
+  /** Record skipped elements in both the import statistics and the preview. */
   const reportSkipped: ReportSkipped = (type, context) => {
     unsupportedElements.add(type);
     const location = context ? ` in ${context}` : '';
-    const warning = `Unsupported element type "${type}"${location} was skipped.`;
-    if (!warnings.includes(warning)) {
-      warnings.push(warning);
-    }
+    warn(`Unsupported element type "${type}"${location} was skipped.`);
   };
 
   const processor = unified().use(remarkParse).use(remarkGfm);
@@ -243,23 +279,13 @@ export function convertMarkdownToEditorJs(markdown: string): ConversionResult {
       }
 
       case 'list': {
-        const isChecklist = node.children.some((item) => {
-          return item.checked !== null && item.checked !== undefined;
-        });
-        const style: 'ordered' | 'unordered' | 'checklist' = isChecklist
-          ? 'checklist'
-          : node.ordered
-            ? 'ordered'
-            : 'unordered';
-
+        const style = getListStyle(node);
         blocks.push({
           id: generateBlockId(),
           type: 'list',
           data: {
             style,
-            items: node.children.map((item) =>
-              convertListItem(item, isChecklist, reportSkipped)
-            ),
+            items: convertListItems(node, { style, reportSkipped, warn }),
           },
         });
         break;
@@ -362,11 +388,7 @@ export function convertMarkdownToEditorJs(markdown: string): ConversionResult {
           },
         });
 
-        if (
-          !warnings.includes('HTML blocks have been converted to code blocks.')
-        ) {
-          warnings.push('HTML blocks have been converted to code blocks.');
-        }
+        warn('HTML blocks have been converted to code blocks.');
         break;
       }
 

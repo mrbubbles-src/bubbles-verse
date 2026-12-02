@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Keep paragraphs in the same list item visually separate through import, editing, and display. Warn when the list format changes numbering, style, or content order.
+
 - Warn before import when Markdown list items, quotes or inline text contain elements the editor skips.
 
 - Preserve literal Markdown punctuation and block markers through import, editing, saving and publication.

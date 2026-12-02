@@ -33,6 +33,27 @@ vi.mock('@bubbles/ui/shadcn/tooltip', () => ({
 }));
 
 describe('MarkdownChecklist', () => {
+  it('renders editor line breaks and keeps escaped or attributed tags literal', () => {
+    const { container } = render(
+      <MarkdownChecklist
+        items={[
+          {
+            content:
+              'First<br><br />Second &lt;br&gt; <br title="example"> <a href="/docs">Read<br>more</a>',
+            meta: { checked: true },
+          },
+        ]}
+      />
+    );
+
+    expect(container.querySelectorAll('br')).toHaveLength(3);
+    expect(container.querySelector('br + br')?.nextSibling?.textContent).toBe(
+      'Second <br> <br title="example"> '
+    );
+    expect(container.querySelector('a > br')).toBeInTheDocument();
+    expect(screen.getByRole('checkbox')).toBeChecked();
+  });
+
   it('decodes checklist text and link attributes once', () => {
     const { container } = render(
       <MarkdownChecklist

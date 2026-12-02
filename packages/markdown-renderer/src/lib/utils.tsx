@@ -7,6 +7,18 @@ import { decodeHTMLStrict } from 'entities/decode';
 import { MarkdownLink } from '../components/markdown-link';
 
 /**
+ * Render EditorJS line breaks before decoding text so escaped tags stay literal.
+ * The returned nodes work for plain checklist labels and their link text.
+ */
+function renderChecklistText(text: string): ReactNode[] {
+  return text.split(/(<br\s*\/?>)/gi).map((part, index) =>
+    index % 2 === 1
+      ? createElement('br', { key: index })
+      : decodeHTMLStrict(part)
+  );
+}
+
+/**
  * Replace serialized anchor tags inside checklist text with `MarkdownLink`
  * elements so checklist content keeps the reference link behavior.
  *
@@ -27,21 +39,21 @@ export function replaceChecklistLinksWithMarkdownLinks(
     const index = match.index;
 
     if (lastIndex < index) {
-      parts.push(decodeHTMLStrict(text.slice(lastIndex, index)));
+      parts.push(renderChecklistText(text.slice(lastIndex, index)));
     }
 
     parts.push(
       createElement(
         MarkdownLink,
         { key: index, href: decodeHTMLStrict(href) },
-        decodeHTMLStrict(content)
+        renderChecklistText(content)
       )
     );
     lastIndex = index + fullMatch.length;
   }
 
   if (lastIndex < text.length) {
-    parts.push(decodeHTMLStrict(text.slice(lastIndex)));
+    parts.push(renderChecklistText(text.slice(lastIndex)));
   }
 
   return parts;

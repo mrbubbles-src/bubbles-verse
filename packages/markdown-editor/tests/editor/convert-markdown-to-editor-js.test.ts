@@ -151,6 +151,97 @@ describe('convertMarkdownToEditorJs', () => {
     expect(result.warnings).toEqual([]);
   });
 
+  it.each([
+    ['unordered', '-', '-', '  '],
+    ['ordered', '1.', '1.', '   '],
+    ['checklist', '- [x]', '- [ ]', '  '],
+  ])(
+    'keeps paragraphs distinct in imported %s list items and their children',
+    (style, marker, nestedMarker, indent) => {
+      const first = style === 'checklist' ? 'First' : '**First**';
+      const { data, warnings } = convertMarkdownToEditorJs(
+        [
+          `${marker} ${first}`,
+          '',
+          `${indent}[Second](/docs)`,
+          '',
+          `${indent}${nestedMarker} Child`,
+          '',
+          `${indent}${indent}Child continuation`,
+        ].join('\n')
+      );
+
+      expect(warnings).toEqual([]);
+      const block = data.blocks[0]!;
+      expect(block.data.style).toBe(style);
+      // Saving a contenteditable field normalizes both <br /> tags to <br>.
+      for (const item of [block.data.items[0], block.data.items[0].items[0]]) {
+        const editable = document.createElement('div');
+        editable.innerHTML = item.content;
+        expect(editable.querySelectorAll('br')).toHaveLength(2);
+        item.content = editable.innerHTML;
+      }
+
+      const { container } = render(renderStoredMarkdown(serializeToMdx(data)));
+      const rows = container.querySelectorAll('li');
+      expect(rows).toHaveLength(2);
+      expect(rows[0]).toContainElement(rows[1]!);
+      const link = rows[0]!.querySelector('a');
+      expect(link).toHaveAttribute('href', '/docs');
+      expect(link).toHaveTextContent('Second');
+      expect(
+        link?.previousElementSibling?.previousElementSibling?.tagName
+      ).toBe('BR');
+      expect(link?.previousElementSibling?.tagName).toBe('BR');
+      if (style === 'checklist') {
+        expect(rows[0]!.querySelector('input')).toBeChecked();
+        expect(rows[1]!.querySelector('input')).not.toBeChecked();
+      } else {
+        expect(rows[0]!.querySelector('b')).toHaveTextContent('First');
+      }
+      expect(rows[1]!.innerHTML).toMatch(
+        /Child\s*<br>\s*<br>\s*Child continuation/
+      );
+    }
+  );
+
+  it('warns when a list changes numbering, nested style or paragraph position', () => {
+    const { warnings, data } = convertMarkdownToEditorJs(
+      [
+        '4. Outer',
+        '',
+        '   - First child',
+        '',
+        '   Back in the outer item.',
+        '',
+        '   + Second child',
+      ].join('\n')
+    );
+
+    expect(warnings).toEqual([
+      'Custom starting numbers on ordered lists will be lost.',
+      'Nested lists will use the style of the outer list.',
+      'Text following a nested list will move before that list.',
+      'Separate nested lists within one item will be combined.',
+    ]);
+    expect(data.blocks[0]?.data.items).toMatchObject([
+      {
+        content: 'Outer<br /><br />Back in the outer item.',
+        items: [{ content: 'First child' }, { content: 'Second child' }],
+      },
+    ]);
+  });
+
+  it('previews numbering and checkbox changes in mixed ordered task lists', () => {
+    const { warnings } = convertMarkdownToEditorJs(
+      '1. [x] Done\n2. Ordinary item'
+    );
+    expect(warnings).toEqual([
+      'Ordered items in checklists will lose their numbering.',
+      'Items without checkboxes in checklists will become unchecked tasks.',
+    ]);
+  });
+
   it('reports skipped blocks at every list depth and preserves the surrounding checklist', () => {
     const { data, stats, warnings } = convertMarkdownToEditorJs(
       [
