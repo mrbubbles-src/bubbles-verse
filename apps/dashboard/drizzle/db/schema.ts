@@ -1,6 +1,6 @@
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 
-import { sql } from 'drizzle-orm';
+import { and, eq, exists, sql } from 'drizzle-orm';
 import {
   boolean,
   index,
@@ -9,6 +9,7 @@ import {
   pgEnum,
   pgSchema,
   pgTable,
+  pgView,
   primaryKey,
   text,
   timestamp,
@@ -164,6 +165,34 @@ export const contentItems = pgTable(
     ),
   })
 );
+
+/** Public author cards for profiles with at least one published content item. */
+export const publishedAuthorProfiles = pgView('published_author_profiles')
+  .with({ securityBarrier: true })
+  .as((qb) =>
+    qb
+      .select({
+        id: profiles.id,
+        displayName: profiles.displayName,
+        slug: profiles.slug,
+        avatarUrl: profiles.avatarUrl,
+        bio: profiles.bio,
+      })
+      .from(profiles)
+      .where(
+        exists(
+          qb
+            .select({ id: contentItems.id })
+            .from(contentItems)
+            .where(
+              and(
+                eq(contentItems.authorProfileId, profiles.id),
+                eq(contentItems.status, 'published')
+              )
+            )
+        )
+      )
+  );
 
 export const contentItemTags = pgTable(
   'content_item_tags',

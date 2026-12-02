@@ -169,8 +169,13 @@ Run `bun --bun drizzle-kit migrate` from `apps/dashboard` against the intended S
   - published `content_items`
   - the matching `vault_entries` and `content_item_tags`
   - `vault_categories` for public taxonomy reads across apps
-  - author `profiles` and `profile_social_links` for profiles that already
-    own published content
+  - `published_author_profiles` and `profile_social_links` for authors
+    with published content
+- Migration `0005` replaces public reads of `profiles` with the read-only
+  `published_author_profiles` view. It grants the view to each Supabase API
+  role (`anon`, `authenticated`) that already has `SELECT` on both
+  `profiles` and `content_items`. For projects using opt-in Data API
+  privileges, grant `SELECT` on the view to the intended reader roles.
 - Owner-only data like the private allowlist is additionally protected by
   `user_role = owner`.
 - Profile self-service stays scoped to the signed-in `auth.uid()`, while Vault
@@ -213,8 +218,10 @@ Run `bun --bun drizzle-kit migrate` from `apps/dashboard` against the intended S
 - First save also bootstraps a missing profile row, so older accounts do not need manual prep before using the editor.
 - Social links currently stay intentionally fixed to `website`, `github`, `linkedin`, and `twitter` so the first public profile use cases remain simple.
 - Access role and GitHub identity still come from Auth plus the private allowlist, not from editable profile form fields.
-- Public apps can read author rows and social links without login once that
-  profile owns at least one published content item.
+- Public author cards use `published_author_profiles` (`id`, `displayName`,
+  `slug`, `avatarUrl`, `bio`). Match `content_items.authorProfileId` and
+  `profile_social_links.profileId` to the view's `id`. An author disappears
+  from the view when their last published item returns to draft.
 
 ## Dashboard home
 
