@@ -49,6 +49,7 @@
     "@vitejs/plugin-react": "catalog:testing",
     "@bubbles/eslint-config": "workspace:*",
     "@bubbles/typescript-config": "workspace:*",
+    "@types/mdast": "4.0.4",
     "@types/react": "catalog:",
     "jsdom": "catalog:testing",
     "eslint": "catalog:tooling",

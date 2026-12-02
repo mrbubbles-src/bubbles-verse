@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Warn before import when Markdown list items, quotes or inline text contain elements the editor skips.
+
 - Preserve literal Markdown punctuation and block markers through import, editing, saving and publication.
 
 - Preserve literal angle brackets and ampersands in imported rich text and derived H1 titles.

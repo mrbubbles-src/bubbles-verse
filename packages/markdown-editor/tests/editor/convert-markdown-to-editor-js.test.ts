@@ -151,6 +151,91 @@ describe('convertMarkdownToEditorJs', () => {
     expect(result.warnings).toEqual([]);
   });
 
+  it('reports skipped blocks at every list depth and preserves the surrounding checklist', () => {
+    const { data, stats, warnings } = convertMarkdownToEditorJs(
+      [
+        '- [x] Install',
+        '',
+        '  ```sh',
+        '  bun install',
+        '  ```',
+        '',
+        '  - [ ] **Verify**',
+        '',
+        '    > First note',
+        '',
+        '    > Second note',
+        '',
+        '    | A | B |',
+        '    | --- | --- |',
+        '    | 1 | 2 |',
+        '',
+        '- [ ] Finish',
+      ].join('\n')
+    );
+
+    expect(warnings).toEqual(
+      ['code', 'blockquote', 'table'].map(
+        (type) =>
+          `Unsupported element type "${type}" in list items was skipped.`
+      )
+    );
+    expect(stats.unsupportedElements).toEqual(['code', 'blockquote', 'table']);
+    expect(data.blocks).toMatchObject([
+      {
+        type: 'list',
+        tunes: { markdownImport: { literalText: true } },
+        data: {
+          style: 'checklist',
+          items: [
+            {
+              content: 'Install',
+              meta: { checked: true },
+              items: [
+                {
+                  content: '<b>Verify</b>',
+                  meta: { checked: false },
+                  items: [],
+                },
+              ],
+            },
+            { content: 'Finish', meta: { checked: false }, items: [] },
+          ],
+        },
+      },
+    ]);
+  });
+
+  it('identifies skipped quote children and inline elements separately from supported blocks', () => {
+    const { data, stats, warnings } = convertMarkdownToEditorJs(
+      [
+        '> Keep this text.',
+        '>',
+        '>     skipped code',
+        '',
+        '- [Keep ![icon](/image.png)](/docs)',
+        '',
+        '```sh',
+        'keep this code',
+        '```',
+      ].join('\n')
+    );
+
+    expect(warnings).toEqual([
+      'Unsupported element type "code" in blockquotes was skipped.',
+      'Unsupported element type "image" in inline text was skipped.',
+    ]);
+    expect(stats.unsupportedElements).toEqual(['code', 'image']);
+    expect(data.blocks).toMatchObject([
+      { type: 'quote', data: { text: 'Keep this text.' } },
+      {
+        type: 'list',
+        data: { items: [{ content: '<a href="/docs">Keep </a>' }] },
+      },
+      { type: 'code', data: { code: 'keep this code' } },
+    ]);
+  });
+
   it('turns markdown images into placeholder image blocks and warnings', () => {
     const result = convertMarkdownToEditorJs(
       '![Alt text](https://example.com/image.png)'

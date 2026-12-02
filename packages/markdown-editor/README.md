@@ -107,6 +107,9 @@ The editor header includes the same import affordances as `portal-ref`:
 Imported text such as `Use &lt;T&gt; here` displays as `Use <T> here` in the
 editor and preview. Formatting and links stay active. The first H1 supplies a
 plain-text title, and fenced code and image captions retain their text values.
+List items support inline text and nested items. If a list item contains a code
+block, quote, or table, the import preview names the skipped block types before
+you confirm. Move those blocks outside the list in the source to import them.
 
 ```tsx
 <MarkdownEditor

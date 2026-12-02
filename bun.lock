@@ -319,6 +319,7 @@
         "@bubbles/typescript-config": "workspace:*",
         "@testing-library/jest-dom": "catalog:testing",
         "@testing-library/react": "catalog:testing",
+        "@types/mdast": "4.0.4",
         "@types/react": "catalog:",
         "@vitejs/plugin-react": "catalog:testing",
         "eslint": "catalog:tooling",

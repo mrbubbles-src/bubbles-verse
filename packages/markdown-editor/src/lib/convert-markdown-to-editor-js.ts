@@ -1,4 +1,5 @@
 import type { OutputData } from '@editorjs/editorjs';
+import type { ListItem, PhrasingContent } from 'mdast';
 
 import { escapeAttribute, escapeText } from 'entities/escape';
 import remarkGfm from 'remark-gfm';
@@ -7,117 +8,7 @@ import { unified } from 'unified';
 
 import type { EditorBlock, EditorJsListItem } from '../types/serializer';
 
-type MarkdownTextNode = {
-  type: 'text';
-  value: string;
-};
-
-type MarkdownBreakNode = {
-  type: 'break';
-};
-
-type MarkdownInlineCodeNode = {
-  type: 'inlineCode';
-  value: string;
-};
-
-type MarkdownParentPhrasingNode = {
-  type: 'delete' | 'emphasis' | 'strong';
-  children: MarkdownPhrasingNode[];
-};
-
-type MarkdownLinkNode = {
-  type: 'link';
-  url: string;
-  children: MarkdownPhrasingNode[];
-};
-
-type MarkdownPhrasingNode =
-  | MarkdownBreakNode
-  | MarkdownInlineCodeNode
-  | MarkdownLinkNode
-  | MarkdownParentPhrasingNode
-  | MarkdownTextNode;
-
-type MarkdownParagraphNode = {
-  type: 'paragraph';
-  children: Array<MarkdownImageNode | MarkdownPhrasingNode>;
-};
-
-type MarkdownHeadingNode = {
-  type: 'heading';
-  depth: number;
-  children: MarkdownPhrasingNode[];
-};
-
-type MarkdownListItemNode = {
-  type: 'listItem';
-  checked?: boolean | null;
-  children: Array<MarkdownListNode | MarkdownParagraphNode>;
-};
-
-type MarkdownListNode = {
-  type: 'list';
-  ordered?: boolean | null;
-  children: MarkdownListItemNode[];
-};
-
-type MarkdownCodeNode = {
-  type: 'code';
-  lang?: string | null;
-  meta?: string | null;
-  value: string;
-};
-
-type MarkdownBlockquoteNode = {
-  type: 'blockquote';
-  children: MarkdownParagraphNode[];
-};
-
-type MarkdownTableCellNode = {
-  type: 'tableCell';
-  children: MarkdownPhrasingNode[];
-};
-
-type MarkdownTableRowNode = {
-  type: 'tableRow';
-  children: MarkdownTableCellNode[];
-};
-
-type MarkdownTableNode = {
-  type: 'table';
-  children: MarkdownTableRowNode[];
-};
-
-type MarkdownImageNode = {
-  type: 'image';
-  alt?: string | null;
-  url: string;
-};
-
-type MarkdownHtmlNode = {
-  type: 'html';
-  value: string;
-};
-
-type MarkdownUnsupportedNode = {
-  type: 'definition' | 'footnoteDefinition' | 'thematicBreak' | string;
-};
-
-type MarkdownBlockNode =
-  | MarkdownBlockquoteNode
-  | MarkdownCodeNode
-  | MarkdownHeadingNode
-  | MarkdownHtmlNode
-  | MarkdownImageNode
-  | MarkdownListNode
-  | MarkdownParagraphNode
-  | MarkdownTableNode
-  | MarkdownUnsupportedNode;
-
-type MarkdownRootNode = {
-  children: MarkdownBlockNode[];
-};
+type ReportSkipped = (type: string, context?: string) => void;
 
 /**
  * Conversion details returned after parsing Markdown into EditorJS blocks.
@@ -191,27 +82,32 @@ function extractCodeFilename(meta?: string | null): string | undefined {
  * Convert inline mdast nodes to the HTML-like strings expected by EditorJS.
  *
  * @param nodes - Inline mdast nodes from headings, paragraphs, and tables.
+ * @param reportSkipped - Records inline elements the editor cannot represent.
  * @returns Inline HTML string preserved for the existing serializer pipeline.
  */
-function phrasingToHtml(nodes: MarkdownPhrasingNode[]): string {
+function phrasingToHtml(
+  nodes: PhrasingContent[],
+  reportSkipped: ReportSkipped
+): string {
   return nodes
     .map((node) => {
       switch (node.type) {
         case 'text':
           return escapeText(node.value);
         case 'strong':
-          return `<b>${phrasingToHtml(node.children)}</b>`;
+          return `<b>${phrasingToHtml(node.children, reportSkipped)}</b>`;
         case 'emphasis':
-          return `<i>${phrasingToHtml(node.children)}</i>`;
+          return `<i>${phrasingToHtml(node.children, reportSkipped)}</i>`;
         case 'inlineCode':
           return `<code>${escapeHtmlForCode(node.value)}</code>`;
         case 'link':
-          return `<a href="${escapeAttribute(node.url)}">${phrasingToHtml(node.children)}</a>`;
+          return `<a href="${escapeAttribute(node.url)}">${phrasingToHtml(node.children, reportSkipped)}</a>`;
         case 'break':
           return '<br />';
         case 'delete':
-          return `<s>${phrasingToHtml(node.children)}</s>`;
+          return `<s>${phrasingToHtml(node.children, reportSkipped)}</s>`;
         default:
+          reportSkipped(node.type, 'inline text');
           return '';
       }
     })
@@ -219,46 +115,35 @@ function phrasingToHtml(nodes: MarkdownPhrasingNode[]): string {
 }
 
 /**
- * Drop standalone image nodes from paragraph children before inline rendering.
- *
- * Paragraph-only image imports are handled as dedicated image blocks earlier in
- * the conversion flow, so mixed-content paragraphs only keep phrasing nodes.
- *
- * @param paragraph - Paragraph node from the markdown tree.
- * @returns Inline phrasing children safe for HTML conversion.
- */
-function getParagraphInlineChildren(
-  paragraph: MarkdownParagraphNode
-): MarkdownPhrasingNode[] {
-  return paragraph.children.filter((child): child is MarkdownPhrasingNode => {
-    return child.type !== 'image';
-  });
-}
-
-/**
  * Convert a single mdast list item into the nested EditorJS list structure.
  *
  * @param item - mdast list item.
  * @param isChecklist - Whether the parent list is a task list.
+ * @param reportSkipped - Records unsupported children at every list depth.
  * @returns EditorJS list item shape expected by `@editorjs/list`.
  */
 function convertListItem(
-  item: MarkdownListItemNode,
-  isChecklist: boolean
+  item: ListItem,
+  isChecklist: boolean,
+  reportSkipped: ReportSkipped
 ): EditorJsListItem {
   let content = '';
   const nestedItems: EditorJsListItem[] = [];
 
   for (const child of item.children) {
     if (child.type === 'paragraph') {
-      content += phrasingToHtml(getParagraphInlineChildren(child));
+      content += phrasingToHtml(child.children, reportSkipped);
       continue;
     }
 
     if (child.type === 'list') {
       for (const nestedItem of child.children) {
-        nestedItems.push(convertListItem(nestedItem, isChecklist));
+        nestedItems.push(
+          convertListItem(nestedItem, isChecklist, reportSkipped)
+        );
       }
+    } else {
+      reportSkipped(child.type, 'list items');
     }
   }
 
@@ -284,41 +169,47 @@ function convertListItem(
  */
 export function convertMarkdownToEditorJs(markdown: string): ConversionResult {
   const warnings: string[] = [];
-  const unsupportedElements: string[] = [];
+  const unsupportedElements = new Set<string>();
   let imagePlaceholders = 0;
 
+  /** Include each skipped element type and context once in the import preview. */
+  const reportSkipped: ReportSkipped = (type, context) => {
+    unsupportedElements.add(type);
+    const location = context ? ` in ${context}` : '';
+    const warning = `Unsupported element type "${type}"${location} was skipped.`;
+    if (!warnings.includes(warning)) {
+      warnings.push(warning);
+    }
+  };
+
   const processor = unified().use(remarkParse).use(remarkGfm);
-  const tree = processor.parse(markdown) as MarkdownRootNode;
+  const tree = processor.parse(markdown);
   const blocks: EditorBlock[] = [];
 
   for (const node of tree.children) {
     switch (node.type) {
       case 'heading': {
-        const heading = node as MarkdownHeadingNode;
         blocks.push({
           id: generateBlockId(),
           type: 'header',
           data: {
-            text: phrasingToHtml(heading.children),
-            level: Math.min(heading.depth, 3),
+            text: phrasingToHtml(node.children, reportSkipped),
+            level: Math.min(node.depth, 3),
           },
         });
         break;
       }
 
       case 'paragraph': {
-        const paragraph = node as MarkdownParagraphNode;
-        const significantChildren = paragraph.children.filter(
-          (child: MarkdownImageNode | MarkdownPhrasingNode) => {
-            return !(child.type === 'text' && !child.value.trim());
-          }
-        );
+        const significantChildren = node.children.filter((child) => {
+          return !(child.type === 'text' && !child.value.trim());
+        });
 
         if (
           significantChildren.length === 1 &&
           significantChildren[0]?.type === 'image'
         ) {
-          const image = significantChildren[0] as MarkdownImageNode;
+          const image = significantChildren[0];
           imagePlaceholders += 1;
           warnings.push(
             `Image "${image.alt || image.url}" will be a placeholder. Please upload the actual image.`
@@ -336,7 +227,7 @@ export function convertMarkdownToEditorJs(markdown: string): ConversionResult {
           break;
         }
 
-        const text = phrasingToHtml(getParagraphInlineChildren(paragraph));
+        const text = phrasingToHtml(node.children, reportSkipped);
         if (!text.trim()) {
           break;
         }
@@ -352,13 +243,12 @@ export function convertMarkdownToEditorJs(markdown: string): ConversionResult {
       }
 
       case 'list': {
-        const list = node as MarkdownListNode;
-        const isChecklist = list.children.some((item: MarkdownListItemNode) => {
+        const isChecklist = node.children.some((item) => {
           return item.checked !== null && item.checked !== undefined;
         });
         const style: 'ordered' | 'unordered' | 'checklist' = isChecklist
           ? 'checklist'
-          : list.ordered
+          : node.ordered
             ? 'ordered'
             : 'unordered';
 
@@ -367,8 +257,8 @@ export function convertMarkdownToEditorJs(markdown: string): ConversionResult {
           type: 'list',
           data: {
             style,
-            items: list.children.map((item) =>
-              convertListItem(item, isChecklist)
+            items: node.children.map((item) =>
+              convertListItem(item, isChecklist, reportSkipped)
             ),
           },
         });
@@ -376,28 +266,28 @@ export function convertMarkdownToEditorJs(markdown: string): ConversionResult {
       }
 
       case 'code': {
-        const code = node as MarkdownCodeNode;
-        const filename = extractCodeFilename(code.meta);
+        const filename = extractCodeFilename(node.meta);
 
         blocks.push({
           id: generateBlockId(),
           type: 'code',
           data: {
-            code: code.value,
+            code: node.value,
             filename,
-            language: code.lang || 'plaintext',
+            language: node.lang || 'plaintext',
           },
         });
         break;
       }
 
       case 'blockquote': {
-        const blockquote = node as MarkdownBlockquoteNode;
         const textParts: string[] = [];
 
-        for (const child of blockquote.children) {
+        for (const child of node.children) {
           if (child.type === 'paragraph') {
-            textParts.push(phrasingToHtml(getParagraphInlineChildren(child)));
+            textParts.push(phrasingToHtml(child.children, reportSkipped));
+          } else {
+            reportSkipped(child.type, 'blockquotes');
           }
         }
 
@@ -425,15 +315,14 @@ export function convertMarkdownToEditorJs(markdown: string): ConversionResult {
         break;
 
       case 'table': {
-        const table = node as MarkdownTableNode;
         blocks.push({
           id: generateBlockId(),
           type: 'table',
           data: {
             withHeadings: true,
-            content: table.children.map((row: MarkdownTableRowNode) =>
-              row.children.map((cell: MarkdownTableCellNode) =>
-                cell.type === 'tableCell' ? phrasingToHtml(cell.children) : ''
+            content: node.children.map((row) =>
+              row.children.map((cell) =>
+                phrasingToHtml(cell.children, reportSkipped)
               )
             ),
           },
@@ -442,10 +331,9 @@ export function convertMarkdownToEditorJs(markdown: string): ConversionResult {
       }
 
       case 'image': {
-        const image = node as MarkdownImageNode;
         imagePlaceholders += 1;
         warnings.push(
-          `Image "${image.alt || image.url}" will be a placeholder. Please upload the actual image.`
+          `Image "${node.alt || node.url}" will be a placeholder. Please upload the actual image.`
         );
         blocks.push({
           id: generateBlockId(),
@@ -454,15 +342,14 @@ export function convertMarkdownToEditorJs(markdown: string): ConversionResult {
             file: {
               url: '',
             },
-            caption: image.alt || '',
+            caption: node.alt || '',
           },
         });
         break;
       }
 
       case 'html': {
-        const htmlNode = node as MarkdownHtmlNode;
-        if (!htmlNode.value.trim()) {
+        if (!node.value.trim()) {
           break;
         }
 
@@ -470,7 +357,7 @@ export function convertMarkdownToEditorJs(markdown: string): ConversionResult {
           id: generateBlockId(),
           type: 'code',
           data: {
-            code: htmlNode.value.trim(),
+            code: node.value.trim(),
             language: 'html',
           },
         });
@@ -483,20 +370,8 @@ export function convertMarkdownToEditorJs(markdown: string): ConversionResult {
         break;
       }
 
-      case 'definition':
-      case 'footnoteDefinition':
-        unsupportedElements.push(node.type);
-        break;
-
       default:
-        unsupportedElements.push(node.type);
-        if (
-          !warnings.includes(
-            `Unsupported element type "${node.type}" was skipped.`
-          )
-        ) {
-          warnings.push(`Unsupported element type "${node.type}" was skipped.`);
-        }
+        reportSkipped(node.type);
     }
   }
 
@@ -513,7 +388,7 @@ export function convertMarkdownToEditorJs(markdown: string): ConversionResult {
     stats: {
       totalBlocks: blocks.length,
       imagePlaceholders,
-      unsupportedElements: [...new Set(unsupportedElements)],
+      unsupportedElements: [...unsupportedElements],
     },
   };
 }
