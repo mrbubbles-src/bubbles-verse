@@ -28,9 +28,6 @@ export default function DashboardLayout({
   return (
     <>
       <LoginSuccessToast />
-      <Suspense fallback={null}>
-        <DashboardRedirectFeedbackToast />
-      </Suspense>
       <Suspense fallback={<DashboardShellFallback />}>
         <AuthenticatedDashboardShell>{children}</AuthenticatedDashboardShell>
       </Suspense>
@@ -99,6 +96,9 @@ async function AuthenticatedDashboardShell({
 
   return (
     <ThemeProvider attribute="class" defaultTheme="dark">
+      <Suspense fallback={null}>
+        <DashboardRedirectFeedbackToast />
+      </Suspense>
       <AppShell
         user={metadata}
         role={toDashboardAccessRole(accessEntry.userRole)}>
