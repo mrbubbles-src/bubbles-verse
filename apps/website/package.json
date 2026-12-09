@@ -1,0 +1,53 @@
+{
+  "name": "website",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "bun --bun next dev --port 3000",
+    "build": "bun --bun next build",
+    "start": "bun --bun next start",
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest",
+    "test:run": "vitest run"
+  },
+  "dependencies": {
+    "@bubbles/ui": "workspace:*",
+    "@fontsource-variable/montserrat": "^5.3.1",
+    "date-fns": "^4.4.0",
+    "lucide-react": "^1.88.0",
+    "motion": "^12.43.0",
+    "next": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-markdown": "^10.1.0"
+  },
+  "devDependencies": {
+    "@bubbles/eslint-config": "workspace:*",
+    "@bubbles/typescript-config": "workspace:*",
+    "@tailwindcss/postcss": "catalog:tooling",
+    "@testing-library/jest-dom": "catalog:testing",
+    "@testing-library/react": "catalog:testing",
+    "@testing-library/user-event": "catalog:testing",
+    "@vitejs/plugin-react": "catalog:testing",
+    "jsdom": "catalog:testing",
+    "vitest": "catalog:testing",
+    "@types/node": "catalog:node-types",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "babel-plugin-react-compiler": "catalog:",
+    "eslint-config-next": "catalog:",
+    "eslint": "catalog:tooling",
+    "tailwindcss": "catalog:tooling",
+    "typescript": "catalog:tooling"
+  },
+  "packageManager": "bun@1.4.0",
+  "ignoreScripts": [
+    "sharp",
+    "unrs-resolver"
+  ],
+  "trustedDependencies": [
+    "sharp",
+    "unrs-resolver"
+  ]
+}

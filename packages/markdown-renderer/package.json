@@ -41,6 +41,6 @@
     "react-dom": "catalog:",
     "typescript": "catalog:tooling",
     "vitest": "catalog:testing",
-    "@types/hast": "^3.0.4"
+    "@types/hast": "^3.0.5"
   }
 }

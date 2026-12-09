@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Integrated the new `website` workspace and retained `apps/portfolio_old` outside the active graph.
+- Refreshed shared framework and tooling dependencies, aligned Bun to 1.4.0 and fixed advisories in the active lockfile.
+
 ### Added
 
 - Added root Bun install hardening with a 3-day minimum package release age.

@@ -1,0 +1,253 @@
+@import '@bubbles/ui/globals.css';
+
+@font-face {
+  font-family: Montserrat;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2')
+    format('woff2');
+}
+html.dark {
+  --background: #252038;
+  --foreground: #f9f1f6;
+  --muted: #443851;
+  --muted-foreground: #d0c2db;
+  --primary: #efaba8;
+  --secondary: #e0ceff;
+  --secondary-foreground: #30243c;
+  --border: #6b5c78;
+  --ring: #e0ceff;
+  --font-heading: Montserrat, sans-serif;
+  --font-body: Montserrat, sans-serif;
+  color-scheme: dark;
+}
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body);
+}
+.site {
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 5vw, 5rem);
+}
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem 1.5rem;
+  padding-block: 1.15rem;
+}
+.wordmark {
+  font-weight: 650;
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.35rem;
+}
+nav a,
+footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.875rem;
+}
+a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.skip-link {
+  position: absolute;
+  transform: translateY(-140%);
+  background: var(--foreground);
+  color: var(--background);
+  padding: 0.75rem;
+  z-index: 5;
+}
+.skip-link:focus {
+  transform: none;
+}
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 29%);
+  align-items: center;
+  gap: 1rem;
+  padding-block: clamp(3rem, 8vw, 7.5rem);
+}
+.location,
+.period {
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+}
+.intro h1 {
+  font-size: clamp(2.35rem, 8.2vw, 6.8rem);
+  font-weight: 700;
+  line-height: 0.97;
+  letter-spacing: -0.06em;
+  margin: 0.85rem 0 1.15rem;
+}
+.focus {
+  color: var(--muted-foreground);
+  font-size: clamp(0.875rem, 2vw, 1.3rem);
+}
+.portrait {
+  justify-self: end;
+  width: min(100%, 13.75rem);
+  height: auto;
+  border-radius: 2px;
+}
+h2 {
+  font-size: clamp(2rem, 4.6vw, 3.8rem);
+  line-height: 1.1;
+  font-weight: 680;
+  letter-spacing: -0.055em;
+}
+section,
+footer {
+  scroll-margin-block: 1.5rem;
+  margin-block-end: clamp(4.5rem, 9vw, 8rem);
+}
+.career {
+  display: grid;
+  align-items: start;
+  gap: 1.6rem;
+}
+.career-trigger {
+  cursor: pointer;
+}
+.career-trigger:hover,
+.career-trigger:focus-visible {
+  background: color-mix(in srgb, var(--muted) 45%, transparent);
+}
+.career-description :where(a) {
+  text-decoration: underline;
+}
+.career-description :where(ul, ol) {
+  padding-inline-start: 1.25em;
+  list-style: revert;
+}
+.family {
+  padding: 1.6rem 0 0 1.75rem;
+}
+.family h3,
+.project h3 {
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+.family p:last-child,
+.project p {
+  margin-block: 0.45rem;
+  color: var(--muted-foreground);
+  line-height: 1.55;
+}
+.featured {
+  display: grid;
+  gap: 2.5rem 1.7rem;
+  margin-block-start: 1.75rem;
+}
+.project-image {
+  position: relative;
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  background: #39314c;
+}
+.project-image img {
+  padding: 5%;
+}
+.image-vault {
+  background: #454061;
+}
+.image-teacherbuddy {
+  background: #e8dfd2;
+}
+.project h3 {
+  font-size: 1.3rem;
+  margin-block-start: 0.9rem;
+}
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-start: 0.75rem;
+}
+.project-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 3px;
+  min-height: 44px;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.875rem;
+  font-weight: 550;
+}
+.project-links .secondary {
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+}
+.project-links .ghost {
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.image-fallback {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.7rem;
+  text-align: center;
+}
+.image-fallback span {
+  font-size: 1.4rem;
+}
+.other-projects {
+  display: grid;
+  gap: 1.5rem;
+  margin-block-start: 2.75rem;
+}
+.other-projects > h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.compact {
+  display: grid;
+  grid-template-columns: clamp(4rem, 20vw, 7rem) 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+.compact .project-image {
+  aspect-ratio: 4/3;
+}
+.compact h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.compact p {
+  font-size: 0.85rem;
+}
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 2rem;
+}
+footer h2 {
+  width: 100%;
+}
+@media (min-width: 46rem) {
+  .career {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+    gap: 3rem;
+  }
+  .featured {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

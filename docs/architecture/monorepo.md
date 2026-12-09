@@ -4,17 +4,17 @@
 
 The root [`package.json`](../../package.json) defines two workspace groups:
 
-- `apps/*`
+- The five active app paths under `apps/` (listed explicitly)
 - `packages/*`
 
-Current workspace count: **15**
+There are **14 active workspaces**. The previous website in `apps/portfolio_old` is kept as a source archive outside the workspace graph.
 
 ```text
 bubbles-verse
 ├── apps/
 │   ├── dashboard
 │   ├── it-counts
-│   ├── portfolio
+│   ├── website
 │   ├── teacherbuddy
 │   └── the-coding-vault
 └── packages/
@@ -74,7 +74,7 @@ Shared TypeScript baselines for apps and internal packages.
 | ------------------ | ---------------------------------------- | ------------------------------------------ |
 | `dashboard`        | DB-backed editorial and access state     | PostgreSQL + Supabase Auth                 |
 | `it-counts`        | Zustand stores                           | `localStorage` + custom PWA service worker |
-| `portfolio`        | Server-rendered content + server actions | env-backed integrations                    |
+| `website`          | Static personal website + disclosures    | Local project and career data              |
 | `teacherbuddy`     | reducer + React context                  | `localStorage`                             |
 | `the-coding-vault` | DB-backed server state                   | PostgreSQL + JWT cookies                   |
 

@@ -28,7 +28,7 @@ is a dated snapshot, not the canonical home for new app or package documentation
 | ----------------- | ------------------------------------------------- | ---------------------------------------------------------- |
 | Dashboard         | [README](../apps/dashboard/README.md)             | [Docs index](../apps/dashboard/docs/README.md)             |
 | It Counts         | [README](../apps/it-counts/README.md)             | [Docs index](../apps/it-counts/docs/README.md)             |
-| Portfolio         | [README](../apps/portfolio/README.md)             | [Docs index](../apps/portfolio/docs/README.md)             |
+| Website           | [README](../apps/website/README.md)               | [Changelog](../apps/website/CHANGELOG.md)                  |
 | TeacherBuddy      | [README](../apps/teacherbuddy/README.md)          | [Docs index](../apps/teacherbuddy/docs/README.md)          |
 | The Coding Vault  | [README](../apps/the-coding-vault/README.md)      | [Docs index](../apps/the-coding-vault/docs/README.md)      |
 | ESLint config     | [README](../packages/eslint-config/README.md)     | [Docs index](../packages/eslint-config/docs/README.md)     |

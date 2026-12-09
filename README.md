@@ -7,7 +7,7 @@ Monorepo for personal web apps and shared frontend packages. Installs run throug
 | Tool    | Version    | Notes                                               |
 | ------- | ---------- | --------------------------------------------------- |
 | Node.js | `>=22 <25` | [`.nvmrc`](.nvmrc) pins `24.14.1` for local parity. |
-| Bun     | `1.3.14`   | Declared as the root `packageManager`.              |
+| Bun     | `1.4.0`   | Declared as the root `packageManager`.              |
 
 ## First-time setup
 
@@ -37,7 +37,7 @@ catalogs and should be referenced with `catalog:tooling` or `catalog:testing`.
 Shared database, icon, and Editor.js package groups live in the `database`,
 `icons`, and `editorjs` catalogs.
 Shared Markdown and syntax-highlighting packages live in the `markdown` catalog.
-Shared forms, validation, UI runtime, Supabase, Cloudinary, email, PDF,
+Shared forms, validation, UI runtime, Supabase, Cloudinary,
 Node-type, and app-runtime package groups live in their matching named catalogs.
 
 For Next.js maintenance updates, run the official Next codemod in each Next app
@@ -83,7 +83,8 @@ bunx turbo test --filter=@bubbles/markdown-editor
 ```text
 apps/
   it-counts/          Local-first walking XP tracker (Next.js 16, Zustand, Vitest, PWA)
-  portfolio/          Personal site (i18n, Resend, Turnstile, PDF CV)
+  website/            Personal website (career timeline and projects)
+  portfolio_old/      Previous site, retained as an inactive reference
   teacherbuddy/       Classroom tools (localStorage, reducer/context, Vitest)
   the-coding-vault/   CMS-style app (Drizzle, PostgreSQL, MDX, Editor.js)
 packages/
@@ -111,7 +112,8 @@ Dependency rule: apps may depend on packages; packages must not import app code.
 ## Workspace notes
 
 - `it-counts` is the most local-first app in the repo: app state lives in `localStorage`, UI state in Zustand, and installability is handled through a custom service worker.
-- `portfolio` and `the-coding-vault` use server-side integrations and environment variables.
+- `website` runs without environment variables.
+- `the-coding-vault` uses server-side integrations and environment variables.
 - `teacherbuddy` and `it-counts` both ship Vitest suites, but their state models differ: reducer/context vs Zustand stores.
 - Shared UI, theme, and footer concerns live in packages, not in app-local component folders.
 - Story files in `_bmad-output/implementation-artifacts/` should explicitly tell implementers to follow `AGENTS.md`.

@@ -64,3 +64,7 @@ Testing is workspace-local, not a root Turbo task everywhere yet.
 - `apps/teacherbuddy` - Vitest + RTL + jsdom
 
 Run tests from the owning app until the repo adds a shared root test graph.
+
+## Transitive security updates
+
+The root Bun overrides apply to two specific parent packages. The Editor.js toggle tool requests UUID 9 and resolves to the maintained CommonJS-compatible 11.x fix. Drizzle Kit’s legacy TypeScript loader resolves its esbuild transform dependency to the patched 0.25.x line. Recheck both parent ranges on maintenance updates and remove the overrides when the parents adopt patched dependencies.
