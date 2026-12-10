@@ -2,7 +2,7 @@
   "name": "the-coding-vault",
   "version": "0.1.0",
   "private": true,
-  "packageManager": "bun@1.4.0",
+  "packageManager": "bun@1.4.5",
   "scripts": {
     "dev": "bun --bun next dev --hostname vault.mrbubbles.test --port 3001",
     "build": "bun --bun next build",

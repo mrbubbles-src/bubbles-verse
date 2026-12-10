@@ -5,11 +5,11 @@
 ```bash
 git clone <repo-url> bubbles-verse
 cd bubbles-verse
-nvm use
+nvm install
 bun --version
 ```
 
-Expect Bun `1.4.0` and Node aligned with [`.nvmrc`](../../.nvmrc).
+Expect Bun `1.4.5` and Node aligned with [`.nvmrc`](../../.nvmrc).
 
 ## 2. Install from root
 

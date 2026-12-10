@@ -7,7 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 - Integrated the new `website` workspace and retained `apps/portfolio_old` outside the active graph.
-- Refreshed shared framework and tooling dependencies, aligned Bun to 1.4.0 and fixed advisories in the active lockfile.
+- Refreshed shared tooling dependencies and fixed advisories in the active lockfile.
 
 ### Added
 
@@ -25,9 +25,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- Updated Bun package manager metadata to `1.3.14`.
-- Updated Next.js workspace dependencies to `16.2.6` and React workspace
-  dependencies to `19.2.6`.
+- Updated the project runtime pins to the security releases Bun 1.4.5 and Node.js 24.24.0.
+- Updated Next.js workspace dependencies to `16.5.0` and React workspace
+  dependencies to `19.3.1`.
 
 ## [1.0.1] - 2026-04-17
 

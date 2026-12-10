@@ -41,7 +41,7 @@
     "tailwindcss": "catalog:tooling",
     "typescript": "catalog:tooling"
   },
-  "packageManager": "bun@1.4.0",
+  "packageManager": "bun@1.4.5",
   "ignoreScripts": [
     "sharp",
     "unrs-resolver"
