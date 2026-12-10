@@ -4,6 +4,8 @@ All notable changes to this package will be documented in this file.
 
 ## [Unreleased]
 
+- Use Postgres.js 4 with v3 parameter inference to preserve date and timestamp behavior for existing data.
+
 ### Added
 
 - Added a shared HMR-safe Postgres.js client cache for server-side app

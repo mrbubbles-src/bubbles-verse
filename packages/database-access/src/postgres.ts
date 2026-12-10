@@ -4,6 +4,7 @@ export type BubblesPostgresClient = postgres.Sql;
 
 export type BubblesPostgresClientOptions = {
   prepare?: boolean;
+  infer?: boolean;
   idle_timeout?: number;
   connect_timeout?: number;
   max_lifetime?: number;
@@ -11,6 +12,8 @@ export type BubblesPostgresClientOptions = {
 
 const DEFAULT_POSTGRES_CLIENT_OPTIONS = {
   prepare: false,
+  // Preserve v3 bindings for dates and existing timestamp-without-time-zone columns.
+  infer: true,
   idle_timeout: 20,
   connect_timeout: 10,
   max_lifetime: 60 * 30,

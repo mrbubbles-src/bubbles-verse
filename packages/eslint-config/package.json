@@ -9,6 +9,7 @@
     "./react-internal": "./react-internal.js"
   },
   "devDependencies": {
+    "@eslint/compat": "^2.1.1",
     "@eslint/js": "catalog:tooling",
     "@next/eslint-plugin-next": "catalog:tooling",
     "@typescript-eslint/eslint-plugin": "catalog:tooling",
@@ -20,7 +21,7 @@
     "eslint-plugin-react-hooks": "catalog:tooling",
     "eslint-plugin-turbo": "catalog:tooling",
     "globals": "catalog:tooling",
-    "typescript": "catalog:tooling",
+    "typescript": "6.0.3",
     "typescript-eslint": "catalog:tooling"
   }
 }

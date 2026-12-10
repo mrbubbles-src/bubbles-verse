@@ -4,10 +4,10 @@ Monorepo for personal web apps and shared frontend packages. Installs run throug
 
 ## Requirements
 
-| Tool    | Version    | Notes                                               |
-| ------- | ---------- | --------------------------------------------------- |
-| Node.js | `>=22 <25` | [`.nvmrc`](.nvmrc) pins `24.24.0` for local parity. |
-| Bun     | `1.4.5`    | Declared as the root `packageManager`.              |
+| Tool    | Version                       | Notes                                               |
+| ------- | ----------------------------- | --------------------------------------------------- |
+| Node.js | 22.22.2+ (22.x), 24.15+ (24.x) | [`.nvmrc`](.nvmrc) pins `24.24.0` for local parity. |
+| Bun     | `1.4.5`                       | Declared as the root `packageManager`.              |
 
 ## First-time setup
 

@@ -1,8 +1,7 @@
 {
   "extends": "@bubbles/typescript-config/react-library.json",
   "compilerOptions": {
-    "baseUrl": ".",
-    "types": ["vitest/globals", "@testing-library/jest-dom"],
+    "types": ["vitest/globals", "@testing-library/jest-dom/vitest"],
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "jsx": "react-jsx",

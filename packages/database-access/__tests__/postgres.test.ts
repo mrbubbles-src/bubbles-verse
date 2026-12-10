@@ -46,6 +46,7 @@ describe('database access Postgres client helpers', () => {
       databaseUrlOrOptions: 'postgres://example/studio',
       options: {
         prepare: false,
+        infer: true,
         idle_timeout: 15,
         connect_timeout: 10,
         max_lifetime: 1800,
@@ -53,6 +54,7 @@ describe('database access Postgres client helpers', () => {
     });
     expect(postgresMock).toHaveBeenCalledWith('postgres://example/studio', {
       prepare: false,
+      infer: true,
       idle_timeout: 15,
       connect_timeout: 10,
       max_lifetime: 1800,
@@ -124,6 +126,7 @@ describe('database access Postgres client helpers', () => {
     expect(client).toMatchObject({
       databaseUrlOrOptions: {
         prepare: false,
+        infer: true,
         idle_timeout: 20,
         connect_timeout: 10,
         max_lifetime: 1800,
@@ -132,6 +135,7 @@ describe('database access Postgres client helpers', () => {
     expect(client.options).toBeUndefined();
     expect(postgresMock).toHaveBeenCalledWith({
       prepare: false,
+      infer: true,
       idle_timeout: 20,
       connect_timeout: 10,
       max_lifetime: 1800,
@@ -146,6 +150,7 @@ describe('database access Postgres client helpers', () => {
       })
     ).toEqual({
       prepare: true,
+      infer: true,
       idle_timeout: 20,
       connect_timeout: 3,
       max_lifetime: 1800,

@@ -25,6 +25,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Migrated workspace type checks to TypeScript 7, linting to ESLint 10 and tests to Vitest 5 with jsdom 31. Node types follow the pinned Node 24 runtime.
+- Updated application dependencies including Postgres.js 4, Motion 15, TanStack Table 9, Supabase SSR 0.12 and entities 9.
+
 - Updated the project runtime pins to the security releases Bun 1.4.5 and Node.js 24.24.0.
 - Updated Next.js workspace dependencies to `16.5.0` and React workspace
   dependencies to `19.3.1`.

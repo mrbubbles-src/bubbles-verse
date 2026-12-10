@@ -1,6 +1,8 @@
 # `@bubbles/eslint-config`
 
-**ESLint 9 flat configs** shared by every TypeScript workspace. Each preset composes `@eslint/js`, `typescript-eslint`, React rules where relevant, **`eslint-config-prettier`** (formatting stays in Prettier), and **`eslint-plugin-turbo`** for env hygiene.
+**ESLint 10 flat configs** shared by every TypeScript workspace. Each preset composes `@eslint/js`, `typescript-eslint`, React rules where relevant, **`eslint-config-prettier`** (formatting stays in Prettier), and **`eslint-plugin-turbo`** for env hygiene.
+
+The shared preset supplies the TypeScript 6 compiler API required by `typescript-eslint`. App builds and workspace type checks run TypeScript 7. The React presets use `@eslint/compat` for the legacy rule API in `eslint-plugin-react`.
 
 ## Package exports
 

@@ -14,12 +14,7 @@ export async function GET() {
     return NextResponse.json(null);
   }
 
-  let user = null;
-  try {
-    user = await verifyJWT(token);
-  } catch {
-    return NextResponse.json(null);
-  }
+  const user = await verifyJWT(token).catch(() => null);
 
   if (!user) {
     return NextResponse.json(null);
