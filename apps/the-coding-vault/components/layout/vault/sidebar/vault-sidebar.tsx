@@ -1,5 +1,4 @@
-import Icon from '@/public/images/icon.svg';
-import Logo from '@/public/images/sidebarlogo.svg';
+import { VaultBrand } from '@/components/layout/general/vault-brand';
 import { iconMap } from '@/lib/icon-map';
 import { ArrowLeft01Icon, HugeiconsIcon } from '@bubbles/ui/lib/hugeicons';
 import {
@@ -18,7 +17,6 @@ import {
   SidebarSeparator,
 } from '@bubbles/ui/shadcn/sidebar';
 import Link from 'next/link';
-import Image from 'next/image';
 import {
   Collapsible,
   CollapsibleContent,
@@ -50,6 +48,7 @@ const VaultSidebar = async ({
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     size="lg"
+                    className="h-auto min-h-8 py-1"
                     render={
                       <Link
                         href="/"
@@ -57,23 +56,7 @@ const VaultSidebar = async ({
                         className="cursor-pointer"
                       />
                     }>
-                    <Image
-                      src={Icon}
-                      alt="vaulty-icon"
-                      className="cursor-pointer"
-                      width={45}
-                      height={45}
-                      priority
-                    />
-
-                    <Image
-                      src={Logo}
-                      alt="the-coding-vault-logo"
-                      className="cursor-pointer"
-                      width={210}
-                      height={45}
-                      priority
-                    />
+                    <VaultBrand />
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               </SidebarMenu>

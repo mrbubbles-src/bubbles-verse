@@ -12,7 +12,7 @@ import {
   SmileIcon,
   TriangleIcon,
 } from '@bubbles/ui/lib/hugeicons';
-import Vaulty from '@/public/images/icon.svg';
+import Vaulty from '@/public/images/icon.png';
 
 import Image from 'next/image';
 const VaultAlerts = ({

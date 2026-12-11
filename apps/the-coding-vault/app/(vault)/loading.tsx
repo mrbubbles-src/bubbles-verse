@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import VaultyIcon from '@/public/images/icon.svg';
+import VaultyIcon from '@/public/images/icon.png';
 import Image from 'next/image';
 
 const logLines = [

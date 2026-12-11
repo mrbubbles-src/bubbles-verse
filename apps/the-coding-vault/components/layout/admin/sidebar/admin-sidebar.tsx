@@ -1,5 +1,4 @@
-import Icon from '@/public/images/icon.svg';
-import Logo from '@/public/images/sidebarlogo.svg';
+import { VaultBrand } from '@/components/layout/general/vault-brand';
 import {
   ArrowDown01Icon,
   ArrowLeft01Icon,
@@ -26,7 +25,6 @@ import {
   SidebarSeparator,
 } from '@bubbles/ui/shadcn/sidebar';
 import Link from 'next/link';
-import Image from 'next/image';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -61,16 +59,11 @@ const AdminSidebar = async () => {
           <SidebarMenuItem>
             <SidebarMenuButton
               size="lg"
+              className="h-auto min-h-8 py-1"
               render={
                 <Link href={'/admin/dashboard' as Route} prefetch={false} />
               }>
-              <Image src={Icon} alt="vaulty-icon" width={45} height={45} />
-              <Image
-                src={Logo}
-                alt="the-coding-vault-logo"
-                width={210}
-                height={45}
-              />
+              <VaultBrand />
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

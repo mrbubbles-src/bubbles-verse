@@ -1,5 +1,9 @@
 # The Coding Vault (`apps/the-coding-vault`)
 
+## Vaulty
+
+The knowledge keeper has three exports in `public/images/`. Use `homelogo.png` for the full wordmark, `vaulty.png` for the character with the journal and key, and `icon.png` for small spaces. The two sidebars share `VaultBrand`. The app icons use the simplified face. The social preview at `/api/og` embeds the local wordmark at build time.
+
 Knowledge / CMS-style application: **Next.js 16**, shared **`@bubbles/markdown-renderer`** + **MDX**, **Editor.js**, **Drizzle ORM**, **PostgreSQL** (often via Supabase or any hosted Postgres), **JWT** auth (**jose**), **bcryptjs**, **Cloudinary** media, and shared **`@bubbles/ui`**.
 
 **Status:** Active development — verify `drizzle/` and routes in source when docs and code disagree.

@@ -1,6 +1,9 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
+/* Keep the shared sidebar's responsive overrides after local display utilities. */
+@source '../../../packages/ui/src/components/shadcn/sidebar.tsx';
+
 @custom-variant dark (&:is(.dark *));
 
 :root {

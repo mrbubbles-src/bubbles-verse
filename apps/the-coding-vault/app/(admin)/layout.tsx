@@ -44,9 +44,9 @@ export const metadata: Metadata = {
     description: 'Work in progress. Stay tuned.',
     images: [
       {
-        url: '/images/homelogo.svg',
-        width: 600,
-        height: 600,
+        url: '/api/og',
+        width: 1200,
+        height: 630,
         alt: 'The Coding Vault Hero',
       },
     ],
