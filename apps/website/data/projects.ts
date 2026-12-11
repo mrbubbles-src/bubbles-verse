@@ -13,8 +13,9 @@ export const projects: WebsiteProject[] = [
   {
     id: 'vault',
     title: 'The Coding Vault',
-    description: 'Codebeispiele und Notizen aus der Webentwicklung.',
-    image: '/images/vaulty.png',
+    description:
+      'Wie ging das noch mal? Hier sammle ich Codebeispiele und schreibe auf, wie ich Probleme bei der Webentwicklung löse.',
+    image: '/images/vaulty-am-schreibtisch.webp',
     live: 'https://thecodingvault.mrbubbles-src.dev',
     github:
       'https://github.com/mrbubbles-src/bubbles-verse/tree/main/apps/the-coding-vault',
@@ -24,8 +25,8 @@ export const projects: WebsiteProject[] = [
     id: 'teacherbuddy',
     title: 'TeacherBuddy',
     description:
-      'Kleine Werkzeuge für meinen Unterricht, vom Namensgenerator bis zur Gruppeneinteilung.',
-    image: '/images/teacherbuddy.png',
+      'Wer ist als Nächstes dran? Wer arbeitet mit wem? Für solche Fragen habe ich mir kleine Tools für den Unterricht gebaut.',
+    image: '/images/teacherbuddy.webp',
     live: 'https://teacherbuddy.mrbubbles-src.dev',
     github: 'https://github.com/mrbubbles-src/teacherbuddy',
     pin: 2,
@@ -36,14 +37,5 @@ export const projects: WebsiteProject[] = [
     description: 'Ein Express-Projekt direkt im Terminal starten.',
     image: '/images/bubbles-express.png',
     github: 'https://github.com/mrbubbles-src/bubbles-express-generator',
-  },
-  {
-    id: 'booknook',
-    title: 'bookNook',
-    description: 'Eine App für die eigene Büchersammlung.',
-    image: '/images/book-nook.jpg',
-    live: 'https://roomtwenty-booknook.vercel.app/',
-    github:
-      'https://github.com/mrbubbles-src/dci-final-project-roomtwenty-booknook',
   },
 ];

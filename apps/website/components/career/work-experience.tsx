@@ -15,7 +15,12 @@ import {
 import { Separator } from '@bubbles/ui/components/shadcn/separator';
 import { cn } from '@bubbles/ui/lib/utils';
 import { differenceInMonths, parse } from 'date-fns';
-import { BriefcaseBusinessIcon, ChevronDownIcon } from 'lucide-react';
+import {
+  BriefcaseBusinessIcon,
+  ChevronDownIcon,
+  GraduationCap,
+  Rocket,
+} from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 
 import { ChevronsUpDownIcon } from '@/components/career/chevrons-up-down-icon';
@@ -54,12 +59,13 @@ export type ExperienceItemType = {
   companyName: string;
   /** Optional local logo or an image on an approved Next.js image host. */
   companyLogo?: string;
+  /** Optional marker used in place of a local logo. */
+  marker?: 'education' | 'startup';
   /** URL to the company's website. */
   companyWebsite?: string;
-  /**
-   * List of positions held at the company
-   * @fumadocsHref #experiencepositionitemtype
-   * */
+  /** Short overview shown before opening an organization. */
+  summary?: string;
+  /** Combined period for all roles at this organization. */
   periodLabel: string;
   positions: ExperiencePositionItemType[];
   /** Indicates if this is the user's current employer */
@@ -78,7 +84,7 @@ export function WorkExperience({
   experiences,
 }: WorkExperienceProps) {
   return (
-    <div className={cn('space-y-5 text-foreground', className)}>
+    <div className={className}>
       {experiences.map((experience) => (
         <ExperienceItem key={experience.id} experience={experience} />
       ))}
@@ -92,49 +98,58 @@ export type ExperienceItemProps = {
 
 /** Groups the registry's role disclosures under one independent organization trigger. */
 export function ExperienceItem({ experience }: ExperienceItemProps) {
+  const Marker =
+    experience.marker === 'education'
+      ? GraduationCap
+      : experience.marker === 'startup'
+        ? Rocket
+        : BriefcaseBusinessIcon;
   return (
-    <Collapsible className="relative pl-7 before:absolute before:top-5 before:bottom-0 before:left-[4px] before:w-px before:bg-border">
+    <Collapsible className="station">
       <h3>
-        <CollapsibleTrigger className="career-trigger group relative flex min-h-16 w-full items-center justify-between gap-4 py-2 text-left">
+        <CollapsibleTrigger className="career-trigger group w-full cursor-pointer text-left">
           {experience.companyLogo ? (
             <Image
               src={experience.companyLogo}
               alt=""
               width={18}
               height={18}
-              className="absolute top-4 -left-8"
+              className="station-marker"
             />
           ) : (
             <span
+              aria-hidden
               className={cn(
-                'absolute top-5 -left-7 size-[9px] rounded-full border border-muted-foreground bg-background',
-                experience.isCurrentEmployer && 'border-primary bg-primary'
-              )}
-            />
+                'station-marker',
+                experience.isCurrentEmployer && 'current'
+              )}>
+              <Marker />
+            </span>
           )}
+          <span className="period">{experience.periodLabel}</span>
           <span>
-            <span className="block text-xs font-medium text-muted-foreground">
-              {experience.periodLabel}
-            </span>
-            <span className="mt-1 block text-xl font-semibold tracking-tight sm:text-2xl">
-              {experience.companyName}
-            </span>
+            {experience.companyName}
+            {experience.summary && (
+              <span className="station-summary">{experience.summary}</span>
+            )}
           </span>
           <ChevronDownIcon
             aria-hidden
-            className="size-5 shrink-0 text-primary group-aria-expanded:rotate-180"
+            className="size-5 text-primary group-aria-expanded:rotate-180 motion-safe:transition-transform"
           />
         </CollapsibleTrigger>
       </h3>
-      <CollapsibleContent className="space-y-4 pt-3 pb-4">
-        {experience.companyWebsite && (
-          <a className="underline" href={experience.companyWebsite}>
-            Website von {experience.companyName}
-          </a>
-        )}
-        {experience.positions.map((position) => (
-          <ExperiencePositionItem key={position.id} position={position} />
-        ))}
+      <CollapsibleContent className="career-panel">
+        <div className="station-details space-y-5">
+          {experience.companyWebsite && (
+            <a className="underline" href={experience.companyWebsite}>
+              Website von {experience.companyName}
+            </a>
+          )}
+          {experience.positions.map((position) => (
+            <ExperiencePositionItem key={position.id} position={position} />
+          ))}
+        </div>
       </CollapsibleContent>
     </Collapsible>
   );
@@ -173,7 +188,7 @@ export function ExperiencePositionItem({
       <h4>
         <CollapsibleTrigger
           className={cn(
-            'group/experience-position not-prose block w-full text-left select-none',
+            'group/experience-position not-prose block w-full cursor-pointer text-left select-none disabled:cursor-default',
             'relative before:absolute before:-top-1 before:-right-1 before:-bottom-1.5 before:left-7 before:rounded-sm hover:before:bg-muted/30',
             'data-disabled:before:content-none'
           )}>
@@ -188,7 +203,9 @@ export function ExperiencePositionItem({
               {position.icon ?? <BriefcaseBusinessIcon />}
             </span>
 
-            <span className="flex-1 font-medium text-balance text-foreground">
+            <span
+              className="min-w-0 flex-1 font-medium text-balance wrap-anywhere text-foreground"
+              lang="de">
               {position.title}
             </span>
 
@@ -199,7 +216,7 @@ export function ExperiencePositionItem({
         </CollapsibleTrigger>
       </h4>
       {/* Separators are aria-hidden: a dl may only expose dt/dd groups, and these dividers are decorative. */}
-      <dl className="relative z-1 flex items-center gap-2 pl-9 text-sm text-muted-foreground">
+      <dl className="relative z-1 flex flex-wrap items-center gap-2 pl-9 text-sm text-muted-foreground">
         {position.employmentType && (
           <>
             <div>
@@ -237,7 +254,7 @@ export function ExperiencePositionItem({
         )}
       </dl>
 
-      <CollapsibleContent className="overflow-hidden">
+      <CollapsibleContent className="career-panel">
         {position.description && (
           <Prose className="pt-2 pl-9">
             <ReactMarkdown>{position.description}</ReactMarkdown>

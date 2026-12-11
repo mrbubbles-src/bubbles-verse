@@ -200,8 +200,13 @@
       "name": "website",
       "version": "0.1.0",
       "dependencies": {
+        "@bubbles/footer": "workspace:*",
+        "@bubbles/theme": "workspace:*",
         "@bubbles/ui": "workspace:*",
         "@fontsource-variable/montserrat": "^5.3.1",
+        "@fortawesome/fontawesome-svg-core": "catalog:icons",
+        "@fortawesome/free-brands-svg-icons": "catalog:icons",
+        "@fortawesome/react-fontawesome": "catalog:icons",
         "date-fns": "^4.4.0",
         "lucide-react": "^1.88.0",
         "motion": "^15.0.1",

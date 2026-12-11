@@ -2,7 +2,7 @@
 
 import { useImperativeHandle } from 'react';
 
-import { motion, useAnimation } from 'motion/react';
+import { motion, useAnimation, useReducedMotion } from 'motion/react';
 
 export type ChevronsUpDownIconHandle = {
   startAnimation: () => void;
@@ -21,6 +21,7 @@ export function ChevronsUpDownIcon({
   ...props
 }: ChevronsUpDownIconProps) {
   const controls = useAnimation();
+  const reduceMotion = useReducedMotion();
 
   useImperativeHandle(ref, () => {
     return {
@@ -55,7 +56,7 @@ export function ChevronsUpDownIcon({
         initial="normal"
         animate={controls}
         transition={{
-          duration,
+          duration: reduceMotion ? 0 : duration,
         }}
       />
       <motion.path
@@ -71,7 +72,7 @@ export function ChevronsUpDownIcon({
         initial="normal"
         animate={controls}
         transition={{
-          duration,
+          duration: reduceMotion ? 0 : duration,
         }}
       />
     </svg>

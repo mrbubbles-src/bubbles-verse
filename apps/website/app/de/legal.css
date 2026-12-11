@@ -1,0 +1,37 @@
+.legal {
+  max-width: 46rem;
+  padding-block: clamp(2rem, 5vw, 4rem) 6rem;
+  min-height: 75svh;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.legal h1 {
+  margin-block: 1.5rem;
+  font-size: clamp(2.1rem, 6vw, 3.75rem);
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+}
+
+.legal h2 {
+  margin-block: 2rem 0.6rem;
+  font-size: clamp(1.2rem, 3vw, 1.55rem);
+  letter-spacing: -0.025em;
+}
+
+.legal p,
+.legal address {
+  color: var(--muted-foreground);
+  font-style: normal;
+}
+
+.legal a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.legal .draft {
+  color: var(--accent);
+  font-weight: 550;
+}

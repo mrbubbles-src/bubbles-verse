@@ -4,6 +4,8 @@ export const career: ExperienceItemType[] = [
   {
     id: 'novari',
     companyName: 'Novari Education',
+    marker: 'startup',
+    summary: 'Mitgründer und Entwickler',
     periodLabel: 'Heute',
     isCurrentEmployer: true,
     positions: [
@@ -13,20 +15,23 @@ export const career: ExperienceItemType[] = [
         employmentPeriod: {},
         isExpanded: true,
         description:
-          'Bei Novari kümmere ich mich um die Technik und den Aufbau unserer Kurse. Später werde ich auch selbst unterrichten.',
+          'Bei uns bin ich so ein bisschen das Mädchen für alles. Ich entwickle die Plattform, plane Kurse und werde später auch selbst unterrichten.',
       },
     ],
   },
   {
     id: 'dci',
     companyName: 'Digital Career Institute',
+    marker: 'education',
+    summary: 'Vom Kursteilnehmer zum Junior Teacher',
     periodLabel: '2022 – 2025',
     positions: [
       {
         id: 'dci-junior',
         title: 'Junior Teacher',
         employmentPeriod: { start: '11.2024', end: '07.2025' },
-        description: 'Eigene Unterrichtseinheiten in der Webentwicklung.',
+        description:
+          'Inzwischen stand ich selbst vor dem Kurs und habe Webentwicklung unterrichtet.',
       },
       {
         id: 'dci-assistant',

@@ -4,6 +4,8 @@ import { useState } from 'react';
 
 import Image from 'next/image';
 
+import { ImageOff } from 'lucide-react';
+
 /** Displays a project thumbnail or the same-sized fallback for missing and failed images. */
 export function ProjectImage({
   src,
@@ -16,7 +18,7 @@ export function ProjectImage({
   if (!src || src === failedSrc) {
     return (
       <span className="image-fallback">
-        <span aria-hidden>▧</span> Bild nicht verfügbar
+        <ImageOff aria-hidden /> Bild nicht verfügbar
       </span>
     );
   }
@@ -25,8 +27,12 @@ export function ProjectImage({
       src={src}
       alt=""
       fill
-      sizes={compact ? '100px' : '(max-width: 700px) 90vw, 460px'}
-      className="object-contain"
+      sizes={
+        compact
+          ? '128px'
+          : '(max-width: 767px) 88vw, (max-width: 1280px) 43vw, 540px'
+      }
+      className="object-cover"
       onError={() => setFailedSrc(src)}
     />
   );
