@@ -27,6 +27,9 @@
   "scripts": {
     "build": "turbo build",
     "dev": "turbo dev",
+    "doctor": "node scripts/react-doctor.mjs",
+    "doctor:changed": "node scripts/react-doctor.mjs --changed",
+    "test:doctor": "node --test scripts/__tests__/react-doctor.test.mjs",
     "lint": "turbo lint",
     "test": "turbo test -- --run",
     "format": "turbo format",
@@ -38,6 +41,7 @@
     "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
     "prettier": "catalog:tooling",
     "prettier-plugin-tailwindcss": "catalog:tooling",
+    "react-doctor": "0.9.23",
     "tailwindcss": "catalog:tooling",
     "turbo": "catalog:tooling",
     "typescript": "catalog:tooling"

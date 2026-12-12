@@ -11,6 +11,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Added pinned React Doctor scans for the Bun workspace graph and pull requests,
+  with local reporting and checks for incomplete scans.
 - Added root Bun install hardening with a 3-day minimum package release age.
 - Documented the root-only dependency workflow with Bun workspace filters.
 - Documented the per-app Next.js codemod workflow for Bun workspaces.

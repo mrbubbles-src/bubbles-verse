@@ -10,7 +10,8 @@ package-specific documentation stays beside its owning workspace under
 1. [Onboarding](development/onboarding.md) - install, tool versions, and first successful run
 2. [Architecture](architecture/monorepo.md) - workspace graph and dependency boundaries
 3. [Tooling](development/tooling.md) - Bun, Turbo, ESLint, Prettier, TypeScript, and tests
-4. [Troubleshooting](development/troubleshooting.md) - cache, environment, hostname, and workspace issues
+4. [React Doctor](development/react-doctor.md) - full scans, changed code, and CI
+5. [Troubleshooting](development/troubleshooting.md) - cache, environment, hostname, and workspace issues
 
 The [generated repository knowledge index](archive/repository-scan-2026-04/index.md)
 is a dated snapshot, not the canonical home for new app or package documentation.

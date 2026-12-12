@@ -73,6 +73,9 @@ Run from the repository root unless you are intentionally working inside one app
 | `bun run format`    | Runs formatting where a workspace defines `format`. |
 | `bun run typecheck` | Runs `tsc --noEmit` where configured.               |
 
+Run `bun run doctor` for the [workspace React Doctor check](docs/development/react-doctor.md).
+Use `bun run doctor:changed --base origin/dev` to see new findings against a Git reference.
+
 Single-workspace examples:
 
 ```bash
