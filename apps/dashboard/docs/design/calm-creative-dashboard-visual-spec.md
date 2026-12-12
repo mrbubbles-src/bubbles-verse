@@ -168,8 +168,28 @@ Struktur:
 - Tech Stack, Status und Veröffentlichungszustand direkt am Objekt
 - weniger tabellarisch als Vault, weil Portfolio-Inhalte stärker visuell sind
 
-Portfolio-CRUD ist ein späteres Modul. Für die erste Dashboard-Umsetzung reicht
-es, das Pattern als Zielrichtung festzuhalten.
+Die Pflege der persönlichen Website ist ein späteres Modul. Der
+[Datenvertrag der Website](../../../website/docs/contracts/dashboard-content.md)
+beschreibt die geplante Übergabe veröffentlichter Inhalte.
+
+- Deutsch und Englisch getrennt bearbeiten und in der gewählten Sprache
+  anzeigen. Beide Fassungen teilen sich IDs, Reihenfolge und Verknüpfungen.
+- Im Werdegang Organisationen mit mehreren Rollen und persönliche Stationen
+  ohne Arbeitgeber unterstützen. Die Vorschau zeigt drei geschlossene
+  Stationen und erlaubt bei weiteren Einträgen das Scrollen.
+- Pro Projekt beide Texte mit Vorschau und Zeichenzähler bearbeiten.
+  `featuredDescription` hat bis zu 111, `shortDescription` bis zu 47 sichtbare
+  Zeichen, inklusive Leerzeichen und eingesetztem Namen. Vor dem Veröffentlichen
+  beide Texte auch serverseitig auf Inhalt und Länge prüfen.
+- Bis zu vier Projekte anheften und sortieren. Beim Umpinnen wechselt nur die
+  angezeigte Beschreibung. Bild, Live-Link und GitHub-Link sind einzeln optional.
+- Maskottchen unabhängig von Projekten anlegen, bearbeiten, sortieren und
+  veröffentlichen. Jede Figur hat eine stabile, eindeutige Anker-ID, Name, Bild,
+  Spruch und Geschichte. Die erste veröffentlichte Figur ist vorausgewählt.
+- Optional pro Projekt eine Figur über `mascotId` auswählen und ihren Namen in
+  beiden Texten als `{mascot}` einfügen. Beim Umbenennen oder Entfernen die
+  betroffenen Vorschauen und Textlängen mitprüfen. Die ID bleibt beim Umbenennen
+  für bestehende Links erhalten. Ohne verfügbare Figur erscheint der Projekttitel.
 
 ## Component Strategy
 
