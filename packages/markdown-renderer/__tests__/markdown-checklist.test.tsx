@@ -33,6 +33,17 @@ vi.mock('@bubbles/ui/shadcn/tooltip', () => ({
 }));
 
 describe('MarkdownChecklist', () => {
+  it('keeps linked labels mounted as siblings move, including duplicate labels', () => {
+    const row = { content: '<a href="/docs">Details</a>' };
+    const { rerender } = render(<MarkdownChecklist items={[row, row]} />);
+    const [first, second] = screen.getAllByRole('link');
+    rerender(<MarkdownChecklist items={[{ content: 'First' }, row, row]} />);
+    const moved = screen.getAllByRole('link');
+    expect(moved).toHaveLength(2);
+    expect(moved[0]).toBe(first);
+    expect(moved[1]).toBe(second);
+  });
+
   it('renders editor line breaks and keeps escaped or attributed tags literal', () => {
     const { container } = render(
       <MarkdownChecklist

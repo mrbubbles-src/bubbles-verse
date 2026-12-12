@@ -49,7 +49,7 @@ export function ArticleBody({ content }: { content: string }) {
 ```
 
 `MarkdownImage` supports both Cloudinary-backed payloads (`public_id`) and
-plain external image URLs. `MarkdownLink` keeps internal/hash behavior from the
+plain external image URLs. Server rendering requests a JPEG that fits inside 24 × 24 pixels and ignores responses over 16 KiB, missing lengths, errors and timeouts. Client previews reuse the figure without a blur request. `MarkdownLink` keeps internal/hash behavior from the
 references, but only renders external anchors for safe schemes such as
 `https:`, `mailto:`, and `tel:`. `MarkdownCodeBlock` renders through Shiki with
 `catppuccin-latte` in light mode and `catppuccin-mocha` in dark mode so the
@@ -64,6 +64,8 @@ markers, and inline-code chips remain readable in dense technical content.
 its open state from Base UI `data-open` attributes. Its panel height transitions
 from Base UI's `--collapsible-panel-height` CSS variable so closed toggles do
 not leave invisible layout space behind.
+
+Only allowlisted HTTPS player hosts and paths can create an iframe. CodePen runs scripts with an opaque origin. Provider-operated players keep access to their own origin for playback. The frame gets no clipboard permission and loads lazily.
 
 Stored articles are parsed into a Markdown/GFM tree and rendered as React elements. The renderer accepts standard formatting, editor block anchors, registered components and their supported literal props. Inside marked editor import blocks, quoted string literals supply the original text. Other document expressions display verbatim. Component attributes can carry JSON strings, numbers and checklist data. Runtime JavaScript, imports, raw frames and arbitrary DOM properties are excluded from the format. Checklist labels and links preserve EditorJS line breaks and decode HTML entities once. GFM tables preserve whitespace inside cells and render structural elements directly for browser hydration.
 

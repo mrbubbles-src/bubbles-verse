@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Limit Cloudinary blur previews to small JPEGs. Keep the image accessible on failed preview requests, preserve duplicate checklist rows on insert and isolate embedded pens from provider storage.
+
 - Preserve line and paragraph breaks in checklist labels and their links.
 
 - Omit parser-generated whitespace between GFM table rows and sections to avoid React hydration errors.

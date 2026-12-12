@@ -1,18 +1,10 @@
 import { getCldImageUrl } from 'next-cloudinary';
 
-import { MarkdownCldImage } from './markdown-cld-image';
 import type { MarkdownImageProps } from './markdown-image';
+import { isSafeMarkdownUrl } from '../../lib/markdown-url';
+import { MarkdownCldImage } from './markdown-cld-image';
 
-/**
- * Render a client-safe markdown image for live editor previews.
- *
- * Use this variant inside client-side MDX compilation flows where async server
- * components are not supported. It keeps the same content contract as
- * `MarkdownImage` but skips async blur placeholder generation.
- *
- * @param props - Image metadata emitted by the markdown serializer.
- * @returns Figure element with linked image or `null` when no source exists.
- */
+/** Render the same figure in previews and on the server without starting a client fetch for a blur. */
 export function MarkdownPreviewImage({
   url,
   caption,
@@ -20,18 +12,19 @@ export function MarkdownPreviewImage({
   public_id,
   width,
   height,
-}: MarkdownImageProps) {
-  if (!url && !public_id) {
-    return null;
-  }
-
-  const alt =
-    caption && caption !== ''
-      ? caption
-      : original_filename && original_filename !== ''
-        ? original_filename
-        : 'Ein beispielhaftes Bild passend zum Thema';
-  const imageHref = url || (public_id ? getCldImageUrl({ src: public_id }) : '');
+  blurDataURL,
+}: MarkdownImageProps & { blurDataURL?: string }) {
+  const directUrl = url && isSafeMarkdownUrl(url, true) ? url : undefined;
+  if (!directUrl && !public_id) return null;
+  const imageHref =
+    directUrl || (public_id && getCldImageUrl({ src: public_id }));
+  const description = caption || original_filename;
+  const alt = description || 'Abbildung zum Artikel';
+  const imageProps = {
+    width,
+    height,
+    className: 'rounded-md shadow-md active:shadow-none',
+  };
 
   return (
     <figure className="mx-auto my-8 w-fit">
@@ -39,40 +32,37 @@ export function MarkdownPreviewImage({
         href={imageHref}
         target="_blank"
         rel="noopener noreferrer"
-        className="transition-all duration-300 ease-in-out hover:grayscale-25 hover:brightness-90">
+        className="transition-[filter] duration-300 ease-in-out hover:brightness-90 hover:grayscale-25 motion-reduce:transition-none">
         {public_id ? (
           <MarkdownCldImage
-            src={url || public_id}
+            {...imageProps}
             alt={alt}
-            width={width}
-            height={height}
+            src={directUrl || public_id}
             sizes="100vw"
-            className="rounded-md shadow-md active:shadow-none"
+            placeholder={blurDataURL ? 'blur' : undefined}
+            blurDataURL={blurDataURL}
           />
         ) : (
           <img
-            src={url}
+            {...imageProps}
             alt={alt}
-            width={width}
-            height={height}
-            className="rounded-md shadow-md active:shadow-none"
+            src={directUrl}
+            loading="lazy"
+            decoding="async"
           />
         )}
         <span className="sr-only">
-          Klicken auf das Bild um es in voller Groesse zu sehen
+          In voller Größe in einem neuen Tab öffnen
         </span>
       </a>
-
-      <figcaption className="mt-2 text-center text-sm text-muted-foreground/50">
-        {caption || original_filename ? (
+      <figcaption className="mt-2 text-center text-sm text-muted-foreground">
+        {description && (
           <>
-            {caption || original_filename}
+            {description}
             <br />
-            Klicken auf das Bild um es in voller Groesse zu sehen
           </>
-        ) : (
-          <>Klicken auf das Bild um es in voller Groesse zu sehen</>
         )}
+        <span aria-hidden="true">Bild in voller Größe öffnen</span>
       </figcaption>
     </figure>
   );
