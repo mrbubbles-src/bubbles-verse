@@ -1,3 +1,7 @@
+import { loadTimer, saveTimer } from "@/lib/storage"
+
+import { StrictMode } from "react"
+
 import { act, renderHook } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -307,6 +311,109 @@ describe("useTimer", () => {
       expect(result.current.displaySeconds).toBe(0)
       expect(result.current.isRunning).toBe(false)
     })
+  })
+
+  it("catches up after tab suspension and emits one warning per crossing", () => {
+    const { result, unmount } = renderHook(
+      () => useTimer({ alertThresholds: [60, 0], alertDuration: 800 }),
+      { wrapper: StrictMode }
+    )
+    act(() => result.current.setDuration(65))
+    act(() => result.current.start())
+    act(() => {
+      vi.setSystemTime(Date.now() + 9000)
+      document.dispatchEvent(new Event("visibilitychange"))
+    })
+    expect(result.current.displaySeconds).toBe(56)
+    expect(result.current.isAlerting).toBe(true)
+    act(() => {
+      vi.advanceTimersByTime(900)
+    })
+    expect(result.current.isAlerting).toBe(false)
+    act(() => {
+      vi.advanceTimersByTime(54_100)
+    })
+    expect(result.current.displaySeconds).toBe(1)
+    act(() => {
+      vi.advanceTimersByTime(1000)
+    })
+    expect(result.current.displaySeconds).toBe(0)
+    expect(result.current.isRunning).toBe(false)
+    expect(result.current.isAlerting).toBe(true)
+    expect(loadTimer()).toBeNull()
+    unmount()
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it("keeps the original deadline and saves after a minute of separate renders", () => {
+    const { result } = renderHook(() => useTimer(), { wrapper: StrictMode })
+    act(() => result.current.setDuration(125))
+    act(() => result.current.start())
+    const start = Date.now()
+    vi.clearAllMocks()
+    for (let second = 1; second <= 60; second++)
+      act(() => {
+        vi.advanceTimersByTime(1000)
+      })
+    expect(result.current.displaySeconds).toBe(65)
+    expect(localStorage.setItem).toHaveBeenCalledTimes(1)
+    expect(loadTimer()).toEqual({
+      configuredTotalSeconds: 125,
+      remainingSeconds: 65,
+      savedAt: start + 60000,
+      isRunning: true,
+    })
+  })
+
+  it("restores a running timer only once and keeps a paused one stopped across reloads", () => {
+    saveTimer({
+      configuredTotalSeconds: 120,
+      remainingSeconds: 90,
+      savedAt: Date.now() - 35000,
+      isRunning: true,
+    })
+    const first = renderHook(() => useTimer(), { wrapper: StrictMode })
+    expect(first.result.current.displaySeconds).toBe(55)
+    act(() => {
+      vi.advanceTimersByTime(3000)
+    })
+    act(() => first.result.current.pause())
+    first.unmount()
+    act(() => {
+      vi.advanceTimersByTime(15000)
+    })
+    const second = renderHook(() => useTimer())
+    expect(second.result.current.displaySeconds).toBe(52)
+    expect(second.result.current.isRunning).toBe(false)
+    act(() => second.result.current.start())
+    act(() => {
+      vi.advanceTimersByTime(1000)
+    })
+    expect(second.result.current.displaySeconds).toBe(51)
+  })
+
+  it("discards expired runs, applies limits to presets and can restart from zero", () => {
+    saveTimer({
+      configuredTotalSeconds: 120,
+      remainingSeconds: 3,
+      savedAt: Date.now() - 4000,
+      isRunning: true,
+    })
+    const { result } = renderHook(() => useTimer())
+    expect(result.current.configuredTotal).toBe(120)
+    expect(result.current.isRunning).toBe(false)
+    expect(loadTimer()).toBeNull()
+    act(() => result.current.setDuration(999999))
+    expect(result.current.formattedTime).toBe("99:59:59")
+    act(() => result.current.setDuration(2))
+    act(() => result.current.start())
+    act(() => {
+      vi.advanceTimersByTime(3000)
+    })
+    expect(result.current.displaySeconds).toBe(0)
+    act(() => result.current.start())
+    expect(result.current.displaySeconds).toBe(2)
+    expect(result.current.isAlerting).toBe(false)
   })
 
   describe("input change resets timer", () => {

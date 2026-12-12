@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Keep the classroom timer on its original deadline across suspended tabs and reloads. Alerts and favorite changes run once, and the timer saves its progress each minute.
+
 ## [1.2.0] - 2026-04-17
 
 ### Added

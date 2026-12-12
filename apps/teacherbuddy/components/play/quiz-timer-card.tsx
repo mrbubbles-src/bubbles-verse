@@ -52,17 +52,6 @@ const PRESETS = [
   { label: '1h', totalSeconds: 3600 },
 ] as const;
 
-/**
- * Converts total seconds into { hours, minutes, seconds } string values
- * suitable for the useTimer hook setters.
- */
-function secondsToHMS(total: number) {
-  const h = Math.floor(total / 3600);
-  const m = Math.floor((total % 3600) / 60);
-  const s = total % 60;
-  return { hours: String(h), minutes: String(m), seconds: String(s) };
-}
-
 /** Formats seconds as a human-readable label like "5m" or "1h 30m". */
 function formatPresetLabel(totalSeconds: number): string {
   const h = Math.floor(totalSeconds / 3600);
@@ -75,46 +64,21 @@ function formatPresetLabel(totalSeconds: number): string {
   return parts.join(' ') || '0s';
 }
 
-/**
- * Renders the classroom timer controls used in the app header.
- * Supports preset favorites, editable time fields, stepper-based adjustment,
- * volume control, and start/pause/reset actions with alert sounds.
- */
-export default function QuizTimerCard() {
-  const timerId = useId();
-  const [volume, setVolume] = useState(DEFAULT_VOLUME);
-  const [favorites, setFavorites] = useState<number[]>([60, 300, 900]);
+/** Keep the two audio elements tied to this mounted clock and its latest volume. */
+function useTimerSounds({
+  volume,
+  displaySeconds,
+  isRunning,
+  isAlerting,
+}: {
+  volume: number;
+  displaySeconds: number;
+  isRunning: boolean;
+  isAlerting: boolean;
+}) {
   const tickingRef = useRef<HTMLAudioElement | null>(null);
   const alarmRef = useRef<HTMLAudioElement | null>(null);
-  const prevDisplaySecondsRef = useRef<number | null>(null);
-
-  const {
-    formattedTime,
-    displaySeconds,
-    isRunning,
-    isAlerting,
-    hours,
-    minutes,
-    seconds,
-    setHours,
-    setMinutes,
-    setSeconds,
-    start,
-    pause,
-    reset,
-    hasTimeConfigured,
-  } = useTimer();
-
-  /** Current configured total in seconds (from the string inputs). */
-  const configuredTotal =
-    (Number.parseInt(hours, 10) || 0) * 3600 +
-    (Number.parseInt(minutes, 10) || 0) * 60 +
-    (Number.parseInt(seconds, 10) || 0);
-
-  // Load favorites from localStorage after mount to avoid hydration mismatch; defer setState so it is not synchronous in the effect.
-  useEffect(() => {
-    queueMicrotask(() => setFavorites(loadTimerFavorites()));
-  }, []);
+  const ringing = useRef(false);
 
   // Create audio elements on the client only
   useEffect(() => {
@@ -138,13 +102,7 @@ export default function QuizTimerCard() {
     ticking.volume = volume;
     alarm.volume = volume;
 
-    const prevDisplaySeconds = prevDisplaySecondsRef.current;
-
-    if (!isRunning) {
-      ticking.pause();
-      ticking.currentTime = 0;
-    }
-    if (displaySeconds !== 0) {
+    if (displaySeconds !== 0 || !isAlerting) {
       alarm.pause();
       alarm.currentTime = 0;
     }
@@ -157,16 +115,149 @@ export default function QuizTimerCard() {
       ticking.currentTime = 0;
     }
 
-    if (
-      displaySeconds === 0 &&
-      prevDisplaySeconds !== null &&
-      prevDisplaySeconds > 0
-    ) {
-      alarm.play().catch(() => {});
-    }
-
-    prevDisplaySecondsRef.current = displaySeconds;
+    const finished = isAlerting && displaySeconds === 0;
+    if (finished && !ringing.current) alarm.play().catch(() => {});
+    ringing.current = finished;
   }, [isRunning, isAlerting, displaySeconds, volume]);
+}
+
+/** Read the presets when the popover opens and persist each user change exactly once. */
+export function TimerPresets({
+  configuredTotal,
+  applyPreset,
+}: {
+  configuredTotal: number;
+  applyPreset: (totalSeconds: number) => void;
+}) {
+  const [favorites, setFavorites] = useState(loadTimerFavorites);
+  const currentFavorite = favorites.includes(configuredTotal);
+  /** Drop the oldest item only when adding a fourth favorite. */
+  function toggleFavorite(totalSeconds: number) {
+    const next = favorites.includes(totalSeconds)
+      ? favorites.filter((value) => value !== totalSeconds)
+      : [...favorites.slice(-2), totalSeconds];
+    saveTimerFavorites(next);
+    setFavorites(next);
+  }
+  /** Find the matching preset value string for the Select, or empty for custom. */
+  const activePresetValue =
+    PRESETS.find(
+      (p) => p.totalSeconds === configuredTotal
+    )?.totalSeconds.toString() ?? '';
+
+  return (
+    <div className="mt-4">
+      <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
+        Presets
+      </p>
+      <div className="mt-2 flex items-center gap-2">
+        {/* 3 favorite preset buttons */}
+        {favorites.map((fav) => (
+          <button
+            key={fav}
+            type="button"
+            onClick={() => applyPreset(fav)}
+            className={cn(
+              'group touch-hitbox relative h-9 flex-1 rounded-md text-sm font-semibold transition-[background-color,color,scale] active:scale-[0.97]',
+              configuredTotal === fav
+                ? 'bg-primary text-primary-foreground shadow-sm'
+                : 'bg-muted/50 text-muted-foreground hover:bg-accent/10 hover:text-foreground'
+            )}>
+            {formatPresetLabel(fav)}
+          </button>
+        ))}
+      </div>
+
+      {/* Preset selector dropdown + favorite toggle */}
+      <div className="mt-2 flex items-center gap-2">
+        <Select
+          value={activePresetValue}
+          onValueChange={(v) => {
+            if (v) applyPreset(Number(v));
+          }}>
+          <SelectTrigger
+            aria-label="Timer preset"
+            className="h-8 flex-1 text-sm">
+            <SelectValue>
+              {activePresetValue
+                ? formatPresetLabel(Number(activePresetValue))
+                : 'Custom time'}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {PRESETS.map((preset) => (
+              <SelectItem
+                key={preset.totalSeconds}
+                value={preset.totalSeconds.toString()}
+                className="text-sm">
+                <span className="flex w-full items-center justify-between gap-3">
+                  <span>{preset.label}</span>
+                  {favorites.includes(preset.totalSeconds) ? (
+                    <HugeiconsIcon
+                      icon={FavouriteIcon}
+                      strokeWidth={2}
+                      className="size-3 fill-primary text-primary"
+                    />
+                  ) : null}
+                </span>
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <button
+          type="button"
+          onClick={() => {
+            if (configuredTotal > 0) toggleFavorite(configuredTotal);
+          }}
+          disabled={configuredTotal <= 0}
+          className={cn(
+            'touch-hitbox flex size-8 shrink-0 items-center justify-center rounded-md transition-colors',
+            currentFavorite
+              ? 'bg-primary/10 text-primary'
+              : 'bg-muted/40 text-muted-foreground hover:bg-accent/10 hover:text-foreground',
+            'disabled:opacity-40'
+          )}
+          aria-label="Toggle favorite"
+          aria-pressed={currentFavorite}>
+          <HugeiconsIcon
+            icon={FavouriteIcon}
+            strokeWidth={2}
+            className={cn('size-3.5', currentFavorite && 'fill-primary')}
+          />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Renders the classroom timer controls used in the app header.
+ * Supports preset favorites, editable time fields, stepper-based adjustment,
+ * volume control, and start/pause/reset actions with alert sounds.
+ */
+export default function QuizTimerCard() {
+  const timerId = useId();
+  const [volume, setVolume] = useState(DEFAULT_VOLUME);
+  const {
+    configuredTotal,
+    setDuration,
+    formattedTime,
+    displaySeconds,
+    isRunning,
+    isAlerting,
+    hours,
+    minutes,
+    seconds,
+    setHours,
+    setMinutes,
+    setSeconds,
+    start,
+    pause,
+    reset,
+    hasTimeConfigured,
+  } = useTimer();
+
+  useTimerSounds({ volume, displaySeconds, isRunning, isAlerting });
 
   const handleVolumeChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -175,47 +266,10 @@ export default function QuizTimerCard() {
     []
   );
 
-  /** Apply a preset by setting all three time fields at once. */
-  const applyPreset = useCallback(
-    (totalSeconds: number) => {
-      const { hours: h, minutes: m, seconds: s } = secondsToHMS(totalSeconds);
-      setHours(h);
-      setMinutes(m);
-      setSeconds(s);
-    },
-    [setHours, setMinutes, setSeconds]
-  );
-
-  /** Add or subtract seconds from the current configured time. */
-  const adjustTime = useCallback(
-    (delta: number) => {
-      const next = Math.max(0, Math.min(configuredTotal + delta, 359999));
-      const { hours: h, minutes: m, seconds: s } = secondsToHMS(next);
-      setHours(h);
-      setMinutes(m);
-      setSeconds(s);
-    },
-    [configuredTotal, setHours, setMinutes, setSeconds]
-  );
-
-  /** Toggle a value into/out of favorites. Max 3; oldest bumped when full. */
-  const toggleFavorite = useCallback((totalSeconds: number) => {
-    setFavorites((prev) => {
-      let next: number[];
-      if (prev.includes(totalSeconds)) {
-        // Remove it
-        next = prev.filter((v) => v !== totalSeconds);
-      } else if (prev.length < 3) {
-        // Room available — append
-        next = [...prev, totalSeconds];
-      } else {
-        // Full — bump the oldest (first) and append new one
-        next = [...prev.slice(1), totalSeconds];
-      }
-      saveTimerFavorites(next);
-      return next;
-    });
-  }, []);
+  /** Adjust all three fields together within the timer limits. */
+  function adjustTime(delta: number) {
+    setDuration(configuredTotal + delta);
+  }
 
   /** Auto-select input text on focus for easy overwriting. */
   const handleInputFocus = useCallback(
@@ -224,12 +278,6 @@ export default function QuizTimerCard() {
     },
     []
   );
-
-  /** Find the matching preset value string for the Select, or empty for custom. */
-  const activePresetValue =
-    PRESETS.find(
-      (p) => p.totalSeconds === configuredTotal
-    )?.totalSeconds.toString() ?? '';
 
   return (
     <div className="flex min-w-0 flex-wrap items-center justify-center gap-2.5 md:flex-nowrap md:justify-start md:gap-3">
@@ -371,91 +419,10 @@ export default function QuizTimerCard() {
             </Button>
           </div>
 
-          {/* Presets: Select + Favorites */}
-          <div className="mt-4">
-            <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
-              Presets
-            </p>
-            <div className="mt-2 flex items-center gap-2">
-              {/* 3 favorite preset buttons */}
-              {favorites.map((fav) => (
-                <button
-                  key={fav}
-                  type="button"
-                  onClick={() => applyPreset(fav)}
-                  className={cn(
-                    'group touch-hitbox relative h-9 flex-1 rounded-md text-sm font-semibold transition-all active:scale-[0.97]',
-                    configuredTotal === fav
-                      ? 'bg-primary text-primary-foreground shadow-sm'
-                      : 'bg-muted/50 text-muted-foreground hover:bg-accent/10 hover:text-foreground'
-                  )}>
-                  {formatPresetLabel(fav)}
-                </button>
-              ))}
-            </div>
-
-            {/* Preset selector dropdown + favorite toggle */}
-            <div className="mt-2 flex items-center gap-2">
-              <Select
-                value={activePresetValue}
-                onValueChange={(v) => applyPreset(Number(v))}>
-                <SelectTrigger className="h-8 flex-1 text-sm">
-                  <SelectValue>
-                    {activePresetValue
-                      ? formatPresetLabel(Number(activePresetValue))
-                      : 'Custom time'}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {PRESETS.map((preset) => (
-                    <SelectItem
-                      key={preset.totalSeconds}
-                      value={preset.totalSeconds.toString()}
-                      className="text-sm">
-                      <span className="flex w-full items-center justify-between gap-3">
-                        <span>{preset.label}</span>
-                        {favorites.includes(preset.totalSeconds) ? (
-                          <HugeiconsIcon
-                            icon={FavouriteIcon}
-                            strokeWidth={2}
-                            className="size-3 fill-primary text-primary"
-                          />
-                        ) : null}
-                      </span>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <button
-                type="button"
-                onClick={() => {
-                  if (configuredTotal > 0) toggleFavorite(configuredTotal);
-                }}
-                disabled={configuredTotal <= 0}
-                className={cn(
-                  'touch-hitbox flex size-8 shrink-0 items-center justify-center rounded-md transition-colors',
-                  favorites.includes(configuredTotal)
-                    ? 'bg-primary/10 text-primary'
-                    : 'bg-muted/40 text-muted-foreground hover:bg-accent/10 hover:text-foreground',
-                  'disabled:opacity-40'
-                )}
-                title={
-                  favorites.includes(configuredTotal)
-                    ? 'Remove from favorites'
-                    : 'Add current time to favorites'
-                }
-                aria-label="Toggle favorite">
-                <HugeiconsIcon
-                  icon={FavouriteIcon}
-                  strokeWidth={2}
-                  className={cn(
-                    'size-3.5',
-                    favorites.includes(configuredTotal) && 'fill-primary'
-                  )}
-                />
-              </button>
-            </div>
-          </div>
+          <TimerPresets
+            configuredTotal={configuredTotal}
+            applyPreset={setDuration}
+          />
 
           {/* Volume */}
           <div className="mt-4">
