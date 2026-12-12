@@ -33,9 +33,23 @@ async function read(path, accept = '*/*', options = {}) {
 
 /** A shared cache must either distinguish formats or revalidate before serving a document. */
 function verifyCache(headers) {
-  const fields = headers.get('vary')?.toLowerCase().split(/,\s*/);
-  if (!fields?.includes('accept')) {
-    assert.match(headers.get('cache-control') ?? '', /no-store|no-cache/);
+  const fields = new Set(headers.get('vary')?.toLowerCase().split(/,\s*/));
+  const html = headers.get('content-type')?.startsWith('text/html');
+  // Next can replace the HTML Vary locally. At the public origin check the CDN output too.
+  if (!html || new URL(origin).origin === site) {
+    assert.ok(
+      fields.has('accept'),
+      'Vary must list Accept, independently of Accept-Encoding'
+    );
+  }
+  if (!fields.has('accept') || !html) {
+    const policy = headers.get('cache-control') ?? '';
+    assert.match(
+      policy,
+      /private|no-store/i,
+      'Keep negotiated documents out of shared caches'
+    );
+    assert.match(policy, /no-store|no-cache/i);
   }
 }
 
@@ -79,6 +93,42 @@ test('the text index links both profiles and uses a real social card', async () 
   assert.match(icon.headers.get('content-type'), /^image\/png/);
 });
 
+test('ordinary crawler requests can read the profile without login, cookies or scripts', async () => {
+  for (const agent of [
+    'ChatGPT-User',
+    'OAI-SearchBot',
+    'Claude-User',
+    'Perplexity-User',
+  ]) {
+    const options = { headers: { 'user-agent': agent }, language: 'en-GB' };
+    const redirect = await read('/', 'text/html', { ...options, status: 307 });
+    const target = new URL(redirect.headers.get('location'), origin);
+    assert.equal(target.pathname, '/en');
+    const page = await read(target.pathname, 'text/html', options);
+    const doc = new JSDOM(page.text).window.document;
+    assert.equal(doc.documentElement.lang, 'en');
+    assert.ok(doc.querySelector('main h1')?.textContent.includes('Manuel'));
+    assert.ok(doc.querySelector('main a[href^="mailto:"]'));
+    if (indexing) {
+      assert.doesNotMatch(
+        page.headers.get('x-robots-tag') ?? '',
+        /noindex|\bnone\b/i
+      );
+    }
+  }
+});
+
+test('missing top-level documents give visitors and agents a real recovery path', async () => {
+  await read('/missing-public-profile', 'text/html', { status: 404 });
+  const result = await read('/missing-public-profile', 'text/markdown', {
+    status: 404,
+  });
+  assert.match(result.headers.get('content-type'), /^text\/markdown/);
+  assert.match(result.headers.get('x-robots-tag'), /noindex/);
+  for (const lang of languages)
+    assert.ok(result.text.includes(site + '/' + lang + '.md'));
+});
+
 for (const lang of languages) {
   const path = '/' + lang;
   const canonical = site + path;
@@ -93,9 +143,23 @@ for (const lang of languages) {
       assert.equal(doc.documentElement.lang, lang);
       assert.equal(doc.querySelectorAll('main h1').length, 1);
       assert.equal(
-        doc.querySelectorAll('head meta[name="is-agentic-site-type"]').length,
-        1
+        doc.querySelector('head meta[name="is-agentic-site-type"]')?.content,
+        'content'
       );
+      for (const landmark of ['header', 'nav', 'main', 'footer'])
+        assert.ok(doc.querySelector(landmark));
+      assert.equal(doc.querySelectorAll('img:not([alt])').length, 0);
+      assert.equal(headers.get('content-language'), lang);
+      assert.equal(
+        doc.querySelector('meta[property="og:type"]')?.content,
+        'profile'
+      );
+      if (indexing) {
+        assert.doesNotMatch(
+          headers.get('x-robots-tag') ?? '',
+          /noindex|\bnone\b/i
+        );
+      }
       const robots = doc.querySelector('meta[name="robots"]').content;
       assert.equal(robots.includes('noindex'), !indexing);
       assert.equal(doc.querySelector('link[rel="canonical"]').href, canonical);
@@ -120,7 +184,6 @@ for (const lang of languages) {
       assert.equal(schema.mainEntity.alternateName, 'MrBubbles');
       assert.equal(schema.url, canonical);
       assert.ok(doc.querySelector('main a[href^="mailto:"]'));
-      assert.ok(doc.querySelector('footer'));
       assert.doesNotMatch(
         doc.querySelector('main').textContent,
         /Rheinblick|Abendrunde/
@@ -143,7 +206,9 @@ for (const lang of languages) {
         /Rheinblick|Abendrunde|\{mascot\}|\+49|<script/
       );
       const root = await read('/', 'text/markdown', { language: lang });
+      verifyCache(root.headers);
       assert.match(root.headers.get('vary'), /accept-language/i);
+      assert.equal(root.headers.get('content-language'), lang);
       assert.equal(root.text, md.text);
       if (lang === 'de') assert.equal((await read('/index.md')).text, md.text);
       const redirect = await read('/?ref=test', 'text/html', {
@@ -155,21 +220,21 @@ for (const lang of languages) {
         path
       );
       assert.match(redirect.headers.get('location'), /\?ref=test$/);
-      for (const accept of [
-        'text/markdown',
-        'text/html',
-        'text/markdown;q=0,*/*',
-        'text/markdown, text/html',
+      for (const [accept, expected] of [
+        ['text/markdown', 'text/markdown'],
+        ['text/html', 'text/html'],
+        ['*/*', 'text/html'],
+        ['text/markdown;q=0,*/*', 'text/html'],
+        ['text/markdown, text/html', 'text/markdown'],
+        ['text/html;q=0.1, text/markdown;q=0.9', 'text/markdown'],
+        ['text/markdown;q=0.2, text/html', 'text/html'],
       ]) {
-        const expected =
-          accept.startsWith('text/markdown') && !accept.includes('q=0')
-            ? 'text/markdown'
-            : 'text/html';
         const result = await read(path, accept);
         verifyCache(result.headers);
         assert.ok(result.headers.get('content-type').startsWith(expected));
         if (expected === 'text/markdown') assert.equal(result.text, md.text);
         const head = await read(path, accept, { head: true });
+        verifyCache(head.headers);
         assert.ok(head.headers.get('content-type').startsWith(expected));
       }
       await read(path, 'application/json', { status: 406 });

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- HTML und Markdown bleiben im Cache von Next.js. Gemeinsame Caches dürfen keine Antwort in der falschen Sprache oder im falschen Format ausliefern. Die HTTP-Prüfung deckt auch Crawler, unbekannte Pfade und die Header nach dem Deployment ab.
 - Beide Sprachfassungen haben ein strukturiertes Personenprofil, Social Cards und direkt abrufbare Markdown-Alternativen. Suchfreigabe, Sitemap und HTTP-Prüfung sind für die Veröffentlichung vorbereitet.
 - Projektziele werden vor der Anzeige geprüft. Die Links enthalten ihre Beschriftung direkt. Navigation und Werdegang laden die Motion-Funktionen gemeinsam, und die Pfeile zeigen bei geöffneten Rollen gleich die richtige Richtung.
 

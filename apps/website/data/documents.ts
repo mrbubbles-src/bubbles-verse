@@ -11,6 +11,13 @@ const transport = [
   'Next-Action',
 ];
 export const varyDocument = ['Accept', ...transport].join(', ');
+// Keep prerendering inside Next. A shared cache may ignore format or language
+// negotiation, and the App Router can replace the Vary fields on HTML.
+export const documentHeaders = {
+  Vary: varyDocument,
+  'Cache-Control': 'private, no-cache, must-revalidate',
+  'CDN-Cache-Control': 'no-store',
+};
 export const indexLink = `<${siteUrl('/llms.txt')}>; rel="describedby"`;
 
 /** Leave framework transport and mutations alone. HTML wins when a client has no preference. */

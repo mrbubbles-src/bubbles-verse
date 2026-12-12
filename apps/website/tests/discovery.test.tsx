@@ -146,6 +146,11 @@ describe('published profile', () => {
         params: Promise.resolve({ lang }),
       });
       expect(response.headers.get('content-language')).toBe(lang);
+      expect(response.headers.get('cache-control')).toContain('private');
+      expect(response.headers.get('cdn-cache-control')).toBe('no-store');
+      expect(response.headers.get('vary')?.split(', ')).toEqual(
+        expect.arrayContaining(['Accept', 'Accept-Language'])
+      );
       expect(response.headers.get('link')).toContain(
         '<' + siteUrl(paths[lang].home) + '>; rel="canonical"'
       );

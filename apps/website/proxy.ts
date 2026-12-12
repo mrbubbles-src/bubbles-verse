@@ -6,6 +6,7 @@ import { NextResponse } from 'next/server';
 import Negotiator from 'negotiator';
 
 import {
+  documentHeaders,
   indexLink,
   missingMarkdown,
   requestedDocument,
@@ -34,24 +35,8 @@ function asMarkdown(request: NextRequest, language: Language) {
   const target = request.nextUrl.clone();
   target.pathname = '/markdown/' + language;
   target.search = '';
-  return NextResponse.rewrite(target, {
-    headers:
-      request.nextUrl.pathname === '/'
-        ? {
-            Vary: varyDocument + ', Accept-Language',
-            'Cache-Control': 'private, no-store',
-          }
-        : { Vary: varyDocument },
-  });
+  return NextResponse.rewrite(target, { headers: documentHeaders });
 }
-
-// The App Router may replace Vary on HTML with its own RSC list. Keep the
-// prerendered pages in Next's cache but require revalidation outside Next.
-const htmlHeaders = {
-  Vary: varyDocument,
-  'Cache-Control': 'private, no-cache, must-revalidate',
-  'CDN-Cache-Control': 'no-store',
-};
 
 /** Negotiate profile documents and return real errors before Next starts streaming a page. */
 export function proxy(request: NextRequest) {
@@ -96,7 +81,7 @@ export function proxy(request: NextRequest) {
     }
     return NextResponse.next({
       headers: {
-        ...htmlHeaders,
+        ...documentHeaders,
         Link: indexLink,
         'Content-Language': language,
       },
@@ -110,12 +95,12 @@ export function proxy(request: NextRequest) {
     if (format !== 'markdown')
       return NextResponse.rewrite(new URL('/404', request.url), {
         status: 404,
-        headers: htmlHeaders,
+        headers: documentHeaders,
       });
   }
   return format === 'markdown'
     ? missingMarkdown()
-    : NextResponse.next({ headers: htmlHeaders });
+    : NextResponse.next({ headers: documentHeaders });
 }
 
 export const config = {

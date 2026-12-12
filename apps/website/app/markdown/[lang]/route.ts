@@ -1,4 +1,9 @@
-import { indexLink, missingMarkdown, varyDocument } from '@/data/documents';
+import {
+  documentHeaders,
+  indexLink,
+  missingMarkdown,
+  varyDocument,
+} from '@/data/documents';
 import { isLanguage, languages, paths } from '@/data/languages';
 import { profileMarkdown } from '@/data/markdown';
 import { siteUrl } from '@/data/profile';
@@ -23,6 +28,7 @@ export async function GET(
   ]);
   return new Response(profileMarkdown(lang, copy, content), {
     headers: {
+      ...documentHeaders,
       'Content-Type': 'text/markdown; charset=utf-8',
       'Content-Language': lang,
       'X-Content-Type-Options': 'nosniff',
