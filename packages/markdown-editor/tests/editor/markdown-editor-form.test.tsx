@@ -2,7 +2,13 @@ import type { OutputData } from '@editorjs/editorjs';
 
 import { useState } from 'react';
 
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type {
@@ -51,6 +57,9 @@ class MockEditorJs {
   static destroyConnectedStates: boolean[] = [];
 
   public isReady: Promise<void>;
+  public readonly change?: (api: {
+    saver: { save: () => Promise<OutputData> };
+  }) => Promise<void>;
   private currentOutput: OutputData;
   private readonly destroyMock: () => void;
   private readonly holder: HTMLElement | null;
@@ -63,7 +72,9 @@ class MockEditorJs {
     data?: OutputData;
     holder?: Element | string;
     onReady?: () => void;
+    onChange?: MockEditorJs['change'];
   }) {
+    this.change = config.onChange;
     MockEditorJs.instances.push(this);
     this.currentOutput = config.data ?? latestOutput;
     this.destroyMock = vi.fn();
@@ -269,7 +280,85 @@ describe('MarkdownEditor form surface', () => {
 
     await waitFor(() => {
       expect(instance?.renderMock).toHaveBeenCalledTimes(1);
+      expect(screen.getByText('Fresh body copy')).toBeInTheDocument();
     });
+  });
+
+  it('discards late output when the active edit scope changes', async () => {
+    const onChange = vi.fn();
+    const { rerender } = render(
+      <MarkdownEditor
+        isEditMode
+        draftStorageScope="a"
+        initialData={INITIAL_DATA}
+        onChange={onChange}
+      />
+    );
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled()
+    );
+    let finish!: (value: OutputData) => void;
+    const pending = new Promise<OutputData>((resolve) => {
+      finish = resolve;
+    });
+    const oldChange = MockEditorJs.instances[0]?.change?.({
+      saver: { save: () => pending },
+    });
+    expect(oldChange).toBeDefined();
+    rerender(
+      <MarkdownEditor isEditMode draftStorageScope="b" onChange={onChange} />
+    );
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled()
+    );
+    await act(async () => {
+      finish(INITIAL_OUTPUT);
+      await oldChange;
+    });
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.queryByText('Body copy')).toBeNull();
+    expect(
+      JSON.parse(localStorage.getItem(EDIT_DRAFT_KEY) ?? '{}')
+    ).toMatchObject({ scope: 'b', content: { blocks: [] } });
+    expect(MockEditorJs.destroyConnectedStates).toEqual([true]);
+  });
+
+  it('prevents a background draft from replacing a read-only document', async () => {
+    localStorage.setItem(
+      CREATE_DRAFT_KEY,
+      JSON.stringify({ content: { blocks: [] } })
+    );
+    render(<MarkdownEditor readOnly initialData={INITIAL_DATA} />);
+    expect(await screen.findByText('Body copy')).toBeVisible();
+    expect(
+      screen.queryByRole('button', { name: 'Markdown importieren' })
+    ).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
+  });
+
+  it('retains the active draft after a rejected save and allows a retry', async () => {
+    const save = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce(undefined);
+    render(
+      <MarkdownEditor
+        initialData={INITIAL_DATA}
+        onSuccess={save}
+        draftStorageScope="entry"
+      />
+    );
+    const button = await screen.findByRole('button', { name: 'Save' });
+    await waitFor(() => expect(button).toBeEnabled());
+    fireEvent.click(button);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Save failed');
+    expect(localStorage.getItem(CREATE_DRAFT_KEY)).toContain('Body copy');
+    fireEvent.click(button);
+    await waitFor(() =>
+      expect(localStorage.getItem(CREATE_DRAFT_KEY)).toBeNull()
+    );
+    expect(save).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('imports markdown files with the portal reference replacement flow', async () => {

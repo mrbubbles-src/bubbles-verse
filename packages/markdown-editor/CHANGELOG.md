@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Isolate scoped editor sessions and preserve the next draft after late saves. Keep read-only views separate from browser drafts and allow failed saves and imports to be retried.
+- Label the import dialog and drop target for keyboard users. Ignore out-of-order file reads and save callbacks.
+
 - Keep paragraphs in the same list item visually separate through import, editing, and display. Warn when the list format changes numbering, style, or content order.
 
 - Warn before import when Markdown list items, quotes or inline text contain elements the editor skips.

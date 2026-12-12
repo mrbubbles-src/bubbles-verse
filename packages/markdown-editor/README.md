@@ -64,7 +64,7 @@ Shared client wrapper around the reference EditorJS setup from
   EditorJS instance, which prevents DOM teardown races in live app mounts
 - enables the full 15-tool surface by default
 - accepts `plugins` to subset the toolbar without changing the canonical order
-- restores mode-specific drafts from localStorage on mount
+- restores the matching draft after hydration. Changing mode or scope starts a new session. Read-only views show the supplied document without draft restoration or import controls
 - autosaves create/edit drafts into one active local slot per mode while
   storing the owning route scope inside the payload
 - accepts optional `draftStorageScope` so apps can detect whether the active
@@ -72,7 +72,7 @@ Shared client wrapper around the reference EditorJS setup from
 - exports the draft load/clear helpers plus the base storage keys for shells or
   fullscreen preview routes that need to react to the current local draft state
 - imports `.md`, `.mdx`, and `.markdown` files through the portal-ref modal flow
-- previews converted block counts, image placeholders, and import warnings
+- previews converted block counts, image placeholders, and import warnings. Only the latest file selection is applied. A failed import stays open for retry
 - renders the current EditorJS output with the shared stored Markdown renderer
 - uses a client-safe preview component registry so markdown image blocks work
   inside the client-rendered editor preview
@@ -156,7 +156,7 @@ provided.
 - a saved slug or legacy draft permalink survives reopening. New drafts remember which slugs should still follow the title or slug strategy.
 - clearing all tags persists an empty list in the local draft
 - the default metadata form opts out of React Compiler memoization so controlled fields reflect each keystroke
-- successful submits clear the active draft and stop stale post-submit rewrites
+- successful submits clear the matching draft and stop stale post-submit rewrites. A failed save keeps the form editable and resumes draft writes. Scoped clear calls leave other owners untouched. Omit the scope only when explicitly discarding the active slot
 - loading a new `initialData` session resets form-local overrides instead of relying on a remount key
 - apps can shape the default-form slug through `slugStrategy` and optional
   `slugStrategyContext`

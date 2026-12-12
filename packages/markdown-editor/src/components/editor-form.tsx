@@ -139,18 +139,8 @@ function resolveDerivedSlug({
   );
 }
 
-/**
- * Default metadata form rendered by `MarkdownEditor` when no `renderForm`
- * override is provided.
- *
- * The form keeps the reference title/slug flow intact while using
- * `react-hook-form` for field state and the current shadcn `Field` building
- * blocks for presentation.
- *
- * @param props - Current editor state, submit callback, and optional slug strategy.
- * @returns Metadata form for the shared markdown editor surface.
- */
-export function EditorForm({
+/** Manage draft ownership and keep editable metadata synchronized with the current document. */
+function useEditorMetadata({
   draftMetadata,
   draftStorageScope,
   editorContent,
@@ -171,13 +161,13 @@ export function EditorForm({
   );
   const [draftSavingDisabledSessionId, setDraftSavingDisabledSessionId] =
     useState<string | null>(null);
-  const statusLabelId = useId();
   const form = useForm<EditorFormValues>({
     defaultValues,
   });
   const {
     control,
-    formState: { isSubmitting },
+    formState: { isSubmitting, errors },
+    setError,
     getValues,
     handleSubmit,
     reset,
@@ -190,8 +180,9 @@ export function EditorForm({
   const tagsText = useWatch({ control, name: 'tagsText' }) ?? '';
   const title = useWatch({ control, name: 'title' }) ?? '';
   const formSessionId = useMemo(
-    () => `${isEditMode ? 'edit' : 'create'}:${JSON.stringify(defaultValues)}`,
-    [defaultValues, isEditMode]
+    () =>
+      `${draftStorageScope ?? ''}:${isEditMode ? 'edit' : 'create'}:${JSON.stringify(defaultValues)}`,
+    [defaultValues, draftStorageScope, isEditMode]
   );
   const draftSavingDisabled = draftSavingDisabledSessionId === formSessionId;
   const derivedTitle = useMemo(
@@ -341,12 +332,50 @@ export function EditorForm({
       }
 
       clearCreateDraft(draftStorageScope);
-    } catch (error) {
+    } catch {
       setDraftSavingDisabledSessionId(null);
-      throw error;
+      setError('root.submit', { message: 'Save failed. Please try again.' });
     }
   });
 
+  return {
+    control,
+    isSubmitting,
+    setValue,
+    titleDisplay,
+    onSubmit,
+    submitError: errors.root?.submit?.message,
+  };
+}
+
+/**
+ * Default metadata form rendered by `MarkdownEditor` when no `renderForm`
+ * override is provided.
+ *
+ * The form keeps the reference title/slug flow intact while using
+ * `react-hook-form` for field state and the current shadcn `Field` building
+ * blocks for presentation.
+ *
+ * @param props - Current editor state, submit callback, and optional slug strategy.
+ * @returns Metadata form for the shared markdown editor surface.
+ */
+export function EditorForm(props: EditorFormProps) {
+  'use no memo';
+  // Controlled inputs must reflect every field update from React Hook Form.
+  const { isEditMode, editorReady } = props;
+  const {
+    control,
+    isSubmitting,
+    setValue,
+    titleDisplay,
+    onSubmit,
+    submitError,
+  } = useEditorMetadata(props);
+  const statusLabelId = useId();
+  const slugId = useId();
+  const descriptionId = useId();
+  const tagsId = useId();
+  const statusId = useId();
   return (
     <Card size="sm">
       <CardHeader>
@@ -376,10 +405,10 @@ export function EditorForm({
               name="slug"
               render={({ field }) => (
                 <Field>
-                  <FieldLabel htmlFor="markdown-editor-slug">Slug</FieldLabel>
+                  <FieldLabel htmlFor={slugId}>Slug</FieldLabel>
                   <Input
                     {...field}
-                    id="markdown-editor-slug"
+                    id={slugId}
                     placeholder="story-driven-editor"
                     value={field.value ?? ''}
                     onBlur={(event) => {
@@ -411,16 +440,14 @@ export function EditorForm({
             />
 
             <Field>
-              <FieldLabel htmlFor="markdown-editor-description">
-                Description
-              </FieldLabel>
+              <FieldLabel htmlFor={descriptionId}>Description</FieldLabel>
               <Controller
                 control={control}
                 name="description"
                 render={({ field }) => (
                   <Textarea
                     {...field}
-                    id="markdown-editor-description"
+                    id={descriptionId}
                     rows={4}
                     value={field.value ?? ''}
                   />
@@ -433,14 +460,14 @@ export function EditorForm({
             </Field>
 
             <Field>
-              <FieldLabel htmlFor="markdown-editor-tags">Tags</FieldLabel>
+              <FieldLabel htmlFor={tagsId}>Tags</FieldLabel>
               <Controller
                 control={control}
                 name="tagsText"
                 render={({ field }) => (
                   <Input
                     {...field}
-                    id="markdown-editor-tags"
+                    id={tagsId}
                     placeholder="nextjs, mdx, editorjs"
                     value={field.value ?? ''}
                   />
@@ -465,7 +492,7 @@ export function EditorForm({
                     }}>
                     <SelectTrigger
                       aria-labelledby={statusLabelId}
-                      id="markdown-editor-status">
+                      id={statusId}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -484,6 +511,11 @@ export function EditorForm({
             </Field>
           </FieldGroup>
 
+          {submitError && (
+            <p role="alert" className="text-sm text-destructive">
+              {submitError}
+            </p>
+          )}
           <div className="flex justify-end">
             <Button disabled={!editorReady || isSubmitting} type="submit">
               Save

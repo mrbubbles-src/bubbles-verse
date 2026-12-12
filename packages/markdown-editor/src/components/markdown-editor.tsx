@@ -1,10 +1,8 @@
 'use client';
 
-import type EditorJS from '@editorjs/editorjs';
-import type { API, OutputData } from '@editorjs/editorjs';
+import { useMemo } from 'react';
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-
+import { useHydrated } from '@bubbles/ui/hooks/use-hydrated';
 import { cn } from '@bubbles/ui/lib/utils';
 import {
   Card,
@@ -15,19 +13,12 @@ import {
 } from '@bubbles/ui/shadcn/card';
 
 import type { MarkdownEditorProps } from '../types/editor';
-import type { ImportMarkdownModalHandle } from './import-markdown-modal';
+import { useEditorInstance } from '../hooks/use-editor-instance';
 import { loadCreateDraft, loadEditDraft } from '../lib/draft-storage';
 import {
   normalizeInitialEditorData,
   normalizeInitialFormData,
 } from '../lib/editor-content';
-import {
-  buildEditorTools,
-  loadEditorToolRegistry,
-  resolveDefaultBlock,
-  resolvePluginKeys,
-} from '../lib/editor-tools';
-import { loadEditorJs } from '../lib/load-editorjs';
 import { EditorForm } from './editor-form';
 import { ImportMarkdownModal } from './import-markdown-modal';
 import { PreviewPane } from './preview-pane';
@@ -41,7 +32,13 @@ import { PreviewPane } from './preview-pane';
  * @param props - Editor wrapper props and optional tool subset.
  * @returns Holder element used by EditorJS.
  */
-export function MarkdownEditor({
+export function MarkdownEditor(props: MarkdownEditorProps) {
+  const identity = `${props.isEditMode ? 'edit' : 'create'}:${props.draftStorageScope ?? ''}`;
+  return <EditorSession key={identity} {...props} />;
+}
+
+/** Restore the matching draft after hydration and keep the preview, editor and metadata in one session. */
+function EditorSession({
   autofocus = true,
   className,
   draftMetadata,
@@ -59,283 +56,48 @@ export function MarkdownEditor({
   slugStrategy,
   slugStrategyContext,
 }: MarkdownEditorProps) {
-  const editorRef = useRef<EditorJS | null>(null);
-  const holderRef = useRef<HTMLDivElement | null>(null);
-  const editorScrollRef = useRef<HTMLDivElement | null>(null);
-  const importModalRef = useRef<ImportMarkdownModalHandle>(null);
-  const onChangeRef = useRef(onChange);
-  const onReadyRef = useRef(onReady);
-  const editorTeardownRef = useRef<Promise<void>>(Promise.resolve());
-  const appliedInitialDataRef = useRef<OutputData | null>(null);
-  const initialEditorDataRef = useRef<OutputData | null>(null);
-  const readyEditorsRef = useRef<WeakSet<EditorJS>>(new WeakSet());
-  const editorOutputRef = useRef<() => Promise<OutputData | undefined>>(
-    async () => undefined
-  );
-  const previousBlockCountRef = useRef(0);
-  const [resolvedInitialData, setResolvedInitialData] = useState(initialData);
-  const [draftResolved, setDraftResolved] = useState(false);
-  const [editorReady, setEditorReady] = useState(false);
-  const normalizedInitialEditorData = useMemo(
-    () => normalizeInitialEditorData(resolvedInitialData),
-    [resolvedInitialData]
-  );
+  const hydrated = useHydrated();
+  const draft = useMemo(() => {
+    if (!hydrated || readOnly) return null;
+    return isEditMode
+      ? loadEditDraft(draftStorageScope)
+      : loadCreateDraft(draftStorageScope);
+  }, [draftStorageScope, hydrated, isEditMode, readOnly]);
+  const source = draft ?? initialData;
+  const initial = useMemo(() => normalizeInitialEditorData(source), [source]);
   const normalizedInitialFormData = useMemo(
-    () => normalizeInitialFormData(resolvedInitialData),
-    [resolvedInitialData]
+    () => normalizeInitialFormData(source),
+    [source]
   );
-  const [editorContent, setEditorContent] = useState<OutputData | null>(
-    normalizedInitialEditorData
-  );
-
-  const activePluginKeys = useMemo(() => resolvePluginKeys(plugins), [plugins]);
-  const activePluginSignature = useMemo(
-    () => activePluginKeys.join('|'),
-    [activePluginKeys]
-  );
-
-  /**
-   * Queue teardown of the current EditorJS instance before a re-init.
-   *
-   * @param editorInstance - Live EditorJS instance scheduled for destruction.
-   */
-  const destroyEditorInstance = (editorInstance: EditorJS | null): void => {
-    if (!editorInstance) {
-      setEditorReady(false);
-      return;
-    }
-
-    if (editorRef.current === editorInstance) {
-      editorRef.current = null;
-    }
-
-    appliedInitialDataRef.current = null;
-    setEditorReady(false);
-
-    if (readyEditorsRef.current.has(editorInstance)) {
-      try {
-        editorInstance.destroy();
-      } catch {
-        /* Destroy failures should not block route changes or editor re-init. */
-      }
-
-      editorTeardownRef.current = Promise.resolve();
-      return;
-    }
-
-    editorTeardownRef.current = Promise.resolve(editorInstance.isReady)
-      .then(() => {
-        editorInstance.destroy();
-      })
-      .catch(() => {});
-  };
-
-  useEffect(() => {
-    onChangeRef.current = onChange;
-  }, [onChange]);
-
-  useEffect(() => {
-    onReadyRef.current = onReady;
-  }, [onReady]);
-
-  useEffect(() => {
-    setDraftResolved(false);
-    setResolvedInitialData(
-      (isEditMode
-        ? loadEditDraft(draftStorageScope)
-        : loadCreateDraft(draftStorageScope)) ?? initialData
-    );
-    setDraftResolved(true);
-  }, [draftStorageScope, initialData, isEditMode]);
-
-  useEffect(() => {
-    setEditorContent(normalizedInitialEditorData);
-    previousBlockCountRef.current = normalizedInitialEditorData.blocks.length;
-    initialEditorDataRef.current = normalizedInitialEditorData;
-
-    if (!editorRef.current) {
-      setEditorReady(false);
-    }
-  }, [normalizedInitialEditorData]);
-
-  useEffect(() => {
-    const editorInstance = editorRef.current;
-
-    if (!editorInstance) {
-      return;
-    }
-
-    if (appliedInitialDataRef.current === normalizedInitialEditorData) {
-      return;
-    }
-
-    let cancelled = false;
-
-    void editorInstance.isReady
-      .then(async () => {
-        if (cancelled || editorRef.current !== editorInstance) {
-          return;
-        }
-
-        await editorInstance.render(normalizedInitialEditorData);
-
-        if (cancelled || editorRef.current !== editorInstance) {
-          return;
-        }
-
-        appliedInitialDataRef.current = normalizedInitialEditorData;
-        setEditorContent(normalizedInitialEditorData);
-        setEditorReady(true);
-      })
-      .catch(() => {});
-
-    return () => {
-      cancelled = true;
-    };
-  }, [normalizedInitialEditorData]);
-
-  useLayoutEffect(() => {
-    let cancelled = false;
-
-    if (!holderRef.current) {
-      return;
-    }
-
-    if (editorRef.current) {
-      return;
-    }
-
-    const initializeEditor = async () => {
-      await editorTeardownRef.current;
-
-      if (cancelled) {
-        return;
-      }
-
-      const [EditorJs, toolRegistry] = await Promise.all([
-        loadEditorJs(),
-        loadEditorToolRegistry(activePluginKeys),
-      ]);
-
-      if (cancelled || !holderRef.current || editorRef.current) {
-        return;
-      }
-
-      const initialEditorData = initialEditorDataRef.current ?? {
-        blocks: [],
-        time: Date.now(),
-        version: '2.31.0',
-      };
-      appliedInitialDataRef.current = initialEditorData;
-
-      const editor = new EditorJs({
-        autofocus,
-        data: initialEditorData,
-        defaultBlock: resolveDefaultBlock(activePluginKeys),
-        holder: holderRef.current,
-        onReady: () => {
-          readyEditorsRef.current.add(editor);
-          previousBlockCountRef.current = initialEditorData.blocks.length;
-          setEditorReady(true);
-          onReadyRef.current?.(editor);
-        },
-        async onChange(api: API) {
-          try {
-            const output = await api.saver.save();
-
-            setEditorContent(output as OutputData);
-            onChangeRef.current?.(output as OutputData);
-
-            const currentBlockCount = output.blocks?.length ?? 0;
-            if (
-              currentBlockCount > previousBlockCountRef.current &&
-              editorScrollRef.current
-            ) {
-              editorScrollRef.current.scrollTop =
-                editorScrollRef.current.scrollHeight;
-            }
-
-            previousBlockCountRef.current = currentBlockCount;
-          } catch {
-            /* Save failures are non-fatal during typing. */
-          }
-        },
-        placeholder,
-        readOnly,
-        tools: buildEditorTools(activePluginKeys, toolRegistry, imageUploader),
-      });
-
-      editorRef.current = editor;
-    };
-
-    void initializeEditor();
-
-    return () => {
-      cancelled = true;
-      destroyEditorInstance(editorRef.current);
-    };
-  }, [
-    activePluginKeys,
-    activePluginSignature,
+  const {
+    holderRef,
+    editorScrollRef,
+    editorOutput,
+    editorContent,
+    editorReady,
+    importMarkdown,
+  } = useEditorInstance({
+    initial,
+    hydrated,
     autofocus,
     imageUploader,
+    onReady,
+    onChange,
     placeholder,
+    plugins,
     readOnly,
-  ]);
-
-  useEffect(() => {
-    editorOutputRef.current = async (): Promise<OutputData | undefined> => {
-      if (!editorRef.current || typeof editorRef.current.save !== 'function') {
-        return editorContent ?? undefined;
-      }
-
-      try {
-        return await editorRef.current.save();
-      } catch {
-        return editorContent ?? undefined;
-      }
-    };
-  }, [editorContent]);
-
-  const editorOutput = async (): Promise<OutputData | undefined> => {
-    return editorOutputRef.current();
-  };
-
-  /**
-   * Replace the live EditorJS document with converted Markdown blocks.
-   *
-   * The import modal feeds converted `OutputData` back into the editor so the
-   * portal reference flow can replace content without reloading the component.
-   *
-   * @param data - Imported EditorJS output produced by the Markdown converter.
-   * @returns Promise that settles once the editor content has been replaced.
-   */
-  const handleMarkdownImport = async (data: OutputData): Promise<void> => {
-    if (!editorRef.current) {
-      return;
-    }
-
-    try {
-      await editorRef.current.isReady;
-      await editorRef.current.blocks.render(data);
-      setEditorContent(data);
-      previousBlockCountRef.current = data.blocks?.length ?? 0;
-    } catch {
-      /* Import failures should leave the current editor content untouched. */
-    }
-  };
-
-  const hasExistingContent = (editorContent?.blocks?.length ?? 0) > 0;
+  });
 
   return (
     <section className="markdown-editor-shell grid grid-cols-1 gap-4 xl:grid-cols-2">
       <Card className="markdown-editor-pane min-h-[60dvh]">
         <CardHeader className="markdown-editor-pane__header relative">
-          <ImportMarkdownModal
-            ref={importModalRef}
-            hasExistingContent={hasExistingContent}
-            onImport={handleMarkdownImport}
-          />
+          {!readOnly && (
+            <ImportMarkdownModal
+              hasExistingContent={editorContent.blocks.length > 0}
+              onImport={importMarkdown}
+            />
+          )}
           <CardTitle>Editor</CardTitle>
           <CardDescription>
             Compose content with the shared EditorJS toolset.
@@ -356,10 +118,8 @@ export function MarkdownEditor({
         editorHolderRef={holderRef}
         editorScrollRef={editorScrollRef}
       />
-      {readOnly || !draftResolved ? null : renderForm ? (
+      {readOnly || !hydrated ? null : renderForm ? (
         <div className="xl:col-span-2">
-          {/* The render prop is the public API for custom forms; invoking it here is intentional. */}
-          {/* eslint-disable-next-line react-hooks/refs */}
           {renderForm({
             editorOutput,
             editorContent,
