@@ -13,6 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Reuse the shared browser breakpoint hook.
 - Updated Vaulty's artwork across the home page, navigation, loading and error states, app icons and social previews. Collapsed sidebars use a small face icon instead of the full wordmark.
 - Keep nested toggle children inside their own disclosure on public article pages.
 - Render published article content through the data-only Markdown renderer. Legacy code samples retain literal braces and quotes, and nested checklist links use the same URL validation as ordinary links.

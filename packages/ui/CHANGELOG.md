@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Share hydration snapshots with client controls and keep mobile breakpoints synchronized with their media query.
 - Added the shadcn `ScrollArea` with viewport accessibility props and a thumb
   that resizes when nested content expands or collapses.
 - Added the Magic UI marquee via shadcn with inert repeated groups and

@@ -1,21 +1,29 @@
-import * as React from 'react';
+'use client';
+
+import { useCallback, useMemo, useSyncExternalStore } from 'react';
 
 const MOBILE_BREAKPOINT = 768;
+const serverSnapshot = () => false;
 
+/** Follow a single media query below the supplied pixel breakpoint. SSR starts on desktop. */
 export function useIsMobile(breakpoint = MOBILE_BREAKPOINT) {
-  const [isMobile, setIsMobile] = React.useState<boolean | undefined>(
-    undefined
+  const media = useMemo(
+    () =>
+      typeof window === 'undefined'
+        ? undefined
+        : window.matchMedia?.(`(max-width: ${breakpoint - 1}px)`),
+    [breakpoint]
   );
-
-  React.useEffect(() => {
-    const mql = window.matchMedia(`(max-width: ${breakpoint - 1}px)`);
-    const onChange = () => {
-      setIsMobile(window.innerWidth < breakpoint);
-    };
-    mql.addEventListener('change', onChange);
-    setIsMobile(window.innerWidth < breakpoint);
-    return () => mql.removeEventListener('change', onChange);
-  }, [breakpoint]);
-
-  return !!isMobile;
+  const subscribe = useCallback(
+    (notify: () => void) => {
+      media?.addEventListener('change', notify);
+      return () => media?.removeEventListener('change', notify);
+    },
+    [media]
+  );
+  return useSyncExternalStore(
+    subscribe,
+    () => media?.matches ?? false,
+    serverSnapshot
+  );
 }
