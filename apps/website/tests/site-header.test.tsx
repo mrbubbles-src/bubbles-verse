@@ -74,6 +74,40 @@ function renderHeader(
   return render(header, { container, hydrate: true });
 }
 
+it('blends the home header over the first scroll and clears it on return', () => {
+  vi.stubGlobal('scrollY', 0);
+  renderHeader();
+  const header = screen.getByRole('banner');
+  const glass = () => header.style.getPropertyValue('--header-glass');
+  expect(glass()).toBe('0');
+  for (const [position, opacity] of [
+    [32, '0.5'],
+    [64, '1'],
+    [1200, '1'],
+    [16, '0.25'],
+    [-5, '0'],
+  ] as const) {
+    vi.stubGlobal('scrollY', position);
+    fireEvent.scroll(window);
+    expect(glass()).toBe(opacity);
+  }
+});
+
+it('starts with glass when the browser restores a scrolled page', () => {
+  vi.stubGlobal('scrollY', 540);
+  renderHeader('en');
+  expect(
+    screen.getByRole('banner').style.getPropertyValue('--header-glass')
+  ).toBe('1');
+});
+
+it('keeps the normal header on legal pages without a sky', () => {
+  renderHeader('de', 'privacy');
+  expect(
+    screen.getByRole('banner').style.getPropertyValue('--header-glass')
+  ).toBe('');
+});
+
 it.each([
   ['de', 'home', '/en'],
   ['de', 'privacy', '/en/privacy'],

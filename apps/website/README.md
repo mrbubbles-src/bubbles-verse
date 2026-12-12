@@ -57,7 +57,9 @@ Nur Sprach- und Farbschalter zeigen shadcn-Tooltips aus `@bubbles/ui`. Sie ersch
 
 `PassingPlanet` wählt den ersten Himmelskörper nach der Hydrierung. Jede Runde zeigt unseren Mond und die sieben anderen Planeten einmal. Auch beim Rundenwechsel gibt es keine direkte Wiederholung. Nur das Ende der CSS-Animation `crossing` löst die nächste Auswahl aus. Die Seite variiert Richtung, Flughöhe, Dauer und Pause. Auf schmalen Bildschirmen bleibt die Bahn unter den Links. Die Monde teilen sich mit dem Planeten einen CSS-3D-Raum. Die Auswahl der Monde, Größen, Abstände und Zeiten dienen der Illustration.
 
-`SectionSky` lässt am Rand des Bubbles-Verse und beim Kontakt Sterne aufleuchten. Nach 5 bis 12 Sekunden im sichtbaren Bereich zieht dort ein kleiner Himmelskörper vorbei. Danach folgen 48 bis 90 Sekunden Ruhe. `LogbookSketch` animiert Sternschnuppe, Widder und Papierflieger kurz beim Einblenden der Überschriften.
+`SectionSky` lässt am Rand des Bubbles-Verse und beim Kontakt Sterne aufleuchten. Nach 5 bis 12 Sekunden im sichtbaren Bereich zieht dort ein kleiner Himmelskörper vorbei. Danach folgen 48 bis 90 Sekunden Ruhe.
+
+`LogbookSketch` animiert Widder und Papierflieger beim Einblenden der Überschriften. Die Sternschnuppe wartet, bis die Seite mindestens 96 px gescrollt ist und der obere Rand der Zeichnung mindestens 96 px über dem unteren Fensterrand liegt. So beginnt der Flug auch auf hohen Bildschirmen erst beim Scrollen zu den Projekten.
 
 `SkyMotionProvider` verbindet die Pausentaste mit den Szenen, Skizzen und Seifenblasen. `useSkyScene` pausiert außerhalb des sichtbaren Bereichs und bei inaktivem Tab. Reduzierte Bewegung ergibt eine statische Ansicht ohne Flug- oder Pausentaste.
 
@@ -65,7 +67,9 @@ Die Grafiken liegen in `public/images/sky/`. Die Maske `horizon.svg` folgt den K
 
 `Wordmark` zeigt in Kopf und Kontaktbereich den Schriftzug aus dem Originallogo. Im hellen Design trennt ein SVG-Farbfilter die Buchstaben von der dunklen Kontur. Bei einem neuen Logo die Ausschnittkoordinaten und die Farben in beiden Ansichten prüfen.
 
-Der Kopf bleibt beim Scrollen sichtbar. Das Logo führt zur Startseite der gewählten Sprache. Ab 120 px Scrollstrecke führt der separate Pfeil zum Anfang der aktuellen Seite. Ab 90 rem Breite steht die Beschriftung daneben. Unter 56 rem öffnet sich die Navigation als Sheet. Die Navigation und die Maskottchen verwenden `useMovingUnderline` für Maus und Tastatur. Beim Überfahren bleibt die ausgewählte Geschichte geöffnet. Externe Websites öffnen in einem neuen Tab.
+Die Navigation bleibt beim Scrollen sichtbar. Über Köln ist der Hintergrund zunächst transparent. Auf den ersten 64 px Scrollstrecke blendet sich die Glasfläche ein. Die rechtlichen Seiten behalten sie durchgehend. Das Logo führt zur Startseite der gewählten Sprache. Ab 120 px Scrollstrecke führt der separate Pfeil zum Anfang der aktuellen Seite. Ab 90 rem Breite steht die Beschriftung daneben.
+
+Unter 56 rem öffnet sich die Navigation als Sheet. Die Navigation und die Maskottchen verwenden `useMovingUnderline` für Maus und Tastatur. Beim Überfahren bleibt die ausgewählte Geschichte geöffnet. Externe Websites öffnen in einem neuen Tab.
 
 Der gemeinsame Footer zeigt den übersetzten Hinweis auf Catppuccin über seinen Inhaltsslot. Das Jahr wird automatisch ermittelt und mit dem Footer stundenweise gecacht.
 

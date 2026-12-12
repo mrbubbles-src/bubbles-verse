@@ -52,8 +52,11 @@ export function SkyMotionProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/** Keeps a scene still when it is offscreen, independently of the visitor's pause choice. */
-export function useSkyScene<T extends Element>(initiallyVisible = false) {
+/** Suspend offscreen scenes, optionally waiting until a drawing has cleared the viewport edge. */
+export function useSkyScene<T extends Element>({
+  initiallyVisible = false,
+  rootMargin = '0px',
+}: { initiallyVisible?: boolean; rootMargin?: string } = {}) {
   const ref = useRef<T>(null);
   const [visible, setVisible] = useState(initiallyVisible);
   const { paused, resting, toggle } = useContext(SkySettings);
@@ -63,11 +66,14 @@ export function useSkyScene<T extends Element>(initiallyVisible = false) {
       const frame = requestAnimationFrame(() => setVisible(true));
       return () => cancelAnimationFrame(frame);
     }
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry) setVisible(entry.isIntersecting);
-    });
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry) setVisible(entry.isIntersecting);
+      },
+      { rootMargin }
+    );
     observer.observe(ref.current);
     return () => observer.disconnect();
-  }, []);
+  }, [rootMargin]);
   return { ref, paused, toggle, still: !visible || paused || resting };
 }

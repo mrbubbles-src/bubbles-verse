@@ -2,7 +2,6 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  overflow: clip;
   pointer-events: none;
   --sky-right: max(14%, 3.25rem);
   --sky-bottom: calc(var(--sky-height) * 0.53);
@@ -12,7 +11,13 @@
 .night-sky,
 .morning-sky {
   position: absolute;
-  inset: 0;
+  inset: calc(-1 * var(--bar-height)) 0 0;
+  overflow: clip;
+}
+
+/* Let the sky reach the top edge without moving the planets into the menu. */
+.night-sky .flight-path {
+  inset-block-start: var(--bar-height);
 }
 
 .light .draco,
@@ -30,7 +35,13 @@
     radial-gradient(ellipse at 8% 18%, #36478226, transparent 42%);
   /* Match the panorama's crop so the lights pass behind the spires. */
   mask:
-    linear-gradient(transparent, black 8%, black 79%, transparent 95%),
+    linear-gradient(
+      #0003,
+      #0006 var(--bar-height),
+      black calc(var(--bar-height) + 2.5rem),
+      black 79%,
+      transparent 95%
+    ),
     url('/images/sky/horizon.svg') var(--panorama);
   mask-composite: subtract;
 }

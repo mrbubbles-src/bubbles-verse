@@ -111,7 +111,9 @@ export function SectionSky() {
  * changing the visitor's pause choice. CSS handles daylight and reduced motion.
  */
 export function Sky({ labels }: { labels: Dictionary['sky'] }) {
-  const { ref, paused, still, toggle } = useSkyScene<HTMLDivElement>(true);
+  const { ref, paused, still, toggle } = useSkyScene<HTMLDivElement>({
+    initiallyVisible: true,
+  });
   const [flying, setFlying] = useState(false);
   const label = paused ? labels.resume : labels.pause;
 

@@ -1,8 +1,11 @@
 'use client';
 
 import { useSkyScene } from './sky-motion';
+import { useScrolledPast } from './use-page-scroll';
 
 import '@/app/sketches.css';
+
+const cometInset = 96;
 
 /** Small margin drawings for the logbook headings. They carry no link or label. */
 export function LogbookSketch({
@@ -10,11 +13,16 @@ export function LogbookSketch({
 }: {
   motif: 'comet' | 'route' | 'letter';
 }) {
-  const { ref, still } = useSkyScene<SVGSVGElement>();
+  // Tall screens can show the project heading before the reader leaves the greeting.
+  const comet = motif === 'comet';
+  const ready = useScrolledPast(comet ? cometInset : 0);
+  const { ref, still } = useSkyScene<SVGSVGElement>({
+    rootMargin: comet ? `0px 0px -${cometInset}px` : undefined,
+  });
   return (
     <svg
       ref={ref}
-      data-still={still}
+      data-still={still || !ready}
       className={`sketch ${motif}`}
       viewBox={motif === 'route' ? '0 0 196 85' : '0 0 144 54'}
       aria-hidden

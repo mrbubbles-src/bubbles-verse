@@ -32,6 +32,7 @@ import { flushSync } from 'react-dom';
 
 import { paths } from '@/data/languages';
 import { useMovingUnderline } from './use-moving-underline';
+import { subscribeToPageScroll } from './use-page-scroll';
 import { Wordmark } from './wordmark';
 
 import '@/app/navigation.css';
@@ -237,6 +238,7 @@ export function SiteHeader({
   ...navigation
 }: Navigation & { page?: SitePage }) {
   const { language, labels } = navigation;
+  const header = useRef<HTMLElement>(null);
   const { isHydrated, resolvedTheme, setTheme } = useTheme();
   const isDark = resolvedTheme === 'dark';
   const themeLabel = isHydrated
@@ -245,10 +247,32 @@ export function SiteHeader({
       : labels.dark
     : labels.theme;
 
+  useEffect(() => {
+    const bar = header.current;
+    if (!bar || page !== 'home') return;
+
+    // Reach full contrast before the greeting passes under the navigation.
+    let previous = -1;
+    const blend = () => {
+      const opacity = Math.max(0, Math.min(1, window.scrollY / 64));
+      if (opacity === previous) return;
+      previous = opacity;
+      bar.style.setProperty('--header-glass', String(opacity));
+    };
+    blend();
+    const unsubscribe = subscribeToPageScroll(blend);
+    return () => {
+      unsubscribe();
+      bar.style.removeProperty('--header-glass');
+    };
+  }, [page]);
+
   return (
     <header
+      ref={header}
       id="site-header"
       className="site-header"
+      data-page={page}
       data-hydrated={isHydrated || undefined}>
       <div className="wrap">
         <Link

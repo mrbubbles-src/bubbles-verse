@@ -1,23 +1,13 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
-
 import { Button } from '@bubbles/ui/shadcn/button';
 import { ArrowUp } from 'lucide-react';
 
-/** Tracks the scroll threshold even when the browser restores an earlier scroll position. */
-function subscribe(notify: () => void) {
-  window.addEventListener('scroll', notify, { passive: true });
-  return () => window.removeEventListener('scroll', notify);
-}
+import { useScrolledPast } from './use-page-scroll';
 
 /** Offers a shortcut to the current page header after the first short scroll. */
 export function BackToTop({ label }: { label: string }) {
-  const visible = useSyncExternalStore(
-    subscribe,
-    () => window.scrollY >= 120,
-    () => false
-  );
+  const visible = useScrolledPast(120);
 
   if (!visible) return null;
 

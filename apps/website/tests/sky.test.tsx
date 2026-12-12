@@ -181,8 +181,41 @@ it('only schedules a distant visitor in view and leaves a long pause between vis
   expect(visitor()).toBeInTheDocument();
 });
 
+it('waits for a scroll towards projects even if the comet is in view on load', () => {
+  vi.stubGlobal('scrollY', 0);
+  let visible: (next: boolean) => void;
+  const disconnect = vi.fn();
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      constructor(update: (entries: { isIntersecting: boolean }[]) => void) {
+        visible = (next) => update([{ isIntersecting: next }]);
+      }
+      observe = vi.fn();
+      disconnect = disconnect;
+    }
+  );
+  const { container, unmount } = render(<LogbookSketch motif="comet" />);
+  const comet = container.querySelector('.comet');
+  act(() => visible(true));
+  expect(comet).toHaveAttribute('data-still', 'true');
+  vi.stubGlobal('scrollY', 120);
+  fireEvent.scroll(window);
+  expect(comet).toHaveAttribute('data-still', 'false');
+  act(() => visible(false));
+  expect(comet).toHaveAttribute('data-still', 'true');
+  act(() => visible(true));
+  expect(comet).toHaveAttribute('data-still', 'false');
+  vi.stubGlobal('scrollY', 0);
+  fireEvent.scroll(window);
+  expect(comet).toHaveAttribute('data-still', 'true');
+  unmount();
+  expect(disconnect).toHaveBeenCalledOnce();
+});
+
 it('stops sketches and background visitors together when motion is reduced or paused', () => {
   vi.useFakeTimers();
+  vi.stubGlobal('scrollY', 500);
   let reduce = true;
   const preference = new EventTarget();
   vi.stubGlobal('matchMedia', () =>
@@ -193,11 +226,12 @@ it('stops sketches and background visitors together when motion is reduced or pa
       <Sky labels={de.sky} />
       <SectionSky />
       <LogbookSketch motif="route" />
+      <LogbookSketch motif="comet" />
     </SkyMotionProvider>
   );
   const scenes = container.querySelectorAll('.city-sky, .section-sky, .sketch');
   const checkRest = (still: boolean) => {
-    expect(scenes).toHaveLength(3);
+    expect(scenes).toHaveLength(4);
     for (const scene of scenes)
       expect(scene).toHaveAttribute('data-still', String(still));
   };
