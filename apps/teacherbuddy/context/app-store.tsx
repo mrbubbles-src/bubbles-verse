@@ -181,6 +181,25 @@ const getStudentsForClass = (students: Student[], classId: string | null) => {
   return students.filter((student) => student.classId === classId);
 };
 
+/** Reject stale, duplicate or cross-class project membership before it reaches storage. */
+function validProjectRoster(
+  students: Student[],
+  classId: string,
+  { studentIds, groups }: Pick<ProjectList, 'studentIds' | 'groups'>
+) {
+  const available = getStudentIdSet(getStudentsForClass(students, classId));
+  const members = new Set(studentIds);
+  if (!members.size || members.size !== studentIds.length) return false;
+  if (!studentIds.every((id) => available.has(id))) return false;
+  if (!groups.length) return true;
+  const assigned = groups.flat();
+  return (
+    assigned.length === members.size &&
+    new Set(assigned).size === members.size &&
+    assigned.every((id) => members.has(id))
+  );
+}
+
 /**
  * Resolves a valid active class ID from available classes.
  * Falls back to the first class or null when no classes exist.
@@ -704,7 +723,10 @@ function appReducer(state: AppState, action: AppAction): AppState {
       const projectType = action.payload.projectType.trim();
       if (!name || !projectType) return state;
       const studentIds = action.payload.studentIds;
-      if (!studentIds.length) return state;
+      if (
+        !validProjectRoster(state.persisted.students, classId, action.payload)
+      )
+        return state;
       const projectList: ProjectList = {
         id: action.payload.id,
         classId,
@@ -732,7 +754,15 @@ function appReducer(state: AppState, action: AppAction): AppState {
       const projectType = action.payload.projectType.trim();
       if (!name || !projectType) return state;
       const studentIds = action.payload.studentIds;
-      if (!studentIds.length) return state;
+      if (
+        existing.classId !== state.persisted.activeClassId ||
+        !validProjectRoster(
+          state.persisted.students,
+          existing.classId,
+          action.payload
+        )
+      )
+        return state;
       const projectLists = state.persisted.projectLists.map((list) =>
         list.id === action.payload.id
           ? {

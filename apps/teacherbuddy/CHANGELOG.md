@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Keep project selections in their own class on desktop and mobile. A group change now moves each student exactly once, and invalid memberships are rejected on save.
 - Isolate standalone name draws from class rosters and speed up lookups for students and questions. Guard metadata URLs and script data.
 - Keep class, student and quiz imports retryable. Ignore late file reads after switching editors and share confirmation dialogs for deletions.
 - Keep the classroom timer on its original deadline across suspended tabs and reloads. Alerts and favorite changes run once, and the timer saves its progress each minute.

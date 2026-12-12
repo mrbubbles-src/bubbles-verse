@@ -1,21 +1,12 @@
 'use client';
 
+import type { ProjectList, Student } from '@/lib/models';
+
+import { localRecordDate } from '@/lib/local-date';
 import { formatStudentName } from '@/lib/students';
 
 import { useMemo, useState } from 'react';
 
-import { cn } from '@bubbles/ui/lib/utils';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@bubbles/ui/shadcn/alert-dialog';
 import { Badge } from '@bubbles/ui/shadcn/badge';
 import { Button } from '@bubbles/ui/shadcn/button';
 import {
@@ -24,15 +15,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@bubbles/ui/shadcn/card';
-import { Checkbox } from '@bubbles/ui/shadcn/checkbox';
-import {
-  Field,
-  FieldContent,
-  FieldError,
-  FieldLabel,
-  FieldSeparator,
-} from '@bubbles/ui/shadcn/field';
-import { Input } from '@bubbles/ui/shadcn/input';
+import { FieldError } from '@bubbles/ui/shadcn/field';
 import {
   Select,
   SelectContent,
@@ -40,167 +23,173 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@bubbles/ui/shadcn/select';
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from '@bubbles/ui/shadcn/sheet';
-import { Textarea } from '@bubbles/ui/shadcn/textarea';
-import { HugeiconsIcon, UserGroupIcon } from '@bubbles/ui/lib/hugeicons';
-import { useTheme } from 'next-themes';
 
 import ClassSelector from '@/components/classes/class-selector';
+import { DeleteConfirmation } from '@/components/utility/delete-confirmation';
 import { useAppStore } from '@/context/app-store';
-import { useIsMobile } from '@bubbles/ui/hooks/use-mobile';
+import {
+  ProjectDetails,
+  ProjectRoster,
+  useProjectStudents,
+} from './project-roster';
 
-/**
- * Renders saved project lists and inline editing controls.
- * Supports updating metadata, membership, grouping, and deleting lists.
- */
-export default function ProjectListView() {
-  const { theme } = useTheme();
-  const { state, actions } = useAppStore();
-  const activeClassId = state.persisted.activeClassId;
-  const isMobile = useIsMobile();
-  const [editingListId, setEditingListId] = useState<string | null>(null);
-  const [addStudentSheetOpen, setAddStudentSheetOpen] = useState(false);
-  const [draftName, setDraftName] = useState('');
-  const [draftType, setDraftType] = useState('');
-  const [draftDescription, setDraftDescription] = useState('');
-  const [draftSelectedIds, setDraftSelectedIds] = useState<string[]>([]);
-  const [draftGroups, setDraftGroups] = useState<string[][]>([]);
-  const [includeExcluded, setIncludeExcluded] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+type Members = Pick<ProjectList, 'studentIds' | 'groups'>;
 
-  const projectLists = useMemo(
-    () =>
-      [...state.persisted.projectLists].sort(
-        (a, b) => b.createdAt - a.createdAt,
-      ),
-    [state.persisted.projectLists],
+/** Keep only students from this class in an editable draft. Opening a list never writes to storage. */
+function editableList(
+  list: ProjectList,
+  students: ReadonlyMap<string, Student>,
+): ProjectList {
+  const members = new Set(list.studentIds.filter((id) => students.has(id)));
+  if (!list.groups.length) return { ...list, studentIds: [...members] };
+  const groups = list.groups.map((group) =>
+    group.filter((id) => members.delete(id)),
   );
-  const visibleProjectLists = useMemo(
-    () => projectLists.filter((list) => list.classId === activeClassId),
-    [activeClassId, projectLists],
-  );
+  // Preserve unassigned members from older data in the last group.
+  groups.at(-1)?.push(...members);
+  return { ...list, groups, studentIds: groups.flat() };
+}
 
-  const studentMap = useMemo(() => {
-    return new Map(
-      state.persisted.students.map((student) => [student.id, student]),
-    );
-  }, [state.persisted.students]);
+/** Render a group or individual list, with membership controls only for the open draft. */
+function ProjectMembers({
+  list,
+  students,
+  onChange,
+}: {
+  list: ProjectList;
+  students: ReadonlyMap<string, Student>;
+  onChange?: (values: Members) => void;
+}) {
+  const { groups, studentIds } = list;
+  const groupOptions = groups.map((_, index) => ({
+    id: String(index),
+    label: `Group ${index + 1}`,
+  }));
 
-  const sortedStudents = useMemo(
-    () =>
-      [...state.persisted.students].sort((a, b) =>
-        a.name.localeCompare(b.name),
-      ),
-    [state.persisted.students],
-  );
-
-  const visibleStudents = useMemo(
-    () =>
-      includeExcluded
-        ? sortedStudents
-        : sortedStudents.filter((student) => student.status === 'active'),
-    [includeExcluded, sortedStudents],
-  );
-
-  const startEditingList = (listId: string) => {
-    const list = projectLists.find((entry) => entry.id === listId);
-    if (!list) return;
-    setEditingListId(listId);
-    setDraftName(list.name);
-    setDraftType(list.projectType);
-    setDraftDescription(list.description);
-    setDraftSelectedIds(list.studentIds);
-    setDraftGroups(list.groups.map((group) => [...group]));
-    setIncludeExcluded(false);
-    setError(null);
-  };
-
-  const cancelEditing = () => {
-    setEditingListId(null);
-    setDraftName('');
-    setDraftType('');
-    setDraftDescription('');
-    setDraftSelectedIds([]);
-    setDraftGroups([]);
-    setIncludeExcluded(false);
-    setError(null);
-  };
-
-  const removeStudentFromDraft = (studentId: string) => {
-    setDraftSelectedIds((prev) => prev.filter((id) => id !== studentId));
-    setDraftGroups((prev) =>
-      prev.map((group) => group.filter((id) => id !== studentId)),
-    );
-  };
-
-  const addStudentToDraft = (studentId: string) => {
-    setDraftSelectedIds((prev) =>
-      prev.includes(studentId) ? prev : [...prev, studentId],
-    );
-    setDraftGroups((prev) => {
-      if (!prev.length) return [[studentId]];
-      return prev.map((group, index) =>
-        index === prev.length - 1 ? [...group, studentId] : group,
-      );
+  /** Remove a member or move them to exactly one existing group. */
+  function assign(id: string, target?: number) {
+    if (target !== undefined && !groups[target]) return;
+    const next = groups.map((group, index) => {
+      const others = group.filter((member) => member !== id);
+      return index === target ? [...others, id] : others;
     });
-  };
-
-  const moveStudentToGroup = (studentId: string, nextGroupIndex: number) => {
-    setDraftGroups((prev) => {
-      const nextGroups = prev.map((group) =>
-        group.filter((id) => id !== studentId),
-      );
-      if (!nextGroups[nextGroupIndex]) {
-        return prev;
-      }
-      nextGroups[nextGroupIndex] = [...nextGroups[nextGroupIndex], studentId];
-      return nextGroups;
+    onChange?.({
+      studentIds: groups.length
+        ? next.flat()
+        : studentIds.filter((member) => member !== id),
+      groups: next,
     });
-  };
-
-  const handleSaveList = (listId: string) => {
-    const list = projectLists.find((entry) => entry.id === listId);
-    if (!list) return;
-    const trimmedName = draftName.trim();
-    const trimmedType = draftType.trim();
-    if (!trimmedName || !trimmedType) {
-      setError('Enter both a project name and project type.');
-      return;
-    }
-    if (!draftSelectedIds.length) {
-      setError('Select at least one student to continue.');
-      return;
-    }
-    const updatedStudentIds = list.groups.length
-      ? draftGroups.flat()
-      : draftSelectedIds;
-    const updatedGroups = list.groups.length ? draftGroups : [];
-    actions.updateProjectList(
-      list.id,
-      trimmedName,
-      trimmedType,
-      draftDescription,
-      updatedStudentIds,
-      updatedGroups,
-    );
-    cancelEditing();
-  };
-
-  if (!state.ui.isHydrated) {
-    return null;
   }
 
-  if (!visibleProjectLists.length) {
+  /** Show a member with their group picker or as a read-only badge. */
+  function member(id: string, group?: number) {
+    const student = students.get(id);
+    if (!student) return null;
+    const name = formatStudentName(student.name);
+    if (!onChange)
+      return (
+        <Badge
+          key={id}
+          variant="default"
+          className="border-card/50 p-2.5 text-base/relaxed shadow-sm">
+          {name}
+        </Badge>
+      );
     return (
-      <Card className="relative overflow-hidden rounded-xl border-border/50 shadow-md py-6 xl:py-8 lg:gap-6 xl:gap-8">
+      <div
+        key={id}
+        className="flex flex-wrap items-center gap-2 rounded-md border border-border/60 px-2 py-1 text-base/relaxed">
+        <span className="font-medium">{name}</span>
+        {group !== undefined && (
+          <Select
+            value={String(group)}
+            onValueChange={(value) => {
+              if (value != null && Number(value) !== group)
+                assign(id, Number(value));
+            }}>
+            <SelectTrigger
+              aria-label={`Group for ${name}`}
+              className="w-28 text-base/relaxed">
+              <SelectValue>{groupOptions[group]?.label}</SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {groupOptions.map((option) => (
+                <SelectItem key={option.id} value={option.id}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          aria-label={`Remove ${name}`}
+          className="text-destructive hover:text-destructive/80"
+          onClick={() => assign(id)}>
+          Remove
+        </Button>
+      </div>
+    );
+  }
+
+  if (!groups.length)
+    return (
+      <div className="flex flex-wrap gap-2">
+        {studentIds.map((id) => member(id))}
+      </div>
+    );
+  return (
+    <div className="grid gap-3 md:grid-cols-2">
+      {groupOptions.map(({ id, label }) => {
+        const index = Number(id);
+        const group =
+          groups[index]?.filter((memberId) => students.has(memberId)) ?? [];
+        return (
+          <div key={id} className="rounded-lg border border-border/60 p-3">
+            <p className="text-base/relaxed font-semibold text-muted-foreground">
+              {label}
+            </p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {group.length ? (
+                group.map((studentId) => member(studentId, index))
+              ) : (
+                <p className="text-base/relaxed text-muted-foreground">
+                  No students assigned.
+                </p>
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Show only saved projects and students belonging to the active class. */
+export default function ProjectListView() {
+  const { state } = useAppStore();
+  const { activeClassId, projectLists } = state.persisted;
+  const students = useProjectStudents();
+  const studentMap = useMemo(
+    () => new Map(students.map((student) => [student.id, student])),
+    [students],
+  );
+  const lists = useMemo(
+    () =>
+      projectLists
+        .filter((list) => list.classId === activeClassId)
+        .sort((a, b) => b.createdAt - a.createdAt),
+    [activeClassId, projectLists],
+  );
+  const [editingListId, setEditingListId] = useState<string | null>(null);
+  if (!state.ui.isHydrated) return null;
+  if (!lists.length) {
+    return (
+      <Card className="relative overflow-hidden rounded-xl border-border/50 py-6 shadow-md lg:gap-6 xl:gap-8 xl:py-8">
         <div
-          className="absolute left-0 top-0 h-full w-1 rounded-l-xl"
+          className="absolute top-0 left-0 h-full w-1 rounded-l-xl"
           style={{ backgroundColor: 'var(--chart-5)', opacity: 0.6 }}
         />
         <CardHeader className="px-6 xl:px-8">
@@ -209,7 +198,7 @@ export default function ProjectListView() {
           </CardTitle>
           <ClassSelector compact />
         </CardHeader>
-        <CardContent className="px-6 xl:px-8 text-base/relaxed text-muted-foreground">
+        <CardContent className="px-6 text-base/relaxed text-muted-foreground xl:px-8">
           <p className="text-sm">Your saved project lists will appear here.</p>
         </CardContent>
       </Card>
@@ -219,419 +208,183 @@ export default function ProjectListView() {
   return (
     <div className="flex flex-col gap-4">
       <ClassSelector />
-      {visibleProjectLists.map((list) => {
-        const createdAt = new Date(list.createdAt).toLocaleDateString();
-        const isEditing = editingListId === list.id;
-        const isGroupedList = list.groups.length > 0;
-        const groupsToRender = isEditing ? draftGroups : list.groups;
-        const selectedIds = isEditing ? draftSelectedIds : list.studentIds;
-        const availableStudents = visibleStudents.filter(
-          (student) => !selectedIds.includes(student.id),
-        );
-        return (
-          <Card
-            key={list.id}
-            className="relative overflow-hidden rounded-xl border-border/50 shadow-md py-6 xl:py-8 lg:gap-6 xl:gap-8">
-            <div
-              className="absolute left-0 top-0 h-full w-1 rounded-l-xl"
-              style={{ backgroundColor: 'var(--chart-5)', opacity: 0.6 }}
-            />
-            <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between px-6 xl:px-8">
-              <div className="flex flex-col gap-1">
-                <CardTitle className="text-xl font-bold tracking-tight">
-                  {list.name}
-                </CardTitle>
-                <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                  <span className="text-base/relaxed">{createdAt}</span>
-                  <span aria-hidden="true">•</span>
-                  <span className="text-base/relaxed">{list.projectType}</span>
-                  {isGroupedList ? (
-                    <Badge
-                      variant="outline"
-                      className="p-2.5 text-sm border-accent/50 shadow-sm">
-                      Grouped
-                    </Badge>
-                  ) : (
-                    <Badge
-                      variant="outline"
-                      className="p-2.5 text-sm border-accent/50 shadow-sm">
-                      Individual list
-                    </Badge>
-                  )}
-                </div>
-                {list.description ? (
-                  <p className="text-base/relaxed text-muted-foreground">
-                    {list.description}
-                  </p>
-                ) : null}
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {isEditing ? (
-                  <>
-                    <Button
-                      size="sm"
-                      className={cn(
-                        theme === 'dark'
-                          ? 'bg-ctp-mocha-green text-ctp-mocha-base'
-                          : 'bg-ctp-latte-green text-ctp-latte-base',
-                      )}
-                      onClick={() => handleSaveList(list.id)}>
-                      Save changes
-                    </Button>
-                    <Button size="sm" variant="ghost" onClick={cancelEditing}>
-                      Cancel
-                    </Button>
-                  </>
-                ) : (
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => startEditingList(list.id)}>
-                    Edit list
-                  </Button>
-                )}
-                <AlertDialog>
-                  <AlertDialogTrigger
-                    render={<Button variant="destructive" size="sm" />}>
-                    Delete
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>
-                        Delete this project list?
-                      </AlertDialogTitle>
-                      <AlertDialogDescription>
-                        This removes the list from your saved projects.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
-                      <AlertDialogAction
-                        onClick={() => actions.deleteProjectList(list.id)}>
-                        Delete List
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-              </div>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-4 px-6 xl:px-8 lg:gap-5 xl:gap-6 text-base/relaxed text-muted-foreground">
-              {isEditing ? (
-                <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-                  <div className="flex flex-col gap-4">
-                    <Field>
-                      <FieldLabel
-                        htmlFor={`edit-name-${list.id}`}
-                        className="text-base/relaxed">
-                        Project name
-                      </FieldLabel>
-                      <FieldContent>
-                        <Input
-                          id={`edit-name-${list.id}`}
-                          value={draftName}
-                          onChange={(event) => {
-                            setDraftName(event.target.value);
-                            if (error) setError(null);
-                          }}
-                          className="text-base/relaxed h-9 placeholder:text-muted-foreground/70 placeholder:text-base/relaxed"
-                        />
-                      </FieldContent>
-                    </Field>
-                    <Field>
-                      <FieldLabel
-                        htmlFor={`edit-type-${list.id}`}
-                        className="text-base/relaxed">
-                        Project type
-                      </FieldLabel>
-                      <FieldContent>
-                        <Input
-                          id={`edit-type-${list.id}`}
-                          value={draftType}
-                          onChange={(event) => {
-                            setDraftType(event.target.value);
-                            if (error) setError(null);
-                          }}
-                          className="text-base/relaxed h-9 placeholder:text-muted-foreground/70 placeholder:text-base/relaxed"
-                        />
-                      </FieldContent>
-                    </Field>
-                    <Field>
-                      <FieldLabel
-                        htmlFor={`edit-description-${list.id}`}
-                        className="text-base/relaxed">
-                        Description
-                      </FieldLabel>
-                      <FieldContent>
-                        <Textarea
-                          id={`edit-description-${list.id}`}
-                          value={draftDescription}
-                          onChange={(event) => {
-                            setDraftDescription(event.target.value);
-                          }}
-                          className="text-base/relaxed  placeholder:text-muted-foreground/70 placeholder:text-base/relaxed"
-                        />
-                      </FieldContent>
-                    </Field>
-                    {error ? <FieldError>{error}</FieldError> : null}
-
-                    {/* Mobile: button to open add-student sheet */}
-                    {isMobile ? (
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        className="h-11 font-semibold text-base"
-                        onClick={() => setAddStudentSheetOpen(true)}>
-                        <HugeiconsIcon
-                          icon={UserGroupIcon}
-                          strokeWidth={2}
-                          className="size-4"
-                        />
-                        Add Students ({availableStudents.length} available)
-                      </Button>
-                    ) : null}
-                  </div>
-
-                  {/* Desktop: inline student roster panel */}
-                  {!isMobile ? (
-                    <div className="flex flex-col gap-3 rounded-lg border border-dashed border-border/70 p-4">
-                      <div className="flex flex-col gap-1">
-                        <p className="text-lg/relaxed font-semibold">
-                          Selected students
-                        </p>
-                        <p className="text-base/relaxed text-muted-foreground">
-                          {selectedIds.length}
-                          {selectedIds.length === 1
-                            ? ' student'
-                            : ' students'}{' '}
-                          selected.
-                        </p>
-                      </div>
-                      <FieldSeparator>Student roster</FieldSeparator>
-                      <div className="flex items-center gap-2">
-                        <Checkbox
-                          id={`include-excluded-${list.id}`}
-                          checked={includeExcluded}
-                          onCheckedChange={(checked) => {
-                            setIncludeExcluded(Boolean(checked));
-                          }}
-                          className="touch-hitbox cursor-pointer border-accent/25"
-                        />
-                        <label
-                          htmlFor={`include-excluded-${list.id}`}
-                          className="text-base/relaxed text-muted-foreground">
-                          Include absent students
-                        </label>
-                      </div>
-                      <div className="max-h-64 overflow-y-auto pr-2">
-                        <div className="flex flex-col gap-2">
-                          {availableStudents.length ? (
-                            availableStudents.map((student) => (
-                              <label
-                                key={student.id}
-                                className="flex items-center justify-between gap-2 rounded-md border border-border/60 px-3 py-2 text-base/relaxed">
-                                <span className="font-medium">
-                                  {formatStudentName(student.name)}
-                                </span>
-                                <Button
-                                  type="button"
-                                  size="sm"
-                                  variant="secondary"
-                                  onClick={() => addStudentToDraft(student.id)}>
-                                  Add
-                                </Button>
-                              </label>
-                            ))
-                          ) : (
-                            <p className="text-base/relaxed text-muted-foreground">
-                              Everyone is already included in this list.
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  ) : null}
-
-                  {/* Mobile: add-student bottom sheet */}
-                  {isMobile ? (
-                    <Sheet
-                      open={addStudentSheetOpen}
-                      onOpenChange={setAddStudentSheetOpen}>
-                      <SheetContent side="bottom" className="max-h-[85dvh]">
-                        <SheetHeader>
-                          <SheetTitle>Add Students</SheetTitle>
-                          <SheetDescription>
-                            {availableStudents.length} available to add.
-                          </SheetDescription>
-                        </SheetHeader>
-                        <div className="flex flex-col gap-3 px-6 pb-6 overflow-y-auto">
-                          <div className="flex items-center gap-2">
-                            <Checkbox
-                              id={`include-excluded-mobile-${list.id}`}
-                              checked={includeExcluded}
-                              onCheckedChange={(checked) => {
-                                setIncludeExcluded(Boolean(checked));
-                              }}
-                              className="touch-hitbox cursor-pointer border-accent/25"
-                            />
-                            <label
-                              htmlFor={`include-excluded-mobile-${list.id}`}
-                              className="text-base/relaxed text-muted-foreground">
-                              Include absent students
-                            </label>
-                          </div>
-                          <div className="flex flex-col gap-2">
-                            {availableStudents.length ? (
-                              availableStudents.map((student) => (
-                                <div
-                                  key={student.id}
-                                  className="flex items-center justify-between gap-2 rounded-md border border-border/60 px-3 py-3 text-base/relaxed min-h-[48px]">
-                                  <span className="font-medium">
-                                    {formatStudentName(student.name)}
-                                  </span>
-                                  <Button
-                                    type="button"
-                                    size="sm"
-                                    variant="secondary"
-                                    className="min-h-[44px]"
-                                    onClick={() =>
-                                      addStudentToDraft(student.id)
-                                    }>
-                                    Add
-                                  </Button>
-                                </div>
-                              ))
-                            ) : (
-                              <p className="text-base/relaxed text-muted-foreground">
-                                Everyone is already included in this list.
-                              </p>
-                            )}
-                          </div>
-                          <Button
-                            type="button"
-                            className="h-11 font-semibold text-base mt-2"
-                            onClick={() => setAddStudentSheetOpen(false)}>
-                            Done
-                          </Button>
-                        </div>
-                      </SheetContent>
-                    </Sheet>
-                  ) : null}
-                </div>
-              ) : null}
-              {isGroupedList ? (
-                <div className="grid gap-3 md:grid-cols-2">
-                  {groupsToRender.map((group, index) => (
-                    <div
-                      key={`${list.id}-group-${index + 1}`}
-                      className="rounded-lg border border-border/60 p-3">
-                      <p className="text-base/relaxed font-semibold text-muted-foreground">
-                        Group {index + 1}
-                      </p>
-                      <div className="mt-2 flex flex-wrap gap-2">
-                        {group.length ? (
-                          group.map((studentId) => {
-                            const student = studentMap.get(studentId);
-                            if (!student) return null;
-                            if (isEditing) {
-                              return (
-                                <div
-                                  key={studentId}
-                                  className="flex items-center gap-2 rounded-md border border-border/60 px-2 py-1 text-base/relaxed">
-                                  <span className="font-medium">
-                                    {formatStudentName(student.name)}
-                                  </span>
-                                  <Select
-                                    value={`${index}`}
-                                    onValueChange={(value) => {
-                                      if (value == null) return;
-                                      moveStudentToGroup(
-                                        studentId,
-                                        Number.parseInt(value, 10),
-                                      );
-                                    }}>
-                                    <SelectTrigger className="w-28 text-base/relaxed">
-                                      <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                      {groupsToRender.map((_, groupIndex) => (
-                                        <SelectItem
-                                          key={`${list.id}-group-${groupIndex + 1}`}
-                                          value={`${groupIndex}`}>
-                                          Group {groupIndex + 1}
-                                        </SelectItem>
-                                      ))}
-                                    </SelectContent>
-                                  </Select>
-                                  <Button
-                                    type="button"
-                                    size="sm"
-                                    variant="ghost"
-                                    className="text-destructive hover:text-destructive/80"
-                                    onClick={() =>
-                                      removeStudentFromDraft(studentId)
-                                    }>
-                                    Remove
-                                  </Button>
-                                </div>
-                              );
-                            }
-                            return (
-                              <Badge
-                                key={studentId}
-                                variant="default"
-                                className="p-2.5 text-base/relaxed border-card/50 shadow-sm">
-                                {formatStudentName(student.name)}
-                              </Badge>
-                            );
-                          })
-                        ) : (
-                          <p className="text-base/relaxed text-muted-foreground">
-                            No students assigned.
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="flex flex-wrap gap-2">
-                  {selectedIds.map((studentId) => {
-                    const student = studentMap.get(studentId);
-                    if (!student) return null;
-                    if (isEditing) {
-                      return (
-                        <div
-                          key={studentId}
-                          className="flex items-center gap-2 rounded-md border border-border/60 px-2 py-1 text-base/relaxed">
-                          <span className="font-medium">
-                            {formatStudentName(student.name)}
-                          </span>
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="ghost"
-                            className="text-destructive hover:text-destructive/80"
-                            onClick={() => removeStudentFromDraft(studentId)}>
-                            Remove
-                          </Button>
-                        </div>
-                      );
-                    }
-                    return (
-                      <Badge
-                        key={studentId}
-                        variant="default"
-                        className="p-2.5 text-base/relaxed border-card/50 shadow-sm">
-                        {formatStudentName(student.name)}
-                      </Badge>
-                    );
-                  })}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        );
-      })}
+      {lists.map((list) => (
+        <SavedProject
+          key={list.id}
+          list={list}
+          students={studentMap}
+          editing={editingListId === list.id}
+          onEditing={setEditingListId}
+        />
+      ))}
     </div>
+  );
+}
+
+/** Keep saved metadata visible and discard unsaved fields when another list is opened. */
+function SavedProject({
+  list,
+  students,
+  editing,
+  onEditing,
+}: {
+  list: ProjectList;
+  students: ReadonlyMap<string, Student>;
+  editing: boolean;
+  onEditing: (id: string | null) => void;
+}) {
+  const { actions } = useAppStore();
+  const [draft, setDraft] = useState<ProjectList | null>(null);
+  const [includeAbsent, setIncludeAbsent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const current = editing ? draft : null;
+  const selected = new Set(current?.studentIds);
+
+  /** Start from the persisted list each time rather than reopening an abandoned draft. */
+  function start() {
+    setDraft(editableList(list, students));
+    setIncludeAbsent(false);
+    setError(null);
+    onEditing(list.id);
+  }
+
+  /** Submit validated metadata and the same membership shown in the editor. */
+  function save() {
+    if (!current) return;
+    if (!current.name.trim() || !current.projectType.trim()) {
+      setError('Enter both a project name and project type.');
+      return;
+    }
+    if (!current.studentIds.length) {
+      setError('Select at least one student to continue.');
+      return;
+    }
+    actions.updateProjectList(
+      list.id,
+      current.name,
+      current.projectType,
+      current.description,
+      current.studentIds,
+      current.groups,
+    );
+    onEditing(null);
+  }
+
+  /** Append a new class member at most once, using the last group when grouped. */
+  function add(id: string) {
+    if (!current || selected.has(id) || !students.has(id)) return;
+    setError(null);
+    setDraft({
+      ...current,
+      studentIds: [...current.studentIds, id],
+      groups: current.groups.map((group, index) =>
+        index === current.groups.length - 1 ? [...group, id] : group,
+      ),
+    });
+  }
+
+  return (
+    <Card className="relative overflow-hidden rounded-xl border-border/50 py-6 shadow-md lg:gap-6 xl:gap-8 xl:py-8">
+      <div
+        className="absolute top-0 left-0 h-full w-1 rounded-l-xl"
+        style={{ backgroundColor: 'var(--chart-5)', opacity: 0.6 }}
+      />
+      <CardHeader className="flex flex-col gap-2 px-6 sm:flex-row sm:items-center sm:justify-between xl:px-8">
+        <div className="flex flex-col gap-1">
+          <CardTitle className="text-xl font-bold tracking-tight">
+            {list.name}
+          </CardTitle>
+          <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+            <span className="text-base/relaxed">
+              {localRecordDate(list.createdAt)}
+            </span>
+            <span aria-hidden="true">•</span>
+            <span className="text-base/relaxed">{list.projectType}</span>
+            <Badge
+              variant="outline"
+              className="border-accent/50 p-2.5 text-sm shadow-sm">
+              {list.groups.length ? 'Grouped' : 'Individual list'}
+            </Badge>
+          </div>
+          {list.description ? (
+            <p className="text-base/relaxed text-muted-foreground">
+              {list.description}
+            </p>
+          ) : null}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {current ? (
+            <>
+              <Button
+                size="sm"
+                className="bg-ctp-latte-green text-ctp-latte-base dark:bg-ctp-mocha-green dark:text-ctp-mocha-base"
+                onClick={save}>
+                Save changes
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => onEditing(null)}>
+                Cancel
+              </Button>
+            </>
+          ) : (
+            <Button size="sm" variant="secondary" onClick={start}>
+              Edit list
+            </Button>
+          )}
+          <DeleteConfirmation
+            title="Delete this project list?"
+            description="This removes the list from your saved projects."
+            confirmLabel="Delete List"
+            trigger={
+              <Button variant="destructive" size="sm">
+                Delete
+              </Button>
+            }
+            onConfirm={() => {
+              if (editing) onEditing(null);
+              actions.deleteProjectList(list.id);
+            }}
+          />
+        </div>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4 px-6 text-base/relaxed text-muted-foreground lg:gap-5 xl:gap-6 xl:px-8">
+        {current ? (
+          <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+            <div className="flex flex-col gap-4">
+              <ProjectDetails
+                value={current}
+                onChange={(fields) => {
+                  setDraft({ ...current, ...fields });
+                  setError(null);
+                }}
+                editing
+              />
+              {error ? <FieldError>{error}</FieldError> : null}
+            </div>
+            <ProjectRoster
+              mode="edit"
+              visible={[...students.values()].filter(
+                (s) => includeAbsent || s.status === 'active',
+              )}
+              includeAbsent={includeAbsent}
+              onIncludeAbsent={setIncludeAbsent}
+              selected={selected}
+              onAdd={add}
+            />
+          </div>
+        ) : null}
+        <ProjectMembers
+          list={current ?? list}
+          students={students}
+          onChange={
+            current
+              ? (members) => {
+                  setDraft({ ...current, ...members });
+                  setError(null);
+                }
+              : undefined
+          }
+        />
+      </CardContent>
+    </Card>
   );
 }
