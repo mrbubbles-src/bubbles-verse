@@ -20,11 +20,9 @@ import EditorForm from '@/components/layout/admin/editor/editor-form';
 import { ICategories } from '@/types/types';
 
 const Editor = ({
-  authorId,
   maxOrder,
   categories,
 }: {
-  authorId: string;
   maxOrder: number;
   categories: ICategories[];
 }) => {
@@ -188,7 +186,6 @@ const Editor = ({
       <div id="editorjs" className="w-[60%]" />
       <EditorForm
         editorOutput={editorOutput}
-        authorId={authorId}
         maxOrder={maxOrder}
         categories={categories}
       />

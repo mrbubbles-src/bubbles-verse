@@ -29,23 +29,16 @@ interface IEditorFormValues {
   title: string;
   slug: string;
   categoryId: string;
-  content: string;
-  authorId: string;
   order: number;
   description: string;
-  categories: ICategories[];
 }
-
-type EditorFormProviderProps = Parameters<typeof Form>[0];
 
 const EditorForm = ({
   editorOutput,
-  authorId,
   maxOrder,
-  categories = [] as ICategories[],
+  categories = [],
 }: {
   editorOutput: () => Promise<OutputData | undefined>;
-  authorId: string;
   maxOrder: number;
   categories: ICategories[];
 }) => {
@@ -54,8 +47,6 @@ const EditorForm = ({
       title: '',
       slug: '',
       categoryId: '',
-      content: '',
-      authorId: authorId || 'unknown',
       order: maxOrder + 1 || 0,
       description: '',
     },
@@ -68,49 +59,35 @@ const EditorForm = ({
   const onSubmit = async (values: IEditorFormValues) => {
     try {
       const content = await editorOutput();
-      if (content && content.blocks && content.blocks.length === 0) {
+      if (!content?.blocks.length) {
         toast.error('It is required to have at least one block in the editor.');
         return;
       }
-      const formData = new FormData();
-      formData.append('content', JSON.stringify(content));
-      formData.append('title', values.title);
-      formData.append('slug', values.slug);
-      formData.append('categoryId', values.categoryId);
-      formData.append('authorId', values.authorId);
-      formData.append('order', values.order.toString());
-      formData.append('description', values.description);
-
       const response = await fetch('/api/vault/save-entry', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(Object.fromEntries(formData)),
+        body: JSON.stringify({ ...values, content: JSON.stringify(content) }),
       });
       if (!response.ok) {
         const errorText = await response.json();
-        console.error(
-          'Error saving entry:',
-          errorText.message || 'Unknown error',
-        );
         toast.error(`${errorText.message || 'Failed to save entry.'}`);
         return;
       }
       const data = await response.json();
       toast.success(`${data.message || 'Entry saved successfully!'}`);
-    } catch (error) {
-      console.error('Error saving editor content:', error);
+    } catch {
       toast.error('An error occurred while saving the entry.');
     }
   };
 
   return (
     <>
-      <Form {...(form as unknown as EditorFormProviderProps)}>
+      <Form {...form}>
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
           <FormField
-            control={form.control as never}
+            control={form.control}
             name="title"
             rules={{ required: 'Titel ist erforderlich' }}
             render={({ field }) => (
@@ -132,7 +109,7 @@ const EditorForm = ({
             )}
           />
           <FormField
-            control={form.control as never}
+            control={form.control}
             name="slug"
             rules={{ required: 'Slug ist erforderlich' }}
             render={({ field }) => (
@@ -166,7 +143,7 @@ const EditorForm = ({
           />
 
           <FormField
-            control={form.control as never}
+            control={form.control}
             name="order"
             render={({ field }) => (
               <FormItem>
@@ -197,7 +174,7 @@ const EditorForm = ({
           />
 
           <FormField
-            control={form.control as never}
+            control={form.control}
             name="categoryId"
             rules={{ required: 'Kategorie ist erforderlich' }}
             render={({ field }) => (
@@ -234,7 +211,7 @@ const EditorForm = ({
             )}
           />
           <FormField
-            control={form.control as never}
+            control={form.control}
             name="description"
             rules={{ required: 'Beschreibung ist erforderlich' }}
             render={({ field }) => (

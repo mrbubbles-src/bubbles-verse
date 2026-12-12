@@ -19,6 +19,10 @@ export const getCachedCategories = async () => {
 
   const { getCategories } = await import('./db');
   const categories = await getCategories();
-  cachedCategories = categories;
-  return categories;
+  // Only published entries should influence the public sidebar, including its category counts.
+  cachedCategories = categories.map((category) => ({
+    ...category,
+    vaultEntries: category.vaultEntries?.filter((entry) => entry.published),
+  }));
+  return cachedCategories;
 };

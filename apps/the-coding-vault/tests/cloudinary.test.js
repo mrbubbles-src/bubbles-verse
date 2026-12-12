@@ -1,3 +1,5 @@
+import process from 'node:process';
+
 import { expect, test } from 'bun:test';
 
 test('the Vault build exposes only a normalized Cloudinary CDN switch', async () => {

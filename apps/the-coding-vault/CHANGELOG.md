@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Use the verified session when saving Vault entries. Validate EditorJS data, omit debug queries and limit public navigation to published entries.
 - Use the shared Cloudinary CDN unless a dedicated distribution is explicitly enabled at build time.
 - Keep server authentication out of the browser bundle. Both menus now return home
   only after a successful logout. Removed an unrelated database identity query

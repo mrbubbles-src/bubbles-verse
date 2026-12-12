@@ -1,23 +1,14 @@
-import SubmitEntryClient from '@/components/layout/admin/editor/submit-entry-client';
-import { getCurrentUser, multiRoleGuard } from '@/lib/auth';
+import { multiRoleGuard } from '@/lib/auth';
 import { getCategories, getMaxOrder } from '@/lib/db';
 
-const SubmitEntryPage = async () => {
+import SubmitEntryClient from '@/components/layout/admin/editor/submit-entry-client';
+
+/** Read independent editor options only after the current session may submit. */
+export default async function SubmitEntryPage() {
   await multiRoleGuard(['SUPERADMIN', 'MODERATOR', 'GUEST']);
-
-  const curUser = await getCurrentUser();
-  const curMaxOrder = await getMaxOrder();
-  const categories = await getCategories();
-
-  const authorId = 'error' in curUser ? 'unknown' : curUser.user.id;
-
-  return (
-    <SubmitEntryClient
-      authorId={authorId}
-      maxOrder={curMaxOrder}
-      categories={categories}
-    />
-  );
-};
-
-export default SubmitEntryPage;
+  const [maxOrder, categories] = await Promise.all([
+    getMaxOrder(),
+    getCategories(),
+  ]);
+  return <SubmitEntryClient maxOrder={maxOrder} categories={categories} />;
+}

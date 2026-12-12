@@ -1,3 +1,5 @@
+import { cache } from 'react';
+
 import { redirect } from 'next/navigation';
 
 import { JWTPayload, jwtVerify, SignJWT } from 'jose';
@@ -54,7 +56,8 @@ const verifyRole = async (requiredRole: TRole): Promise<boolean> => {
   }
 };
 
-const getCurrentUser = async (): Promise<TUserResult> => {
+/** Share the verified session across server components for this request only. */
+const getCurrentUser = cache(async (): Promise<TUserResult> => {
   try {
     const token = await getCookie('token');
     if (!token) return { error: 'no-token' };
@@ -70,7 +73,7 @@ const getCurrentUser = async (): Promise<TUserResult> => {
     console.error('getCurrentUser failed:', err);
     return { error: 'server-error' };
   }
-};
+});
 
 const authGuard = async (): Promise<IJWT & JWTPayload> => {
   const result = await getCurrentUser();

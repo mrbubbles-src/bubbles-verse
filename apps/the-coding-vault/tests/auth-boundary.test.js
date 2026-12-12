@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, expect, mock, spyOn, test } from 'bun:test';
 
 const flags = {
+  logFallback: mock(),
   isAuthFallbackEnabled: false,
   isDatabaseFallbackEnabled: false,
 };
@@ -10,6 +11,7 @@ const where = mock();
 const values = mock();
 const compare = mock();
 const issueSession = mock();
+const currentUser = mock();
 
 mock.module('../lib/runtime-fallbacks', () => flags);
 mock.module('../drizzle/db', () => ({
@@ -21,7 +23,11 @@ mock.module('../drizzle/db', () => ({
 mock.module('bcryptjs', () => ({
   default: { compare, hash: async () => 'test-hash' },
 }));
-mock.module('../lib/auth', () => ({ createJWT: issueSession }));
+mock.module('../lib/auth', () => ({
+  createJWT: issueSession,
+  getCurrentUser: currentUser,
+}));
+const { POST: saveEntry } = await import('../app/api/vault/save-entry/route');
 const { POST: login } = await import('../app/api/auth/login/route');
 const { POST: register } = await import('../app/api/auth/register/route');
 
@@ -29,6 +35,7 @@ const { POST: register } = await import('../app/api/auth/register/route');
 function request(data) {
   return new Request('https://vault.example.test/api/auth/test', {
     method: 'POST',
+    headers: { 'content-type': 'application/json' },
     body: JSON.stringify(data),
   });
 }
@@ -40,6 +47,7 @@ const user = {
   role: 'GUEST',
 };
 beforeEach(() => {
+  currentUser.mockReset().mockResolvedValue({ user });
   where.mockReset().mockResolvedValue([user]);
   compare.mockReset().mockResolvedValue(true);
   issueSession.mockReset().mockResolvedValue('test-session');
@@ -119,4 +127,102 @@ test('shared browser utilities do not import the server session or cookie helper
       /from ['"](?:next\/headers|(?:\.\/|@\/lib\/)(?:auth|cookies))['"]/
     );
   }
+});
+
+const content = {
+  blocks: [{ id: 'one', type: 'paragraph', data: { text: 'Hello' } }],
+};
+const draft = {
+  title: 'Test',
+  slug: 'test',
+  categoryId: 'docs',
+  description: 'About',
+  content: JSON.stringify(content),
+  order: '1',
+};
+
+test('saves only supported draft fields for the signed-in author', async () => {
+  const result = await saveEntry(
+    request({ ...draft, authorId: 'other', published: true })
+  );
+  expect(result.status).toBe(200);
+  expect(values).toHaveBeenCalledWith({
+    ...draft,
+    authorId: user.id,
+    content,
+    order: 1,
+  });
+});
+
+test('rejects a missing session before any storage access', async () => {
+  currentUser.mockResolvedValue({ error: 'no-token' });
+  expect((await saveEntry(request(draft))).status).toBe(401);
+  expect(values).not.toHaveBeenCalled();
+});
+
+test('disables writing when authentication is unavailable', async () => {
+  mock.module('../lib/runtime-fallbacks', () => ({
+    ...flags,
+    isAuthFallbackEnabled: true,
+  }));
+  try {
+    expect((await saveEntry(request(draft))).status).toBe(503);
+    expect(currentUser).not.toHaveBeenCalled();
+    expect(values).not.toHaveBeenCalled();
+  } finally {
+    mock.module('../lib/runtime-fallbacks', () => flags);
+  }
+});
+
+test('requires a valid editor payload and positive integer order', async () => {
+  for (const fields of [
+    { order: true },
+    { order: '1.2' },
+    { order: 0 },
+    { slug: ' ' },
+    { content: '{' },
+    { content: '{"blocks":[]}' },
+    { content: '{"blocks":[{}]}' },
+  ]) {
+    expect((await saveEntry(request({ ...draft, ...fields }))).status).toBe(
+      400
+    );
+  }
+  expect(values).not.toHaveBeenCalled();
+});
+
+test('rejects cross-origin form submissions and keeps persistence errors private', async () => {
+  const cross = request(draft);
+  cross.headers.set('sec-fetch-site', 'cross-site');
+  expect((await saveEntry(cross)).status).toBe(403);
+  const form = request(draft);
+  form.headers.set('content-type', 'text/plain');
+  expect((await saveEntry(form)).status).toBe(415);
+  expect(values).not.toHaveBeenCalled();
+  values.mockRejectedValue(new Error('private database details'));
+  const failure = await saveEntry(request(draft));
+  expect(failure.status).toBe(500);
+  expect(await failure.json()).toEqual({
+    message: 'Der Eintrag konnte nicht gespeichert werden.',
+  });
+});
+
+mock.module('../lib/db', () => ({
+  getCategories: async () => [
+    {
+      name: 'Docs',
+      vaultEntries: [
+        { title: 'Published', published: true },
+        { title: 'Draft', published: false },
+        { title: 'Unknown' },
+      ],
+    },
+  ],
+}));
+
+test('public navigation only sees explicitly published entries', async () => {
+  const { getCachedCategories } = await import('../lib/cache');
+  expect(await getCachedCategories()).toEqual([
+    { name: 'Docs', vaultEntries: [{ title: 'Published', published: true }] },
+  ]);
 });
