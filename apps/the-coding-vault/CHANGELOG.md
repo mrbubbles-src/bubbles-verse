@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Make error reports optional, share both retry screens and omit free-form details from Discord notifications. Show success only after confirmed delivery.
 - Use the verified session when saving Vault entries. Validate EditorJS data, omit debug queries and limit public navigation to published entries.
 - Use the shared Cloudinary CDN unless a dedicated distribution is explicitly enabled at build time.
 - Keep server authentication out of the browser bundle. Both menus now return home

@@ -77,6 +77,11 @@ Cloudinary uses its shared CDN by default. Set `NEXT_PUBLIC_CLOUDINARY_PRIVATE_C
 
 Cross-check new vars with root [`turbo.json`](../../turbo.json) `env` lists if builds look cached or wrong.
 
+The optional Discord error report is visitor-initiated. The server sends a fixed
+notice and, if available, the numeric Next.js error digest. Messages, stack
+traces, causes and URLs are excluded. Without a webhook or after an unsuccessful
+delivery the endpoint returns 503. Page retry works independently.
+
 ## Documentation
 
 - **[docs/development/overview.md](docs/development/overview.md)** — Drizzle workflow, content stack, auth/media notes, troubleshooting.

@@ -1,39 +1,50 @@
 'use client';
 
-import { Button } from '@bubbles/ui/shadcn/button';
-import Vaulty from '@/public/images/vaulty.png';
+import { useState } from 'react';
+
 import Image from 'next/image';
-import { useEffect } from 'react';
-import { toast } from 'sonner';
+
+import { Button } from '@bubbles/ui/shadcn/button';
+
+import Vaulty from '@/public/images/vaulty.png';
 
 type ErrorProps = {
-  error: Error & { digest?: string; cause?: unknown };
-  reset: () => void;
+  error: unknown;
+  retry: () => void;
 };
 
-export default function Error({ error, reset }: ErrorProps) {
-  useEffect(() => {
-    // console.error('🧪 Errordata:', error);
+/** Keep the page recoverable and let the visitor choose whether to send a numeric error reference. */
+export default function VaultError({ error, retry }: ErrorProps) {
+  const [status, setStatus] = useState<'idle' | 'pending' | 'sent' | 'failed'>(
+    'idle'
+  );
+  const digest =
+    error &&
+    typeof error === 'object' &&
+    'digest' in error &&
+    typeof error.digest === 'string' &&
+    /^\d{1,20}$/.test(error.digest)
+      ? error.digest
+      : undefined;
 
-    fetch('/api/error/report-error', {
-      method: 'POST',
-      body: JSON.stringify({
-        message: error.message,
-        stack: error.stack,
-        digest: error.digest,
-        cause: error.cause,
-      }),
-    })
-      .then(() => {
-        toast.success('Fehler erfolgreich an Admin gemeldet!');
-      })
-      .catch((e) =>
-        toast.error('Fehler beim Melden des Fehlers an den Admin 😔:', e),
-      );
-  }, [error]);
+  /** Send only the optional reference and acknowledge delivery after a successful response. */
+  async function report() {
+    setStatus('pending');
+    try {
+      const response = await fetch('/api/error/report-error', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ digest }),
+        redirect: 'error',
+      });
+      setStatus(response.ok ? 'sent' : 'failed');
+    } catch {
+      setStatus('failed');
+    }
+  }
 
   return (
-    <section className="flex h-screen flex-col items-center justify-center gap-6 p-4 text-center">
+    <section className="flex min-h-[65dvh] flex-col items-center justify-center gap-6 p-4 text-center">
       <Image
         src={Vaulty}
         alt="Vaulty"
@@ -41,21 +52,33 @@ export default function Error({ error, reset }: ErrorProps) {
         blurDataURL={Vaulty.blurDataURL}
         width={250}
         height={250}
-        className="animate-pulse"
+        className="motion-safe:animate-pulse"
       />
-      <h1 className="text-destructive text-3xl font-bold">
+      <h1 className="text-3xl font-bold text-destructive">
         Oh nein! Vaulty hat einen Fehler entdeckt.
       </h1>
-      <p className="text-muted-foreground max-w-md text-lg font-semibold">
-        Irgendetwas ist gerade schiefgelaufen. Vaulty arbeitet bereits daran,
-        das Problem zu verstehen und zu beheben.
+      <p className="max-w-md text-lg font-semibold text-muted-foreground">
+        Die Seite konnte gerade nicht geladen werden.
       </p>
-      <Button
-        variant="secondary"
-        onClick={reset}
-        className="animate-bounce font-bold">
+      <Button variant="secondary" onClick={retry}>
         Nochmal versuchen
       </Button>
+      <div className="max-w-md space-y-2">
+        <p className="text-sm text-muted-foreground" aria-live="polite">
+          {status === 'sent'
+            ? 'Danke, die Meldung wurde übermittelt.'
+            : status === 'failed'
+              ? 'Die Meldung konnte nicht gesendet werden.'
+              : `Wenn du möchtest, kannst du einen Hinweis${digest ? ` mit der Fehlernummer ${digest}` : ''} an unseren Discord-Kanal senden.`}
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={status === 'pending' || status === 'sent'}
+          onClick={report}>
+          {status === 'pending' ? 'Wird gesendet …' : 'Fehler melden'}
+        </Button>
+      </div>
     </section>
   );
 }
