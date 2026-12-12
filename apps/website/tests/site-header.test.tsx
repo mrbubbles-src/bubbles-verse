@@ -10,6 +10,7 @@ import {
   within,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { BackToTop } from '@/components/back-to-top';
@@ -52,7 +53,7 @@ function renderHeader(
   page: SitePage = 'home',
   available = { projects: true, mascots: true, career: true, contact: true }
 ) {
-  return render(
+  const header = (
     <ThemeProvider
       attribute="class"
       defaultTheme="dark"
@@ -66,6 +67,11 @@ function renderHeader(
       />
     </ThemeProvider>
   );
+
+  // The theme bootstrap script ships in the initial document before hydration.
+  const container = document.body.appendChild(document.createElement('div'));
+  container.innerHTML = renderToString(header);
+  return render(header, { container, hydrate: true });
 }
 
 it.each([

@@ -1,8 +1,9 @@
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactElement } from 'react';
 
 import { ThemeProvider } from '@bubbles/theme';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { renderToString } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import AppShell from '@/components/app-shell';
@@ -45,6 +46,18 @@ vi.mock('next/image', () => ({
   },
 }));
 
+/** Hydrate the server markup, including the early theme script and anonymous draft state. */
+function renderShell(children: ReactElement) {
+  const ui = (
+    <ThemeProvider attribute="class" defaultTheme="dark">
+      {children}
+    </ThemeProvider>
+  );
+  const container = document.body.appendChild(document.createElement('div'));
+  container.innerHTML = renderToString(ui);
+  return render(ui, { container, hydrate: true });
+}
+
 describe('AppShell', () => {
   beforeEach(() => {
     usePathnameMock.mockReturnValue('/');
@@ -54,20 +67,18 @@ describe('AppShell', () => {
   });
 
   it('renders the shared sidebar navigation and owner footer menu', () => {
-    render(
-      <ThemeProvider attribute="class" defaultTheme="dark">
-        <AppShell
-          role="owner"
-          user={{
-            name: 'Mr Bubbles',
-            email: 'dashboard@mrbubbles.test',
-            dashboardHref: '/',
-            settingsHref: '/profile',
-            logoutHref: '/auth/logout',
-          }}>
-          <div>Dashboard content</div>
-        </AppShell>
-      </ThemeProvider>
+    renderShell(
+      <AppShell
+        role="owner"
+        user={{
+          name: 'Mr Bubbles',
+          email: 'dashboard@mrbubbles.test',
+          dashboardHref: '/',
+          settingsHref: '/profile',
+          logoutHref: '/auth/logout',
+        }}>
+        <div>Dashboard content</div>
+      </AppShell>
     );
 
     expect(
@@ -90,20 +101,18 @@ describe('AppShell', () => {
       'editor-edit-draft',
       JSON.stringify({ scope: 'vault-entry:entry-123' })
     );
-    render(
-      <ThemeProvider attribute="class" defaultTheme="dark">
-        <AppShell
-          role="guest_author"
-          user={{
-            name: 'Gastautor',
-            email: 'gast@example.test',
-            dashboardHref: '/',
-            settingsHref: '/profile',
-            logoutHref: '/auth/logout',
-          }}>
-          <div>Dashboard content</div>
-        </AppShell>
-      </ThemeProvider>
+    renderShell(
+      <AppShell
+        role="guest_author"
+        user={{
+          name: 'Gastautor',
+          email: 'gast@example.test',
+          dashboardHref: '/',
+          settingsHref: '/profile',
+          logoutHref: '/auth/logout',
+        }}>
+        <div>Dashboard content</div>
+      </AppShell>
     );
 
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
@@ -118,20 +127,18 @@ describe('AppShell', () => {
   it('submits the dashboard home search to the Vault entry list', async () => {
     const user = userEvent.setup();
 
-    render(
-      <ThemeProvider attribute="class" defaultTheme="dark">
-        <AppShell
-          role="editor"
-          user={{
-            name: 'Mr Bubbles',
-            email: 'dashboard@mrbubbles.test',
-            dashboardHref: '/',
-            settingsHref: '/profile',
-            logoutHref: '/auth/logout',
-          }}>
-          <div>Dashboard content</div>
-        </AppShell>
-      </ThemeProvider>
+    renderShell(
+      <AppShell
+        role="editor"
+        user={{
+          name: 'Mr Bubbles',
+          email: 'dashboard@mrbubbles.test',
+          dashboardHref: '/',
+          settingsHref: '/profile',
+          logoutHref: '/auth/logout',
+        }}>
+        <div>Dashboard content</div>
+      </AppShell>
     );
 
     const searchInput = screen.getByRole('searchbox', {
@@ -161,20 +168,18 @@ describe('AppShell', () => {
       JSON.stringify({ scope: 'vault-entry:entry-123' })
     );
 
-    render(
-      <ThemeProvider attribute="class" defaultTheme="dark">
-        <AppShell
-          role="editor"
-          user={{
-            name: 'Mr Bubbles',
-            email: 'dashboard@mrbubbles.test',
-            dashboardHref: '/',
-            settingsHref: '/profile',
-            logoutHref: '/auth/logout',
-          }}>
-          <div>Draft content</div>
-        </AppShell>
-      </ThemeProvider>
+    renderShell(
+      <AppShell
+        role="editor"
+        user={{
+          name: 'Mr Bubbles',
+          email: 'dashboard@mrbubbles.test',
+          dashboardHref: '/',
+          settingsHref: '/profile',
+          logoutHref: '/auth/logout',
+        }}>
+        <div>Draft content</div>
+      </AppShell>
     );
 
     expect(
@@ -196,20 +201,18 @@ describe('AppShell', () => {
       JSON.stringify({ scope: 'vault-entry:entry-123' })
     );
 
-    render(
-      <ThemeProvider attribute="class" defaultTheme="dark">
-        <AppShell
-          role="editor"
-          user={{
-            name: 'Mr Bubbles',
-            email: 'dashboard@mrbubbles.test',
-            dashboardHref: '/',
-            settingsHref: '/profile',
-            logoutHref: '/auth/logout',
-          }}>
-          <div>Draft content</div>
-        </AppShell>
-      </ThemeProvider>
+    renderShell(
+      <AppShell
+        role="editor"
+        user={{
+          name: 'Mr Bubbles',
+          email: 'dashboard@mrbubbles.test',
+          dashboardHref: '/',
+          settingsHref: '/profile',
+          logoutHref: '/auth/logout',
+        }}>
+        <div>Draft content</div>
+      </AppShell>
     );
 
     expect(
@@ -229,20 +232,18 @@ describe('AppShell', () => {
       JSON.stringify({ scope: 'vault-entry:create' })
     );
 
-    render(
-      <ThemeProvider attribute="class" defaultTheme="dark">
-        <AppShell
-          role="editor"
-          user={{
-            name: 'Mr Bubbles',
-            email: 'dashboard@mrbubbles.test',
-            dashboardHref: '/',
-            settingsHref: '/profile',
-            logoutHref: '/auth/logout',
-          }}>
-          <div>Draft content</div>
-        </AppShell>
-      </ThemeProvider>
+    renderShell(
+      <AppShell
+        role="editor"
+        user={{
+          name: 'Mr Bubbles',
+          email: 'dashboard@mrbubbles.test',
+          dashboardHref: '/',
+          settingsHref: '/profile',
+          logoutHref: '/auth/logout',
+        }}>
+        <div>Draft content</div>
+      </AppShell>
     );
 
     await user.click(
@@ -270,20 +271,18 @@ describe('AppShell', () => {
       JSON.stringify({ scope: 'vault-entry:create' })
     );
 
-    render(
-      <ThemeProvider attribute="class" defaultTheme="dark">
-        <AppShell
-          role="editor"
-          user={{
-            name: 'Mr Bubbles',
-            email: 'dashboard@mrbubbles.test',
-            dashboardHref: '/',
-            settingsHref: '/profile',
-            logoutHref: '/auth/logout',
-          }}>
-          <div>Draft content</div>
-        </AppShell>
-      </ThemeProvider>
+    renderShell(
+      <AppShell
+        role="editor"
+        user={{
+          name: 'Mr Bubbles',
+          email: 'dashboard@mrbubbles.test',
+          dashboardHref: '/',
+          settingsHref: '/profile',
+          logoutHref: '/auth/logout',
+        }}>
+        <div>Draft content</div>
+      </AppShell>
     );
 
     await user.click(
