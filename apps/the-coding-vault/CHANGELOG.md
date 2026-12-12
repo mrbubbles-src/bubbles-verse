@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Keep server authentication out of the browser bundle. Both menus now return home
+  only after a successful logout. Removed an unrelated database identity query
+  from public category reads.
+
 - Removed login debug output, raw authentication errors and unused cookie
   actions. Public registration uses the guest role defined by the database.
 

@@ -1,6 +1,5 @@
 import { ICategories, IVaultEntry, TContent } from '@/types/types';
 import { cache } from 'react';
-import { sql } from 'drizzle-orm';
 import { isDatabaseFallbackEnabled, logFallback } from './runtime-fallbacks';
 
 async function getDatabase() {
@@ -25,8 +24,6 @@ const getCategories = cache(async (): Promise<Array<ICategories>> => {
       return [];
     }
 
-    const result = await db.execute(sql`SELECT current_user, session_user`);
-    console.log(result);
     const dbCategories = await db.query.categories.findMany({
       with: {
         vaultEntries: {

@@ -59,9 +59,7 @@ const VaultSidebarFooter = () => {
                   Admin Panel
                 </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem variant="destructive">
-                <LogoutButton />
-              </DropdownMenuItem>
+              <LogoutButton />
             </DropdownMenuContent>
           </DropdownMenu>
         </SidebarMenuItem>

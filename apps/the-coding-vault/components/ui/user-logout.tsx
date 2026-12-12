@@ -1,19 +1,30 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { handleLogout } from '@/lib/utils';
+import { DropdownMenuItem } from '@bubbles/ui/shadcn/dropdown-menu';
+import { toast } from 'sonner';
 
-export const LogoutButton = () => {
-  const router = useRouter();
+/** Leave the current page only after the logout endpoint has cleared the session. */
+async function signOut() {
+  try {
+    const response = await fetch('/api/auth/logout', {
+      method: 'POST',
+      redirect: 'error',
+    });
+    if (response.ok) {
+      window.location.replace('/');
+      return;
+    }
+  } catch {
+    // Stay on the current page when the server could not confirm the logout.
+  }
+  toast.error('Abmeldung zurzeit nicht möglich.');
+}
 
-  const onLogout = async () => {
-    await handleLogout();
-    router.push('/');
-  };
-
+/** Render a keyboard-accessible sign-out action inside either Vault user menu. */
+export function LogoutButton() {
   return (
-    <span onClick={onLogout} className="w-full text-left">
+    <DropdownMenuItem variant="destructive" onClick={signOut}>
       Logout
-    </span>
+    </DropdownMenuItem>
   );
-};
+}

@@ -111,3 +111,12 @@ test('the cookie module is a read-only server helper', () => {
   );
   expect(source).not.toMatch(/['"]use server['"]|\.set\(|createCookie/);
 });
+
+test('shared browser utilities do not import the server session or cookie helpers', () => {
+  for (const file of ['lib/utils.ts', 'components/ui/user-logout.tsx']) {
+    const source = readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+    expect(source).not.toMatch(
+      /from ['"](?:next\/headers|(?:\.\/|@\/lib\/)(?:auth|cookies))['"]/
+    );
+  }
+});

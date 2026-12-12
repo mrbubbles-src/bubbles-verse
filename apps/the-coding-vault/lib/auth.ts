@@ -1,7 +1,9 @@
-import { JWTPayload, SignJWT, jwtVerify } from 'jose';
-import { getCookie } from './cookies';
-import { IJWT, TRole, TUserResult } from '@/types/types';
 import { redirect } from 'next/navigation';
+
+import { JWTPayload, jwtVerify, SignJWT } from 'jose';
+
+import { IJWT, TRole, TUserResult } from '@/types/types';
+import { getCookie } from './cookies';
 import { isAuthFallbackEnabled, logFallback } from './runtime-fallbacks';
 
 function getJwtSecret() {
@@ -79,7 +81,7 @@ const authGuard = async (): Promise<IJWT & JWTPayload> => {
 };
 
 const multiRoleGuard = async (
-  allowedRoles: TRole[],
+  allowedRoles: TRole[]
 ): Promise<IJWT & JWTPayload> => {
   const result = await getCurrentUser();
   if ('error' in result) {
@@ -93,17 +95,6 @@ const multiRoleGuard = async (
   return result.user;
 };
 
-const logoutUser = async () => {
-  try {
-    const res = await fetch('/api/auth/logout', {
-      method: 'POST',
-    });
-    return res;
-  } catch (error) {
-    console.error(error);
-  }
-};
-
 export {
   createJWT,
   verifyJWT,
@@ -111,5 +102,4 @@ export {
   getCurrentUser,
   authGuard,
   multiRoleGuard,
-  logoutUser,
 };

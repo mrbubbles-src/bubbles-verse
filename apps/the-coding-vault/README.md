@@ -54,6 +54,10 @@ Public Vault entries now render stored Editor.js content through
 of maintaining local Shiki renderer variables.
 Published articles preserve the same nested toggle groups as the editor preview.
 
+Both user menus sign out through `POST /api/auth/logout`. Browser helpers must
+stay independent of the server-only JWT and cookie modules. A failed request
+leaves the current view in place and shows a retry message.
+
 ## Environment (summary)
 
 Required shape depends on features you enable; **`.env.example`** is authoritative. Commonly:
