@@ -1,9 +1,20 @@
-import { eq } from 'drizzle-orm';
-import { users } from '@/drizzle/db/schema';
-import bcrypt from 'bcryptjs';
 import { isDatabaseFallbackEnabled } from '@/lib/runtime-fallbacks';
+
 import { NextResponse } from 'next/server';
 
+import bcrypt from 'bcryptjs';
+import { eq } from 'drizzle-orm';
+import { z } from 'zod';
+
+import { users } from '@/drizzle/db/schema';
+
+const registration = z.object({
+  username: z.string().min(1),
+  email: z.email(),
+  password: z.string().min(1),
+});
+
+/** Accept only public sign-up fields. The database assigns the default guest role. */
 export async function POST(req: Request) {
   if (isDatabaseFallbackEnabled) {
     // FALLBACK(no-db): Registration stays unavailable until the DB is wired up.
@@ -13,55 +24,43 @@ export async function POST(req: Request) {
     );
   }
 
-  const { db } = await import('@/drizzle/db');
-  const body = await req.json();
-  const { username, email, password, role } = body;
-
-  const [usernameTaken] = await db
-    .select()
-    .from(users)
-    .where(eq(users.username, username));
-  const [emailTaken] = await db
-    .select()
-    .from(users)
-    .where(eq(users.email, email));
-
-  if (usernameTaken)
+  const parsed = registration.safeParse(await req.json().catch(() => null));
+  if (!parsed.success)
     return NextResponse.json(
-      { msg: 'Der Username ist bereits vergeben.' },
-      {
-        status: 400,
-        statusText: 'Bad Request',
-      },
+      { msg: 'Ungültige Registrierungsdaten.' },
+      { status: 400 }
     );
-
-  if (emailTaken)
-    return NextResponse.json(
-      { msg: 'Die E-Mail ist bereits registriert.' },
-      {
-        status: 400,
-        statusText: 'Bad Request',
-      },
-    );
+  const { username, email, password } = parsed.data;
   try {
+    const { db } = await import('@/drizzle/db');
+    const [[usernameTaken], [emailTaken]] = await Promise.all([
+      db
+        .select({ id: users.id })
+        .from(users)
+        .where(eq(users.username, username)),
+      db.select({ id: users.id }).from(users).where(eq(users.email, email)),
+    ]);
+    if (usernameTaken || emailTaken)
+      return NextResponse.json(
+        { msg: 'Benutzername oder E-Mail ist bereits vergeben.' },
+        { status: 400 }
+      );
     const hashedPw = await bcrypt.hash(password, 10);
     await db.insert(users).values({
       username,
       password: hashedPw,
       email,
-      role,
     });
     return NextResponse.json(
       { msg: 'Neuer User erstellt.' },
-      { status: 201, statusText: 'Created' },
+      { status: 201, statusText: 'Created' }
     );
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       {
-        msg: 'Fehler beim erstellen des neuen Users.',
-        error,
+        msg: 'Registrierung fehlgeschlagen.',
       },
-      { status: 422, statusText: 'Unprocessable Content' },
+      { status: 422, statusText: 'Unprocessable Content' }
     );
   }
 }

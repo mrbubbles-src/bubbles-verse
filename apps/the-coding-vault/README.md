@@ -12,6 +12,10 @@ Current baseline in this workspace is validated against **Next.js 16.2.3**.
 
 Vault articles render editor embeds from supported HTTPS player URLs. Older GitHub Gist embeds open as links to the original Gist.
 
+Public sign-up always uses the database's guest role. The login endpoint sets
+the session cookie only after authentication. Keep credentials, user records
+and tokens out of both browser and server logs.
+
 ## Quick start (monorepo)
 
 ```bash

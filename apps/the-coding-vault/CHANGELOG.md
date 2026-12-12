@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Removed login debug output, raw authentication errors and unused cookie
+  actions. Public registration uses the guest role defined by the database.
+
 ### Changed
 
 - Updated Vaulty's artwork across the home page, navigation, loading and error states, app icons and social previews. Collapsed sidebars use a small face icon instead of the full wordmark.

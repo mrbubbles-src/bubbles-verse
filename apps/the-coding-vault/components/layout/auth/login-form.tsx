@@ -1,7 +1,5 @@
 'use client';
 
-import { useEffect } from 'react';
-
 import { Button } from '@bubbles/ui/shadcn/button';
 import {
   Form,
@@ -17,7 +15,7 @@ import { SubmitHandler, useForm } from 'react-hook-form';
 import Spinner from '@/components/ui/loading/spinner';
 import { IInputs } from '@/types/types';
 
-type LoginFormProviderProps = Parameters<typeof Form>[0];
+/** Show a local login error without printing sensitive responses in the browser. */
 
 const LoginForm = () => {
   const form = useForm<IInputs>({
@@ -26,46 +24,39 @@ const LoginForm = () => {
   const {
     control,
     handleSubmit,
-    reset,
-    formState: { isSubmitting, isSubmitSuccessful },
+    setError,
+    formState: { isSubmitting, errors },
   } = form;
 
   const onSubmit: SubmitHandler<IInputs> = async (data) => {
     try {
-      console.log(
-        'login-form starting logn fetch at ',
-        new Date().toISOString()
-      );
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
       });
-      if (res.redirected) {
-        window.location.href = res.url;
-      } else {
-        const error = await res.json();
-        console.error('Login fehlgeschlagen:', error.msg);
+      if (res.ok && res.redirected) {
+        window.location.assign('/admin/dashboard');
+        return;
       }
-    } catch (error) {
-      console.error('Fehler beim Login:', error);
+      setError('root', {
+        message:
+          res.status === 401
+            ? 'Benutzername oder Passwort ist falsch.'
+            : 'Anmeldung zurzeit nicht möglich.',
+      });
+    } catch {
+      setError('root', { message: 'Anmeldung zurzeit nicht möglich.' });
     }
   };
-  useEffect(() => {
-    reset({
-      username: '',
-      password: '',
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isSubmitSuccessful]);
 
   return (
-    <Form {...(form as unknown as LoginFormProviderProps)}>
+    <Form {...form}>
       <form
         onSubmit={handleSubmit(onSubmit)}
         className="flex w-full flex-col gap-4 md:max-w-sm">
         <FormField
-          control={control as never}
+          control={control}
           name="username"
           render={({ field }) => (
             <FormItem>
@@ -78,7 +69,7 @@ const LoginForm = () => {
           )}
         />
         <FormField
-          control={control as never}
+          control={control}
           name="password"
           render={({ field }) => (
             <FormItem>
@@ -90,6 +81,7 @@ const LoginForm = () => {
             </FormItem>
           )}
         />
+        {errors.root?.message && <p role="alert">{errors.root.message}</p>}
         <Button
           type="submit"
           disabled={isSubmitting}
