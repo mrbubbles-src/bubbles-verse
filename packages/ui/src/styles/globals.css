@@ -285,6 +285,24 @@ html {
   --color-ctp-mocha-base: oklch(var(--ctp-mocha-base));
   --color-ctp-mocha-mantle: oklch(var(--ctp-mocha-mantle));
   --color-ctp-mocha-crust: oklch(var(--ctp-mocha-crust));
+  --animate-marquee: marquee var(--duration) infinite linear;
+  --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(calc(-100% - var(--gap)));
+    }
+  }
+  @keyframes marquee-vertical {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(calc(-100% - var(--gap)));
+    }
+  }
 }
 @utility touch-hitbox {
   position: relative;

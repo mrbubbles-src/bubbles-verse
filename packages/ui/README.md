@@ -35,6 +35,18 @@ The global stylesheet also exposes runtime CSS tokens such as
 CSS that cannot use Tailwind utilities directly. Tailwind consumers can use the
 matching `shadow-bubbles` and `inset-shadow-bubbles` utilities.
 
+Use [Scroll Area](https://ui.shadcn.com/docs/components/base/scroll-area)
+from `@bubbles/ui/shadcn/scroll-area` for native scrolling with a draggable
+vertical thumb. Pass an accessible name and role through `viewportProps`.
+Constrain the viewport height in the consuming app. The content element
+tracks size changes when nested disclosures open and close.
+
+The [Magic UI marquee](https://magicui.design/docs/components/marquee) is available
+at `@bubbles/ui/shadcn/marquee`. Repeated groups are hidden from assistive
+technology and inert by default. For clickable repeats, supply `copies` with
+no IDs or tab stops. The consuming app supplies a pause control and a static
+or scrollable alternative for keyboard, touch and reduced motion.
+
 ### Example
 
 ```tsx

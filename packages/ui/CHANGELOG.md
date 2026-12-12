@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Added the shadcn `ScrollArea` with viewport accessibility props and a thumb
+  that resizes when nested content expands or collapses.
+- Added the Magic UI marquee via shadcn with inert repeated groups and
+  optional pointer-accessible copies.
 - Added shared `--shadow-color`, `--bubbles-shadow`, and
   `--bubbles-inset-shadow` CSS tokens for theme-aware plain CSS shadows.
 - Shared `ManagementActionButton` component for token-colored management row
