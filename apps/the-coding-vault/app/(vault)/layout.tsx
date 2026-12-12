@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { getVaultMetadataBase } from '@/lib/metadata';
 import { cookies } from 'next/headers';
 import { Fira_Code, Fira_Mono, Montserrat, Poppins } from 'next/font/google';
 import { SidebarProvider } from '@bubbles/ui/shadcn/sidebar';
@@ -38,9 +39,7 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000',
-  ),
+  metadataBase: getVaultMetadataBase(),
   title: 'The Coding Vault',
   description: 'Ein Ort für alle deine Coding-Fragen!',
   openGraph: {

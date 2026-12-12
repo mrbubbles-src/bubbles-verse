@@ -7,11 +7,13 @@ import { ImageResponse } from 'next/og';
 
 export const dynamic = 'force-static';
 
+const wordmark = readFile(join(process.cwd(), 'public/images/homelogo.png'))
+  .then((buffer) => `data:image/png;base64,${buffer.toString('base64')}`)
+  .catch(() => null);
+
 /** Builds the social preview from the same local wordmark used by the home page. */
 export async function GET() {
-  const logo = await readFile(
-    join(process.cwd(), 'public/images/homelogo.png')
-  );
+  const logo = await wordmark;
 
   return new ImageResponse(
     <div
@@ -25,12 +27,11 @@ export async function GET() {
         flexDirection: 'column',
         color: '#faf6f4',
       }}>
-      <img
-        src={`data:image/png;base64,${logo.toString('base64')}`}
-          width={832}
-          height={320}
-        alt="The Coding Vault"
-      />
+      {logo ? (
+        <img src={logo} width={832} height={320} alt="The Coding Vault" />
+      ) : (
+        <div style={{ fontSize: 64 }}>The Coding Vault</div>
+      )}
       <div style={{ fontSize: 32, marginTop: 32 }}>
         Ein Ort für alle deine Coding-Fragen!
       </div>

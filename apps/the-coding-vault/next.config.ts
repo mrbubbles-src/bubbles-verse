@@ -13,7 +13,6 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   typedRoutes: true,
   experimental: {
-    useCache: true,
     mdxRs: {
       mdxType: 'gfm',
     },

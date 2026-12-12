@@ -17,9 +17,6 @@ export async function generateMetadata({
 
   if (!entry || !entry.published) {
     return {
-      metadataBase: new URL(
-        process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000',
-      ),
       title: 'Eintrag Nicht gefunden | The Coding Vault',
       description: 'Dieser Eintrag existiert nicht in The Coding Vault.',
       openGraph: {
@@ -50,9 +47,6 @@ export async function generateMetadata({
   }
 
   return {
-    metadataBase: new URL(
-      process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000',
-    ),
     title: `${entry.title} | The Coding Vault`,
     description: entry.description || 'Ein Beitrag in The Coding Vault.',
     openGraph: {
