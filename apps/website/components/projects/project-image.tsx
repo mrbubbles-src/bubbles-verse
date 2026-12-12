@@ -8,9 +8,11 @@ import { ImageOff } from 'lucide-react';
 
 /** Displays a project thumbnail or the same-sized fallback for missing and failed images. */
 export function ProjectImage({
+  fallback,
   src,
   compact,
 }: {
+  fallback: string;
   src?: string;
   compact: boolean;
 }) {
@@ -18,7 +20,7 @@ export function ProjectImage({
   if (!src || src === failedSrc) {
     return (
       <span className="image-fallback">
-        <ImageOff aria-hidden /> Bild nicht verfügbar
+        <ImageOff aria-hidden /> {fallback}
       </span>
     );
   }
@@ -29,8 +31,8 @@ export function ProjectImage({
       fill
       sizes={
         compact
-          ? '128px'
-          : '(max-width: 767px) 88vw, (max-width: 1280px) 43vw, 540px'
+          ? '280px'
+          : '(max-width: 671px) 88vw, (max-width: 1280px) 43vw, 548px'
       }
       className="object-cover"
       onError={() => setFailedSrc(src)}

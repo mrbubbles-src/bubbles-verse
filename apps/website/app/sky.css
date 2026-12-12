@@ -1,0 +1,391 @@
+.city-sky {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  --sky-right: max(14%, 3.25rem);
+  --sky-bottom: calc(var(--sky-height) * 0.53);
+  --planet-size: clamp(3.9rem, 17vw, 5rem);
+}
+
+.night-sky,
+.morning-sky {
+  position: absolute;
+  inset: 0;
+}
+
+.light .draco,
+.light .summon-dragon,
+.light .night-sky,
+.light .section-sky,
+.dark .morning-sky,
+.sky-control {
+  display: none;
+}
+
+.night-sky {
+  background:
+    radial-gradient(ellipse at 93% 58%, #765ca62b, transparent 38%),
+    radial-gradient(ellipse at 8% 18%, #36478226, transparent 42%);
+  /* Match the panorama's crop so the lights pass behind the spires. */
+  mask:
+    linear-gradient(transparent, black 8%, black 79%, transparent 95%),
+    url('/images/sky/horizon.svg') var(--panorama);
+  mask-composite: subtract;
+}
+
+/* Draco fits above the mobile greeting or in the outer margin on wide screens. */
+.draco,
+.summon-dragon {
+  position: absolute;
+  inset-inline-start: 22%;
+  inset-block-start: 0.3rem;
+  width: 3rem;
+  aspect-ratio: 154 / 186;
+  --rotation: 44deg;
+}
+.draco::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/images/sky/draco.svg') center / contain no-repeat;
+  rotate: var(--rotation);
+  opacity: 0.7;
+}
+
+.summon-dragon {
+  display: none;
+  height: auto;
+  padding: 0;
+  /* Match the constellation immediately across responsive breakpoints. */
+  transition: none;
+  border-radius: 0;
+  background: transparent;
+  pointer-events: auto;
+}
+
+.summon-dragon[aria-disabled='true'] {
+  cursor: default;
+  opacity: 1;
+}
+
+.summon-dragon:focus-visible {
+  border-color: transparent;
+  box-shadow: none;
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+/* Keep the widest part of the reading column free of points of light. */
+.starlight {
+  position: absolute;
+  inset: 0 0 calc(var(--sky-height) * 0.37);
+  overflow: clip;
+  mask-image: linear-gradient(
+    black,
+    transparent 17%,
+    transparent 73%,
+    black 86%
+  );
+}
+
+.starlight,
+.starlight::before,
+.starlight::after {
+  background-image: url('/images/sky/stars.svg');
+}
+
+.starlight::before,
+.starlight::after {
+  content: '';
+  position: absolute;
+  inset: -18%;
+  rotate: -6deg;
+  background-size: 563px 331px;
+  background-position: -83px 31px;
+  opacity: 0.6;
+}
+
+.starlight::after {
+  rotate: 4deg;
+  background-size: 809px 480px;
+  background-position: 201px -75px;
+  opacity: 0.4;
+}
+
+.starlight span {
+  position: absolute;
+  width: clamp(1.25rem, 2vw, 2rem);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  color: #e2dcff;
+  background: radial-gradient(
+    closest-side,
+    #f8ebff85,
+    #c094ff24 43%,
+    transparent
+  );
+  scale: 0.5;
+  opacity: 0.8;
+}
+
+.starlight span:nth-child(3n + 1) {
+  color: #ffd2ad;
+  background: radial-gradient(
+    closest-side,
+    #ffdab385,
+    #ffad8524 43%,
+    transparent
+  );
+}
+
+.starlight span::before {
+  position: absolute;
+  content: '';
+  inset: 20% 27%;
+  background: radial-gradient(white 12%, currentColor 50%);
+  clip-path: polygon(
+    50% 0,
+    60% 36%,
+    100% 50%,
+    60% 60%,
+    50% 100%,
+    40% 60%,
+    0 50%,
+    40% 36%
+  );
+}
+
+.starlight span:nth-child(even)::before {
+  inset: 26% 32%;
+}
+
+/* The upper strip stays clear of text even when the sidebar gutters collapse. */
+.dark :is(.mascots, #kontakt) {
+  position: relative;
+  isolation: isolate;
+}
+
+.section-sky {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: 0;
+  overflow: clip;
+  --strip: clamp(2.8rem, 5vw, 4.25rem);
+}
+
+.section-sky .starlight {
+  inset: 0;
+  background-position: 32% 30%;
+  opacity: 0.8;
+  mask-image:
+    linear-gradient(
+      to right,
+      black,
+      transparent max(7%, (100% - var(--page-width)) / 2),
+      transparent min(93%, (100% + var(--page-width)) / 2),
+      black
+    ),
+    linear-gradient(
+      to bottom,
+      black,
+      transparent var(--strip),
+      transparent calc(100% - 2rem),
+      black
+    );
+}
+
+.section-sky .starlight::before,
+.section-sky .starlight::after {
+  content: none;
+}
+
+#kontakt .starlight {
+  background-position: 70% 85%;
+  transform: scaleX(-1);
+}
+
+.section-sky .flight-path {
+  height: var(--strip);
+  mask-image: none;
+  opacity: 0.78;
+}
+
+.section-sky .planet {
+  --diameter: clamp(1.45rem, 2.4vw, 2rem);
+  --level: 44cqh;
+  --left-lift: 12cqh;
+  --right-lift: 12cqh;
+  --speed: 0.58;
+  --progress: 0;
+}
+
+.section-sky .orbit::before {
+  width: max(2px, var(--size));
+  height: max(2px, var(--size));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section-sky .flight-path {
+    display: none;
+  }
+}
+
+.morning-sky::before,
+.swifts {
+  position: absolute;
+  right: var(--sky-right);
+  bottom: var(--sky-bottom);
+  width: var(--planet-size);
+  translate: 50% 50%;
+}
+
+.morning-sky {
+  background: radial-gradient(ellipse at 90% 48%, #ffe1be66, transparent 42%);
+  mask-image: linear-gradient(
+    transparent,
+    black 18%,
+    black 68%,
+    transparent 92%
+  );
+}
+
+.morning-sky::before {
+  content: '';
+  width: calc(var(--planet-size) * 0.66);
+  border-radius: 50%;
+  aspect-ratio: 1;
+  background: linear-gradient(#fffdf1, #ffdab6);
+  box-shadow: 0 0 2.5rem 1rem #ffce9d72;
+}
+
+.swifts {
+  color: #67577f;
+  opacity: 0.74;
+}
+
+@media (min-width: 40rem) {
+  /* Keep the tap target inside the gap between the copy and the photo. */
+  .draco,
+  .summon-dragon {
+    inset-inline-start: 56.75%;
+    inset-block-start: 40%;
+    width: max(2.75rem, 6.1%);
+    translate: -50% -50%;
+    --rotation: 0deg;
+  }
+
+  .city-sky {
+    --planet-size: clamp(4.5rem, 8vw, 6rem);
+    --sky-right: 26%;
+    --sky-bottom: calc(var(--sky-height) * 0.45);
+  }
+
+  .starlight {
+    mask-image: radial-gradient(
+      ellipse max(20rem, 28vw) 62% at max(26%, 50% - 19rem) 43%,
+      transparent 55%,
+      black 95%
+    );
+  }
+}
+
+/* Also used by the static planet in reduced motion. */
+@media (min-width: 85rem) {
+  .draco,
+  .summon-dragon {
+    inset-inline-start: calc((100% - var(--page-width)) / 4);
+    width: clamp(5.5rem, (100% - var(--page-width)) / 5, 11rem);
+    --rotation: 16deg;
+  }
+
+  .city-sky {
+    --sky-right: max(6.6%, (100% - var(--page-width)) * 0.245);
+    --sky-bottom: 65%;
+    --planet-size: clamp(5.5rem, 8vw, 10.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .summon-dragon {
+    display: inline-flex;
+  }
+  .draco::before {
+    animation: draco-glow 14s ease-in-out -5s infinite;
+    transition: filter 440ms ease;
+  }
+  .intro:has(.summon-dragon:focus-visible) .draco::before,
+  .draco[data-flying='true']::before {
+    filter: brightness(1.6) drop-shadow(0 0 4px #f4cbff);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .intro:has(.summon-dragon:hover) .draco::before {
+      filter: brightness(1.6) drop-shadow(0 0 4px #f4cbff);
+    }
+  }
+
+  @keyframes draco-glow {
+    0%,
+    62%,
+    95%,
+    100% {
+      opacity: 0.64;
+    }
+    78% {
+      opacity: 1;
+    }
+  }
+
+  .sky-control {
+    display: inline-flex;
+    position: absolute;
+    left: max(var(--gutter), (100% - var(--page-width)) / 2);
+    bottom: 0.7rem;
+    color: var(--foreground);
+    background-color: color-mix(in srgb, var(--background) 78%, transparent);
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+  }
+
+  .starlight span {
+    animation: glimmer ease-in-out infinite;
+  }
+
+  .swifts {
+    animation: glide 18s ease-in-out -6s infinite alternate;
+  }
+
+  :is(.city-sky, .section-sky)[data-still='true'] *,
+  :is(.city-sky, .section-sky)[data-still='true'] *::before {
+    animation-play-state: paused;
+  }
+
+  @keyframes glimmer {
+    0%,
+    100% {
+      scale: 0.24;
+      opacity: 0.25;
+    }
+    36%,
+    66% {
+      scale: 0.53;
+      opacity: 0.72;
+    }
+    50% {
+      scale: 1;
+      opacity: 1;
+    }
+  }
+
+  @keyframes glide {
+    from {
+      transform: translate(20%, 19%) rotate(6deg);
+    }
+    to {
+      transform: translate(-28%, -39%) rotate(-8deg);
+    }
+  }
+}

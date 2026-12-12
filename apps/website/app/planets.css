@@ -1,0 +1,173 @@
+/* Scale distances with the disk. In narrow layouts the entire path stays in
+   the gap between the actions and the city. Wider margins let it rise. */
+.flight-path {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+}
+
+.planet {
+  --diameter: clamp(2.75rem, min(9vw, var(--sky-height) * 0.235), 7rem);
+  --level: calc(var(--sky-height) * var(--horizon));
+  --lift: calc(0.06 * var(--sky-height));
+  --left-lift: calc(var(--lift) + clamp(0px, (100cqw - 85rem) * 0.32, 48cqh));
+  --right-lift: calc(var(--lift) + clamp(0px, (100cqw - 65rem) * 0.88, 55cqh));
+  --speed: 0.65;
+  --progress: -0.21;
+  position: absolute;
+  font-size: calc(var(--diameter) * var(--scale));
+  width: 1em;
+  height: 1em;
+  inset-inline-end: var(--sky-right);
+  inset-block-end: var(--sky-bottom);
+  transform-style: preserve-3d;
+  translate: 50% 50%;
+}
+
+.planet .globe {
+  position: absolute;
+  inset: 0;
+  background: center / contain no-repeat;
+  filter: drop-shadow(0 0 0.23em #b995ff47);
+}
+
+/* These two illustrations include the rings outside the disk. */
+.planet[data-world='saturn'] .globe {
+  inset: -46%;
+}
+
+.planet[data-world='uranus'] .globe {
+  inset: -21.4%;
+}
+
+/* Project each orbit into the sky, but keep the moon facing the viewer.
+   The globe and its moons share the same 3D space for real occlusion. */
+.planet .orbit {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateZ(var(--tilt)) rotateX(71deg);
+}
+
+.planet .orbit::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: max(4px, var(--size));
+  height: max(4px, var(--size));
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 30% 20%,
+    #fff8eb,
+    currentColor 32%,
+    #483961 77%,
+    #9787c0
+  );
+  box-shadow: 0 0 0.06em #26193880;
+  transform: rotateZ(calc(1turn * var(--phase))) translateX(var(--radius))
+    rotateZ(calc(-1turn * var(--phase))) rotateX(-71deg)
+    rotateZ(calc(-1 * var(--tilt)));
+}
+
+.planet[data-world='moon'] .globe {
+  filter: drop-shadow(0 0 0.26em #ffddad52);
+}
+
+.planet[data-world='mars'] .orbit::before {
+  border-radius: 42% 65% 54% 40% / 52% 42% 60% 51%;
+}
+
+@media (min-width: 40rem) {
+  .planet {
+    --progress: -0.14;
+    --speed: 0.82;
+  }
+}
+
+@media (min-width: 65rem) {
+  /* Let the planet pass behind the copy without brightening the text. */
+  .flight-path {
+    --margin: max(var(--gutter), (100% - var(--page-width)) / 2);
+    mask-image:
+      linear-gradient(
+        to right,
+        black calc(var(--margin) - 5rem),
+        transparent var(--margin),
+        transparent 44%,
+        black 53%
+      ),
+      linear-gradient(
+        to top,
+        black calc(var(--sky-height) * 0.59),
+        transparent calc(var(--sky-height) * 0.7 + 1rem)
+      );
+  }
+}
+
+@media (min-width: 80rem) {
+  .planet {
+    --progress: -0.105;
+    --speed: 1;
+    --diameter: clamp(5rem, min(6vw, 14svh), 10rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .planet {
+    inset-inline: 0 auto;
+    inset-block-end: -0.5em;
+    animation-name: crossing, altitude;
+    animation-duration: calc(var(--duration) * var(--speed));
+    animation-timing-function: linear, ease-in-out;
+    animation-delay: var(--delay);
+    animation-fill-mode: both;
+  }
+
+  .planet[data-first='true'] {
+    animation-delay: calc(var(--duration) * var(--speed) * var(--progress));
+  }
+
+  .planet .orbit::before {
+    animation: revolution var(--period) linear
+      calc(-1 * var(--period) * var(--phase)) infinite;
+  }
+
+  .orbit[data-moon='triton']::before {
+    animation-direction: reverse;
+  }
+
+  @keyframes crossing {
+    from {
+      transform: translateX(calc(100cqw + 1em));
+    }
+    to {
+      transform: translateX(-2em);
+    }
+  }
+
+  @keyframes altitude {
+    from {
+      translate: 0 calc(-1 * (var(--level) + var(--right-lift) * var(--right)));
+      animation-timing-function: cubic-bezier(0.28, 0.65, 0.6, 1);
+    }
+    50% {
+      translate: 0 calc(-1 * var(--level));
+      animation-timing-function: cubic-bezier(0.4, 0, 0.72, 0.35);
+    }
+    to {
+      translate: 0 calc(-1 * (var(--level) + var(--left-lift) * var(--left)));
+    }
+  }
+
+  @keyframes revolution {
+    from {
+      transform: rotateZ(0deg) translateX(var(--radius)) rotateZ(0deg)
+        rotateX(-71deg) rotateZ(calc(-1 * var(--tilt)));
+    }
+    to {
+      transform: rotateZ(360deg) translateX(var(--radius)) rotateZ(-360deg)
+        rotateX(-71deg) rotateZ(calc(-1 * var(--tilt)));
+    }
+  }
+}

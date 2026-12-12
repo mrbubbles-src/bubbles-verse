@@ -1,0 +1,100 @@
+.sketch {
+  display: inline-block;
+  width: min(2.6em, 21vw);
+  margin-left: 0.45em;
+  vertical-align: middle;
+  color: var(--primary);
+  pointer-events: none;
+}
+
+.sketch .ink {
+  stroke: var(--accent);
+  fill: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.sketch.route {
+  width: min(3.35em, 19vw);
+}
+
+@media (min-width: 64rem) {
+  .sketch.route {
+    display: block;
+    margin: 0.9em 0 0 0.4em;
+    width: 4.5em;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sketch :is(.ink, .plane) {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /* A single short gesture as the heading enters view, then the ink settles. */
+  .sketch[data-still='false'] .trail {
+    animation: trace-sketch 1300ms ease-out 160ms both;
+  }
+
+  .comet[data-still='false'] .ink {
+    animation: shooting-star 1250ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+  }
+
+  .route[data-still='false'] .ink {
+    animation: light-aries 1350ms ease-in-out 220ms;
+  }
+
+  .route[data-still='false'] .sheratan {
+    animation-delay: 660ms;
+  }
+
+  .sketch .plane {
+    transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .letter[data-still='false'] .plane {
+    animation: lift-off 1350ms ease-in-out 150ms;
+  }
+
+  #kontakt:has(.mail-link:is(:hover, :focus-visible))
+    .sketch[data-still='false']
+    .plane {
+    transform: translate(4px, -3px) rotate(5deg);
+  }
+
+  @keyframes trace-sketch {
+    from {
+      stroke-dashoffset: 28;
+      opacity: 0.42;
+    }
+    to {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+  }
+
+  @keyframes shooting-star {
+    from {
+      transform: translate(-26px, 11px) rotate(-23deg) scale(0.68);
+    }
+    70% {
+      transform: scale(1.09);
+    }
+    to {
+      transform: none;
+    }
+  }
+
+  @keyframes light-aries {
+    50% {
+      transform: scale(1.23);
+      fill: var(--accent);
+    }
+  }
+
+  @keyframes lift-off {
+    48% {
+      translate: 4px -3px;
+      rotate: -7deg;
+    }
+  }
+}

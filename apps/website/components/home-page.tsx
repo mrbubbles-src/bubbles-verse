@@ -1,0 +1,134 @@
+import type { Language } from '@/data/languages';
+import type { WebsiteContent } from '@/data/website-content';
+import type { Dictionary } from '@/i18n/dictionaries';
+
+import Image from 'next/image';
+
+import { Button } from '@bubbles/ui/shadcn/button';
+import { faGithub } from '@fortawesome/free-brands-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { ArrowDown, ArrowUpRight, MapPin } from 'lucide-react';
+
+import { WorkExperience } from '@/components/career/work-experience';
+import { LogbookSketch } from '@/components/logbook-sketch';
+import { MascotFamily } from '@/components/mascot-family';
+import { Projects } from '@/components/projects/projects';
+import { Contact, SiteFooter } from '@/components/site-footer';
+import { SiteHeader } from '@/components/site-header';
+import { Sky } from '@/components/sky';
+import { SkyMotionProvider } from '@/components/sky-motion';
+import { visibleSections } from '@/data/website-content';
+
+/** Presents Manuel's projects and expandable career on the personal homepage. */
+export function HomePage({
+  language,
+  dictionary,
+  content,
+  referenceIntro,
+}: {
+  language: Language;
+  dictionary: Dictionary;
+  content: WebsiteContent;
+  referenceIntro?: Dictionary['intro'];
+}) {
+  const { intro, navigation } = dictionary;
+  const available = visibleSections(content);
+  return (
+    <>
+      <a href="#inhalt" className="skip-link">
+        {navigation.skip}
+      </a>
+      <SiteHeader
+        language={language}
+        labels={navigation}
+        available={available}
+      />
+      <SkyMotionProvider>
+        <main id="inhalt">
+          <div className="intro">
+            <div className="intro-content wrap">
+              <div className="intro-copy">
+                <h1>
+                  {intro.greeting} <br />
+                  <span>Manuel.</span>
+                </h1>
+                <p data-measure={referenceIntro?.text}>
+                  <span>{intro.text}</span>
+                </p>
+                <div className="intro-actions">
+                  {available.projects && (
+                    <Button
+                      role="link"
+                      nativeButton={false}
+                      render={<a href="#projekte" />}
+                      size="lg">
+                      <span data-measure={referenceIntro?.projects}>
+                        <span>{intro.projects}</span>
+                      </span>
+                      <ArrowDown
+                        className="arrow-down"
+                        aria-hidden
+                        data-icon="inline-end"
+                      />
+                    </Button>
+                  )}
+                  <a
+                    className="text-link"
+                    href="https://github.com/mrbubbles-src"
+                    target="_blank"
+                    rel="noopener noreferrer">
+                    <FontAwesomeIcon icon={faGithub} aria-hidden /> GitHub{' '}
+                    <ArrowUpRight className="arrow-out" aria-hidden />
+                  </a>
+                </div>
+              </div>
+              <figure className="portrait">
+                <Image
+                  src="/images/manuel.jpg"
+                  alt={intro.portrait}
+                  width={724}
+                  height={1086}
+                  sizes="(max-width: 640px) 40vw, (max-width: 1100px) 28vw, 320px"
+                  preload
+                />
+                <figcaption>
+                  <MapPin aria-hidden />
+                  {intro.city}
+                  <span className="portrait-country">, {intro.country}</span>
+                </figcaption>
+              </figure>
+            </div>
+            <Sky labels={dictionary.sky} />
+          </div>
+          <Projects
+            labels={dictionary.projects}
+            items={content.projects}
+            mascots={content.mascots}
+          />
+          <MascotFamily labels={dictionary.mascots} items={content.mascots} />
+          {available.career && (
+            <div className="wrap">
+              <section
+                className="career"
+                id="werdegang"
+                tabIndex={-1}
+                aria-labelledby="career-title">
+                <h2 id="career-title">
+                  {dictionary.career.heading}
+                  <LogbookSketch motif="route" />
+                </h2>
+                <WorkExperience
+                  experiences={content.career}
+                  language={language}
+                  labels={dictionary.career}
+                />
+              </section>
+            </div>
+          )}
+          <Contact heading={dictionary.contact} />
+        </main>
+      </SkyMotionProvider>
+      <SiteFooter language={language} labels={dictionary.footer} />
+    </>
+  );
+}

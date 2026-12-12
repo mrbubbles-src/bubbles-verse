@@ -1,0 +1,71 @@
+{
+  "description": "I’m Manuel, also known as MrBubbles. Meet my little helpers in the Bubbles-Verse, see my projects and find out how I got into web development.",
+  "navigation": {
+    "skip": "Skip to content",
+    "home": "home",
+    "back": "Back to home",
+    "main": "Main navigation",
+    "menu": "Menu",
+    "open": "Open menu",
+    "close": "Close menu",
+    "projects": "Projects",
+    "mascots": "Bubbles-Verse",
+    "career": "My story",
+    "contact": "Contact",
+    "switchLanguage": "Auf Deutsch wechseln",
+    "light": "Switch to light mode",
+    "dark": "Switch to dark mode",
+    "theme": "Change theme"
+  },
+  "intro": {
+    "greeting": "Hey, I’m",
+    "text": "Nice to meet you! I go by MrBubbles online. I build little tools that make everyday life easier, and I teach people how to code.",
+    "projects": "My projects",
+    "portrait": "Portrait of Manuel Fahrenholz",
+    "city": "Cologne",
+    "country": "Germany"
+  },
+  "sky": {
+    "summon": "Let the dragon fly",
+    "resume": "Resume sky animation",
+    "pause": "Pause sky animation"
+  },
+  "projects": {
+    "heading": "Projects",
+    "more": "More projects",
+    "live": "Live site",
+    "visit": "Visit {project}",
+    "github": "{project} on GitHub",
+    "missingImage": "Image unavailable",
+    "pause": "Pause scrolling",
+    "resume": "Resume scrolling",
+    "strip": "As strip",
+    "showStrip": "Show as a scrolling strip",
+    "all": "All ({count})",
+    "showList": "Show all {count} projects as a list"
+  },
+  "mascots": {
+    "heading": "The Bubbles-Verse",
+    "intro": "TeacherBuddy was the first logo I was really happy with. Ever since then, every little helper I’ve made has had a bit of Buddy in them. I think of them as siblings.",
+    "tabs": "The mascots"
+  },
+  "career": {
+    "heading": "My story",
+    "stations": "Career milestones",
+    "website": "{company} website",
+    "type": "Employment type",
+    "dates": "Dates",
+    "since": "present",
+    "current": "Present",
+    "duration": "Duration",
+    "year": "yr",
+    "month": "mo"
+  },
+  "contact": "Get in touch.",
+  "footer": {
+    "imprint": "Legal notice",
+    "privacy": "Privacy",
+    "credit": "Colours inspired by",
+    "top": "Back to top"
+  }
+}

@@ -1,44 +1,178 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { expect, it } from 'vitest';
+import { afterEach, expect, it } from 'vitest';
 
 import { WorkExperience } from '@/components/career/work-experience';
 import { MascotFamily } from '@/components/mascot-family';
 import { Projects } from '@/components/projects/projects';
-import { career } from '@/data/career';
+import { careerFor } from '@/data/career';
+import { mascotsFor } from '@/data/mascots';
+import { projectsFor } from '@/data/projects';
+import de from '@/i18n/de.json';
 
-it('shows two featured projects and keeps the Express Generator as a repository-only project', () => {
-  render(<Projects />);
+const mascots = mascotsFor('de');
+const projects = projectsFor('de');
+const previewProjects = projectsFor('de', 'preview');
+
+afterEach(() => {
+  window.history.replaceState(null, '', '/');
+});
+
+it('opens a shared story directly and keeps the selected sibling link current', async () => {
+  window.history.replaceState(null, '', '/de#dotty');
+  const user = userEvent.setup();
+  render(<MascotFamily labels={de.mascots} items={mascots} />);
+  expect(screen.getByRole('tabpanel')).toHaveTextContent('Dotbert');
+  await user.click(screen.getByRole('tab', { name: 'Buddy' }));
+  expect(window.location.hash).toBe('#buddy');
+});
+
+it('keeps real projects separate from preview data and only shows available destinations', () => {
+  render(<Projects labels={de.projects} mascots={mascots} items={projects} />);
   const entries = screen.getAllByRole('article');
   expect(
     entries.map((project) => within(project).getByRole('heading').textContent)
-  ).toEqual(['The Coding Vault', 'TeacherBuddy', 'Bubbles Express Generator']);
-  const generator = within(entries[2]!);
+  ).toEqual([
+    'The Coding Vault',
+    'TeacherBuddy',
+    'It Counts',
+    'Faverelay',
+    'Bubbles Express Generator',
+  ]);
+  expect(within(entries[3]!).queryByRole('link')).toBeNull();
+  expect(
+    screen.getByRole('link', { name: 'Live-Seite von It Counts' })
+  ).toHaveAttribute('href', 'https://it-counts.mrbubbles-src.dev');
+  const generator = within(entries[4]!);
   expect(generator.getAllByRole('link')).toHaveLength(1);
   expect(generator.getByRole('link')).toHaveAccessibleName(
     'Bubbles Express Generator auf GitHub'
   );
 });
 
+it('keeps the first four pins by rank and leaves overflow in the stack with unpinned projects', () => {
+  const items = [6, 3, 5, 1, 4, 2].map((rank) => ({
+    id: String(rank),
+    title: `Projekt ${rank}`,
+    featuredDescription: 'Test',
+    shortDescription: 'Test',
+    ...(rank === 5 ? {} : { pin: rank }),
+  }));
+  const { container, rerender } = render(
+    <Projects labels={de.projects} mascots={mascots} items={items} />
+  );
+  expect(
+    screen
+      .getAllByRole('article')
+      .map((item) => within(item).getByRole('heading').textContent)
+  ).toEqual([1, 2, 3, 4, 6, 5].map((rank) => `Projekt ${rank}`));
+  expect(container.querySelectorAll('.featured article')).toHaveLength(4);
+  expect(container.querySelectorAll('.project-stack article')).toHaveLength(2);
+  expect(screen.queryByRole('button', { name: /Laufband/ })).toBeNull();
+  rerender(
+    <Projects
+      labels={de.projects}
+      mascots={mascots}
+      items={items.slice(0, 1)}
+    />
+  );
+  expect(screen.getAllByRole('article')).toHaveLength(1);
+  expect(screen.queryByText('Weitere Projekte')).toBeNull();
+  rerender(<Projects labels={de.projects} mascots={mascots} items={[]} />);
+  expect(container).toBeEmptyDOMElement();
+});
+
+it('switches to the strip at three additional projects and excludes visual copies from keyboard navigation', () => {
+  const { container } = render(
+    <Projects
+      labels={de.projects}
+      mascots={mascots}
+      items={[...projects, ...previewProjects]}
+    />
+  );
+  expect(
+    screen.getByRole('button', { name: 'Laufband anhalten' })
+  ).toBeVisible();
+  expect(screen.getAllByRole('article')).toHaveLength(7);
+  expect(
+    screen.getAllByRole('link', { name: /Generator auf GitHub/ })
+  ).toHaveLength(1);
+  expect(
+    container.querySelector('.project-track [aria-hidden="true"] a')
+  ).toHaveAttribute('tabindex', '-1');
+});
+
+it('shows one projects heading if all entries are unpinned', () => {
+  render(
+    <Projects
+      labels={de.projects}
+      mascots={mascots}
+      items={[
+        ...previewProjects,
+        {
+          id: 'extra',
+          title: 'Extra',
+          featuredDescription: 'Test',
+          shortDescription: 'Test',
+        },
+      ]}
+    />
+  );
+  expect(
+    screen.getByRole('heading', { name: 'Projekte', level: 2 })
+  ).toBeVisible();
+  expect(screen.queryByText('Weitere Projekte')).toBeNull();
+  expect(screen.getAllByRole('article')).toHaveLength(3);
+});
+
+it('connects each project mention to the matching story when its anchor receives focus', () => {
+  render(
+    <>
+      <Projects labels={de.projects} mascots={mascots} items={projects} />
+      <MascotFamily labels={de.mascots} items={mascots} />
+    </>
+  );
+  for (const name of ['Buddy', 'Dotty', 'Vaulty']) {
+    const tab = screen.getByRole('tab', { name });
+    expect(screen.getByRole('link', { name })).toHaveAttribute(
+      'href',
+      `#${tab.id}`
+    );
+    fireEvent.focus(tab);
+    expect(tab).toHaveAttribute('aria-selected', 'true');
+  }
+});
+
 it('tells the four siblings’ stories by keyboard and pointer', async () => {
   const user = userEvent.setup();
-  render(<MascotFamily />);
+  render(<MascotFamily labels={de.mascots} items={mascots} />);
+  expect(screen.getByRole('tab', { name: 'Buddy' })).toHaveAttribute(
+    'aria-selected',
+    'true'
+  );
+  expect(screen.getByRole('tabpanel')).toHaveTextContent('Unterricht');
+  await user.click(screen.getByRole('tab', { name: 'Vaulty' }));
   expect(screen.getByRole('tabpanel')).toHaveTextContent(
     'Bewahrerin des Wissens'
   );
   await user.click(screen.getByRole('tab', { name: 'Buddy' }));
-  expect(screen.getByRole('tabpanel')).toHaveTextContent('Unterricht');
   await user.keyboard('{ArrowRight}{ArrowRight}');
   expect(screen.getByRole('tabpanel')).toHaveTextContent('Dotbert');
-  await user.click(screen.getByRole('tab', { name: 'Dashboard' }));
+  await user.click(screen.getByRole('tab', { name: 'Orbit' }));
   expect(screen.getByRole('tabpanel')).toHaveTextContent(
-    'Einen Namen hat das vierte Geschwisterchen noch nicht'
+    'Im Dashboard laufen die Fäden zusammen'
   );
 });
 
 it('opens both organizations independently and exposes individual DCI roles by keyboard', async () => {
   const user = userEvent.setup();
-  render(<WorkExperience experiences={career} />);
+  render(
+    <WorkExperience
+      language="de"
+      labels={de.career}
+      experiences={careerFor('de')}
+    />
+  );
   const novari = screen.getByRole('button', { name: /Novari Education/ });
   const dci = screen.getByRole('button', { name: /Digital Career Institute/ });
   expect(novari).toHaveAttribute('aria-expanded', 'false');
@@ -52,7 +186,7 @@ it('opens both organizations independently and exposes individual DCI roles by k
   await user.click(role);
   expect(
     screen.getByText(
-      'Inzwischen stand ich selbst vor dem Kurs und habe Webentwicklung unterrichtet.'
+      'Als ich am DCI angefangen habe, saß ich selbst noch im Kurs. Zwei Jahre später stand ich vorne und habe Webentwicklung unterrichtet.'
     )
   ).toBeVisible();
   expect(
@@ -70,11 +204,14 @@ it('opens both organizations independently and exposes individual DCI roles by k
 it('orders pinned projects, shows available links and handles missing or broken images', () => {
   render(
     <Projects
+      labels={de.projects}
+      mascots={mascots}
       items={[
         {
           id: 'one',
           title: 'Nur GitHub',
-          description: 'A',
+          featuredDescription: 'A',
+          shortDescription: 'A',
           pin: 5,
           github: 'https://github.com/example',
           image: '/broken.jpg',
@@ -82,13 +219,25 @@ it('orders pinned projects, shows available links and handles missing or broken 
         {
           id: 'two',
           title: 'Beide Links',
-          description: 'B',
+          featuredDescription: 'B',
+          shortDescription: 'B',
           pin: 1,
           github: '/repo',
           live: '/demo',
         },
-        { id: 'three', title: 'Ohne Links', description: 'C' },
-        { id: 'four', title: 'Nur live', description: 'D', live: '/live' },
+        {
+          id: 'three',
+          title: 'Ohne Links',
+          featuredDescription: 'C',
+          shortDescription: 'C',
+        },
+        {
+          id: 'four',
+          title: 'Nur live',
+          featuredDescription: 'D',
+          shortDescription: 'D',
+          live: '/live',
+        },
       ]}
     />
   );

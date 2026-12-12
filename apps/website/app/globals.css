@@ -1,6 +1,5 @@
 @import '@bubbles/ui/globals.css';
 @import '@fortawesome/fontawesome-svg-core/styles.css';
-@import './logbook.css';
 
 @font-face {
   font-family: Montserrat;
@@ -17,8 +16,8 @@ html {
   --font-body: Montserrat, sans-serif;
   --radius: 0.2rem;
   --page-width: 70rem;
+  --reading-size: clamp(1.025rem, 0.96rem + 0.16vw, 1.1rem);
   --gutter: clamp(1.25rem, 6vw, 5rem);
-  scroll-padding-block-start: 2rem;
 }
 
 html.dark {
@@ -80,15 +79,18 @@ button:focus-visible {
   background: var(--foreground);
   color: var(--background);
   padding: 0.75rem;
-  z-index: 5;
+  z-index: 30;
 }
 
 .skip-link:focus {
   transform: none;
 }
 
-.site-header,
-.wordmark,
+/* Anchor destinations receive focus for navigation without outlining the full section. */
+:is(body, section)[tabindex='-1']:focus {
+  outline: none;
+}
+
 .text-link,
 .intro-actions,
 .footer-links,
@@ -97,44 +99,11 @@ button:focus-visible {
   align-items: center;
 }
 
-.site-header {
-  padding-block: 0.9rem;
-  flex-wrap: wrap;
-  gap: 0 0.25rem;
-}
-
-.wordmark {
-  min-height: 44px;
-  margin-right: auto;
-  font-size: clamp(0.9rem, 2vw, 1.125rem);
-  font-weight: 700;
-  letter-spacing: -0.045em;
-  gap: 0.6rem;
-}
-
-.wordmark img {
-  width: clamp(2.15rem, 4vw, 3.125rem);
-  height: auto;
-}
-
-.site-header nav {
-  display: none;
-  order: 2;
-  flex-basis: 100%;
-  justify-content: space-between;
-  padding-top: 0.75rem;
-}
-
-.site-header nav[data-open='true'] {
-  display: flex;
-}
-
-.site-header nav a,
 .text-link {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  font-size: 0.92rem;
+  font-size: 1rem;
   font-weight: 550;
   gap: 0.35em;
 }
@@ -151,37 +120,138 @@ button:focus-visible {
   height: 1.3em;
 }
 
-.site-header nav a:hover,
-.text-link:hover,
-.mail-link:hover {
-  color: var(--primary);
-  text-decoration: underline;
-  text-underline-offset: 0.3em;
+.moving-label {
+  position: relative;
+  line-height: 1.5;
 }
 
-.site-header button {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
+.moving-line {
+  position: absolute;
+  height: 2px;
+  bottom: -0.22em;
+  inset-inline: 0;
+  background: var(--accent);
+  pointer-events: none;
 }
 
-.site-header button svg {
-  width: 1.3rem;
-  height: 1.3rem;
+:is(nav a, .siblings [role='tab']):is(:hover, :focus-visible) .moving-label {
+  color: var(--accent);
 }
 
-.site-header .theme-toggle {
-  color: var(--primary);
+@media (prefers-reduced-motion: no-preference) {
+  .arrow-out,
+  .arrow-down,
+  .arrow-back,
+  .page-start-link svg {
+    transition: translate 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  a:is(:hover, :focus-visible) .arrow-out {
+    translate: 0.16em -0.16em;
+  }
+
+  a:is(:hover, :focus-visible) .arrow-down {
+    translate: 0 0.2em;
+  }
+
+  a:is(:hover, :focus-visible) .arrow-back {
+    translate: -0.2em 0;
+  }
+
+  .page-start-link:is(:hover, :focus-visible) svg {
+    translate: 0 -0.2em;
+  }
 }
 
-.dark .moon,
-.light .sun {
-  display: none;
+/* Text and underline travel together. Ordinary link colors remain in forced-colors mode. */
+:is(
+  .text-link,
+  .mail-link,
+  .site-footer a,
+  .compact .project-links a,
+  .moving-label
+) {
+  position: relative;
+  text-decoration: none;
+
+  &:not(.moving-label)::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: calc(50% + 0.78em);
+    height: 2px;
+    background: var(--accent);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+
+  &:is(:hover, :focus-visible) {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  &:is(:hover, :focus-visible)::after {
+    transform: scaleX(1);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    --reveal: 380ms cubic-bezier(0.3, 0.1, 0.25, 1);
+    transition:
+      color var(--reveal),
+      background-position var(--reveal);
+
+    &::after {
+      transition: transform var(--reveal);
+    }
+
+    @media screen and (forced-colors: none) {
+      @supports (background-clip: text) {
+        background-image: linear-gradient(
+          90deg,
+          var(--accent) 50%,
+          var(--link-ink, var(--primary)) 50%
+        );
+        background-size: 200% 100%;
+        background-position: right;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+
+        &:is(:hover, :focus-visible),
+        :is(a, [role='tab']):is(:hover, :focus-visible) > & {
+          background-position: left;
+        }
+      }
+    }
+  }
+}
+
+nav .moving-label,
+:is(.intro-actions, .footer-links) .text-link {
+  --link-ink: var(--foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Override Motion's inline transform even if the preference changes mid-flight. */
+  .moving-line {
+    transform: none !important;
+  }
+
+  html:root,
+  [data-slot='button'],
+  .project-band button,
+  .siblings [role='tab'],
+  .project-links a,
+  .intro-actions a {
+    transition: none;
+  }
 }
 
 /* Let the skyline meet the content at the spires, independently of text wrapping. */
 .intro {
-  --sky-height: clamp(14rem, min(30vw, 46svh), 29rem);
+  /* Both landscapes and the occlusion mask are 2172 × 724. Crop the sides
+     on phones and scale all three uniformly, even on ultrawide displays. */
+  --sky-height: max(14rem, 100vw / 3);
+  --panorama: 33% bottom / auto var(--sky-height) no-repeat;
   position: relative;
   isolation: isolate;
   padding-block: clamp(2.5rem, min(4.7vw, 7svh), 5rem)
@@ -194,8 +264,7 @@ button:focus-visible {
   z-index: -1;
   inset: auto 0 0;
   height: var(--sky-height);
-  background: var(--skyline) 33% bottom / max(100%, calc(var(--sky-height) * 3))
-    100% no-repeat;
+  background: var(--skyline) var(--panorama);
   mask-image: linear-gradient(transparent, black 28%, black 91%, transparent);
 }
 
@@ -259,6 +328,24 @@ button:focus-visible {
   line-height: 1.65;
   color: var(--muted-foreground);
   text-wrap: pretty;
+}
+
+/* Let the German copy reserve the same responsive grid cell in shorter translations.
+   The invisible reference is absent from the accessibility tree and cannot be selected. */
+.intro-copy [data-measure] {
+  display: grid;
+  align-items: start;
+}
+
+.intro-copy [data-measure]::before,
+.intro-copy [data-measure] > span {
+  grid-area: 1 / 1;
+}
+
+.intro-copy [data-measure]::before {
+  content: attr(data-measure);
+  visibility: hidden;
+  user-select: none;
 }
 
 .intro-actions {
@@ -361,23 +448,6 @@ button:focus-visible {
 }
 
 @media (min-width: 40rem) {
-  .site-header {
-    padding-block: 1.45rem;
-    column-gap: clamp(1.1rem, 3vw, 2.6rem);
-  }
-
-  .site-header nav {
-    order: 0;
-    display: flex;
-    flex-basis: auto;
-    gap: clamp(1rem, 2.8vw, 2rem);
-    padding: 0;
-  }
-
-  .site-header .menu-toggle {
-    display: none;
-  }
-
   .intro-content {
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
     gap: 6%;
@@ -408,17 +478,15 @@ button:focus-visible {
 }
 
 @media (min-width: 40rem) and (max-height: 48rem) {
-  .site-header {
-    padding-block: 1rem;
-  }
-
   .intro {
     padding-top: 2rem;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html {
+  /* Land on the target before a language transition takes its first picture.
+     Only in-document navigation after hydration should glide to an anchor. */
+  html:where(:has(.site-header[data-hydrated])) {
     scroll-behavior: smooth;
   }
 

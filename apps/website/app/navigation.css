@@ -1,0 +1,392 @@
+html {
+  --bar-height: 4.5rem;
+  scroll-padding-block-start: calc(var(--bar-height) + 1rem);
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--background) 94%, transparent);
+  backdrop-filter: blur(14px);
+}
+
+.site-header > .wrap,
+.wordmark {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.site-header > .wrap {
+  min-height: var(--bar-height);
+  gap: 0.25rem;
+}
+
+.wordmark {
+  min-height: 44px;
+  margin-right: auto;
+  gap: 0.5rem;
+}
+
+.wordmark img {
+  flex-shrink: 0;
+  width: clamp(2.6rem, 4vw, 3.375rem);
+  height: auto;
+}
+
+.wordmark .brand-letters {
+  min-width: 0;
+  width: clamp(7rem, 36vw, 10.25rem);
+}
+
+.site-header .language-link {
+  height: 44px;
+  min-width: 44px;
+  flex-direction: column;
+  gap: 1px;
+  padding: 0;
+  color: var(--primary);
+  font-size: 0.64rem;
+  font-weight: 680;
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+
+.language-link img {
+  width: 23px;
+  height: 23px;
+}
+
+.switch-hint {
+  color: var(--foreground);
+  background-color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  font-weight: 500;
+  box-shadow: 0 3px 12px #10091f21;
+}
+
+.switch-hint > [data-side] {
+  background-color: inherit;
+}
+
+html:active-view-transition .switch-hint {
+  visibility: hidden;
+}
+
+@media (min-width: 28rem) {
+  .site-header .language-link {
+    flex-direction: row;
+    gap: 0.4rem;
+    padding-inline: 0.45rem;
+    font-size: 0.82rem;
+  }
+
+  .language-link img {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+.dark .brand-letters image {
+  filter: none;
+}
+
+.site-header nav a,
+.site-menu nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 550;
+}
+
+.site-header nav,
+.dark .theme-toggle .moon,
+.light .theme-toggle .sun {
+  display: none;
+}
+
+.site-header button,
+.site-menu button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.site-header button svg,
+.site-menu button svg,
+.page-start-link svg {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
+.site-header .theme-toggle,
+.site-menu nav svg {
+  color: var(--primary);
+}
+
+.site-menu {
+  width: min(90vw, 23rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--foreground);
+  background: var(--background);
+  padding-top: env(safe-area-inset-top);
+}
+
+.site-menu [data-slot='sheet-header'] {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 0.5rem;
+}
+
+.site-menu [data-slot='sheet-title'] {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.site-menu [data-slot='sheet-description'] {
+  font-size: 0.94rem;
+}
+
+.site-menu button {
+  grid-column: 2;
+  grid-row: 1 / 3;
+}
+
+.site-menu nav {
+  display: grid;
+  gap: 0.35rem;
+  padding: clamp(0rem, 5svh, 2.5rem) 1.5rem 1rem;
+}
+
+.site-menu nav a {
+  display: flex;
+  align-items: center;
+  min-height: 3.5rem;
+  gap: 0.85rem;
+  font-size: 1.2rem;
+  font-weight: 570;
+  letter-spacing: -0.02em;
+}
+
+.site-menu nav svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.site-menu::after {
+  content: '';
+  flex: 0 0 min(28svh, 13rem);
+  margin-top: auto;
+  background: var(--skyline) 32% bottom / cover no-repeat;
+  mask-image: linear-gradient(transparent, black 30%);
+}
+
+.page-start-link {
+  position: fixed;
+  inset-inline-end: max(1rem, env(safe-area-inset-right));
+  inset-block-end: max(1rem, env(safe-area-inset-bottom));
+  z-index: 10;
+  width: 3rem;
+  height: 3rem;
+  box-shadow:
+    0 3px 14px #110f2733,
+    0 0 0 2px var(--background);
+}
+
+.page-start-link span {
+  display: none;
+}
+
+/* Keep the label in the outer margin, clear of the project and contact links. */
+@media (min-width: 90rem) {
+  .page-start-link {
+    width: auto;
+    padding-inline: 0.9rem;
+    gap: 0.4rem;
+  }
+
+  .page-start-link span {
+    display: inline;
+  }
+}
+
+@media (min-width: 56rem) {
+  html {
+    --bar-height: clamp(5rem, 10svh, 5.75rem);
+  }
+
+  .site-header > .wrap {
+    gap: clamp(0.65rem, 2.2vw, 2.25rem);
+  }
+
+  .language-link + .theme-toggle {
+    margin-inline-start: -0.5rem;
+  }
+
+  .site-header nav {
+    display: flex;
+    gap: clamp(1rem, 2.8vw, 2rem);
+  }
+
+  .site-header .menu-toggle {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .language-link img {
+    transition: transform 540ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .language-link:hover img {
+      transform: rotate(-18deg) scale(1.09);
+    }
+  }
+
+  /* At 142% the circle reaches the opposite corner even from a viewport edge. */
+  @keyframes reveal-skyline {
+    from {
+      --r: 0%;
+    }
+    to {
+      --r: 142%;
+    }
+  }
+
+  html::view-transition-new(root) {
+    animation: reveal-skyline 1250ms cubic-bezier(0.42, 0, 0.52, 1) both;
+  }
+
+  /* The language link navigates between full documents. Only these
+     navigations carry this type, leaving the theme's circular reveal alone. */
+  html:active-view-transition-type(language) {
+    --leaf-direction: normal;
+    --leaf-angle: 95deg;
+    --leaf-edge: clamp(1.3rem, 4vw, 4.25rem);
+    --earth-turn: -65deg;
+    --turn-time: 1s;
+    scroll-behavior: auto;
+
+    &:lang(de) {
+      --leaf-direction: reverse;
+      --leaf-angle: 265deg;
+      --earth-turn: 65deg;
+    }
+
+    /* The masks meet without overlapping, so two lines of type never mix. */
+    &::view-transition-image-pair(root) {
+      background: linear-gradient(
+        color-mix(in srgb, var(--background) 85%, var(--primary)),
+        color-mix(in srgb, var(--background) 87%, var(--accent))
+      );
+    }
+
+    &::view-transition-old(root),
+    &::view-transition-new(root) {
+      animation: turn-page var(--turn-time) ease-in-out var(--leaf-direction)
+        both;
+      clip-path: none;
+      will-change: auto;
+      mix-blend-mode: normal;
+      mask-size: 240% 100%;
+      mask-repeat: no-repeat;
+    }
+
+    &::view-transition-old(root) {
+      mask-image: linear-gradient(
+        var(--leaf-angle),
+        black calc(50% - var(--leaf-edge)),
+        transparent 50%
+      );
+    }
+
+    &::view-transition-new(root) {
+      mask-image: linear-gradient(
+        var(--leaf-angle),
+        transparent 50%,
+        black calc(50% + var(--leaf-edge))
+      );
+    }
+
+    /* Keep the portrait and signature clear as the translated text changes. */
+    .portrait {
+      view-transition-name: language-portrait;
+    }
+
+    .site-header .wordmark {
+      view-transition-name: language-brand;
+    }
+
+    .language-link img {
+      view-transition-name: language-earth;
+    }
+
+    &::view-transition-old(language-earth) {
+      display: none;
+    }
+
+    &::view-transition-new(language-earth) {
+      animation: turn-earth var(--turn-time) ease-in-out both;
+    }
+  }
+
+  @keyframes turn-page {
+    from {
+      mask-position: 0% 50%;
+    }
+    to {
+      mask-position: 100% 50%;
+    }
+  }
+
+  @keyframes turn-earth {
+    0%,
+    100% {
+      rotate: 0deg;
+      scale: 1;
+    }
+    50% {
+      rotate: var(--earth-turn);
+      scale: 1.18;
+    }
+  }
+
+  .site-menu {
+    transition-duration: 340ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .page-start-link {
+    transition:
+      opacity 160ms ease-out,
+      translate 160ms ease-out;
+  }
+
+  @starting-style {
+    .page-start-link {
+      opacity: 0;
+      translate: 0 0.35rem;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch-hint {
+    animation: none;
+  }
+
+  .site-header .language-link,
+  .site-header button,
+  .site-menu,
+  .site-menu button,
+  [data-slot='sheet-overlay'],
+  .page-start-link {
+    transition: none;
+  }
+}

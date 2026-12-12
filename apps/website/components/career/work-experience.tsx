@@ -1,6 +1,13 @@
 'use client';
 
 import type { ChevronsUpDownIconHandle } from '@/components/career/chevrons-up-down-icon';
+import type {
+  CareerOrganization,
+  CareerRole,
+  PersonalMilestone,
+} from '@/data/career';
+import type { Language } from '@/data/languages';
+import type { Dictionary } from '@/i18n/dictionaries';
 import type { ComponentProps } from 'react';
 
 import { useCallback, useRef } from 'react';
@@ -19,85 +26,79 @@ import {
   BriefcaseBusinessIcon,
   ChevronDownIcon,
   GraduationCap,
+  HeartHandshake,
   Rocket,
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 
+import { CareerViewport } from '@/components/career/career-viewport';
 import { ChevronsUpDownIcon } from '@/components/career/chevrons-up-down-icon';
 
-export type ExperiencePositionItemType = {
-  /** Unique identifier for the position */
-  id: string;
-  /** The job title or position name */
-  title: string;
-  /**
-   * Employment period of the position.
-   * Use "MM.YYYY" or "YYYY" format. Omit `end` for current roles.
-   */
-  employmentPeriod: {
-    /** Known start date, e.g. "10.2022" or "2020". Omit when unconfirmed. */
-    start?: string;
-    /** End date; leave undefined for "Present". */
-    end?: string;
-  };
-  /** The type of employment (e.g., "Full-time", "Part-time", "Contract") */
-  employmentType?: string;
-  /** A brief description of the position or responsibilities */
-  description?: string;
-  /** An icon representing the position */
+/** Optional React icons belong to the registry component, outside the public data contract. */
+export type ExperiencePositionItemType = CareerRole & {
   icon?: React.ReactElement;
-  /** A list of skills associated with the position */
-  skills?: string[];
-  /** Indicates if the position details are expanded in the UI */
-  isExpanded?: boolean;
 };
 
-export type ExperienceItemType = {
-  /** Unique identifier for the experience item */
-  id: string;
-  /** Name of the company where the experience was gained */
-  companyName: string;
-  /** Optional local logo or an image on an approved Next.js image host. */
-  companyLogo?: string;
-  /** Optional marker used in place of a local logo. */
-  marker?: 'education' | 'startup';
-  /** URL to the company's website. */
-  companyWebsite?: string;
-  /** Short overview shown before opening an organization. */
-  summary?: string;
-  /** Combined period for all roles at this organization. */
-  periodLabel: string;
+export type ExperienceItemType = Omit<CareerOrganization, 'positions'> & {
   positions: ExperiencePositionItemType[];
-  /** Indicates if this is the user's current employer */
-  isCurrentEmployer?: boolean;
 };
 
-export type WorkExperienceProps = {
+type CareerCopy = {
+  language: Language;
+  labels: Dictionary['career'];
+};
+
+export type WorkExperienceProps = CareerCopy & {
   className?: string;
   /** @fumadocsHref #experienceitemtype */
-  experiences: ExperienceItemType[];
+  experiences: readonly (ExperienceItemType | PersonalMilestone)[];
 };
 
 /** Renders the career timeline from the supplied organizations and their roles. */
 export function WorkExperience({
   className,
   experiences,
+  language,
+  labels,
 }: WorkExperienceProps) {
+  if (!experiences.length) return null;
   return (
-    <div className={className}>
-      {experiences.map((experience) => (
-        <ExperienceItem key={experience.id} experience={experience} />
-      ))}
-    </div>
+    <CareerViewport
+      className={cn('timeline', className)}
+      label={labels.stations}>
+      {experiences.map((experience) =>
+        'positions' in experience ? (
+          <ExperienceItem
+            language={language}
+            labels={labels}
+            key={experience.id}
+            experience={experience}
+          />
+        ) : (
+          <div className="family" data-career-summary key={experience.id}>
+            <span className="station-marker" aria-hidden>
+              <HeartHandshake />
+            </span>
+            <p className="period">{experience.periodLabel}</p>
+            <h3>{experience.title}</h3>
+            <p>{experience.description}</p>
+          </div>
+        )
+      )}
+    </CareerViewport>
   );
 }
 
-export type ExperienceItemProps = {
+export type ExperienceItemProps = CareerCopy & {
   experience: ExperienceItemType;
 };
 
 /** Groups the registry's role disclosures under one independent organization trigger. */
-export function ExperienceItem({ experience }: ExperienceItemProps) {
+export function ExperienceItem({
+  experience,
+  language,
+  labels,
+}: ExperienceItemProps) {
   const Marker =
     experience.marker === 'education'
       ? GraduationCap
@@ -106,7 +107,7 @@ export function ExperienceItem({ experience }: ExperienceItemProps) {
         : BriefcaseBusinessIcon;
   return (
     <Collapsible className="station">
-      <h3>
+      <h3 data-career-summary>
         <CollapsibleTrigger className="career-trigger group w-full cursor-pointer text-left">
           {experience.companyLogo ? (
             <Image
@@ -135,19 +136,31 @@ export function ExperienceItem({ experience }: ExperienceItemProps) {
           </span>
           <ChevronDownIcon
             aria-hidden
-            className="size-5 text-primary group-aria-expanded:rotate-180 motion-safe:transition-transform"
+            className="size-5 text-primary group-aria-expanded:rotate-180 motion-safe:transition-transform motion-safe:duration-300"
           />
         </CollapsibleTrigger>
       </h3>
       <CollapsibleContent className="career-panel">
-        <div className="station-details space-y-5">
+        <div className="station-details flex flex-col gap-5">
           {experience.companyWebsite && (
-            <a className="underline" href={experience.companyWebsite}>
-              Website von {experience.companyName}
+            <a
+              className="underline"
+              href={experience.companyWebsite}
+              target="_blank"
+              rel="noopener noreferrer">
+              {labels.website.replace(
+                '{company}',
+                () => experience.companyName
+              )}
             </a>
           )}
           {experience.positions.map((position) => (
-            <ExperiencePositionItem key={position.id} position={position} />
+            <ExperiencePositionItem
+              language={language}
+              labels={labels}
+              key={position.id}
+              position={position}
+            />
           ))}
         </div>
       </CollapsibleContent>
@@ -155,13 +168,15 @@ export function ExperienceItem({ experience }: ExperienceItemProps) {
   );
 }
 
-export type ExperiencePositionItemProps = {
+export type ExperiencePositionItemProps = CareerCopy & {
   position: ExperiencePositionItemType;
 };
 
 /** Shows the period, Markdown description and optional skills of one position. */
 export function ExperiencePositionItem({
   position,
+  language,
+  labels,
 }: ExperiencePositionItemProps) {
   const chevronsUpDownIconRef = useRef<ChevronsUpDownIconHandle>(null);
 
@@ -177,7 +192,8 @@ export function ExperiencePositionItem({
   }, []);
 
   const { start, end } = position.employmentPeriod;
-  const duration = start && end ? formatDuration(start, end) : undefined;
+  const duration =
+    start && end ? formatDuration(start, end, labels) : undefined;
 
   return (
     <Collapsible
@@ -205,12 +221,12 @@ export function ExperiencePositionItem({
 
             <span
               className="min-w-0 flex-1 font-medium text-balance wrap-anywhere text-foreground"
-              lang="de">
+              lang={language}>
               {position.title}
             </span>
 
             <span className="shrink-0 text-muted-foreground group-data-disabled/experience-position:hidden [&_svg]:h-lh [&_svg]:w-4">
-              <ChevronsUpDownIcon ref={chevronsUpDownIconRef} duration={0.15} />
+              <ChevronsUpDownIcon ref={chevronsUpDownIconRef} duration={0.28} />
             </span>
           </span>
         </CollapsibleTrigger>
@@ -220,7 +236,7 @@ export function ExperiencePositionItem({
         {position.employmentType && (
           <>
             <div>
-              <dt className="sr-only">Art der Tätigkeit</dt>
+              <dt className="sr-only">{labels.type}</dt>
               <dd>{position.employmentType}</dd>
             </div>
 
@@ -233,9 +249,9 @@ export function ExperiencePositionItem({
         )}
 
         <div>
-          <dt className="sr-only">Zeitraum</dt>
+          <dt className="sr-only">{labels.dates}</dt>
           <dd className="flex items-center gap-0.5 tabular-nums">
-            {start ? [start, end ?? 'heute'].join(' – ') : 'Aktuell'}
+            {start ? [start, end ?? labels.since].join(' – ') : labels.current}
           </dd>
         </div>
 
@@ -247,7 +263,7 @@ export function ExperiencePositionItem({
               aria-hidden
             />
             <div>
-              <dt className="sr-only">Dauer</dt>
+              <dt className="sr-only">{labels.duration}</dt>
               <dd className="tabular-nums">{duration}</dd>
             </div>
           </>
@@ -257,7 +273,20 @@ export function ExperiencePositionItem({
       <CollapsibleContent className="career-panel">
         {position.description && (
           <Prose className="pt-2 pl-9">
-            <ReactMarkdown>{position.description}</ReactMarkdown>
+            <ReactMarkdown
+              components={{
+                a: ({ href, children }) => (
+                  <a
+                    href={href}
+                    {...(href && /^https?:\/\//i.test(href)
+                      ? { target: '_blank', rel: 'noopener noreferrer' }
+                      : {})}>
+                    {children}
+                  </a>
+                ),
+              }}>
+              {position.description}
+            </ReactMarkdown>
           </Prose>
         )}
       </CollapsibleContent>
@@ -302,7 +331,11 @@ function Skill({ className, ...props }: ComponentProps<'span'>) {
 }
 
 /** Formats a completed period using the precision supplied by the author. */
-function formatDuration(start: string, end: string): string {
+function formatDuration(
+  start: string,
+  end: string,
+  { year, month }: Dictionary['career']
+): string {
   const startHasMonth = start.includes('.');
   const endHasMonth = end.includes('.');
 
@@ -312,7 +345,7 @@ function formatDuration(start: string, end: string): string {
     if (years <= 0) {
       return '';
     }
-    return `${years} J.`;
+    return `${years} ${year}`;
   }
 
   const startDate = parsePeriodDate(start, 'first');
@@ -325,15 +358,15 @@ function formatDuration(start: string, end: string): string {
   }
 
   if (totalMonths < 12) {
-    return `${totalMonths} Mon.`;
+    return `${totalMonths} ${month}`;
   }
 
   const years = Math.floor(totalMonths / 12);
   const months = totalMonths % 12;
   if (months === 0) {
-    return `${years} J.`;
+    return `${years} ${year}`;
   }
-  return `${years} J. ${months} Mon.`;
+  return `${years} ${year} ${months} ${month}`;
 }
 
 /** Normalizes year-only dates to the relevant first or last month. */

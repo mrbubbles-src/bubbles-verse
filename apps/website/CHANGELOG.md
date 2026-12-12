@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+- Deutsch und Englisch teilen sich nun die Next.js-Routen unter `/[lang]`. Der Einstieg erkennt die Browsersprache. Ein direkter Aufruf von `/de` oder `/en` hat Vorrang. Beim Wechsel bleibt das Porträt auf gleicher Höhe.
+- Feste Texte kommen aus Sprachdateien. Ein separater, nach Sprache getrennter Datenzugriff bereitet die spätere Dashboard-Pflege von Projekten, Maskottchen und Stationen vor. Leere Abschnitte verschwinden auch aus der Navigation.
+- Der Werdegang bleibt so hoch wie die ersten drei geschlossenen Stationen. Beim Aufklappen rücken verdeckte Details in der Liste ins Bild. Der Kontaktbereich bleibt stehen.
+- Planeten und Monde ziehen vor dem Sternbild weiter, auch wenn der Drache vor ihnen vorbeifliegt.
+- Beim Wechsel ins Englische blättert die Seite von rechts nach links, auf dem Weg zurück von links nach rechts. Auch beim freien Scrollen bleibt der aktuelle Abschnitt erhalten. Sprache und Farbmodus zeigen dezente shadcn-Tooltips anstelle der Browserhinweise.
+- Über die Erde in der Kopfzeile lassen sich Startseite, Impressum und Datenschutz auf Deutsch und Englisch aufrufen. Direktlinks zu Abschnitten und Maskottchen bleiben beim Wechsel erhalten.
+- Unser Mond und die sieben anderen Planeten ziehen in zufälliger Reihenfolge über Köln. Ihre Begleiter kreisen vor und hinter ihnen. Die Kölner Skyline behält bei jeder Fensterbreite ihre Proportionen.
+- Das Sternbild Drache leuchtet gelegentlich auf. Wer es aktiviert, ruft einen fliegenden Drachen über den Dom.
+- Die Sterne funkeln etwas seltener. Im Bubbles-Verse und beim Kontakt gibt es kleine Vorbeiflüge. Sternschnuppe, Widder und Papierflieger bewegen sich kurz beim Einblenden. Die Pausentaste steuert alle Himmelsabschnitte.
+- Den Nach-oben-Pfeil von einer kollidierenden CSS-Klasse gelöst. Im hellen Design erscheint die Wortmarke oben und im Kontaktbereich ohne dunkle Kontur.
+- Der Himmel über Köln zeigt nachts Sterne und wechselnde Himmelskörper, morgens Sonne und Vögel. Die Seifenblasen bewegen sich ohne Scrollen. Die gesamte Szene lässt sich pausieren. Kleine Zeichnungen begleiten Projekte, Werdegang und Kontakt.
+- Das Logo führt ohne Sprungmarke zur Startseite. Der Nach-oben-Pfeil erscheint früher und trägt auf breiten Bildschirmen eine Beschriftung. Der Footer nennt Catppuccin als Farbinspiration.
+- Die Farben wechseln langsamer zwischen Morgen und Abend.
+- Die Navigation mit der originalen Wortmarke bleibt beim Scrollen stehen. Die Unterstreichung wandert in beiden Menüs und bei den Maskottchen mit. Der Farbwechsel und die Linkpfeile bewegen sich ruhiger. Externe Websites öffnen in einem neuen Tab.
+- Buddy ist bereits beim Laden ausgewählt. Direktlinks öffnen die gewünschte Figur. Die Reihenfolge und die Geschichten stehen in einer gemeinsamen Liste.
+- Einstieg, Werdegang und Projekttexte persönlicher formuliert. Beim Umpinnen wechselt die Anzeige automatisch zwischen dem langen Text (111 Zeichen) und dem kurzen Text (47 Zeichen).
+- MrBubbles und Manuel Fahrenholz gemeinsam auf der Website vorgestellt. Die mobile Navigation öffnet als seitliches Menü. Ein schwebender Link führt früh zurück nach oben.
+- Bis zu vier Projekte nebeneinander angeheftet. It Counts und Faverelay erhielten eigene Illustrationen. Weitere Projekte wechseln ab drei Einträgen zwischen einem pausierbaren Band und einer Liste.
+- Die Projekttexte führen direkt zu Buddy, Vaulty und Dotty. Buddy und Dotty haben neue Bildfassungen, das Dashboard-Maskottchen trägt probeweise den Namen Orbit.
+- Schriftgrößen, Linkeffekte und den Wechsel zwischen Tag und Nacht angepasst. Reduzierte Bewegung deaktiviert die automatischen Übergänge.
 - Eigene Logos, Favicons und Markenicons eingebunden. Der gemeinsame Footer führt zu Impressum und Datenschutzentwurf.
 - Buddy, Vaulty, Dotty und das Dashboard-Maskottchen lassen sich einzeln auswählen. Vaulty hat ein neues Titelbild. BookNook wurde aus der Projektliste entfernt.
 - Aufklappen und Schließen der Stationen und Rollen animiert. Bei reduzierter Bewegung werden die Inhalte direkt umgeschaltet.

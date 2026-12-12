@@ -1,6 +1,6 @@
 # Persönliche Website
 
-Die deutsche Startseite zeigt das Porträt, die Projekte, die Maskottchen des Bubbles-Verse, den Werdegang und direkte Kontaktlinks.
+Manuel Fahrenholz tritt auf `mrbubbles-src.dev` auch als MrBubbles auf. Die Website zeigt auf Deutsch und Englisch sein Porträt, die Projekte, die Maskottchen des Bubbles-Verse, den Werdegang und direkte Kontaktlinks.
 
 ## Start im Monorepo-Root
 
@@ -11,21 +11,61 @@ bun run --filter website dev
 
 Die lokale Adresse ist http://localhost:3000. Die App verwendet die gemeinsamen ESLint-, TypeScript-, PostCSS- und UI-Pakete. Montserrat wird mit der App ausgeliefert. Für diese Startseite sind keine Umgebungsvariablen erforderlich.
 
+## Sprachen
+
+| Seite       | Deutsch           | Englisch           |
+| ----------- | ----------------- | ------------------ |
+| Startseite  | `/de`             | `/en`              |
+| Impressum   | `/de/impressum`   | `/en/legal-notice` |
+| Datenschutz | `/de/datenschutz` | `/en/privacy`      |
+
+Am Einstieg `/` wählt `proxy.ts` über `Accept-Language` Deutsch oder Englisch und leitet mit Status 307 weiter. Ohne Treffer gilt Deutsch. Suchparameter bleiben erhalten. Ein expliziter Sprachpfad gilt unabhängig vom Browser. Unpassende Kombinationen wie `/de/privacy` liefern bereits vor dem Streaming einen 404-Status.
+
+Der [Next.js App Router](https://nextjs.org/docs/app/guides/internationalization) erzeugt unter `app/[lang]` beide Sprachfassungen inklusive `<html lang>`. `data/languages.ts` verbindet die Startseiten und die lokalisierten Rechtstexte für Navigation, kanonische URLs und Sprachalternativen. `i18n/dictionaries.ts` lädt die typisierten JSON-Wörterbücher für Navigation, Einstieg, Überschriften, Bedienelemente und Kontakt auf dem Server. Die Rechtstexte bleiben als übersetzte Komponenten unter `components/legal/`.
+
+Die Erde in der Kopfzeile wechselt zur entsprechenden Seite und übernimmt die aktuelle Sprungmarke, etwa `#dotty`. Ohne Sprungmarke öffnet sie nach dem Scrollen den sichtbaren Abschnitt der Startseite. Der englische Einstieg reserviert über `data-measure` mindestens die Höhe des deutschen Texts und die deutsche Buttonbreite. So bleiben Porträt und Aktionen beim Wechsel auf gleicher Höhe.
+
+Der Sprachwechsel lädt ein neues Dokument. Die Startseite wartet dafür auf ihren vollständigen Inhalt (`instant = false` auf Seitenebene). Ein seitenweiter Ladeplatzhalter würde das Porträt im ersten Übergangsbild verdrängen. `SiteDocument` aktiviert die native View Transition im HTML und verweist mit `rel="expect"` auf den serverseitig gerenderten `#site-header`. So enthält das erste Bild bereits den Globus. `LanguageLink` überspringt bei `pageswap` alle anderen Ziele. `app/navigation.css` steuert die Richtung anhand der Zielsprache. Bei reduzierter Bewegung oder fehlender Browserunterstützung funktioniert der normale Link ohne Animation.
+
 ## Inhalte
 
-- `data/career.ts` enthält Organisationen und Rollen. Der Werdegang verwendet [Work Experience von Chánh Đại](https://chanhdai.com/components/work-experience-component) als shadcn-Registry-Quellcode mit zugehörigem Icon und [MIT-Lizenz](components/career/LICENSE). Organisationen und Rollen lassen sich unabhängig aufklappen. Die Übergänge nutzen die Größenangaben der [Base-UI-Panels](https://base-ui.com/react/components/collapsible) und respektieren reduzierte Bewegung. Die ehrenamtliche Unterstützung in der Familie steht separat in `app/page.tsx`.
-- `data/projects.ts` steuert Projekte und Reihenfolge. Ein numerisches `pin` hebt ein Projekt hervor. Kleinere Zahlen erscheinen zuerst. `live`, `github` und `image` sind unabhängig optional. Ohne verfügbares Bild erscheint ein Platzhalter.
-- Die Projektliste bleibt zunächst lokal. Für das [geplante Dashboard-Modul](../dashboard/docs/design/calm-creative-dashboard-visual-spec.md#portfolio) soll die Website später nur veröffentlichte Projekte aus der Datenbank über die bestehende `items`-Schnittstelle anzeigen. Pin-Reihenfolge, optionale Links und Bildersatz bleiben erhalten.
-- `components/mascot-family.tsx` stellt Buddy (TeacherBuddy), Vaulty (The Coding Vault), Dotty (eigentlich Dotbert, It Counts) und das noch namenlose Dashboard-Maskottchen als Geschwister vor. Klick, Berührung oder Pfeiltasten wechseln den Text. Die Illustrationen liegen in `public/images/mascots/`.
-- Die Original-Wortmarke und das Profilbild liegen in `public/images/`. Die Favicons und das Manifest liegen direkt in `app/`, die Manifestbilder in `public/`. Die Kölner Panoramen, Vaultys Neugestaltung und die beiden Projekttitelbilder sind KI-generiert.
+`getWebsiteContent(language)` in [data/website-content.ts](data/website-content.ts) liefert die lokalisierten Projekte, Maskottchen und Stationen unabhängig von den JSON-Wörterbüchern. Leere Listen blenden die zugehörigen Abschnitte und Links aus. Aktuell kommen alle Einträge aus lokalen Dateien. Der [Vertrag für das geplante Dashboard](docs/contracts/dashboard-content.md) beschreibt die Daten, das Zusammenspiel der beiden Sprachen und das spätere Veröffentlichen ohne erneutes Deployment.
+
+- `data/career.ts` enthält Organisationen, Rollen und persönliche Stationen wie die ehrenamtliche Unterstützung in der Familie. Der Werdegang verwendet [Work Experience von Chánh Đại](https://chanhdai.com/components/work-experience-component) als shadcn-Registry-Quellcode mit zugehörigem Icon und [MIT-Lizenz](components/career/LICENSE). Organisationen und Rollen lassen sich unabhängig aufklappen. Die Übergänge nutzen die Größenangaben der [Base-UI-Panels](https://base-ui.com/react/components/collapsible) und respektieren reduzierte Bewegung. `CareerViewport` misst mit `ResizeObserver` die ersten drei geschlossenen Stationen samt Umbrüchen. Bei weiteren Stationen oder geöffneten Details scrollt die Liste innerhalb dieser Höhe. Die Scrollleiste und die weichen Ränder zeigen, wo es weitergeht.
+- `data/projects.ts` steuert die Projekte. Bis zu vier Einträge mit numerischem `pin` werden hervorgehoben, kleinere Zahlen zuerst. Die übrigen Einträge behalten ihre redaktionelle Reihenfolge, auch überzählige Pins. `live`, `github` und `image` sind unabhängig optional. Ohne verfügbares Bild erscheint ein Platzhalter.
+- Jedes Projekt hat pro Sprache zwei Texte in `copy.de` und `copy.en`. Nur die tatsächlich hervorgehobenen Einträge zeigen `featuredDescription` (maximal 111 Zeichen). Alle anderen zeigen `shortDescription` (maximal 47 Zeichen). Beim Umpinnen bleiben beide Texte erhalten. `projectDescription` prüft den aufgelösten Text auf Inhalt und Länge, einschließlich Leerzeichen. Ein zusammengesetztes Emoji zählt als ein Zeichen. Die Tests prüfen beide Texte für alle lokalen Projekte in beiden Sprachen. Die Anzeige kürzt sie nicht ab.
+- `data/mascots.ts` enthält die geordneten Figuren mit stabiler ID, Name, Bild, Spruch und Geschichte. Die erste Figur (Buddy) ist ohne Direktlink schon im ausgelieferten HTML ausgewählt. Klick, Berührung oder Pfeiltasten wechseln die Geschichte. Die IDs sind zugleich öffentliche Sprungziele, etwa `#vaulty` oder `#dashboard` für den Namensvorschlag Orbit.
+- Für eine Verknüpfung `mascotId` am Projekt setzen und `{mascot}` in einem oder beiden Beschreibungsfeldern einsetzen. Die erste Erwähnung verlinkt den aktuellen Namen. Fehlt die Figur, steht an derselben Stelle der Projekttitel ohne Link.
+- Ein bis zwei weitere Projekte stehen untereinander. Ab drei Einträgen zeigt `ProjectBand` ein Laufband mit Pause und Listenansicht. Maus oder Tastaturfokus halten die Bewegung an. Auf kleinen Bildschirmen, bei Touch und bei reduzierter Bewegung lässt sich die Reihe von Hand verschieben. `Rheinblick` und `Abendrunde` sind nur bei `next dev` enthalten. Eigene `items` werden immer unverändert übernommen.
+- Wortmarke, Profilbild und Maskottchen liegen in `public/images/`. Die Favicons und das Manifest liegen direkt in `app/`, die Manifestbilder in `public/`. Die Kölner Panoramen, die vier Projekttitelbilder und Vaultys Neugestaltung sind KI-generiert. Die Website verwendet für Buddy und Dotty KI-Überarbeitungen der Originale.
 
 ## Kontakt und Veröffentlichung
 
-`@bubbles/footer` verlinkt auf `/de/impressum` und `/de/datenschutz`. Diese Pfade verwenden auch die anderen Apps. Das Impressum enthält die für die Vorschau bestätigte Adresse und Telefonnummer aus der bisherigen Website. Vor Veröffentlichung die Kontaktdaten nochmals prüfen und den Datenschutzentwurf um das tatsächliche Hosting, die Empfänger, Rechtsgrundlagen und Speicherfristen ergänzen. Die Texte sind keine rechtliche Freigabe.
+`@bubbles/footer` verlinkt auf die rechtlichen Seiten der gewählten Sprache. Die deutschen Pfade verwenden auch die anderen Apps. Das Impressum enthält die für die Vorschau bestätigte Adresse und Telefonnummer aus der bisherigen Website. Vor Veröffentlichung die Kontaktdaten nochmals prüfen und beide Datenschutzentwürfe um das tatsächliche Hosting, die Empfänger, Rechtsgrundlagen und Speicherfristen ergänzen. Die Texte sind keine rechtliche Freigabe.
 
 ## Darstellung
 
-Die Seite startet mit dem Kölner Abendbild. Der Schalter im Kopfbereich wechselt zwischen Abend und Morgen. `@bubbles/theme` speichert die Auswahl unter `website-theme` im lokalen Browserspeicher. `app/globals.css` definiert Farben, Navigation und Einstieg, `app/logbook.css` die Abschnitte ab den Projekten.
+Die Seite startet mit dem Kölner Abendbild. Der Schalter wechselt mit einer 1,25 Sekunden langen View Transition zum Morgenbild und zurück. Bei reduzierter Bewegung oder fehlender Browserunterstützung erfolgt der Wechsel direkt. `@bubbles/theme` speichert die Auswahl unter `website-theme` im lokalen Browserspeicher.
+
+Nur Sprach- und Farbschalter zeigen shadcn-Tooltips aus `@bubbles/ui`. Sie erscheinen beim Tastaturfokus oder nach kurzem Verweilen mit der Maus. Die zugänglichen Namen der Bedienelemente stehen unabhängig davon über `aria-label` zur Verfügung.
+
+`Sky` zeigt morgens Sonne und Vögel, nachts einzeln funkelnde Sterne und das Sternbild Drache. Das Sternbild lässt sich per Klick, Touch oder Tastatur aktivieren. Die Sterne und das Sternbild liegen hinter den Planeten und Monden. `FlyingDragon` fliegt davor und bleibt wie die Planeten hinter den Domspitzen. Beide Flugbahnen laufen unabhängig. Die transparente Taste liegt außerhalb der Himmelsmaske, damit das Sternbild auch bei einer Überlagerung bedienbar bleibt. Einmal pro Runde kommt der Drache auch von selbst.
+
+`PassingPlanet` wählt den ersten Himmelskörper nach der Hydrierung. Jede Runde zeigt unseren Mond und die sieben anderen Planeten einmal. Auch beim Rundenwechsel gibt es keine direkte Wiederholung. Nur das Ende der CSS-Animation `crossing` löst die nächste Auswahl aus. Die Seite variiert Richtung, Flughöhe, Dauer und Pause. Auf schmalen Bildschirmen bleibt die Bahn unter den Links. Die Monde teilen sich mit dem Planeten einen CSS-3D-Raum. Die Auswahl der Monde, Größen, Abstände und Zeiten dienen der Illustration.
+
+`SectionSky` lässt am Rand des Bubbles-Verse und beim Kontakt Sterne aufleuchten. Nach 5 bis 12 Sekunden im sichtbaren Bereich zieht dort ein kleiner Himmelskörper vorbei. Danach folgen 48 bis 90 Sekunden Ruhe. `LogbookSketch` animiert Sternschnuppe, Widder und Papierflieger kurz beim Einblenden der Überschriften.
+
+`SkyMotionProvider` verbindet die Pausentaste mit den Szenen, Skizzen und Seifenblasen. `useSkyScene` pausiert außerhalb des sichtbaren Bereichs und bei inaktivem Tab. Reduzierte Bewegung ergibt eine statische Ansicht ohne Flug- oder Pausentaste.
+
+Die Grafiken liegen in `public/images/sky/`. Die Maske `horizon.svg` folgt den Konturen des Kölner Abendbilds. Maske und beide Panoramen skalieren im Verhältnis 3 zu 1 mit demselben Ausschnitt (`--panorama`). Auf schmalen Geräten werden die Seiten beschnitten. Beim Austausch des Panoramas die Maske anpassen und den Durchgang hinter den Domspitzen auf Desktop und Mobilgeräten prüfen.
+
+`Wordmark` zeigt in Kopf und Kontaktbereich den Schriftzug aus dem Originallogo. Im hellen Design trennt ein SVG-Farbfilter die Buchstaben von der dunklen Kontur. Bei einem neuen Logo die Ausschnittkoordinaten und die Farben in beiden Ansichten prüfen.
+
+Der Kopf bleibt beim Scrollen sichtbar. Das Logo führt zur Startseite der gewählten Sprache. Ab 120 px Scrollstrecke führt der separate Pfeil zum Anfang der aktuellen Seite. Ab 90 rem Breite steht die Beschriftung daneben. Unter 56 rem öffnet sich die Navigation als Sheet. Die Navigation und die Maskottchen verwenden `useMovingUnderline` für Maus und Tastatur. Beim Überfahren bleibt die ausgewählte Geschichte geöffnet. Externe Websites öffnen in einem neuen Tab.
+
+Der gemeinsame Footer zeigt den übersetzten Hinweis auf Catppuccin über seinen Inhaltsslot. Das Jahr wird automatisch ermittelt und mit dem Footer stundenweise gecacht.
+
+`app/globals.css` definiert Farben, Links und Einstieg. Navigation, Himmel, Skizzen, Projekte, Laufband und Maskottchen haben eigene Stylesheets in `app/`. `app/logbook.css` enthält Werdegang und Kontakt.
 
 ## Prüfen
 
