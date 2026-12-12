@@ -14,14 +14,14 @@ import { BubblesBreadcrumbs } from './bubbles-breadcrumbs';
  * the shared sidebar package itself.
  */
 export function BubblesAppHeader({
-  breadcrumbs = [],
+  breadcrumbs,
   subtitle,
   subtitleAction,
   mobileTopActions,
   actions,
   classNames,
 }: BubblesAppHeaderProps) {
-  const hasBreadcrumbs = breadcrumbs.length > 0;
+  const hasBreadcrumbs = breadcrumbs && breadcrumbs.length > 0;
   const hasSubtitleRow = Boolean(subtitle || subtitleAction);
 
   return (

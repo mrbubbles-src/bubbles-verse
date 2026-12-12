@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Keep confirmation steps mutually exclusive and expand the active sidebar path on entry. Announce the current breadcrumb as text, deduplicate form errors and avoid duplicate page controls in short lists.
+
 ### Added
 
 - Allow the sidebar user menu to submit a logout form with `logoutMethod: 'post'`.

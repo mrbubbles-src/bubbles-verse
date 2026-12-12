@@ -32,14 +32,21 @@ export function BubblesBreadcrumbs({
     return null;
   }
 
+  // A text-only segment is identified by its trail, even if an ancestor has the same label.
+  const segments = [];
+  let trail = '';
+  for (const breadcrumb of breadcrumbs) {
+    trail += `/${breadcrumb.href ?? breadcrumb.label}`;
+    segments.push({ breadcrumb, key: trail });
+  }
   return (
     <Breadcrumb>
       <BreadcrumbList className={cn('text-sm md:text-base', className)}>
-        {breadcrumbs.map((breadcrumb, index) => {
+        {segments.map(({ breadcrumb, key }, index) => {
           const isLast = index === breadcrumbs.length - 1;
 
           return (
-            <React.Fragment key={`${breadcrumb.label}-${index}`}>
+            <React.Fragment key={key}>
               <BreadcrumbItem>
                 {isLast ? (
                   <BreadcrumbPage className="text-base font-semibold text-primary">

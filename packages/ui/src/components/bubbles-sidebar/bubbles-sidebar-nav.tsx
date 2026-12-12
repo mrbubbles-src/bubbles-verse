@@ -4,8 +4,7 @@ import type {
   BubblesSidebarItem,
   BubblesSidebarSection,
 } from '@bubbles/ui/lib/bubbles-sidebar';
-
-import * as React from 'react';
+import type * as React from 'react';
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -128,32 +127,60 @@ function BubblesSidebarItemActionButton({
     return actionButton;
   }
 
-  if (action.confirm.secondStep) {
+  return (
+    <SidebarActionDialog
+      actionButton={actionButton}
+      confirm={action.confirm}
+      runAction={runAction}
+    />
+  );
+}
+
+/** Adapt one or two confirmation steps to the same guarded sidebar action. */
+function SidebarActionDialog({
+  actionButton,
+  confirm,
+  runAction,
+}: {
+  actionButton: React.ReactElement;
+  confirm: NonNullable<
+    BubblesSidebarItemActionButtonProps['action']['confirm']
+  >;
+  runAction: () => boolean;
+}) {
+  const {
+    size = 'sm',
+    variant = 'destructive',
+    cancelLabel = 'Abbrechen',
+    confirmLabel = 'Bestätigen',
+    secondStep,
+  } = confirm;
+  if (secondStep) {
     return (
       <StagedConfirmDialog
         trigger={actionButton}
         firstStep={{
-          alertSize: action.confirm.size ?? 'sm',
-          title: action.confirm.title,
-          description: action.confirm.description,
-          cancelLabel: action.confirm.cancelLabel ?? 'Abbrechen',
-          confirmLabel: action.confirm.confirmLabel ?? 'Bestätigen',
-          confirmVariant: action.confirm.variant ?? 'destructive',
+          alertSize: size,
+          title: confirm.title,
+          description: confirm.description,
+          cancelLabel,
+          confirmLabel,
+          confirmVariant: variant,
         }}
         secondStep={{
-          alertSize: action.confirm.size ?? 'sm',
-          title: action.confirm.secondStep.title,
-          description: action.confirm.secondStep.description,
+          alertSize: size,
+          title: secondStep.title,
+          description: secondStep.description,
           children: (
             <AlertDialogFooter>
               <AlertDialogCancel>
-                {action.confirm.secondStep.cancelLabel ?? 'Zurück'}
+                {secondStep.cancelLabel ?? 'Zurück'}
               </AlertDialogCancel>
               <AlertDialogAction
                 type="button"
-                variant={action.confirm.variant ?? 'destructive'}
+                variant={variant}
                 onClick={() => runAction()}>
-                {action.confirm.secondStep.confirmLabel ?? 'Ja, bestätigen'}
+                {secondStep.confirmLabel ?? 'Ja, bestätigen'}
               </AlertDialogAction>
             </AlertDialogFooter>
           ),
@@ -165,22 +192,18 @@ function BubblesSidebarItemActionButton({
   return (
     <AlertDialog>
       <AlertDialogTrigger render={actionButton} />
-      <AlertDialogContent size={action.confirm.size ?? 'sm'}>
+      <AlertDialogContent size={size}>
         <AlertDialogHeader>
-          <AlertDialogTitle>{action.confirm.title}</AlertDialogTitle>
-          <AlertDialogDescription>
-            {action.confirm.description}
-          </AlertDialogDescription>
+          <AlertDialogTitle>{confirm.title}</AlertDialogTitle>
+          <AlertDialogDescription>{confirm.description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>
-            {action.confirm.cancelLabel ?? 'Abbrechen'}
-          </AlertDialogCancel>
+          <AlertDialogCancel>{cancelLabel}</AlertDialogCancel>
           <AlertDialogAction
             type="button"
-            variant={action.confirm.variant ?? 'destructive'}
+            variant={variant}
             onClick={() => runAction()}>
-            {action.confirm.confirmLabel ?? 'Bestätigen'}
+            {confirmLabel}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -235,6 +258,7 @@ function BubblesSidebarLeaf({
   );
 }
 
+/** Open a group on entering its route and leave subsequent toggles to the user. */
 function BubblesSidebarGroupItem({
   item,
   depth = 0,
@@ -242,13 +266,6 @@ function BubblesSidebarGroupItem({
 }: BubblesSidebarNavItemProps) {
   const isActive = isBubblesSidebarItemActive(pathname, item);
   const shouldOpen = isBubblesSidebarItemExpanded(pathname, item);
-  const [open, setOpen] = React.useState(shouldOpen);
-
-  React.useEffect(() => {
-    if (shouldOpen) {
-      setOpen(true);
-    }
-  }, [shouldOpen]);
 
   const trigger =
     depth === 0 ? (
@@ -280,47 +297,17 @@ function BubblesSidebarGroupItem({
     );
 
   const children = item.children ?? [];
-
-  if (depth === 0) {
-    return (
-      <SidebarMenuItem>
-        <Collapsible
-          open={open}
-          onOpenChange={setOpen}
-          className="group/collapsible">
-          <CollapsibleTrigger render={trigger} />
-          <CollapsibleContent
-            className={cn(
-              'overflow-hidden transition-all duration-200 ease-linear',
-              'group-data-[state=closed]/collapsible:animate-collapsible-up',
-              'group-data-[state=open]/collapsible:animate-collapsible-down'
-            )}>
-            <SidebarMenuSub>
-              {children.map((child) => (
-                <BubblesSidebarNavItem
-                  key={child.id}
-                  item={child}
-                  depth={depth + 1}
-                  pathname={pathname}
-                />
-              ))}
-            </SidebarMenuSub>
-          </CollapsibleContent>
-        </Collapsible>
-      </SidebarMenuItem>
-    );
-  }
-
+  const Item = depth === 0 ? SidebarMenuItem : SidebarMenuSubItem;
   return (
-    <SidebarMenuSubItem>
+    <Item>
       <Collapsible
-        open={open}
-        onOpenChange={setOpen}
+        key={shouldOpen ? 'active' : 'inactive'}
+        defaultOpen={shouldOpen}
         className="group/collapsible">
         <CollapsibleTrigger render={trigger} />
         <CollapsibleContent
           className={cn(
-            'overflow-hidden transition-all duration-200 ease-linear',
+            'overflow-hidden motion-reduce:animate-none',
             'group-data-[state=closed]/collapsible:animate-collapsible-up',
             'group-data-[state=open]/collapsible:animate-collapsible-down'
           )}>
@@ -336,7 +323,7 @@ function BubblesSidebarGroupItem({
           </SidebarMenuSub>
         </CollapsibleContent>
       </Collapsible>
-    </SidebarMenuSubItem>
+    </Item>
   );
 }
 

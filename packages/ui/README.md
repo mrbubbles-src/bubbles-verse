@@ -158,9 +158,11 @@ tokens.
 - `variant="draft"` uses the shared yellow token family.
 - `variant="published"` uses the shared green token family.
 
+The active sidebar branch opens on entry. A manual toggle stays in effect while the group remains active. Breadcrumbs with a destination expose a link for navigation. The last item always uses `aria-current="page"` and remains plain text.
+
 Sidebar trailing actions can optionally define a shared confirmation dialog via
 `action.confirm`, including staged two-step confirms, so apps do not need to
-fall back to `window.confirm` for destructive draft-discard flows.
+fall back to `window.confirm` for destructive draft-discard flows. Each step may use a dialog or alert surface. Closing either step resets the confirmation flow.
 
 Sidebar trailing actions now also render with a clear pointer cursor and a
 shared hover-state background when their parent item is hovered, so small

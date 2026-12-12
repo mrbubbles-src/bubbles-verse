@@ -36,27 +36,21 @@ type StagedConfirmDialogStep = {
   description?: ReactNode;
   children?: ReactNode;
   className?: string;
-};
-
-type StagedConfirmDialogFirstStep = StagedConfirmDialogStep & {
   kind?: DialogSurface;
   dialogSize?: DialogSize;
   alertSize?: AlertSize;
+};
+
+type StagedConfirmDialogFirstStep = StagedConfirmDialogStep & {
   cancelLabel?: ReactNode;
   confirmLabel: ReactNode;
   confirmVariant?: React.ComponentProps<typeof Button>['variant'];
 };
 
-type StagedConfirmDialogSecondStep = StagedConfirmDialogStep & {
-  kind?: DialogSurface;
-  dialogSize?: DialogSize;
-  alertSize?: AlertSize;
-};
-
 export type StagedConfirmDialogProps = {
   trigger: ReactElement;
   firstStep: StagedConfirmDialogFirstStep;
-  secondStep: StagedConfirmDialogSecondStep;
+  secondStep: StagedConfirmDialogStep;
 };
 
 const DIALOG_SIZE_CLASSES: Record<DialogSize, string> = {
@@ -80,156 +74,108 @@ export function StagedConfirmDialog({
   firstStep,
   secondStep,
 }: StagedConfirmDialogProps) {
-  const [firstOpen, setFirstOpen] = useState(false);
-  const [secondOpen, setSecondOpen] = useState(false);
-
-  function closeAll() {
-    setFirstOpen(false);
-    setSecondOpen(false);
-  }
-
-  const firstKind = firstStep.kind ?? 'alert';
-  const secondKind = secondStep.kind ?? 'alert';
+  const [step, setStep] = useState<'first' | 'second' | null>(null);
+  const close = () => setStep(null);
+  const advance = () => setStep('second');
+  const cancelLabel = firstStep.cancelLabel ?? 'Abbrechen';
+  const variant = firstStep.confirmVariant ?? 'destructive';
 
   return (
     <>
-      {firstKind === 'dialog' ? (
-        <Dialog
-          open={firstOpen}
-          onOpenChange={(open) => {
-            setFirstOpen(open);
-
-            if (!open) {
-              setSecondOpen(false);
-            }
-          }}>
-          <DialogTrigger render={trigger} />
-          <DialogContent
-            className={cn(
-              'max-w-[calc(100%-1.5rem)] gap-5 p-5 text-lg',
-              DIALOG_SIZE_CLASSES[firstStep.dialogSize ?? 'sm'],
-              firstStep.className
-            )}>
-            <DialogHeader>
-              <DialogTitle>{firstStep.title}</DialogTitle>
-              {firstStep.description ? (
-                <DialogDescription>{firstStep.description}</DialogDescription>
-              ) : null}
-            </DialogHeader>
-
-            {firstStep.children}
-
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={closeAll}>
-                {firstStep.cancelLabel ?? 'Abbrechen'}
-              </Button>
-              <Button
-                type="button"
-                variant={firstStep.confirmVariant ?? 'destructive'}
-                onClick={() => {
-                  setFirstOpen(false);
-                  setSecondOpen(true);
-                }}>
-                {firstStep.confirmLabel}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      ) : (
-        <AlertDialog
-          open={firstOpen}
-          onOpenChange={(open) => {
-            setFirstOpen(open);
-
-            if (!open && !secondOpen) {
-              closeAll();
-            }
-          }}>
-          <AlertDialogTrigger render={trigger} />
-          <AlertDialogContent
-            size={firstStep.alertSize ?? 'sm'}
-            className={cn('text-lg', firstStep.className)}>
-            <AlertDialogHeader>
-              <AlertDialogTitle>{firstStep.title}</AlertDialogTitle>
-              {firstStep.description ? (
-                <AlertDialogDescription>
-                  {firstStep.description}
-                </AlertDialogDescription>
-              ) : null}
-            </AlertDialogHeader>
-
-            {firstStep.children}
-
-            <AlertDialogFooter>
-              <AlertDialogCancel>
-                {firstStep.cancelLabel ?? 'Abbrechen'}
-              </AlertDialogCancel>
-              <AlertDialogAction
-                type="button"
-                variant={firstStep.confirmVariant ?? 'destructive'}
-                onClick={() => {
-                  setFirstOpen(false);
-                  setSecondOpen(true);
-                }}>
-                {firstStep.confirmLabel}
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      )}
-
-      {secondKind === 'dialog' ? (
-        <Dialog
-          open={secondOpen}
-          onOpenChange={(open) => {
-            setSecondOpen(open);
-
-            if (!open) {
-              closeAll();
-            }
-          }}>
-          <DialogContent
-            className={cn(
-              'max-w-[calc(100%-1.5rem)] gap-5 p-5 text-lg',
-              DIALOG_SIZE_CLASSES[secondStep.dialogSize ?? 'sm'],
-              secondStep.className
-            )}>
-            <DialogHeader>
-              <DialogTitle>{secondStep.title}</DialogTitle>
-              {secondStep.description ? (
-                <DialogDescription>{secondStep.description}</DialogDescription>
-              ) : null}
-            </DialogHeader>
-
-            {secondStep.children}
-          </DialogContent>
-        </Dialog>
-      ) : (
-        <AlertDialog
-          open={secondOpen}
-          onOpenChange={(open) => {
-            setSecondOpen(open);
-
-            if (!open) {
-              closeAll();
-            }
-          }}>
-          <AlertDialogContent
-            size={secondStep.alertSize ?? 'default'}
-            className={cn('text-lg', secondStep.className)}>
-            <AlertDialogHeader>
-              <AlertDialogTitle>{secondStep.title}</AlertDialogTitle>
-              {secondStep.description ? (
-                <AlertDialogDescription>
-                  {secondStep.description}
-                </AlertDialogDescription>
-              ) : null}
-            </AlertDialogHeader>
-
-            {secondStep.children}
-          </AlertDialogContent>
-        </AlertDialog>
-      )}
+      <ConfirmationSurface
+        step={firstStep}
+        trigger={trigger}
+        open={step === 'first'}
+        onOpenChange={(open) => {
+          // A delayed close from the first surface must not dismiss the second one.
+          setStep((active) =>
+            open ? 'first' : active === 'first' ? null : active
+          );
+        }}>
+        {firstStep.kind === 'dialog' ? (
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={close}>
+              {cancelLabel}
+            </Button>
+            <Button type="button" variant={variant} onClick={advance}>
+              {firstStep.confirmLabel}
+            </Button>
+          </DialogFooter>
+        ) : (
+          <AlertDialogFooter>
+            <AlertDialogCancel>{cancelLabel}</AlertDialogCancel>
+            <AlertDialogAction
+              type="button"
+              variant={variant}
+              onClick={advance}>
+              {firstStep.confirmLabel}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        )}
+      </ConfirmationSurface>
+      <ConfirmationSurface
+        step={secondStep}
+        open={step === 'second'}
+        onOpenChange={(open) => {
+          if (!open) setStep((active) => (active === 'second' ? null : active));
+        }}
+      />
     </>
+  );
+}
+
+/** Render a labeled shadcn dialog or alert with the caller's step content and optional controls. */
+function ConfirmationSurface({
+  step,
+  trigger,
+  open,
+  onOpenChange,
+  children,
+}: {
+  step: StagedConfirmDialogStep;
+  trigger?: ReactElement;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  children?: ReactNode;
+}) {
+  if (step.kind === 'dialog') {
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        {trigger && <DialogTrigger render={trigger} />}
+        <DialogContent
+          className={cn(
+            'max-w-[calc(100%-1.5rem)] gap-5 p-5 text-lg',
+            DIALOG_SIZE_CLASSES[step.dialogSize ?? 'sm'],
+            step.className
+          )}>
+          <DialogHeader>
+            <DialogTitle>{step.title}</DialogTitle>
+            {step.description ? (
+              <DialogDescription>{step.description}</DialogDescription>
+            ) : null}
+          </DialogHeader>
+          {step.children}
+          {children}
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
+  return (
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      {trigger && <AlertDialogTrigger render={trigger} />}
+      <AlertDialogContent
+        size={step.alertSize ?? (trigger ? 'sm' : 'default')}
+        className={cn('text-lg', step.className)}>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{step.title}</AlertDialogTitle>
+          {step.description ? (
+            <AlertDialogDescription>{step.description}</AlertDialogDescription>
+          ) : null}
+        </AlertDialogHeader>
+        {step.children}
+        {children}
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }

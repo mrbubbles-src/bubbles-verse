@@ -46,6 +46,7 @@ export function getPaginationItems({
   const safeBoundaryCount = Math.max(boundaryCount, 0);
 
   const startPages = createRange(1, Math.min(safeBoundaryCount, totalPages));
+  // Start after the leading range even when both boundaries would overlap.
   const endPages = createRange(
     Math.max(totalPages - safeBoundaryCount + 1, safeBoundaryCount + 1),
     totalPages
@@ -112,10 +113,6 @@ export function getPaginationItems({
   }
 
   for (const pageNumber of endPages) {
-    if (startPages.includes(pageNumber)) {
-      continue;
-    }
-
     items.push({
       type: 'page',
       key: `page-${pageNumber}`,

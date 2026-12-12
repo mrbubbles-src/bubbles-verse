@@ -141,6 +141,29 @@ describe('BubblesSidebarLayout', () => {
     ).not.toHaveAttribute('title');
   });
 
+  it('shows the active subtree on route changes while respecting manual toggles within it', async () => {
+    const user = userEvent.setup();
+    const layout = () => (
+      <BubblesSidebarLayout sidebarData={sidebarData}>
+        <div>Body</div>
+      </BubblesSidebarLayout>
+    );
+    const { rerender } = render(layout());
+    expect(screen.queryByRole('link', { name: 'Intro' })).toBeNull();
+    usePathnameMock.mockReturnValue('/docs/guides/intro');
+    rerender(layout());
+    expect(screen.getByRole('link', { name: 'Intro' })).toBeVisible();
+    const docs = screen.getByRole('button', { name: 'Docs' });
+    await user.click(docs);
+    rerender(layout());
+    expect(docs).toHaveAttribute('aria-expanded', 'false');
+    usePathnameMock.mockReturnValue('/');
+    rerender(layout());
+    usePathnameMock.mockReturnValue('/docs/guides/intro');
+    rerender(layout());
+    expect(screen.getByRole('link', { name: 'Intro' })).toBeVisible();
+  });
+
   it('auto-expands recursive groups for an active descendant', () => {
     usePathnameMock.mockReturnValue('/docs/guides/intro');
 
