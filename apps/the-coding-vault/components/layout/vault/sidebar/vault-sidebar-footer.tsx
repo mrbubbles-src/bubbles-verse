@@ -1,52 +1,51 @@
 'use client';
+
+import {
+  readSidebarUsername,
+  subscribeToSidebarSession,
+} from '@/lib/sidebar-session';
+
+import { useSyncExternalStore } from 'react';
+
+import Link from 'next/link';
+
 import {
   ArrowDown01Icon,
   HugeiconsIcon,
   User02Icon,
 } from '@bubbles/ui/lib/hugeicons';
 import {
-  SidebarFooter,
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarMenuButton,
-} from '@bubbles/ui/shadcn/sidebar';
-import { LogoutButton } from '@/components/ui/user-logout';
-import {
   DropdownMenu,
-  DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuTrigger,
 } from '@bubbles/ui/shadcn/dropdown-menu';
-import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import {
+  SidebarFooter,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from '@bubbles/ui/shadcn/sidebar';
 
+import { LogoutButton } from '@/components/ui/user-logout';
+
+/** Keep the static sidebar anonymous until the browser has confirmed the session. */
 const VaultSidebarFooter = () => {
-  const [loggedInUser, setLoggedInUser] = useState<{
-    id: string;
-    username: string;
-    role: string;
-  } | null>(null);
-  useEffect(() => {
-    const fetchUser = async () => {
-      const res = await fetch('/api/auth/user', { cache: 'no-store' });
-      if (res.ok) {
-        const data = await res.json();
-        setLoggedInUser(data);
-      }
-    };
-    fetchUser();
-  }, []);
-
-  if (!loggedInUser) return null;
+  const username = useSyncExternalStore(
+    subscribeToSidebarSession,
+    readSidebarUsername,
+    () => null
+  );
+  if (!username) return null;
 
   return (
     <SidebarFooter>
       <SidebarMenu>
         <SidebarMenuItem>
           <DropdownMenu>
-            <DropdownMenuTrigger render={<SidebarMenuButton className="group" />}>
-              <HugeiconsIcon icon={User02Icon} strokeWidth={2} />{' '}
-              {loggedInUser.username}
+            <DropdownMenuTrigger
+              render={<SidebarMenuButton className="group" />}>
+              <HugeiconsIcon icon={User02Icon} strokeWidth={2} /> {username}
               <HugeiconsIcon
                 icon={ArrowDown01Icon}
                 strokeWidth={2}
@@ -54,10 +53,9 @@ const VaultSidebarFooter = () => {
               />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem>
-                <Link href={'/admin/dashboard'} prefetch={false}>
-                  Admin Panel
-                </Link>
+              <DropdownMenuItem
+                render={<Link href="/admin/dashboard" prefetch={false} />}>
+                Admin Panel
               </DropdownMenuItem>
               <LogoutButton />
             </DropdownMenuContent>

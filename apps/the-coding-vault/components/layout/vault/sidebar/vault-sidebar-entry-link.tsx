@@ -25,7 +25,7 @@ const VaultSidebarEntryLink = ({ slug, title }: VaultSidebarEntryLinkProps) => {
         render={
           <SidebarMenuButton
             variant="outline"
-            className={`opacity-0 transition-all duration-300 ease-in-out group-data-[state=open]/collapsible:opacity-100 ${isActive ? 'scale-105' : ''}`}
+            className={`opacity-0 transition-[opacity,scale] motion-reduce:transition-none duration-300 ease-in-out group-data-open/collapsible:opacity-100 ${isActive ? 'scale-105' : ''}`}
             render={
               <Link href={`/vault/${slug}` as Route} prefetch={false}>
                 <span className={isActive ? 'font-bold' : ''}>{title}</span>

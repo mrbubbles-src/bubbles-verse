@@ -90,7 +90,7 @@ const VaultSidebar = async ({
                     />
                     <SidebarGroupLabel
                       render={
-                        <CollapsibleTrigger className="group-data-[state=open]/collapsible:text-primary flex flex-1 cursor-pointer place-items-center items-center gap-2 text-lg font-semibold transition-colors" />
+                        <CollapsibleTrigger className="group-data-open/collapsible:text-primary flex flex-1 cursor-pointer place-items-center items-center gap-2 text-lg font-semibold transition-colors" />
                       }>
                       <span className="text-lg font-semibold">
                         {category.name}
@@ -105,13 +105,13 @@ const VaultSidebar = async ({
                           <HugeiconsIcon
                             icon={ArrowLeft01Icon}
                             strokeWidth={2}
-                            className="mr-2 ml-auto transition-transform duration-500 group-data-[state=open]/collapsible:-rotate-z-90"
+                            className="mr-2 ml-auto transition-transform motion-reduce:transition-none duration-500 group-data-open/collapsible:-rotate-z-90"
                           />
                         </SidebarMenuBadge>
                       </aside>
                     </SidebarGroupLabel>
                   </div>
-                  <CollapsibleContent className="group-data-[state=open]/collapsible:animate-collapsible-down animate-collapsible-up transition-all duration-300 ease-in-out">
+                  <CollapsibleContent className="overflow-hidden h-[var(--collapsible-panel-height)] transition-[height] duration-200 ease-out data-starting-style:h-0 data-ending-style:h-0 motion-reduce:transition-none">
                     <SidebarGroupContent>
                       <SidebarMenuSub>
                         <SidebarMenuSubItem
