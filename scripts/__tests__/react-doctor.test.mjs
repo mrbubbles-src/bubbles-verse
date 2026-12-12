@@ -24,10 +24,13 @@ function reportFor(paths) {
     projects: paths.map((name) => ({
       directory: resolve(name),
       complete: true,
+      analyzedFileCount: 0,
+      analyzedFiles: [],
+      diagnostics: [],
       skippedChecks: [],
     })),
     diagnostics: [],
-    summary: { totalDiagnosticCount: 0, errorCount: 0 },
+    summary: { totalDiagnosticCount: 0, errorCount: 0, warningCount: 0 },
   };
 }
 
@@ -104,8 +107,43 @@ test('an empty change set is allowed only for a valid comparison with the reques
     ...reportFor([]),
     mode: 'baseline',
     diff: { baseBranch: 'origin/dev' },
+    baseline: { baseRef: 'abc123', newCount: 0 },
   };
   validateReport(report, paths, 'origin/dev');
+  for (const change of [
+    { baselineDegraded: true },
+    { baseline: undefined },
+    { baseline: { baseRef: 'abc123', newCount: 5 } },
+    {
+      skippedProjects: [
+        { directory: resolve(paths[0]), reason: 'max-duration' },
+      ],
+    },
+  ]) {
+    assert.throws(() =>
+      validateReport({ ...report, ...change }, paths, 'origin/dev')
+    );
+  }
   assert.throws(() => validateReport(report, paths, 'main'), /base/);
   assert.throws(() => validateReport(report, paths), /scope/);
+});
+test('rejects omitted projects and inconsistent evidence even when the summary is clean', () => {
+  const paths = ['apps/website'];
+  const check = (report) => validateReport(report, paths);
+  const partial = reportFor(paths);
+  partial.skippedProjects = [
+    { directory: resolve(paths[0]), reason: 'max-duration' },
+  ];
+  assert.throws(() => check(partial), /skipped/i);
+  const files = reportFor(paths);
+  files.projects[0].analyzedFileCount = 1;
+  assert.throws(() => check(files), /files/i);
+  const hidden = reportFor(paths);
+  hidden.projects[0].diagnostics = [{ id: 'example', severity: 'warning' }];
+  assert.throws(() => check(hidden), /totals/i);
+  hidden.diagnostics = [...hidden.projects[0].diagnostics];
+  hidden.summary.totalDiagnosticCount = 1;
+  assert.throws(() => check(hidden), /totals/i);
+  hidden.summary.warningCount = 1;
+  check(hidden);
 });

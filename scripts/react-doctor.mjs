@@ -56,11 +56,30 @@ export function validateReport(report, paths, base) {
   ) {
     throw new Error('Unexpected scan scope or comparison base.');
   }
+  if (report.skippedProjects?.length) {
+    const skipped = report.skippedProjects.map(
+      ({ directory, reason }) => relative(root, directory) + ' (' + reason + ')'
+    );
+    throw new Error('React Doctor skipped workspaces: ' + skipped.join(', '));
+  }
+  if (
+    base &&
+    (report.baselineDegraded ||
+      !report.baseline?.baseRef ||
+      report.baseline.newCount !== report.summary.totalDiagnosticCount)
+  ) {
+    throw new Error(
+      'Missing or inconsistent React Doctor comparison baseline.'
+    );
+  }
   const remaining = new Set(paths);
   for (const project of report.projects) {
     const name = relative(root, project.directory).replaceAll('\\', '/');
     if (!remaining.delete(name))
       throw new Error(`Unexpected or repeated workspace: ${name}`);
+    if (project.analyzedFiles.length !== project.analyzedFileCount) {
+      throw new Error('Inconsistent analyzed files: ' + name);
+    }
     if (project.complete !== true || project.skippedChecks.length) {
       throw new Error(
         `Incomplete scan: ${name} ${project.skippedChecks.join(', ')}`
@@ -69,10 +88,20 @@ export function validateReport(report, paths, base) {
   }
   if (!base && remaining.size)
     throw new Error(`Missing workspaces: ${[...remaining].join(', ')}`);
+  // The text report uses individual projects. The JSON report also exposes a flat list.
+  const findings = report.projects.flatMap((project) => project.diagnostics);
+  const { totalDiagnosticCount, errorCount, warningCount } = report.summary;
   if (
-    report.diagnostics.length !== report.summary.totalDiagnosticCount ||
-    report.summary.errorCount !==
-      report.diagnostics.filter((d) => d.severity === 'error').length
+    findings.length !== totalDiagnosticCount ||
+    report.diagnostics.length !== totalDiagnosticCount ||
+    findings.some(
+      (item, index) =>
+        item.id !== report.diagnostics[index].id ||
+        item.severity !== report.diagnostics[index].severity
+    ) ||
+    errorCount !== findings.filter((d) => d.severity === 'error').length ||
+    warningCount !== findings.filter((d) => d.severity === 'warning').length ||
+    errorCount + warningCount !== totalDiagnosticCount
   ) {
     throw new Error('Inconsistent React Doctor totals.');
   }
