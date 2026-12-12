@@ -107,14 +107,30 @@ export function BubblesSidebarUserMenu({ user }: BubblesSidebarUserMenuProps) {
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem variant="destructive" className="p-0">
-                <Link
-                  href={user.logoutHref}
-                  className="flex w-full items-center gap-2 px-2 py-1 text-inherit">
-                  <HugeiconsIcon icon={DoorOpenIcon} strokeWidth={2} />
-                  <span>Logout</span>
-                </Link>
-              </DropdownMenuItem>
+              {user.logoutMethod === 'post' ? (
+                <form action={user.logoutHref} method="post">
+                  <DropdownMenuItem
+                    variant="destructive"
+                    className="w-full cursor-pointer py-1"
+                    nativeButton
+                    closeOnClick={false}
+                    render={<button type="submit" />}>
+                    <HugeiconsIcon icon={DoorOpenIcon} strokeWidth={2} />
+                    <span>Logout</span>
+                  </DropdownMenuItem>
+                </form>
+              ) : (
+                <DropdownMenuItem
+                  variant="destructive"
+                  className="w-full py-1"
+                  render={
+                    <a href={user.logoutHref}>
+                      <HugeiconsIcon icon={DoorOpenIcon} strokeWidth={2} />
+                      <span>Logout</span>
+                    </a>
+                  }
+                />
+              )}
             </DropdownMenuGroup>
           </DropdownMenuContent>
         </DropdownMenu>

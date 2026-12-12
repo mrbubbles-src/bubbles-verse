@@ -23,8 +23,7 @@ export type DashboardSession = {
 export type DashboardManagerSession = DashboardSession;
 
 type DashboardAccessResult =
-  | { session: DashboardSession; status: 200 }
-  | { status: 401 | 403 };
+  { session: DashboardSession; status: 200 } | { status: 401 | 403 };
 
 /**
  * Checks the signed-in user and current allowlist row for pages and API routes.
@@ -72,7 +71,7 @@ const getDashboardSession = cache(async () => {
   const result = await checkDashboardAccess();
 
   if (result.status !== 200) {
-    redirect(result.status === 401 ? '/login' : '/auth/logout?next=/login');
+    redirect(result.status === 401 ? '/login' : '/auth/logout');
   }
 
   return result.session;

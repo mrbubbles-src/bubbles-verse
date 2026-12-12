@@ -98,7 +98,7 @@ describe('dashboard session helpers', () => {
     getDashboardAccessEntryByIdentityMock.mockResolvedValue(null);
 
     await expect(requireDashboardSession()).rejects.toThrow(
-      'NEXT_REDIRECT:/auth/logout?next=/login'
+      'NEXT_REDIRECT:/auth/logout'
     );
   });
 
@@ -118,7 +118,7 @@ describe('dashboard session helpers', () => {
     });
 
     await expect(requireDashboardSession()).rejects.toThrow(
-      'NEXT_REDIRECT:/auth/logout?next=/login'
+      'NEXT_REDIRECT:/auth/logout'
     );
   });
 

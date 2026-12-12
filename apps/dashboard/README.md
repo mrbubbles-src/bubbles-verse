@@ -189,7 +189,8 @@ Run `bun --bun drizzle-kit migrate` from `apps/dashboard` against the intended S
 - The proxy matcher covers page routes. API handlers perform their own authorization.
 - The request-time allowlist read logs slow development timings and retries one
   transient Postgres statement timeout before surfacing the auth error.
-- After sign-out, `/auth/logout` accepts a dashboard path in `next` and preserves its query and fragment. Invalid destinations return to `/login` on the configured dashboard origin.
+- The sidebar submits a same-origin form to `POST /auth/logout`. It keeps the existing global Supabase sign-out. The optional form field `next` accepts a local dashboard path, including query and fragment. Invalid destinations return to `/login` on the configured origin. URL parameters cannot start a sign-out or supply this destination.
+- A GET rechecks dashboard access. Only a confirmed denial clears the current session locally so a revoked account can sign in again. Valid sessions, prefetches and HEAD requests are left alone.
 - GitHub OAuth returns to `/auth/callback`, where the PKCE auth code is exchanged for the dashboard session cookie before redirecting to `/`.
 - `requireDashboardSession()` remains the authoritative secure check and logs out stale or unauthorized sessions on the server.
 - `requireOwnerSession()` builds on top of that DB-backed session check and protects owner-only routes like `/account`.

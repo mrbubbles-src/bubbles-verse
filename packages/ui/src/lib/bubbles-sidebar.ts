@@ -109,6 +109,7 @@ export type BubblesSidebarUser = {
   dashboardHref: string;
   settingsHref: string;
   logoutHref: string;
+  logoutMethod?: 'get' | 'post';
 };
 
 /**

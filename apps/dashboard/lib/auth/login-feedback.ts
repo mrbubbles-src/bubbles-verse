@@ -35,3 +35,39 @@ export function getDashboardLoginErrorMessage(hash: string) {
 
   return null;
 }
+
+/** Keep the optional success toast independent of browser storage availability. */
+export function rememberDashboardLoginAttempt(pending: boolean) {
+  try {
+    if (pending)
+      window.localStorage.setItem(DASHBOARD_LOGIN_ATTEMPT_STORAGE_KEY, 'true');
+    else window.localStorage.removeItem(DASHBOARD_LOGIN_ATTEMPT_STORAGE_KEY);
+  } catch {
+    // The marker is optional. Supabase still owns the authentication flow.
+  }
+}
+
+/** Consume the one-time visual confirmation only after the dashboard has loaded. */
+export function consumeDashboardLoginAttempt() {
+  try {
+    if (
+      window.localStorage.getItem(DASHBOARD_LOGIN_ATTEMPT_STORAGE_KEY) !==
+      'true'
+    )
+      return false;
+    window.localStorage.removeItem(DASHBOARD_LOGIN_ATTEMPT_STORAGE_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Snapshot the neutral return message before the client clears the OAuth parameters. */
+export function readDashboardReturnMessage() {
+  const location = globalThis.location;
+  if (!location) return null;
+  return (
+    getDashboardLoginErrorMessage(location.hash) ??
+    getDashboardLoginErrorMessage(location.search)
+  );
+}

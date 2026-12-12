@@ -235,6 +235,34 @@ describe('BubblesSidebarLayout', () => {
     expect(screen.getAllByText('Dashboard').length).toBeGreaterThan(1);
   });
 
+  it('submits logout explicitly when a session endpoint requires POST', async () => {
+    const user = userEvent.setup();
+    render(
+      <BubblesSidebarLayout
+        sidebarData={sidebarData}
+        user={{
+          name: 'Jane Doe',
+          email: 'jane@example.com',
+          dashboardHref: '/dashboard',
+          settingsHref: '/settings',
+          logoutHref: '/auth/logout',
+          logoutMethod: 'post',
+        }}>
+        <div>Body content</div>
+      </BubblesSidebarLayout>
+    );
+    await user.click(screen.getByRole('button', { name: /jane doe/i }));
+    const button = await screen.findByRole('menuitem', { name: 'Logout' });
+    const form = button.closest('form');
+    expect(form).toHaveAttribute('method', 'post');
+    expect(form).toHaveAttribute('action', '/auth/logout');
+    const submit = vi.fn((event: Event) => event.preventDefault());
+    form?.addEventListener('submit', submit);
+    expect(submit).not.toHaveBeenCalled();
+    await user.click(button);
+    expect(submit).toHaveBeenCalledOnce();
+  });
+
   it('merges layout class name hooks onto the expected shell wrappers', () => {
     render(
       <BubblesSidebarLayout

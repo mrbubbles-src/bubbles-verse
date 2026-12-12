@@ -149,6 +149,8 @@ type BubblesSidebarUser = {
   dashboardHref: string;
   settingsHref: string;
   logoutHref: string;
+  /** Use a native form for endpoints that terminate an authenticated session. */
+  logoutMethod?: 'get' | 'post';
 };
 
 type BubblesBreadcrumb = {

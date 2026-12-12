@@ -1,3 +1,5 @@
+import type { BubblesSidebarUser } from '@bubbles/ui/lib/bubbles-sidebar';
+
 import { toDashboardAccessRole } from '@/lib/account/dashboard-access.shared';
 import { requireDashboardSession } from '@/lib/auth/session';
 
@@ -26,12 +28,9 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <>
-      <LoginSuccessToast />
-      <Suspense fallback={<DashboardShellFallback />}>
-        <AuthenticatedDashboardShell>{children}</AuthenticatedDashboardShell>
-      </Suspense>
-    </>
+    <Suspense fallback={<DashboardShellFallback />}>
+      <AuthenticatedDashboardShell>{children}</AuthenticatedDashboardShell>
+    </Suspense>
   );
 }
 
@@ -77,7 +76,7 @@ async function AuthenticatedDashboardShell({
   await connection();
 
   const { accessEntry, user } = await requireDashboardSession();
-  const metadata = {
+  const metadata: BubblesSidebarUser = {
     name:
       typeof user.user_metadata?.full_name === 'string'
         ? user.user_metadata.full_name
@@ -92,10 +91,12 @@ async function AuthenticatedDashboardShell({
     dashboardHref: '/',
     settingsHref: '/profile',
     logoutHref: '/auth/logout',
+    logoutMethod: 'post',
   };
 
   return (
     <ThemeProvider attribute="class" defaultTheme="dark">
+      <LoginSuccessToast />
       <Suspense fallback={null}>
         <DashboardRedirectFeedbackToast />
       </Suspense>

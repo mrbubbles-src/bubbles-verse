@@ -1,6 +1,6 @@
 'use client';
 
-import { DASHBOARD_LOGIN_ATTEMPT_STORAGE_KEY } from '@/lib/auth/login-feedback';
+import { consumeDashboardLoginAttempt } from '@/lib/auth/login-feedback';
 
 import { useEffect } from 'react';
 
@@ -17,15 +17,7 @@ import { toast } from '@bubbles/ui/lib/sonner';
  */
 export function LoginSuccessToast() {
   useEffect(() => {
-    const hasLoginAttempt = window.localStorage.getItem(
-      DASHBOARD_LOGIN_ATTEMPT_STORAGE_KEY
-    );
-
-    if (!hasLoginAttempt) {
-      return;
-    }
-
-    window.localStorage.removeItem(DASHBOARD_LOGIN_ATTEMPT_STORAGE_KEY);
+    if (!consumeDashboardLoginAttempt()) return;
     toast.success('Erfolgreich angemeldet.');
   }, []);
 
