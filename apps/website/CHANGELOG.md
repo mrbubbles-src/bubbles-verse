@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Beide Sprachfassungen haben ein strukturiertes Personenprofil, Social Cards und direkt abrufbare Markdown-Alternativen. Suchfreigabe, Sitemap und HTTP-Prüfung sind für die Veröffentlichung vorbereitet.
+- Projektziele werden vor der Anzeige geprüft. Die Links enthalten ihre Beschriftung direkt. Navigation und Werdegang laden die Motion-Funktionen gemeinsam, und die Pfeile zeigen bei geöffneten Rollen gleich die richtige Richtung.
+
 - Deutsch und Englisch teilen sich nun die Next.js-Routen unter `/[lang]`. Der Einstieg erkennt die Browsersprache. Ein direkter Aufruf von `/de` oder `/en` hat Vorrang. Beim Wechsel bleibt das Porträt auf gleicher Höhe.
 - Feste Texte kommen aus Sprachdateien. Ein separater, nach Sprache getrennter Datenzugriff bereitet die spätere Dashboard-Pflege von Projekten, Maskottchen und Stationen vor. Leere Abschnitte verschwinden auch aus der Navigation.
 - Der Werdegang bleibt so hoch wie die ersten drei geschlossenen Stationen. Beim Aufklappen rücken verdeckte Details in der Liste ins Bild. Der Kontaktbereich bleibt stehen.

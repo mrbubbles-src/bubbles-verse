@@ -6,6 +6,7 @@
       "dependsOn": ["^build"],
       "env": [
         "CLOUDINARY_API_SECRET",
+        "CONTEXT",
         "DATABASE_URL",
         "DIRECT_URL",
         "DISCORD_WEBHOOK_URL",
@@ -28,7 +29,9 @@
         "THE_CODING_VAULT_ENABLE_NO_DB_FALLBACK",
         "TURNSTILE_SECRET_KEY",
         "VERCEL_PROJECT_PRODUCTION_URL",
-        "VERCEL_URL"
+        "VERCEL_ENV",
+        "VERCEL_URL",
+        "WEBSITE_INDEXING_ENABLED"
       ],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
       "outputs": [".next/**", "!.next/cache/**"]
@@ -38,6 +41,10 @@
     },
     "test": {
       "dependsOn": ["^test"]
+    },
+    "website#test:public": {
+      "cache": false,
+      "env": ["WEBSITE_TEST_ORIGIN", "WEBSITE_INDEXING_ENABLED"]
     },
     "format": {
       "dependsOn": ["^format"]
@@ -49,6 +56,7 @@
       "cache": false,
       "env": [
         "CLOUDINARY_API_SECRET",
+        "CONTEXT",
         "DATABASE_URL",
         "DIRECT_URL",
         "DISCORD_WEBHOOK_URL",
@@ -71,7 +79,9 @@
         "THE_CODING_VAULT_ENABLE_NO_DB_FALLBACK",
         "TURNSTILE_SECRET_KEY",
         "VERCEL_PROJECT_PRODUCTION_URL",
-        "VERCEL_URL"
+        "VERCEL_ENV",
+        "VERCEL_URL",
+        "WEBSITE_INDEXING_ENABLED"
       ],
       "persistent": true
     }

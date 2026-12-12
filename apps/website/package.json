@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest",
-    "test:run": "vitest run"
+    "test:run": "vitest run",
+    "test:public": "node --test tests/public-http.mjs"
   },
   "dependencies": {
     "@bubbles/footer": "workspace:*",

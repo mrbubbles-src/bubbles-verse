@@ -1,9 +1,16 @@
+import type { Language } from '@/data/languages';
 import type { NextRequest } from 'next/server';
 
 import { NextResponse } from 'next/server';
 
 import Negotiator from 'negotiator';
 
+import {
+  indexLink,
+  missingMarkdown,
+  requestedDocument,
+  varyDocument,
+} from '@/data/documents';
 import {
   defaultLanguage,
   isLanguage,
@@ -12,32 +19,108 @@ import {
   paths,
 } from '@/data/languages';
 
-/** Negotiate the bare root and reject mismatched legal slugs before Next streams a 200. */
-export function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-  if (pathname !== '/') {
-    const [, language, slug] = pathname.split('/');
-    if (isLanguage(language) && slug && !legalPageFor(language, slug)) {
-      return NextResponse.rewrite(new URL('/404', request.url), {
-        status: 404,
-      });
-    }
-    return NextResponse.next();
-  }
-
+/** Respect language priorities only at the bare entry point. Explicit URLs always win. */
+function preferredLanguage(request: NextRequest) {
   const preferred = new Negotiator({
     headers: {
       'accept-language': request.headers.get('accept-language') ?? '',
     },
   }).language(languages);
-  const language = isLanguage(preferred) ? preferred : defaultLanguage;
-  const target = request.nextUrl.clone();
-  target.pathname = paths[language].home;
+  return isLanguage(preferred) ? preferred : defaultLanguage;
+}
 
-  return NextResponse.redirect(target, {
-    status: 307,
-    headers: { Vary: 'Accept-Language', 'Cache-Control': 'private, no-store' },
+/** Only rewrite allowlisted profiles. Never forward a query to the public content source. */
+function asMarkdown(request: NextRequest, language: Language) {
+  const target = request.nextUrl.clone();
+  target.pathname = '/markdown/' + language;
+  target.search = '';
+  return NextResponse.rewrite(target, {
+    headers:
+      request.nextUrl.pathname === '/'
+        ? {
+            Vary: varyDocument + ', Accept-Language',
+            'Cache-Control': 'private, no-store',
+          }
+        : { Vary: varyDocument },
   });
 }
 
-export const config = { matcher: ['/', '/:lang(de|en)/:slug'] };
+// The App Router may replace Vary on HTML with its own RSC list. Keep the
+// prerendered pages in Next's cache but require revalidation outside Next.
+const htmlHeaders = {
+  Vary: varyDocument,
+  'Cache-Control': 'private, no-cache, must-revalidate',
+  'CDN-Cache-Control': 'no-store',
+};
+
+/** Negotiate profile documents and return real errors before Next starts streaming a page. */
+export function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const format = requestedDocument(request);
+  if (format === 'transport' || pathname.startsWith('/markdown/'))
+    return NextResponse.next();
+
+  if (pathname.endsWith('.md')) {
+    if (pathname === '/index.md') return asMarkdown(request, defaultLanguage);
+    const language = languages.find(
+      (lang) => pathname === paths[lang].home + '.md'
+    );
+    return language ? asMarkdown(request, language) : missingMarkdown();
+  }
+
+  const root = pathname === '/';
+  const language = root ? preferredLanguage(request) : pathname.slice(1);
+  if (isLanguage(language)) {
+    if (format === 'markdown') return asMarkdown(request, language);
+    if (format === 'unsupported') {
+      return new NextResponse('Available formats: text/html, text/markdown', {
+        status: 406,
+        headers: {
+          'Cache-Control': 'no-store',
+          Vary: varyDocument,
+          Link: indexLink,
+        },
+      });
+    }
+    if (root) {
+      const target = request.nextUrl.clone();
+      target.pathname = paths[language].home;
+      return NextResponse.redirect(target, {
+        status: 307,
+        headers: {
+          Vary: 'Accept-Language, Accept',
+          'Cache-Control': 'private, no-store',
+          Link: indexLink,
+        },
+      });
+    }
+    return NextResponse.next({
+      headers: {
+        ...htmlHeaders,
+        Link: indexLink,
+        'Content-Language': language,
+      },
+    });
+  }
+
+  const [, lang, slug, more] = pathname.split('/');
+  if (isLanguage(lang) && slug && !more) {
+    // Legal drafts keep a single HTML source and no separate machine-readable copy.
+    if (legalPageFor(lang, slug)) return NextResponse.next();
+    if (format !== 'markdown')
+      return NextResponse.rewrite(new URL('/404', request.url), {
+        status: 404,
+        headers: htmlHeaders,
+      });
+  }
+  return format === 'markdown'
+    ? missingMarkdown()
+    : NextResponse.next({ headers: htmlHeaders });
+}
+
+export const config = {
+  matcher: [
+    '/((?!api(?:/|$)|_next(?:/|$)|images(?:/|$)|.*\\.[^/]+$).*)',
+    '/((?!api/|_next/|images/).+\\.md)',
+  ],
+};

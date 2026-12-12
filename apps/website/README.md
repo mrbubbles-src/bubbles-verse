@@ -27,6 +27,10 @@ Die Erde in der Kopfzeile wechselt zur entsprechenden Seite und übernimmt die a
 
 Der Sprachwechsel lädt ein neues Dokument. Die Startseite wartet dafür auf ihren vollständigen Inhalt (`instant = false` auf Seitenebene). Ein seitenweiter Ladeplatzhalter würde das Porträt im ersten Übergangsbild verdrängen. `SiteDocument` aktiviert die native View Transition im HTML und verweist mit `rel="expect"` auf den serverseitig gerenderten `#site-header`. So enthält das erste Bild bereits den Globus. `LanguageLink` überspringt bei `pageswap` alle anderen Ziele. `app/navigation.css` steuert die Richtung anhand der Zielsprache. Bei reduzierter Bewegung oder fehlender Browserunterstützung funktioniert der normale Link ohne Animation.
 
+## Öffentliche Darstellung
+
+Die [Hinweise zu Markdown, Suchfreigabe und HTTP-Prüfung](docs/contracts/public-profile.md) erklären die zweite Darstellung der Profile unter `/de.md` und `/en.md`. `/llms.txt` führt zu beiden Fassungen. Die Indexierung bleibt bis zur Freigabe für die öffentliche Umgebung ausgeschaltet.
+
 ## Inhalte
 
 `getWebsiteContent(language)` in [data/website-content.ts](data/website-content.ts) liefert die lokalisierten Projekte, Maskottchen und Stationen unabhängig von den JSON-Wörterbüchern. Leere Listen blenden die zugehörigen Abschnitte und Links aus. Aktuell kommen alle Einträge aus lokalen Dateien. Der [Vertrag für das geplante Dashboard](docs/contracts/dashboard-content.md) beschreibt die Daten, das Zusammenspiel der beiden Sprachen und das spätere Veröffentlichen ohne erneutes Deployment.

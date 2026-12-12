@@ -22,14 +22,15 @@ export interface WebsiteContent {
  * The local lists stand in for the dashboard's published records until its editor exists.
  */
 export async function getWebsiteContent(
-  language: Language
+  language: Language,
+  includeSamples = false
 ): Promise<WebsiteContent> {
   'use cache';
   cacheLife({ stale: 60, revalidate: 300, expire: 3600 });
   cacheTag('website:content', `website:content:${language}`);
 
   const projects = projectsFor(language);
-  if (process.env.NODE_ENV === 'development') {
+  if (includeSamples && process.env.NODE_ENV === 'development') {
     projects.push(...projectsFor(language, 'preview'));
   }
   return {

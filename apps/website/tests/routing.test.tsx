@@ -47,12 +47,12 @@ it.each([
     expect(result.headers.get('location')).toBe(
       `https://mrbubbles-src.dev${expected}?ref=github`
     );
-    expect(result.headers.get('vary')).toBe('Accept-Language');
+    expect(result.headers.get('vary')).toBe('Accept-Language, Accept');
     expect(result.headers.get('cache-control')).toContain('no-store');
   }
 );
 
-it('matches only the root and localized single slugs, leaving direct language choices and assets alone', () => {
+it('negotiates documents while leaving assets, metadata and framework transport alone', () => {
   const matches = (url: string) =>
     unstable_doesMiddlewareMatch({ config, url });
   expect(matches('/')).toBe(true);
@@ -71,6 +71,18 @@ it('matches only the root and localized single slugs, leaving direct language ch
     paths.de.home,
     paths.en.home,
     '/fr',
+    '/en.md',
+    '/index.md',
+    '/missing/page.md',
+    '/page/unknown',
+  ])
+    expect(matches(url)).toBe(true);
+  for (const url of [
+    '/sitemap.xml',
+    '/robots.txt',
+    '/llms.txt',
+    '/api/private.md',
+    '/_next/static/bundle.js',
     '/favicon.ico',
     '/images/sky/earth.svg',
     '/manifest.json',

@@ -1,7 +1,8 @@
 import { lang } from 'next/root-params';
 
 import { HomePage } from '@/components/home-page';
-import { defaultLanguage, pageMetadata } from '@/data/languages';
+import { profileJsonLd, profileMetadata } from '@/data/discovery';
+import { defaultLanguage } from '@/data/languages';
 import { getWebsiteContent } from '@/data/website-content';
 import { getDictionary, routeLanguage } from '@/i18n/dictionaries';
 
@@ -12,8 +13,7 @@ export const instant = false;
 /** Publishes localized canonical links, with the language detector as x-default. */
 export async function generateMetadata() {
   const language = routeLanguage(await lang());
-  const { footer } = await getDictionary(language);
-  return pageMetadata(language, 'home', footer);
+  return profileMetadata(language, await getDictionary(language));
 }
 
 /** Loads translated UI and public editorial data independently for the same locale. */
@@ -21,15 +21,23 @@ export default async function Page() {
   const language = routeLanguage(await lang());
   const [dictionary, content, reference] = await Promise.all([
     getDictionary(language),
-    getWebsiteContent(language),
+    getWebsiteContent(language, process.env.NODE_ENV === 'development'),
     language === defaultLanguage ? undefined : getDictionary(defaultLanguage),
   ]);
   return (
-    <HomePage
-      language={language}
-      dictionary={dictionary}
-      content={content}
-      referenceIntro={reference?.intro}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: profileJsonLd(language, dictionary.description),
+        }}
+      />
+      <HomePage
+        language={language}
+        dictionary={dictionary}
+        content={content}
+        referenceIntro={reference?.intro}
+      />
+    </>
   );
 }
