@@ -57,7 +57,7 @@ const VaultAuthorSocials = ({ authorSocials }: VaultAuthorSocialsProps) => {
                     href={value}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:text-primary/80 cursor-pointer text-xl transition-all duration-300 ease-in-out"
+                    className="hover:text-primary/80 cursor-pointer text-xl transition-colors motion-reduce:transition-none duration-300 ease-in-out"
                     aria-label={key}>
                     <FontAwesomeIcon icon={icon} className="p-2" />
                   </a>

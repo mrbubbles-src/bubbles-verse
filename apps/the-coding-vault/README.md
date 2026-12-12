@@ -8,7 +8,7 @@ Knowledge / CMS-style application: **Next.js 16**, shared **`@bubbles/markdown-r
 
 **Status:** Active development — verify `drizzle/` and routes in source when docs and code disagree.
 
-Current baseline in this workspace is validated against **Next.js 16.2.3**.
+Current baseline in this workspace is validated against **Next.js 16.5.0**.
 
 Vault articles render editor embeds from supported HTTPS player URLs. Older GitHub Gist embeds open as links to the original Gist.
 
@@ -27,11 +27,10 @@ cp apps/the-coding-vault/.env.example apps/the-coding-vault/.env
 bunx turbo dev --filter=the-coding-vault
 ```
 
-Single-directory workflow:
+After installing dependencies at the root, start just this app with
 
 ```bash
 cd apps/the-coding-vault
-bun install    # only after root install if dependencies are missing
 bun run dev
 ```
 
@@ -52,13 +51,17 @@ Public Vault entries now render stored Editor.js content through
 **`@bubbles/markdown-renderer`**. The app imports
 **`@bubbles/markdown-renderer/styles/renderer`** from the Vault layout instead
 of maintaining local Shiki renderer variables.
-Published articles preserve the same nested toggle groups as the editor preview.
+Published articles preserve nested toggles. The legacy `VaultImage` and
+`VaultChecklist` tags resolve to the shared renderer. Author profiles open by
+keyboard, click or hover. Publication dates use Europe/Berlin.
 
 The legacy entry editor submits JSON to `POST /api/vault/save-entry`. The route
 uses the authenticated session for authorship and the existing submission role
 policy. The database creates entries as unpublished. Sidebar data includes only
 published entries. The no-database fallback rejects writes.
 
+The static sidebar renders anonymously. A mounted account menu refreshes its
+session when the page regains focus or is restored from browser history.
 Both user menus sign out through `POST /api/auth/logout`. Browser helpers must
 stay independent of the server-only JWT and cookie modules. A failed request
 leaves the current view in place and shows a retry message.
@@ -69,7 +72,7 @@ Required shape depends on features you enable; **`.env.example`** is authoritati
 
 - **DB:** `DATABASE_URL`, optional `DIRECT_URL`
 - **Auth:** `JWT_SECRET`
-- **App URL:** `NEXT_PUBLIC_APP_URL`
+- **App URL:** `NEXT_PUBLIC_APP_URL` sets the HTTP(S) origin for metadata. If invalid or absent, the layouts use `https://thecodingvault.mrbubbles-src.dev`.
 - **Cloudinary:** `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `NEXT_PUBLIC_CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
 - **Optional:** `DISCORD_WEBHOOK_URL`, Supabase CLI tokens, `THE_CODING_VAULT_ENABLE_NO_DB_FALLBACK`
 

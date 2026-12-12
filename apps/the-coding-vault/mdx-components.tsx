@@ -3,11 +3,9 @@ import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import { defaultComponents } from '@bubbles/markdown-renderer';
 
 import VaultAlerts from './components/layout/vault/vault-components/vault-alerts';
-import { VaultChecklist } from './components/layout/vault/vault-components/vault-checklist';
 import VaultCodeBlock from './components/layout/vault/vault-components/vault-code/vault-codeblock';
 import VaultDetailsToggle from './components/layout/vault/vault-components/vault-details-toggle';
 import VaultEmbed from './components/layout/vault/vault-components/vault-embed';
-import VaultImage from './components/layout/vault/vault-components/vault-image/vault-image';
 import VaultLink from './components/layout/vault/vault-components/vault-link';
 
 type AnchorProps = ComponentPropsWithoutRef<'a'>;
@@ -33,7 +31,7 @@ const components = {
     type?: 'info' | 'success' | 'warning' | 'danger';
     children: ReactNode;
   }) => <VaultAlerts type={type}>{children}</VaultAlerts>,
-  VaultChecklist,
+  VaultChecklist: defaultComponents.MarkdownChecklist,
   VaultCodeBlock,
   VaultDetailsToggle: ({
     text,
@@ -43,7 +41,7 @@ const components = {
     children: ReactNode;
   }) => <VaultDetailsToggle text={text}>{children}</VaultDetailsToggle>,
   VaultEmbed,
-  VaultImage,
+  VaultImage: defaultComponents.MarkdownImage,
   VaultLink,
 };
 

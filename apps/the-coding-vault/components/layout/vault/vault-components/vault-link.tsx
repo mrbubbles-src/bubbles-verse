@@ -13,7 +13,7 @@ type AnchorProps = ComponentPropsWithoutRef<'a'>;
 const VaultLink = ({ href, children, ...props }: AnchorProps) => {
   if (!href || !isSafeMarkdownUrl(href)) return <>{children}</>;
   const className =
-    'text-primary hover:text-primary/80 inline-block cursor-pointer font-bold underline underline-offset-4 transition-all duration-300 ease-in-out active:scale-95';
+    'text-primary hover:text-primary/80 inline-block cursor-pointer font-bold underline underline-offset-4 transition-[color,scale] motion-reduce:transition-none duration-300 ease-in-out active:scale-95';
   if (href?.startsWith('/')) {
     return (
       <Tooltip>

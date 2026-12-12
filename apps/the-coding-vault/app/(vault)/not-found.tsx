@@ -16,7 +16,7 @@ const NotFound = () => {
   return (
     <section className="flex h-screen flex-col items-center justify-center gap-8 p-4">
       <h1 className="flex items-center justify-center gap-4">
-        <span className="text-8 text-destructive animate-pulse text-7xl font-extrabold transition-all duration-1000 ease-in-out">
+        <span className="text-destructive motion-safe:animate-pulse text-7xl font-extrabold">
           404
         </span>
         <span className="text-9xl font-extralight">|</span>
@@ -54,7 +54,7 @@ const NotFound = () => {
                 <HugeiconsIcon
                   icon={ArrowLeft01Icon}
                   strokeWidth={2}
-                  className="text-primary animate-caret-blink group-hover:text-foreground size-14 transition-all duration-300 ease-in-out group-hover:animate-none"
+                  className="text-primary motion-safe:animate-caret-blink group-hover:text-foreground size-14 transition-colors motion-reduce:transition-none duration-300 ease-in-out group-hover:animate-none"
                 />
                 <span className="font-bold underline underline-offset-4">
                   Zurück zum Vault-Eingang!
