@@ -5,6 +5,8 @@ import { cookies } from 'next/headers';
 
 import '@bubbles/ui/globals.css';
 
+import { resolveSiteUrl } from '@/lib/site-url';
+
 import { Footer } from '@bubbles/footer';
 import { ThemeProvider } from '@bubbles/theme';
 import { Toaster } from '@bubbles/ui/shadcn/sonner';
@@ -24,14 +26,7 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
-const site = URL.parse(process.env.NEXT_PUBLIC_SITE_URL ?? '');
-const metadataBase =
-  site &&
-  (site.protocol === 'https:' || site.protocol === 'http:') &&
-  !site.username &&
-  !site.password
-    ? site
-    : new URL('https://teacherbuddy.mrbubbles-src.dev');
+const metadataBase = resolveSiteUrl();
 
 export const metadata: Metadata = {
   metadataBase,
