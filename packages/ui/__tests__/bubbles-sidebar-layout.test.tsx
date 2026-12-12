@@ -154,6 +154,11 @@ describe('BubblesSidebarLayout', () => {
     rerender(layout());
     expect(screen.getByRole('link', { name: 'Intro' })).toBeVisible();
     const docs = screen.getByRole('button', { name: 'Docs' });
+    const group = docs.closest('[data-slot="collapsible"]');
+    expect(group).toHaveAttribute('data-open');
+    expect(
+      group?.querySelector('[data-slot="collapsible-content"]')
+    ).toHaveClass('motion-reduce:transition-none');
     await user.click(docs);
     rerender(layout());
     expect(docs).toHaveAttribute('aria-expanded', 'false');

@@ -278,7 +278,7 @@ function BubblesSidebarGroupItem({
         <HugeiconsIcon
           icon={ArrowRight01Icon}
           strokeWidth={2}
-          className="ml-auto size-4 transition-transform duration-200 group-data-[collapsible=icon]:hidden group-data-[state=open]/collapsible:rotate-90"
+          className="ml-auto size-4 transition-transform duration-200 group-data-[collapsible=icon]:hidden group-data-open/collapsible:rotate-90 motion-reduce:transition-none"
         />
       </SidebarMenuButton>
     ) : (
@@ -291,7 +291,7 @@ function BubblesSidebarGroupItem({
         <HugeiconsIcon
           icon={ArrowRight01Icon}
           strokeWidth={2}
-          className="ml-auto size-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90"
+          className="ml-auto size-4 transition-transform duration-200 group-data-open/collapsible:rotate-90 motion-reduce:transition-none"
         />
       </SidebarMenuSubButton>
     );
@@ -305,12 +305,7 @@ function BubblesSidebarGroupItem({
         defaultOpen={shouldOpen}
         className="group/collapsible">
         <CollapsibleTrigger render={trigger} />
-        <CollapsibleContent
-          className={cn(
-            'overflow-hidden motion-reduce:animate-none',
-            'group-data-[state=closed]/collapsible:animate-collapsible-up',
-            'group-data-[state=open]/collapsible:animate-collapsible-down'
-          )}>
+        <CollapsibleContent className="h-[var(--collapsible-panel-height)] overflow-hidden transition-[height] duration-200 ease-out data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none">
           <SidebarMenuSub>
             {children.map((child) => (
               <BubblesSidebarNavItem
