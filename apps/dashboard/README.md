@@ -142,6 +142,8 @@ sibling apps on the same parent domain. Other hosts, including preview
 deployments and localhost, use host-only cookies. Set the variable explicitly
 to share cookies on another domain you control.
 
+Cloudinary uses its shared CDN by default. Set `NEXT_PUBLIC_CLOUDINARY_PRIVATE_CDN=true` only for an account with a dedicated CDN. This public switch accepts the literal `true`. Empty or other values select the shared CDN. Keep `CLOUDINARY_API_SECRET` server-side.
+
 If you change `NEXT_PUBLIC_*` values while `next dev` is already running,
 restart the dashboard dev server so the browser bundle picks up the new values.
 

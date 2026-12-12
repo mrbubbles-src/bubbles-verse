@@ -68,6 +68,8 @@ Required shape depends on features you enable; **`.env.example`** is authoritati
 - **Cloudinary:** `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `NEXT_PUBLIC_CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
 - **Optional:** `DISCORD_WEBHOOK_URL`, Supabase CLI tokens, `THE_CODING_VAULT_ENABLE_NO_DB_FALLBACK`
 
+Cloudinary uses its shared CDN by default. Set `NEXT_PUBLIC_CLOUDINARY_PRIVATE_CDN=true` only for an account with a dedicated CDN. This public switch accepts the literal `true`. Empty or other values select the shared CDN. Keep `CLOUDINARY_API_SECRET` server-side.
+
 Cross-check new vars with root [`turbo.json`](../../turbo.json) `env` lists if builds look cached or wrong.
 
 ## Documentation

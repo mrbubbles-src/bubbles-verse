@@ -1,7 +1,11 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // next-cloudinary passes this string to a truthiness check, where even "false" opts in.
+  env: {
+    NEXT_PUBLIC_CLOUDINARY_PRIVATE_CDN:
+      process.env.NEXT_PUBLIC_CLOUDINARY_PRIVATE_CDN === 'true' ? 'true' : '',
+  },
   cacheComponents: true,
   partialPrefetching: false,
   cacheLife: {

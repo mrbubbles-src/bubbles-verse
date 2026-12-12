@@ -27,6 +27,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Track the public Cloudinary CDN mode in Turbo builds and development for Dashboard and Coding Vault.
+
 - Migrated workspace type checks to TypeScript 7, linting to ESLint 10 and tests to Vitest 5 with jsdom 31. Node types follow the pinned Node 24 runtime.
 - Updated application dependencies including Postgres.js 4, Motion 15, TanStack Table 9, Supabase SSR 0.12 and entities 9.
 
