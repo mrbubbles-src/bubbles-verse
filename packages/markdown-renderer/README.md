@@ -71,6 +71,8 @@ Stored articles are parsed into a Markdown/GFM tree and rendered as React elemen
 
 `renderStoredMarkdown(content, components?)` exposes the same rendering path to the live editor. Client components import `MdxRenderer` or `renderStoredMarkdown` from `@bubbles/markdown-renderer/preview` so their bundles use the browser image component. Server pages can override individual components through the registry.
 
+A registered extension such as `<Callout>Note</Callout>` on its own in a paragraph renders without an enclosing `<p>`. This keeps block elements such as `<aside>` valid on the server and in the browser. Within a sentence, custom components should render inline content. `MarkdownLink` and `VaultLink` stay inline even on a line of their own.
+
 Override or extend the default MDX registry per render:
 
 ```tsx
