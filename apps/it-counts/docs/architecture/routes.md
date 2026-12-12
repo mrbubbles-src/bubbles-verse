@@ -7,7 +7,7 @@
 | `/` | main dashboard | shows XP hero, level state, messages, and log CTA |
 | `/history` | client page | groups entries by week then by day |
 | `/about` | server page | explains the product, XP tiers, and progression |
-| `/level-up` | client page | requires `isEligible`; redirects home when not eligible |
+| `/level-up` | client page | waits for hydrated XP and redirects home when ineligible |
 | `/log` | server page | fallback route that points users back to the dashboard flow |
 | `/api/og` | route handler | dynamic OG image for metadata sharing |
 

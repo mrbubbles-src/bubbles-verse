@@ -1,3 +1,7 @@
+import { getRandomMessage } from '@/lib/messages'
+
+import { StrictMode } from 'react'
+
 import { render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -32,13 +36,38 @@ vi.mock('@/lib/storage', () => ({
 }))
 
 function resetStores() {
-  useUiStore.setState({ sessionMessageShown: false })
+  vi.clearAllMocks()
+  useUiStore.setState({
+    sessionMessageShown: false,
+    sessionMessage: null,
+    hydration: 'ready',
+  })
   useSettingsStore.setState({ settings: {} })
 }
 
 describe('SessionStartMessage', () => {
   beforeEach(() => {
     resetStores()
+  })
+
+  it('does not consume the message while local settings are loading', () => {
+    useUiStore.setState({ hydration: 'loaded' })
+    render(<SessionStartMessage />)
+    expect(getRandomMessage).not.toHaveBeenCalled()
+    expect(useUiStore.getState().sessionMessageShown).toBe(false)
+  })
+
+  it('keeps the first weekly message through Strict Mode replay and hides it on remount', () => {
+    const view = render(
+      <StrictMode>
+        <SessionStartMessage />
+      </StrictMode>
+    )
+    expect(screen.getByText('New week, fresh start.')).toBeInTheDocument()
+    expect(getRandomMessage).toHaveBeenCalledOnce()
+    view.unmount()
+    render(<SessionStartMessage />)
+    expect(screen.queryByText('New week, fresh start.')).toBeNull()
   })
 
   it('shows weekly-reset message on first open of a new week', async () => {
@@ -53,7 +82,9 @@ describe('SessionStartMessage', () => {
     render(<SessionStartMessage />)
 
     await waitFor(() => {
-      expect(useSettingsStore.getState().getSetting('weeklyResetShownForWeek')).toBe('2026-04-06')
+      expect(
+        useSettingsStore.getState().getSetting('weeklyResetShownForWeek')
+      ).toBe('2026-04-06')
     })
   })
 
@@ -66,7 +97,9 @@ describe('SessionStartMessage', () => {
   })
 
   it('falls back to session-start when weekly-reset already shown this week', async () => {
-    useSettingsStore.setState({ settings: { weeklyResetShownForWeek: '2026-04-06' } })
+    useSettingsStore.setState({
+      settings: { weeklyResetShownForWeek: '2026-04-06' },
+    })
 
     render(<SessionStartMessage />)
 

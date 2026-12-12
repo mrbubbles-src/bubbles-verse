@@ -1,4 +1,6 @@
 import type { ActivityEntry } from '@/types'
+
+import { formatLogTime } from '@/lib/dates'
 import { calculateDailyXp } from '@/lib/xp'
 
 /**
@@ -9,7 +11,13 @@ import { calculateDailyXp } from '@/lib/xp'
  * @param date - The calendar date string (YYYY-MM-DD) for this group's heading.
  * @param entries - All entries for this date, sorted chronologically by the caller.
  */
-export function DailyGroup({ date, entries }: { date: string; entries: ActivityEntry[] }) {
+export function DailyGroup({
+  date,
+  entries,
+}: {
+  date: string
+  entries: ActivityEntry[]
+}) {
   const totalMinutes = entries.reduce((sum, e) => sum + e.durationMin, 0)
   const dailyXp = calculateDailyXp(totalMinutes)
 
@@ -19,9 +27,11 @@ export function DailyGroup({ date, entries }: { date: string; entries: ActivityE
 
       <ul className="space-y-1">
         {entries.map((entry) => (
-          <li key={entry.id} className="flex items-center justify-between text-muted-foreground">
+          <li
+            key={entry.id}
+            className="flex items-center justify-between text-muted-foreground">
             <span>{entry.durationMin} min</span>
-            <span className="text-xs">{formatTime(entry.loggedAt)}</span>
+            <span className="text-xs">{formatLogTime(entry.loggedAt)}</span>
           </li>
         ))}
       </ul>
@@ -31,12 +41,4 @@ export function DailyGroup({ date, entries }: { date: string; entries: ActivityE
       </p>
     </article>
   )
-}
-
-/**
- * Formats an ISO timestamp to a local HH:MM time string.
- */
-function formatTime(isoString: string): string {
-  const date = new Date(isoString)
-  return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 }

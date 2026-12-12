@@ -11,7 +11,7 @@
 | `useActivityStore` | yes | activity entries, day/week selectors, duration logging |
 | `useLevelStore` | yes | current level state, eligibility, level-up |
 | `useSettingsStore` | yes | lightweight app settings and flags |
-| `useUiStore` | no | log sheet open state, session-start message state |
+| `useUiStore` | no | hydration phase, log sheet, owner of the first session message |
 
 ## Storage keys
 
@@ -70,7 +70,9 @@ That recomputation matters because:
 2. load current level
 3. load settings
 
-Then it recomputes current-level XP whenever the activity `entries` array changes, but only after skipping the pre-hydration default `[]` render.
+The in-memory phase starts at `initial`. After the three reads it moves to `loaded`, then to `ready` after the first XP calculation. The level-up route and the welcome message wait for `ready`. Only the first welcome instance claims a message. Replaying a mount never overwrites it or stores the initial empty list as zero XP.
+
+Subsequent changes to the activity `entries` array recompute current-level XP.
 Additionally, the log submit path syncs from the exact post-write `entries` snapshot returned by `addDurationEntry`, preventing stale reads when users log retroactive dates.
 On hydration, existing unlocked Level-1 data with entries is backfilled once and then locked. Fresh Level 1 remains unlocked until the first real log establishes the frozen anchor date.
 The entry-id helper also keeps a final non-crypto fallback for older environments, and that branch is covered by tests.

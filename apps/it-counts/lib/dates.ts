@@ -96,3 +96,15 @@ export function parseLocalDate(value: string): Date {
 
   return parsedDate;
 }
+
+// These entries arrive from browser storage only after hydration.
+const timeFormatter = new Intl.DateTimeFormat(undefined, {
+  hour: '2-digit',
+  minute: '2-digit',
+});
+
+/** Format a valid local log time without constructing a formatter per entry. */
+export function formatLogTime(iso: string): string {
+  const timestamp = Date.parse(iso);
+  return Number.isFinite(timestamp) ? timeFormatter.format(timestamp) : '—';
+}

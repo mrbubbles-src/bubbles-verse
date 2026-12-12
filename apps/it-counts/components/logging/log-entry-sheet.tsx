@@ -1,6 +1,9 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { getTodayString, getWeekStart, parseLocalDate } from '@/lib/dates'
+import { getRandomMessage } from '@/lib/messages'
+
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 import { Button } from '@bubbles/ui/shadcn/button'
 import {
@@ -11,15 +14,39 @@ import {
   SheetTitle,
 } from '@bubbles/ui/shadcn/sheet'
 
+import { ActivityDateInput } from '@/components/logging/activity-date-input'
 import { DurationInput } from '@/components/logging/duration-input'
 import { TimeRangeInput } from '@/components/logging/time-range-input'
 import { MotivationalMessage } from '@/components/shared/motivational-message'
 import { useActivityStore } from '@/hooks/use-activity-store'
-import { LEVEL_ONE_START_DATE_LOCK_KEY, useLevelStore } from '@/hooks/use-level-store'
+import {
+  LEVEL_ONE_START_DATE_LOCK_KEY,
+  useLevelStore,
+} from '@/hooks/use-level-store'
 import { useSettingsStore } from '@/hooks/use-settings-store'
 import { useUiStore } from '@/hooks/use-ui-store'
-import { getTodayString, getWeekStart, parseLocalDate } from '@/lib/dates'
-import { getRandomMessage } from '@/lib/messages'
+
+/** Measure the visible bottom edge on phones with an on-screen keyboard. */
+function keyboardHeight() {
+  const viewport = window.visualViewport
+  return viewport
+    ? Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)
+    : 0
+}
+
+/** Listen only while the sheet is open so closed forms perform no layout reads. */
+function subscribeKeyboard(notify: () => void) {
+  const viewport = window.visualViewport
+  viewport?.addEventListener('resize', notify)
+  viewport?.addEventListener('scroll', notify)
+  return () => {
+    viewport?.removeEventListener('resize', notify)
+    viewport?.removeEventListener('scroll', notify)
+  }
+}
+
+const skipKeyboard = () => () => {}
+const noOffset = () => 0
 
 /** Weekly XP threshold for the goal-reached message (matches WeeklySummary). */
 const WEEKLY_XP_GOAL = 10
@@ -133,7 +160,9 @@ export function LogEntrySheet() {
   const setOpen = useUiStore((s) => s.setLogSheetOpen)
   const [inputMode, setInputMode] = useState<InputMode>('duration')
   const [selectedDate, setSelectedDate] = useState(today)
-  const previousDailyMinutes = useActivityStore((s) => s.getDailyTotalMinutes(selectedDate))
+  const previousDailyMinutes = useActivityStore((s) =>
+    s.getDailyTotalMinutes(selectedDate),
+  )
 
   // Duration mode state
   const [durationValue, setDurationValue] = useState('')
@@ -145,8 +174,14 @@ export function LogEntrySheet() {
   const [endTime, setEndTime] = useState('')
   const [nonWalking, setNonWalking] = useState('')
 
-  const [confirmation, setConfirmation] = useState<ConfirmationState | null>(null)
-  const [keyboardOffset, setKeyboardOffset] = useState(0)
+  const [confirmation, setConfirmation] = useState<ConfirmationState | null>(
+    null,
+  )
+  const keyboardOffset = useSyncExternalStore(
+    open ? subscribeKeyboard : skipKeyboard,
+    open ? keyboardHeight : noOffset,
+    noOffset,
+  )
   const inputRef = useRef<HTMLInputElement>(null)
   const closeTimeoutRef = useRef<number | null>(null)
 
@@ -181,32 +216,6 @@ export function LogEntrySheet() {
   }, [])
 
   /**
-   * Tracks iOS/Android soft-keyboard height via VisualViewport so the bottom
-   * sheet stays above the keyboard instead of being covered by it.
-   */
-  useEffect(() => {
-    if (!open || typeof window === 'undefined' || !window.visualViewport) {
-      return
-    }
-
-    const viewport = window.visualViewport
-    const updateOffset = () => {
-      const rawOffset =
-        window.innerHeight - viewport.height - viewport.offsetTop
-      setKeyboardOffset(rawOffset > 0 ? rawOffset : 0)
-    }
-
-    updateOffset()
-    viewport.addEventListener('resize', updateOffset)
-    viewport.addEventListener('scroll', updateOffset)
-
-    return () => {
-      viewport.removeEventListener('resize', updateOffset)
-      viewport.removeEventListener('scroll', updateOffset)
-    }
-  }, [open])
-
-  /**
    * Resets all transient form state whenever the sheet is dismissed or reopened.
    */
   function resetSheetState() {
@@ -233,7 +242,6 @@ export function LogEntrySheet() {
 
     if (!nextOpen) {
       resetSheetState()
-      setKeyboardOffset(0)
     }
 
     setOpen(nextOpen)
@@ -245,6 +253,7 @@ export function LogEntrySheet() {
    */
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (confirmation) return
 
     if (!isValidSelectedDate(selectedDate, today)) {
       setSelectedDateError('Choose a valid date.')
@@ -265,7 +274,10 @@ export function LogEntrySheet() {
       durationMin = walkingMinutes
     }
 
-    const { dailyXpToday, nextEntries } = addDurationEntry(durationMin, selectedDate)
+    const { dailyXpToday, nextEntries } = addDurationEntry(
+      durationMin,
+      selectedDate,
+    )
     const shouldEstablishLevelOneAnchor =
       currentLevel === 1 &&
       levelOneStartDateLocked === false &&
@@ -285,11 +297,16 @@ export function LogEntrySheet() {
 
     const weekStart = getWeekStart(selectedDate)
     const weeklyXp = useActivityStore.getState().getWeeklyXp(weekStart)
-    const goalReachedShownForWeek = useSettingsStore.getState().getSetting('goalReachedShownForWeek')
-    const isGoalJustReached = weeklyXp >= WEEKLY_XP_GOAL && goalReachedShownForWeek !== weekStart
+    const goalReachedShownForWeek = useSettingsStore
+      .getState()
+      .getSetting('goalReachedShownForWeek')
+    const isGoalJustReached =
+      weeklyXp >= WEEKLY_XP_GOAL && goalReachedShownForWeek !== weekStart
 
     if (isGoalJustReached) {
-      useSettingsStore.getState().setSetting('goalReachedShownForWeek', weekStart)
+      useSettingsStore
+        .getState()
+        .setSetting('goalReachedShownForWeek', weekStart)
     }
 
     setConfirmation({
@@ -307,8 +324,7 @@ export function LogEntrySheet() {
   }
 
   const submitDisabled =
-    confirmation !== null ||
-    (inputMode === 'time-range' && !isTimeRangeValid)
+    confirmation !== null || (inputMode === 'time-range' && !isTimeRangeValid)
 
   return (
     <Sheet open={open} onOpenChange={handleOpenChange}>
@@ -316,9 +332,14 @@ export function LogEntrySheet() {
         side="bottom"
         style={{ bottom: keyboardOffset }}
         className="mx-auto w-full max-w-md rounded-t-[1.75rem] border-x-0 border-b-0 px-0">
-        <div className="mx-auto mt-3 h-1.5 w-12 rounded-full bg-border" aria-hidden="true" />
+        <div
+          className="mx-auto mt-3 h-1.5 w-12 rounded-full bg-border"
+          aria-hidden="true"
+        />
         <SheetHeader className="gap-2 pr-12">
-          <SheetTitle className="text-lg/relaxed font-semibold">Log Activity</SheetTitle>
+          <SheetTitle className="text-lg/relaxed font-semibold">
+            Log Activity
+          </SheetTitle>
           <SheetDescription className="text-sm/relaxed">
             Minutes moved today. Fast in, fast out.
           </SheetDescription>
@@ -326,34 +347,17 @@ export function LogEntrySheet() {
         <form
           noValidate
           className="flex flex-col gap-5 px-6 pb-6"
-          onSubmit={handleSubmit}
-        >
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="activity-date" className="text-sm font-medium">
-              Date
-            </label>
-            <input
-              id="activity-date"
-              type="date"
-              value={selectedDate}
-              max={today}
-              required
-              aria-invalid={selectedDateError ? 'true' : 'false'}
-              disabled={confirmation !== null}
-              onChange={(e) => {
-                setSelectedDate(e.target.value)
-                if (selectedDateError) {
-                  setSelectedDateError('')
-                }
-              }}
-              className="h-10 rounded-md border border-input bg-background px-3 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
-            />
-            {selectedDateError ? (
-              <p role="alert" className="text-sm/6 text-destructive">
-                {selectedDateError}
-              </p>
-            ) : null}
-          </div>
+          onSubmit={handleSubmit}>
+          <ActivityDateInput
+            value={selectedDate}
+            today={today}
+            disabled={confirmation !== null}
+            error={selectedDateError}
+            onChange={(value) => {
+              setSelectedDate(value)
+              setSelectedDateError('')
+            }}
+          />
 
           {inputMode === 'duration' ? (
             <>
@@ -410,11 +414,14 @@ export function LogEntrySheet() {
 
           {confirmation ? (
             <div className="flex flex-col gap-2">
-              <p className="text-sm/6 font-semibold tabular-nums text-foreground">
+              <p className="text-sm/6 font-semibold text-foreground tabular-nums">
                 {selectedDate !== today ? `${selectedDate}: ` : 'Today total: '}
                 {confirmation.dailyXpToday} XP · That counted.
               </p>
-              <MotivationalMessage message={confirmation.message} className="text-left" />
+              <MotivationalMessage
+                message={confirmation.message}
+                className="text-left"
+              />
             </div>
           ) : null}
 

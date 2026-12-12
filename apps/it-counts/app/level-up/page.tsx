@@ -2,9 +2,9 @@
 
 import { getOverXpPace, LEVEL_DEFINITIONS } from '@/lib/levels';
 
-import { useEffect } from 'react';
+import { useState } from 'react';
 
-import { useRouter } from 'next/navigation';
+import { redirect, useRouter } from 'next/navigation';
 
 import { startVt } from '@bubbles/theme';
 import { Button } from '@bubbles/ui/shadcn/button';
@@ -12,6 +12,7 @@ import { Button } from '@bubbles/ui/shadcn/button';
 import MainWrapper from '@/components/global/main-wrapper';
 import { ConfettiBurst } from '@/components/level-up/confetti-burst';
 import { useLevelStore } from '@/hooks/use-level-store';
+import { useUiStore } from '@/hooks/use-ui-store';
 
 const PACE_LABELS = {
   'on-track': 'On track',
@@ -21,7 +22,7 @@ const PACE_LABELS = {
 
 /**
  * Level-up celebration page. Accessible only when the user is eligible.
- * Ineligible visitors are redirected to the dashboard immediately.
+ * Verify the local XP snapshot before redirecting an ineligible visitor.
  * Shows the completed-level summary and a single calm CTA to start the next level.
  */
 export default function LevelUpPage() {
@@ -30,15 +31,10 @@ export default function LevelUpPage() {
   const levelState = useLevelStore((s) => s.levelState);
   const triggerLevelUp = useLevelStore((s) => s.triggerLevelUp);
 
-  useEffect(() => {
-    if (!isEligible) {
-      router.replace('/');
-    }
-  }, [isEligible, router]);
-
-  if (!isEligible) {
-    return null;
-  }
+  const ready = useUiStore((s) => s.hydration === 'ready');
+  const [advancing, setAdvancing] = useState(false);
+  if (!ready || advancing) return null;
+  if (!isEligible) return redirect('/');
 
   const { level, xp, overXp } = levelState;
   const nextLevel = level + 1;
@@ -47,8 +43,11 @@ export default function LevelUpPage() {
 
   /** Trigger the level-up state mutation and navigate home via View Transition. */
   function handleStartNextLevel() {
-    triggerLevelUp();
-    startVt(() => router.push('/'));
+    startVt(() => {
+      setAdvancing(true);
+      triggerLevelUp();
+      router.push('/');
+    });
   }
 
   return (
@@ -61,7 +60,7 @@ export default function LevelUpPage() {
 
         {/* Completed level summary */}
         <div className="w-full space-y-2 rounded-xl bg-muted/40 px-4 py-4 text-sm">
-          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+          <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
             Level {level} summary
           </p>
           <div className="flex items-baseline gap-1">

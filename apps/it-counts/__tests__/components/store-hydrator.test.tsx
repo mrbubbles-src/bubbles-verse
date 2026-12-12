@@ -1,9 +1,12 @@
+import type { ActivityEntry } from '@/types'
+
 import * as React from 'react'
 
 import { render, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { ActivityEntry } from '@/types'
+import { StoreHydrator } from '@/components/shared/store-hydrator'
+import { useUiStore } from '@/hooks/use-ui-store'
 
 const LEVEL_ONE_START_DATE_LOCK_KEY = 'levelOneStartDateLocked'
 
@@ -68,7 +71,9 @@ const storeMocks = vi.hoisted(() => {
 })
 
 vi.mock('@/hooks/use-activity-store', () => ({
-  useActivityStore: (selector: (state: typeof storeMocks.activityState) => unknown) => {
+  useActivityStore: (
+    selector: (state: typeof storeMocks.activityState) => unknown,
+  ) => {
     const [, forceRender] = React.useReducer((count: number) => count + 1, 0)
 
     React.useEffect(() => storeMocks.subscribeActivity(() => forceRender()), [])
@@ -84,15 +89,29 @@ vi.mock('@/hooks/use-level-store', () => ({
 }))
 
 vi.mock('@/hooks/use-settings-store', () => ({
-  useSettingsStore: (selector: (state: typeof storeMocks.settingsState) => unknown) =>
-    selector(storeMocks.settingsState),
+  useSettingsStore: (
+    selector: (state: typeof storeMocks.settingsState) => unknown,
+  ) => selector(storeMocks.settingsState),
 }))
-
-import { StoreHydrator } from '@/components/shared/store-hydrator'
 
 describe('StoreHydrator', () => {
   beforeEach(() => {
     storeMocks.reset()
+    useUiStore.setState({ hydration: 'initial' })
+  })
+
+  it('never writes the empty pre-hydration snapshot when effects replay', async () => {
+    render(
+      <React.StrictMode>
+        <StoreHydrator />
+      </React.StrictMode>,
+    )
+    await waitFor(() => expect(useUiStore.getState().hydration).toBe('ready'))
+    expect(storeMocks.activityState.loadFromStorage).toHaveBeenCalledOnce()
+    for (const [entries] of storeMocks.levelState.syncXpFromEntries.mock
+      .calls) {
+      expect(entries).toEqual(storeMocks.hydratedEntries)
+    }
   })
 
   it('waits for hydrated entries before syncing level xp', async () => {
@@ -105,7 +124,8 @@ describe('StoreHydrator', () => {
       )
     })
 
-    const firstSyncEntries = storeMocks.levelState.syncXpFromEntries.mock.calls[0]?.[0]
+    const firstSyncEntries =
+      storeMocks.levelState.syncXpFromEntries.mock.calls[0]?.[0]
     expect(firstSyncEntries).toEqual(storeMocks.hydratedEntries)
     expect(storeMocks.activityState.loadFromStorage).toHaveBeenCalledOnce()
     expect(storeMocks.levelState.loadFromStorage).toHaveBeenCalledOnce()

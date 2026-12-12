@@ -1,4 +1,5 @@
 import {
+  formatLogTime,
   getTodayString,
   getWeeksElapsedInLevel,
   getWeekStart,
@@ -14,6 +15,14 @@ describe('dates', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it('formats stored entries using the local clock and tolerates an invalid date', () => {
+    const date = new Date(2026, 1, 1, 15, 12);
+    expect(formatLogTime(date.toISOString())).toBe(
+      date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    );
+    expect(formatLogTime('invalid')).toBe('—');
   });
 
   it('returns the local day string for today', () => {

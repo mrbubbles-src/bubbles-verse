@@ -13,6 +13,15 @@ import { ServiceWorkerRegistration } from '@/components/shared/service-worker-re
 import { StoreHydrator } from '@/components/shared/store-hydrator';
 import { FOOTER_LINKS } from '@/constants/footer-links';
 
+const configuredSite = URL.parse(process.env.NEXT_PUBLIC_SITE_URL ?? '');
+const metadataBase =
+  configuredSite &&
+  ['http:', 'https:'].includes(configuredSite.protocol) &&
+  !configuredSite.username &&
+  !configuredSite.password
+    ? new URL(configuredSite.origin)
+    : new URL('https://it-counts.mrbubbles-src.dev');
+
 export const metadata: Metadata = {
   title: {
     default: 'It Counts',
@@ -20,9 +29,7 @@ export const metadata: Metadata = {
   },
   description:
     'Track your movement and watch your level grow — one walk at a time.',
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? 'https://it-counts.mrbubbles-src.dev'
-  ),
+  metadataBase,
   openGraph: {
     siteName: 'It Counts',
     title: 'It Counts',
@@ -69,7 +76,7 @@ export default function RootLayout({
 }) {
   return (
     <html
-      lang="en_GB"
+      lang="en-GB"
       suppressHydrationWarning
       className={`${montserrat.variable} ${poppins.variable} ${firaCode.variable} antialiased`}>
       <head>
@@ -83,7 +90,7 @@ export default function RootLayout({
             <Header />
             {children}
             <BottomNav />
-            <Footer links={FOOTER_LINKS} className="w-full max-w-md mx-auto" />
+            <Footer links={FOOTER_LINKS} className="mx-auto w-full max-w-md" />
             <LogEntrySheet />
           </div>
         </ThemeProvider>

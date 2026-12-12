@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Wait for local XP before deciding whether to show the level-up page. Show one session message even if React replays the first mount.
+- Follow the mobile keyboard only while logging, share timestamp formatting, and tolerate invalid public URL settings.
+
 ## [1.0.2] - 2026-04-09
 
 ### Fixed
