@@ -17,6 +17,7 @@ import { Contact, SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { Sky } from '@/components/sky';
 import { SkyMotionProvider } from '@/components/sky-motion';
+import { profile } from '@/data/profile';
 import { visibleSections } from '@/data/website-content';
 
 /** Presents Manuel's projects and expandable career on the personal homepage. */
@@ -60,21 +61,24 @@ export function HomePage({
                     <Button
                       role="link"
                       nativeButton={false}
-                      render={<a href="#projekte" />}
-                      size="lg">
-                      <span data-measure={referenceIntro?.projects}>
-                        <span>{intro.projects}</span>
-                      </span>
-                      <ArrowDown
-                        className="arrow-down"
-                        aria-hidden
-                        data-icon="inline-end"
-                      />
-                    </Button>
+                      size="lg"
+                      render={
+                        <a href="#projekte">
+                          <span data-measure={referenceIntro?.projects}>
+                            <span>{intro.projects}</span>
+                          </span>
+                          <ArrowDown
+                            className="arrow-down"
+                            aria-hidden
+                            data-icon="inline-end"
+                          />
+                        </a>
+                      }
+                    />
                   )}
                   <a
                     className="text-link"
-                    href="https://github.com/mrbubbles-src"
+                    href={profile.github}
                     target="_blank"
                     rel="noopener noreferrer">
                     <FontAwesomeIcon icon={faGithub} aria-hidden /> GitHub{' '}
@@ -84,7 +88,7 @@ export function HomePage({
               </div>
               <figure className="portrait">
                 <Image
-                  src="/images/manuel.jpg"
+                  src={profile.portrait}
                   alt={intro.portrait}
                   width={724}
                   height={1086}

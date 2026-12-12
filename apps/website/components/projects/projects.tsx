@@ -1,6 +1,7 @@
 import type { Mascot } from '@/data/mascots';
 import type { WebsiteProject } from '@/data/projects';
 import type { Dictionary } from '@/i18n/dictionaries';
+import type { ReactNode } from 'react';
 
 import { Button } from '@bubbles/ui/shadcn/button';
 import { faGithub } from '@fortawesome/free-brands-svg-icons';
@@ -8,20 +9,48 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { ArrowUpRight, Globe } from 'lucide-react';
 
 import { LogbookSketch } from '@/components/logbook-sketch';
-import { projectDescription } from '@/data/projects';
+import { groupProjects, projectDescription, projectUrl } from '@/data/projects';
 import { ProjectBand } from './project-band';
 import { ProjectImage } from './project-image';
 
 import '@/app/projects.css';
 
 /** Keeps on-site routes in this tab while isolating external project destinations. */
-function projectLink(href: string) {
-  const origin = 'https://mrbubbles-src.dev';
-  const external = new URL(href, origin).origin !== origin;
-  return external ? (
-    <a href={href} target="_blank" rel="noopener noreferrer" />
-  ) : (
-    <a href={href} />
+function ProjectLink({
+  url,
+  label,
+  compact,
+  copy,
+  children,
+}: {
+  url: { href: string; external: boolean };
+  label: string;
+  compact: boolean;
+  copy: boolean;
+  children: ReactNode;
+}) {
+  const { href, external } = url;
+  return (
+    <Button
+      variant={compact ? 'link' : 'outline'}
+      role="link"
+      nativeButton={false}
+      tabIndex={copy ? -1 : undefined}
+      render={
+        <a
+          href={href}
+          aria-label={label}
+          target={external ? '_blank' : undefined}
+          rel={external ? 'noopener noreferrer' : undefined}>
+          {children}
+          <ArrowUpRight
+            className="arrow-out"
+            aria-hidden
+            data-icon="inline-end"
+          />
+        </a>
+      }
+    />
   );
 }
 
@@ -39,6 +68,8 @@ function Project({
   compact?: boolean;
   copy?: boolean;
 }) {
+  const live = projectUrl(project.live);
+  const github = projectUrl(project.github);
   const { text, link } = projectDescription(
     project,
     compact ? 'shortDescription' : 'featuredDescription',
@@ -71,50 +102,30 @@ function Project({
             text
           )}
         </p>
-        {(project.live || project.github) && (
+        {(live || github) && (
           <div className="project-links flex flex-wrap">
-            {project.live && (
-              <Button
-                variant={compact ? 'link' : 'outline'}
-                role="link"
-                nativeButton={false}
-                tabIndex={copy ? -1 : undefined}
-                render={projectLink(project.live)}
-                aria-label={labels.visit.replace(
-                  '{project}',
-                  () => project.title
-                )}>
+            {live && (
+              <ProjectLink
+                url={live}
+                compact={compact}
+                copy={copy}
+                label={labels.visit.replace('{project}', () => project.title)}>
                 <Globe aria-hidden data-icon="inline-start" /> {labels.live}
-                <ArrowUpRight
-                  className="arrow-out"
-                  aria-hidden
-                  data-icon="inline-end"
-                />
-              </Button>
+              </ProjectLink>
             )}
-            {project.github && (
-              <Button
-                variant={compact ? 'link' : 'outline'}
-                role="link"
-                nativeButton={false}
-                tabIndex={copy ? -1 : undefined}
-                render={projectLink(project.github)}
-                aria-label={labels.github.replace(
-                  '{project}',
-                  () => project.title
-                )}>
+            {github && (
+              <ProjectLink
+                url={github}
+                compact={compact}
+                copy={copy}
+                label={labels.github.replace('{project}', () => project.title)}>
                 <FontAwesomeIcon
                   icon={faGithub}
                   aria-hidden
                   data-icon="inline-start"
                 />{' '}
                 GitHub
-                <ArrowUpRight
-                  className="arrow-out"
-                  aria-hidden
-                  data-icon="inline-end"
-                />
-              </Button>
+              </ProjectLink>
             )}
           </div>
         )}
@@ -135,11 +146,7 @@ export function Projects({
 }) {
   if (!items.length) return null;
 
-  const featured = items
-    .filter((p) => p.pin !== undefined)
-    .sort((a, b) => (a.pin ?? 0) - (b.pin ?? 0))
-    .slice(0, 4);
-  const others = items.filter((p) => !featured.includes(p));
+  const { featured, others } = groupProjects(items);
 
   const bandOnly = !featured.length && others.length >= 3;
   const compactProjects = (copy = false) =>

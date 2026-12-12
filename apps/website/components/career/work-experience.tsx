@@ -226,7 +226,11 @@ export function ExperiencePositionItem({
             </span>
 
             <span className="shrink-0 text-muted-foreground group-data-disabled/experience-position:hidden [&_svg]:h-lh [&_svg]:w-4">
-              <ChevronsUpDownIcon ref={chevronsUpDownIconRef} duration={0.28} />
+              <ChevronsUpDownIcon
+                ref={chevronsUpDownIconRef}
+                initiallyOpen={position.isExpanded}
+                duration={0.28}
+              />
             </span>
           </span>
         </CollapsibleTrigger>
@@ -293,8 +297,8 @@ export function ExperiencePositionItem({
 
       {Array.isArray(position.skills) && position.skills.length > 0 && (
         <ul className="not-prose flex flex-wrap gap-1.5 pt-3 pl-9">
-          {position.skills.map((skill, index) => (
-            <li key={index} className="flex">
+          {[...new Set(position.skills)].map((skill) => (
+            <li key={skill} className="flex">
               <Skill>{skill}</Skill>
             </li>
           ))}

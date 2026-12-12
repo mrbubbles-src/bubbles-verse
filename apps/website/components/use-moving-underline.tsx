@@ -4,7 +4,8 @@ import type { FocusEvent, PointerEvent } from 'react';
 
 import { useId, useState } from 'react';
 
-import { motion, useReducedMotion } from 'motion/react';
+import { useReducedMotion } from 'motion/react';
+import * as m from 'motion/react-m';
 
 /** Shares a single moving line between the labels of a nav or tab list.
  * Attach groupProps to the list, itemProps(id) to each control and label(id, text) inside.
@@ -38,7 +39,7 @@ export function useMovingUnderline(selected?: string) {
       <span className="moving-label">
         {text}
         {current === id && (
-          <motion.span
+          <m.span
             aria-hidden
             className="moving-line"
             layoutId={reduced ? undefined : layoutId}

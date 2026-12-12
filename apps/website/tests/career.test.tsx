@@ -138,3 +138,20 @@ it('renders personal help as an ordinary note and omits an empty list', () => {
   );
   expect(container).toBeEmptyDOMElement();
 });
+
+it('starts an expanded role with the open chevron and lists each skill once', async () => {
+  const user = userEvent.setup();
+  const items = careerFor('de');
+  const current = items[0];
+  if (!current || !('positions' in current) || !current.positions[0])
+    throw new Error('Expected the current organization');
+  current.positions[0].skills = ['React', 'TypeScript', 'React'];
+  render(
+    <WorkExperience language="de" labels={de.career} experiences={items} />
+  );
+  await user.click(screen.getByRole('button', { name: /Novari Education/ }));
+  const role = screen.getByRole('button', { name: 'Mitgründer' });
+  expect(role).toHaveAttribute('aria-expanded', 'true');
+  expect(role.querySelector('path[d="M7 4L12 9L17 4"]')).toBeInTheDocument();
+  expect(screen.getAllByText('React')).toHaveLength(1);
+});

@@ -28,9 +28,12 @@ export function BackToTop({ label }: { label: string }) {
       role="link"
       nativeButton={false}
       aria-label={label}
-      render={<a href="#oben" />}>
-      <span>{label}</span>
-      <ArrowUp aria-hidden />
-    </Button>
+      render={
+        <a href="#oben">
+          <span>{label}</span>
+          <ArrowUp aria-hidden />
+        </a>
+      }
+    />
   );
 }

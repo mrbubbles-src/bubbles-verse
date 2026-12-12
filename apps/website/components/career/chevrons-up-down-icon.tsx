@@ -2,7 +2,8 @@
 
 import { useImperativeHandle } from 'react';
 
-import { motion, useAnimation, useReducedMotion } from 'motion/react';
+import { useAnimation, useReducedMotion } from 'motion/react';
+import * as m from 'motion/react-m';
 
 export type ChevronsUpDownIconHandle = {
   startAnimation: () => void;
@@ -12,12 +13,14 @@ export type ChevronsUpDownIconHandle = {
 export type ChevronsUpDownIconProps = React.ComponentPropsWithoutRef<'svg'> & {
   ref?: React.Ref<ChevronsUpDownIconHandle>;
   duration?: number;
+  initiallyOpen?: boolean;
 };
 
 /** Exposes the registry chevron animation to its disclosure trigger. */
 export function ChevronsUpDownIcon({
   ref,
   duration = 0.3,
+  initiallyOpen = false,
   ...props
 }: ChevronsUpDownIconProps) {
   const controls = useAnimation();
@@ -43,7 +46,7 @@ export function ChevronsUpDownIcon({
       strokeLinejoin="round"
       aria-hidden
       {...props}>
-      <motion.path
+      <m.path
         d="M7 15L12 20L17 15"
         variants={{
           normal: {
@@ -53,13 +56,13 @@ export function ChevronsUpDownIcon({
             d: 'M7 20L12 15L17 20',
           },
         }}
-        initial="normal"
+        initial={initiallyOpen ? 'animate' : 'normal'}
         animate={controls}
         transition={{
           duration: reduceMotion ? 0 : duration,
         }}
       />
-      <motion.path
+      <m.path
         d="M7 9L12 4L17 9"
         variants={{
           normal: {
@@ -69,7 +72,7 @@ export function ChevronsUpDownIcon({
             d: 'M7 4L12 9L17 4',
           },
         }}
-        initial="normal"
+        initial={initiallyOpen ? 'animate' : 'normal'}
         animate={controls}
         transition={{
           duration: reduceMotion ? 0 : duration,

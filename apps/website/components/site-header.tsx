@@ -215,18 +215,18 @@ function LanguageLink({
             onClick={(event) => {
               // Mascot tabs use replaceState, which doesn't fire hashchange.
               event.currentTarget.hash = languageFragment(page);
-            }}
-          />
-        }>
-        <Image
-          src="/images/sky/earth.svg"
-          alt=""
-          width={26}
-          height={26}
-          unoptimized
-        />
-        {target.toUpperCase()}
-      </Button>
+            }}>
+            <Image
+              src="/images/sky/earth.svg"
+              alt=""
+              width={26}
+              height={26}
+              unoptimized
+            />
+            {target.toUpperCase()}
+          </a>
+        }
+      />
     </SwitchHint>
   );
 }

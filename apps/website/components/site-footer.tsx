@@ -10,6 +10,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { ArrowUpRight, Mail } from 'lucide-react';
 
 import { paths } from '@/data/languages';
+import { profile } from '@/data/profile';
 import { BackToTop } from './back-to-top';
 import { LogbookSketch } from './logbook-sketch';
 import { SectionSky } from './sky';
@@ -31,8 +32,8 @@ export async function SiteFooter({
       <Footer
         className="site-footer"
         hideCatppuccinCredit
-        author="Manuel Fahrenholz"
-        authorHref="https://github.com/mrbubbles-src"
+        author={profile.name}
+        authorHref={profile.github}
         links={[
           {
             label: labels.imprint,
@@ -72,13 +73,13 @@ export function Contact({ heading }: { heading: string }) {
             {heading}
             <LogbookSketch motif="letter" />
           </h2>
-          <a className="mail-link" href="mailto:contact@mrbubbles-src.dev">
-            <Mail aria-hidden /> contact@mrbubbles-src.dev
+          <a className="mail-link" href={`mailto:${profile.email}`}>
+            <Mail aria-hidden /> {profile.email}
           </a>
           <div className="footer-links">
             <a
               className="text-link"
-              href="https://github.com/mrbubbles-src"
+              href={profile.github}
               target="_blank"
               rel="noopener noreferrer">
               <FontAwesomeIcon icon={faGithub} aria-hidden /> GitHub{' '}
@@ -86,7 +87,7 @@ export function Contact({ heading }: { heading: string }) {
             </a>
             <a
               className="text-link"
-              href="https://www.linkedin.com/in/manuel-fahrenholz"
+              href={profile.linkedin}
               target="_blank"
               rel="noopener noreferrer">
               <FontAwesomeIcon icon={faLinkedin} aria-hidden /> LinkedIn{' '}

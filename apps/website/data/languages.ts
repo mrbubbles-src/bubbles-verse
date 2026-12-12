@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 
+import { profile, profileTitle } from '@/data/profile';
+
 export const languages = ['de', 'en'] as const;
 export type Language = (typeof languages)[number];
 export const defaultLanguage: Language = 'de';
@@ -33,9 +35,9 @@ export function pageMetadata(
 ): Metadata {
   return {
     ...(page === 'home'
-      ? { title: 'Manuel Fahrenholz · MrBubbles' }
+      ? { title: profileTitle }
       : {
-          title: `${titles[page]} · Manuel Fahrenholz`,
+          title: `${titles[page]} · ${profile.name}`,
           robots: { index: false },
         }),
     alternates: {

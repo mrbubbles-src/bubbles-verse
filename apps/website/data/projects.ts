@@ -1,6 +1,8 @@
 import type { Language } from '@/data/languages';
 import type { Mascot } from '@/data/mascots';
 
+import { profile } from '@/data/profile';
+
 export interface WebsiteProject {
   id: string;
   title: string;
@@ -13,6 +15,25 @@ export interface WebsiteProject {
   mascotId?: string;
   /** A lower number places a pinned project earlier in the selection. */
   pin?: number;
+}
+
+/** Validate editorial destinations for both renderers. Only HTTPS and local paths are published. */
+export function projectUrl(href?: string) {
+  if (!href || !(href.startsWith('/') || href.startsWith('https://'))) return;
+  const url = URL.parse(href, profile.origin);
+  if (!url || url.protocol !== 'https:' || url.username || url.password) return;
+  if (href.startsWith('/') && url.origin !== profile.origin) return;
+  return { href, absolute: url.href, external: url.origin !== profile.origin };
+}
+
+/** Use identical pin ranking, fallback order and description lengths for HTML and Markdown. */
+export function groupProjects(items: readonly WebsiteProject[]) {
+  const featured = items
+    .filter((project) => project.pin !== undefined)
+    .sort((a, b) => (a.pin ?? 0) - (b.pin ?? 0))
+    .slice(0, 4);
+  const pinned = new Set(featured);
+  return { featured, others: items.filter((project) => !pinned.has(project)) };
 }
 
 /** Visible character limits taken from the longest approved examples in each layout. */
