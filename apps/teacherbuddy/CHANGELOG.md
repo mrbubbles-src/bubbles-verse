@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Keep class, student and quiz imports retryable. Ignore late file reads after switching editors and share confirmation dialogs for deletions.
 - Keep the classroom timer on its original deadline across suspended tabs and reloads. Alerts and favorite changes run once, and the timer saves its progress each minute.
 
 ## [1.2.0] - 2026-04-17
