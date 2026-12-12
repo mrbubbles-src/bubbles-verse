@@ -806,16 +806,14 @@ function appReducer(state: AppState, action: AppAction): AppState {
       };
     }
     case 'DRAW_STUDENT': {
+      const drawn = new Set(state.domain.generator.usedStudentIds);
       const activeClassId = state.persisted.activeClassId;
       const availableStudentIds = getStudentsForClass(
         state.persisted.students,
         activeClassId
       )
         .filter((student) => student.status === 'active')
-        .filter(
-          (student) =>
-            !state.domain.generator.usedStudentIds.includes(student.id)
-        )
+        .filter((student) => !drawn.has(student.id))
         .map((student) => student.id);
 
       if (!availableStudentIds.length) return state;
@@ -1022,11 +1020,10 @@ function appReducer(state: AppState, action: AppAction): AppState {
       const quiz = state.persisted.quizzes[quizId];
       if (!quiz) return state;
 
+      const usedQuestions = new Set(state.domain.quizPlay.usedQuestionIds);
+      const usedStudents = new Set(state.domain.quizPlay.usedStudentIds);
       const availableQuestionIds = quiz.questions
-        .filter(
-          (question) =>
-            !state.domain.quizPlay.usedQuestionIds.includes(question.id)
-        )
+        .filter((question) => !usedQuestions.has(question.id))
         .map((question) => question.id);
 
       const availableStudentIds = getStudentsForClass(
@@ -1034,10 +1031,7 @@ function appReducer(state: AppState, action: AppAction): AppState {
         state.persisted.activeClassId
       )
         .filter((student) => student.status === 'active')
-        .filter(
-          (student) =>
-            !state.domain.quizPlay.usedStudentIds.includes(student.id)
-        )
+        .filter((student) => !usedStudents.has(student.id))
         .map((student) => student.id);
 
       if (!availableQuestionIds.length || !availableStudentIds.length)

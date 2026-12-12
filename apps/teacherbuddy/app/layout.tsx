@@ -24,10 +24,17 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
+const site = URL.parse(process.env.NEXT_PUBLIC_SITE_URL ?? '');
+const metadataBase =
+  site &&
+  (site.protocol === 'https:' || site.protocol === 'http:') &&
+  !site.username &&
+  !site.password
+    ? site
+    : new URL('https://teacherbuddy.mrbubbles-src.dev');
+
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? 'https://teacherbuddy.mrbubbles-src.dev'
-  ),
+  metadataBase,
   title: {
     template: '%s | TeacherBuddy',
     default: 'TeacherBuddy — Free Classroom Tools for Teachers',
@@ -55,6 +62,26 @@ export const metadata: Metadata = {
   other: { 'apple-mobile-web-app-title': 'TeacherBuddy' },
 };
 
+// Encode once so the schema stays inert inside the script element.
+const applicationJsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'TeacherBuddy',
+  description: metadata.description,
+  url: metadataBase.origin,
+  applicationCategory: 'EducationalApplication',
+  applicationSubCategory: 'Classroom Management',
+  operatingSystem: 'Web',
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'EUR',
+  },
+})
+  .replaceAll('<', '\\u003c')
+  .replaceAll('>', '\\u003e')
+  .replaceAll('&', '\\u0026');
+
 /**
  * Renders the shared HTML shell and providers for all application routes.
  * Wrap page content in this layout so theme, state, sidebar, and footer stay consistent.
@@ -73,27 +100,12 @@ export default async function RootLayout({
     sidebarCookieValue === undefined ? true : sidebarCookieValue === 'true';
 
   return (
-    <html lang="en_GB" suppressHydrationWarning>
+    <html lang="en-GB" suppressHydrationWarning>
       <head>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              '@context': 'https://schema.org',
-              '@type': 'WebApplication',
-              name: 'TeacherBuddy',
-              description:
-                'Manage students, run quizzes, and organize class activities in one place.',
-              url: 'https://teacherbuddy.mrbubbles-src.dev',
-              applicationCategory: 'EducationalApplication',
-              applicationSubCategory: 'Classroom Management',
-              operatingSystem: 'Web',
-              offers: {
-                '@type': 'Offer',
-                price: '0',
-                priceCurrency: 'EUR',
-              },
-            }),
+            __html: applicationJsonLd,
           }}
         />
       </head>

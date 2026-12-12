@@ -45,19 +45,16 @@ export default function QuizPlayCard({
 
   const availableQuestionIds = useMemo(() => {
     if (!quiz) return [];
+    const used = new Set(state.domain.quizPlay.usedQuestionIds);
     return quiz.questions
-      .filter(
-        (question) =>
-          !state.domain.quizPlay.usedQuestionIds.includes(question.id)
-      )
+      .filter((question) => !used.has(question.id))
       .map((question) => question.id);
   }, [quiz, state.domain.quizPlay.usedQuestionIds]);
 
   const availableStudentIds = useMemo(() => {
+    const used = new Set(state.domain.quizPlay.usedStudentIds);
     return activeStudents
-      .filter(
-        (student) => !state.domain.quizPlay.usedStudentIds.includes(student.id)
-      )
+      .filter((student) => !used.has(student.id))
       .map((student) => student.id);
   }, [activeStudents, state.domain.quizPlay.usedStudentIds]);
 
@@ -78,9 +75,9 @@ export default function QuizPlayCard({
   }
 
   return (
-    <Card className="relative overflow-hidden rounded-xl border-border/50 shadow-md py-6 xl:py-8 lg:gap-6 xl:gap-8">
+    <Card className="relative overflow-hidden rounded-xl border-border/50 py-6 shadow-md lg:gap-6 xl:gap-8 xl:py-8">
       <div
-        className="absolute left-0 top-0 h-full w-1 rounded-l-xl"
+        className="absolute top-0 left-0 h-full w-1 rounded-l-xl"
         style={{ backgroundColor: 'var(--chart-4)', opacity: 0.6 }}
       />
       <CardHeader className="px-6 xl:px-8">
@@ -91,7 +88,7 @@ export default function QuizPlayCard({
           Draw a random student and question. Reveal answers when ready.
         </CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col gap-4 px-6 xl:px-8 lg:gap-5 xl:gap-6 text-base/relaxed text-muted-foreground">
+      <CardContent className="flex flex-col gap-4 px-6 text-base/relaxed text-muted-foreground lg:gap-5 xl:gap-6 xl:px-8">
         <ClassSelector compact />
         <QuizSelector
           label="Select quiz"
@@ -102,36 +99,36 @@ export default function QuizPlayCard({
         />
 
         <div className="grid gap-4 lg:grid-cols-2">
-          <div className="rounded-lg border border-dashed border-border/60 bg-background/60 px-4 py-6 min-h-[100px] md:min-h-[140px] flex flex-col justify-center">
-            <p className="text-base/relaxed font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+          <div className="flex min-h-[100px] flex-col justify-center rounded-lg border border-dashed border-border/60 bg-background/60 px-4 py-6 md:min-h-[140px]">
+            <p className="text-base/relaxed font-semibold tracking-[0.2em] text-muted-foreground uppercase">
               Selected Student
             </p>
-            <p className="mt-3 text-xl font-semibold sm:text-2xl lg:text-3xl line-clamp-2">
+            <p className="mt-3 line-clamp-2 text-xl font-semibold sm:text-2xl lg:text-3xl">
               {currentStudent ? formatStudentName(currentStudent.name) : '—'}
             </p>
             <Badge
               variant="outline"
-              className="mt-2 p-2.5 text-base/relaxed border-accent/50 shadow-sm">
+              className="mt-2 border-accent/50 p-2.5 text-base/relaxed shadow-sm">
               {availableStudentIds.length} remaining
             </Badge>
           </div>
-          <div className="rounded-lg border border-dashed border-border/60 bg-background/60 px-4 py-6 min-h-[100px] md:min-h-[140px] flex flex-col justify-center">
-            <p className="text-base/relaxed font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+          <div className="flex min-h-[100px] flex-col justify-center rounded-lg border border-dashed border-border/60 bg-background/60 px-4 py-6 md:min-h-[140px]">
+            <p className="text-base/relaxed font-semibold tracking-[0.2em] text-muted-foreground uppercase">
               Question
             </p>
-            <p className="mt-3 text-base font-medium lg:text-lg line-clamp-3">
+            <p className="mt-3 line-clamp-3 text-base font-medium lg:text-lg">
               {currentQuestion ? currentQuestion.prompt : '—'}
             </p>
             <Badge
               variant="outline"
-              className="mt-2 p-2.5 text-base/relaxed border-accent/50 shadow-sm">
+              className="mt-2 border-accent/50 p-2.5 text-base/relaxed shadow-sm">
               {availableQuestionIds.length} remaining
             </Badge>
           </div>
         </div>
 
         <div className="rounded-lg border border-border/60 bg-background/60 p-4">
-          <p className="text-base/relaxed font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+          <p className="text-base/relaxed font-semibold tracking-[0.2em] text-muted-foreground uppercase">
             Answer
           </p>
           <p className="mt-2 text-base/relaxed">
@@ -146,21 +143,21 @@ export default function QuizPlayCard({
           <Button
             onClick={actions.drawQuizPair}
             disabled={!canDraw}
-            className="h-9 w-full font-semibold text-base sm:min-w-32 sm:w-auto">
+            className="h-9 w-full text-base font-semibold sm:w-auto sm:min-w-32">
             Draw Student + Question
           </Button>
           <Button
             variant="secondary"
             onClick={actions.revealAnswer}
             disabled={!currentQuestion || state.domain.quizPlay.answerRevealed}
-            className="h-9 w-full font-semibold text-base sm:min-w-32 sm:w-auto">
+            className="h-9 w-full text-base font-semibold sm:w-auto sm:min-w-32">
             Reveal Answer
           </Button>
           <Button
             variant="ghost"
             onClick={actions.resetQuizPlay}
             disabled={!selectedQuizId}
-            className="h-9 w-full font-semibold text-base sm:min-w-32 sm:w-auto">
+            className="h-9 w-full text-base font-semibold sm:w-auto sm:min-w-32">
             Reset Round
           </Button>
         </div>

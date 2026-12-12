@@ -5,6 +5,14 @@ import type { PageInfo } from '@/lib/page-info';
 import { useMemo, useState } from 'react';
 
 import { useIsMobile } from '@bubbles/ui/hooks/use-mobile';
+import {
+  BookOpen01Icon,
+  BulbIcon,
+  CheckListIcon,
+  HelpCircleIcon,
+  HugeiconsIcon,
+  SparklesIcon,
+} from '@bubbles/ui/lib/hugeicons';
 import { Button } from '@bubbles/ui/shadcn/button';
 import {
   Select,
@@ -27,14 +35,6 @@ import {
   TabsList,
   TabsTrigger,
 } from '@bubbles/ui/shadcn/tabs';
-import {
-  BookOpen01Icon,
-  BulbIcon,
-  CheckListIcon,
-  HugeiconsIcon,
-  HelpCircleIcon,
-  SparklesIcon,
-} from '@bubbles/ui/lib/hugeicons';
 
 type PageInfoDialogProps = {
   currentPath: string;
@@ -57,7 +57,7 @@ const HelpGuide = ({ help, id }: { help: PageInfo['help']; id: string }) => {
           />
           <h3 className="text-lg/relaxed font-semibold">In a nutshell</h3>
         </div>
-        <p className="text-base/relaxed text-pretty text-foreground/85 pl-6">
+        <p className="pl-6 text-base/relaxed text-pretty text-foreground/85">
           {help.purpose}
         </p>
       </section>
@@ -70,9 +70,9 @@ const HelpGuide = ({ help, id }: { help: PageInfo['help']; id: string }) => {
           />
           <h3 className="text-lg/relaxed font-semibold">How to use it</h3>
         </div>
-        <ol className="list-decimal space-y-1.5 pl-10 text-base/relaxed text-pretty text-foreground/85 marker:text-primary/60 marker:font-semibold">
-          {help.howTo.map((step, index) => (
-            <li key={`${id}-step-${index + 1}`}>{step}</li>
+        <ol className="list-decimal space-y-1.5 pl-10 text-base/relaxed text-pretty text-foreground/85 marker:font-semibold marker:text-primary/60">
+          {Object.entries(help.howTo).map(([stepId, step]) => (
+            <li key={`${id}-${stepId}`}>{step}</li>
           ))}
         </ol>
       </section>
@@ -85,7 +85,7 @@ const HelpGuide = ({ help, id }: { help: PageInfo['help']; id: string }) => {
           />
           <h3 className="text-lg/relaxed font-semibold">What you will get</h3>
         </div>
-        <p className="text-base/relaxed text-pretty text-foreground/85 pl-6">
+        <p className="pl-6 text-base/relaxed text-pretty text-foreground/85">
           {help.outcome}
         </p>
       </section>
@@ -111,7 +111,7 @@ const PageInfoDialog = ({ currentPath, pages }: PageInfoDialogProps) => {
 
   const isDashboard = currentPage.path === '/';
   const hasActiveGuide = dashboardPages.some(
-    (page) => page.id === activeGuideId,
+    (page) => page.id === activeGuideId
   );
   const effectiveGuideId = hasActiveGuide ? activeGuideId : defaultTab;
   const activeGuide =
@@ -130,7 +130,11 @@ const PageInfoDialog = ({ currentPath, pages }: PageInfoDialogProps) => {
             aria-label="Open page info"
           />
         }>
-        <HugeiconsIcon icon={HelpCircleIcon} strokeWidth={2} className="size-4" />
+        <HugeiconsIcon
+          icon={HelpCircleIcon}
+          strokeWidth={2}
+          className="size-4"
+        />
       </SheetTrigger>
       <SheetContent
         side={useBottomSheet ? 'bottom' : 'right'}

@@ -2,7 +2,9 @@
 
 import type { FormEvent } from 'react';
 
-import { useEffect, useMemo, useState } from 'react';
+import { formatStudentName } from '@/lib/students';
+
+import { useState } from 'react';
 
 import { cn } from '@bubbles/ui/lib/utils';
 import { Button } from '@bubbles/ui/shadcn/button';
@@ -15,52 +17,7 @@ import {
 } from '@bubbles/ui/shadcn/card';
 import { Input } from '@bubbles/ui/shadcn/input';
 
-function normalizeName(name: string) {
-  return name.replace(/\s+/g, ' ').trim();
-}
-
-function capitalizeName(name: string) {
-  return name
-    .split(' ')
-    .filter(Boolean)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(' ');
-}
-
-const STORAGE_KEY = 'teacherbuddy:students';
-
-function loadNamesFromStorage() {
-  if (typeof window === 'undefined') return [] as string[];
-
-  const raw = localStorage.getItem(STORAGE_KEY);
-  if (!raw) return [];
-
-  try {
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) {
-      return parsed.filter(
-        (entry): entry is string => typeof entry === 'string',
-      );
-    }
-  } catch (error) {
-    console.error('Failed to parse stored students', error);
-  }
-
-  return [];
-}
-
-function saveNamesToStorage(names: string[]) {
-  if (typeof window === 'undefined') return;
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(names));
-}
-
-/**
- * Returns a random item from a non-empty list.
- * Expects at least one entry and throws if called with an empty array.
- */
-function pickRandomItem<T>(items: [T, ...T[]]): T {
-  return items[Math.floor(Math.random() * items.length)]!;
-}
+import { useStudentGenerator } from '@/hooks/use-student-generator';
 
 /**
  * Renders the standalone random student name generator experience.
@@ -68,36 +25,16 @@ function pickRandomItem<T>(items: [T, ...T[]]): T {
  */
 export default function StudentNameGenerator() {
   const [studentName, setStudentName] = useState('');
-  const [students, setStudents] = useState<string[]>([]);
-  const [generatedNames, setGeneratedNames] = useState<Set<string>>(
-    () => new Set(),
-  );
-  const [currentName, setCurrentName] = useState<string | null>(null);
-
-  const syncFromStorage = () => {
-    const storedNames = loadNamesFromStorage();
-    setStudents(storedNames);
-    setGeneratedNames(
-      (prev) => new Set([...prev].filter((name) => storedNames.includes(name))),
-    );
-    setCurrentName((prev) =>
-      prev && storedNames.includes(prev) ? prev : null,
-    );
-  };
-
-  useEffect(() => {
-    queueMicrotask(() => syncFromStorage());
-  }, []);
-
-  const remaining = useMemo(
-    () => students.filter((name) => !generatedNames.has(name)),
-    [students, generatedNames],
-  );
-
-  const sortedStudents = useMemo(
-    () => [...students].sort((a, b) => a.localeCompare(b)),
-    [students],
-  );
+  const {
+    students,
+    remaining,
+    sortedStudents,
+    generatedSet: generatedNames,
+    currentName,
+    addStudent,
+    generateStudent,
+    resetGenerator,
+  } = useStudentGenerator();
 
   const statusContent = !students.length ? (
     <span>
@@ -119,41 +56,13 @@ export default function StudentNameGenerator() {
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const normalized = normalizeName(studentName);
-    if (!normalized) return;
-
-    const nextNames = Array.from(new Set([...students, normalized]));
-    saveNamesToStorage(nextNames);
-    setStudentName('');
-    setStudents(nextNames);
-    setGeneratedNames(
-      (prev) => new Set([...prev].filter((name) => nextNames.includes(name))),
-    );
-  };
-
-  const handleGenerate = () => {
-    if (!remaining.length) return;
-
-    const nextName = pickRandomItem(remaining as [string, ...string[]]);
-
-    setCurrentName(nextName);
-    setGeneratedNames((prev) => {
-      const updated = new Set(prev);
-      updated.add(nextName);
-      return updated;
-    });
-  };
-
-  const handleReset = () => {
-    setGeneratedNames(new Set());
-    setCurrentName(null);
-    syncFromStorage();
+    if (addStudent(studentName)) setStudentName('');
   };
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-10 sm:px-6">
       <header className="flex flex-col gap-2">
-        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+        <p className="text-sm font-semibold tracking-[0.2em] text-muted-foreground uppercase">
           Teacherbuddy
         </p>
         <h1 className="text-3xl font-semibold sm:text-4xl">
@@ -166,14 +75,14 @@ export default function StudentNameGenerator() {
         </p>
       </header>
 
-      <Card className="lg:py-6 xl:py-8 lg:gap-6 xl:gap-8">
+      <Card className="lg:gap-6 lg:py-6 xl:gap-8 xl:py-8">
         <CardHeader className="lg:px-6 xl:px-8">
           <CardTitle className="lg:text-lg">Add Students</CardTitle>
           <CardDescription className="lg:text-base/relaxed">
             Enter each name once to store it in your browser.
           </CardDescription>
         </CardHeader>
-        <CardContent className="lg:px-6 xl:px-8 lg:text-base/relaxed">
+        <CardContent className="lg:px-6 lg:text-base/relaxed xl:px-8">
           <form
             onSubmit={handleSubmit}
             className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -190,32 +99,32 @@ export default function StudentNameGenerator() {
         </CardContent>
       </Card>
 
-      <Card className="lg:py-6 xl:py-8 lg:gap-6 xl:gap-8">
+      <Card className="lg:gap-6 lg:py-6 xl:gap-8 xl:py-8">
         <CardHeader className="lg:px-6 xl:px-8">
           <CardTitle className="lg:text-lg">Generator</CardTitle>
           <CardDescription className="lg:text-base/relaxed">
             {statusContent}
           </CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col gap-4 lg:px-6 xl:px-8 lg:gap-5 xl:gap-6 lg:text-base/relaxed">
-          <div className="rounded-lg border border-dashed border-border/60 bg-background/60 px-4 py-6 text-center min-h-[140px] flex flex-col justify-center">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground lg:text-base">
+        <CardContent className="flex flex-col gap-4 lg:gap-5 lg:px-6 lg:text-base/relaxed xl:gap-6 xl:px-8">
+          <div className="flex min-h-[140px] flex-col justify-center rounded-lg border border-dashed border-border/60 bg-background/60 px-4 py-6 text-center">
+            <p className="text-sm font-semibold tracking-[0.2em] text-muted-foreground uppercase lg:text-base">
               Selected Student
             </p>
-            <p className="mt-3 text-2xl font-semibold sm:text-3xl lg:text-4xl line-clamp-2">
-              {currentName ? capitalizeName(currentName) : '—'}
+            <p className="mt-3 line-clamp-2 text-2xl font-semibold sm:text-3xl lg:text-4xl">
+              {currentName ? formatStudentName(currentName) : '—'}
             </p>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
             <Button
-              onClick={handleGenerate}
+              onClick={generateStudent}
               disabled={!remaining.length}
               className="sm:min-w-32">
               Generate!
             </Button>
             <Button
               variant="secondary"
-              onClick={handleReset}
+              onClick={resetGenerator}
               disabled={!students.length}
               className="sm:min-w-32">
               Reset Generator
@@ -224,14 +133,14 @@ export default function StudentNameGenerator() {
         </CardContent>
       </Card>
 
-      <Card className="lg:py-6 xl:py-8 lg:gap-6 xl:gap-8">
+      <Card className="lg:gap-6 lg:py-6 xl:gap-8 xl:py-8">
         <CardHeader className="lg:px-6 xl:px-8">
           <CardTitle className="lg:text-lg">Student List</CardTitle>
           <CardDescription className="lg:text-base/relaxed">
             Generated names are crossed out so you can keep track.
           </CardDescription>
         </CardHeader>
-        <CardContent className="lg:px-6 xl:px-8 lg:text-base/relaxed">
+        <CardContent className="lg:px-6 lg:text-base/relaxed xl:px-8">
           {sortedStudents.length ? (
             <ul className="grid gap-2 sm:grid-cols-2">
               {sortedStudents.map((name) => {
@@ -245,7 +154,7 @@ export default function StudentNameGenerator() {
                         ? 'border-primary/50 text-primary line-through'
                         : 'bg-background/70',
                     )}>
-                    {capitalizeName(name)}
+                    {formatStudentName(name)}
                   </li>
                 );
               })}
@@ -276,13 +185,13 @@ export default function StudentNameGenerator() {
             rel="noreferrer">
             Digital Career Institute
           </a>
-          . Check out the documentation{' '}
+          . Read the{' '}
           <a
             className="touch-hitbox font-medium text-primary hover:text-primary/70"
             href="https://github.com/mrbubbles-src/random-student-name-generator"
             target="_blank"
             rel="noreferrer">
-            here
+            student generator documentation
           </a>
           .
         </p>

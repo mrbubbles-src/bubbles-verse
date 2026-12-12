@@ -43,11 +43,11 @@ formatTime(3661)  // "01:01:01"
 
 ### Test Coverage
 
-28 tests in `hooks/__tests__/use-timer.test.ts` covering:
+Tests in `hooks/__tests__/use-timer.test.ts` cover the following behavior.
 - Initialization and input handling
 - Start, pause, reset behavior
 - Countdown and stop-at-zero logic
-- Alert threshold triggering
+- Alert threshold triggering, delayed ticks and Strict Mode remounts
 
 ---
 
@@ -150,23 +150,13 @@ const { theme, setTheme, resolvedTheme } = useTheme()
 
 **File**: `hooks/use-student-generator.ts`
 
-Higher-level hook combining app store with generator UI logic.
-
-### Usage
+The standalone name picker uses `teacherbuddy:student-generator` for names and draw history. `useSyncExternalStore` observes changes across tabs. It can read the legacy string array under `teacherbuddy:students`. That key now holds active class rosters, so the standalone picker never writes or removes it.
 
 ```typescript
 const {
-  students,
-  currentStudent,
-  availableCount,
-  draw,
-  reset,
-  excludeDrawn,
+  students, currentName, remaining,
+  addStudent, generateStudent, resetGenerator,
 } = useStudentGenerator()
 ```
 
-### Features
-
-- Filters active students only
-- Tracks used students (no repeats until reset)
-- Provides exclude action for current student
+The class-based generator and quiz cards use the app store. They filter the active class by attendance and look up previous draws in sets.

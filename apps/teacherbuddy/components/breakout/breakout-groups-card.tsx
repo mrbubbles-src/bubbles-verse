@@ -6,27 +6,21 @@ import { formatStudentName } from '@/lib/students'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 
-import ClassSelector from '@/components/classes/class-selector'
-import GeneratorCardSkeleton from '@/components/loading/generator-card-skeleton'
-import { Badge } from '@bubbles/ui/shadcn/badge'
-import { Button } from '@bubbles/ui/shadcn/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@bubbles/ui/shadcn/card'
-import { Input } from '@bubbles/ui/shadcn/input'
+import { useTheme } from '@bubbles/theme'
 import {
   Copy01Icon,
   HugeiconsIcon,
   Tick02Icon,
 } from '@bubbles/ui/lib/hugeicons'
 import { toast } from '@bubbles/ui/lib/sonner'
+import { Button } from '@bubbles/ui/shadcn/button'
+import { Card, CardContent } from '@bubbles/ui/shadcn/card'
+import { Input } from '@bubbles/ui/shadcn/input'
+
+import { ClassToolHeader } from '@/components/classes/class-tool-header'
+import GeneratorCardSkeleton from '@/components/loading/generator-card-skeleton'
 import { useAppStore } from '@/context/app-store'
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard'
-import { useTheme } from '@bubbles/theme'
 
 const DEFAULT_GROUP_SIZE = 3
 
@@ -36,7 +30,9 @@ const DEFAULT_GROUP_SIZE = 3
 export default function BreakoutGroupsCard() {
   const { theme } = useTheme()
   const { state, actions } = useAppStore()
-  const [groupSizeOverride, setGroupSizeOverride] = useState<number | null>(null)
+  const [groupSizeOverride, setGroupSizeOverride] = useState<number | null>(
+    null
+  )
   const {
     copy: copyAll,
     isCopied: isAllCopied,
@@ -66,7 +62,7 @@ export default function BreakoutGroupsCard() {
   )
 
   const persistedGroups = activeClassId
-    ? state.persisted.breakoutGroupsByClass[activeClassId] ?? null
+    ? (state.persisted.breakoutGroupsByClass[activeClassId] ?? null)
     : null
 
   const groupSizeToUse =
@@ -82,7 +78,9 @@ export default function BreakoutGroupsCard() {
     if (!persistedGroups) return []
     return persistedGroups.groupIds
       .map((group) =>
-        group.map((id) => studentById.get(id)).filter(Boolean) as Student[]
+        group
+          .map((id) => studentById.get(id))
+          .filter((student) => student !== undefined)
       )
       .filter((group) => group.length > 0)
   }, [persistedGroups, studentById])
@@ -127,32 +125,15 @@ export default function BreakoutGroupsCard() {
   return (
     <Card className='relative overflow-hidden rounded-xl border-border/50 py-6 shadow-md lg:gap-6 xl:gap-8 xl:py-8'>
       <div
-        className='absolute left-0 top-0 h-full w-1 rounded-l-xl'
+        className='absolute top-0 left-0 h-full w-1 rounded-l-xl'
         style={{ backgroundColor: 'var(--chart-4)', opacity: 0.6 }}
       />
-      <CardHeader className='flex flex-col gap-3 px-6 xl:px-8'>
-        <div className='flex flex-row items-start justify-between gap-2'>
-          <div className='flex flex-col gap-1'>
-            <CardTitle className='text-xl font-bold tracking-tight'>
-              Breakout Rooms
-            </CardTitle>
-            <CardDescription className='text-base/relaxed'>
-              Shuffle active students into randomized breakout groups.
-            </CardDescription>
-          </div>
-          <Badge
-            variant='outline'
-            className='shrink-0 rounded-full px-2 py-0.5 text-xs font-medium'
-            style={{
-              backgroundColor:
-                'color-mix(in oklch, var(--chart-4) 10%, transparent)',
-              color: 'var(--chart-4)',
-            }}>
-            {activeStudents.length} students
-          </Badge>
-        </div>
-        <ClassSelector compact />
-      </CardHeader>
+      <ClassToolHeader
+        title='Breakout Rooms'
+        description='Shuffle active students into randomized breakout groups.'
+        countLabel={`${activeStudents.length} students`}
+        accent='var(--chart-4)'
+      />
       <CardContent className='flex flex-col gap-4 px-6 text-base/relaxed text-muted-foreground lg:gap-5 xl:gap-6 xl:px-8'>
         <div className='flex flex-col gap-3 sm:flex-row sm:items-end'>
           <label className='flex flex-1 flex-col gap-1 text-sm font-medium text-foreground lg:text-base'>
@@ -212,10 +193,10 @@ export default function BreakoutGroupsCard() {
           <div className='flex flex-wrap items-stretch gap-4'>
             {groups.map((group, index) => (
               <div
-                key={`group-${index}`}
+                key={group.map((student) => student.id).join(':')}
                 className='flex w-full flex-col rounded-md border border-border/60 px-3 py-2 sm:w-fit sm:min-w-72'>
                 <div className='flex items-center justify-between gap-2'>
-                  <p className='text-sm/relaxed font-medium uppercase tracking-[0.2em] text-muted-foreground'>
+                  <p className='text-sm/relaxed font-medium tracking-[0.2em] text-muted-foreground uppercase'>
                     Group {index + 1}
                   </p>
                   <Button
