@@ -1,3 +1,5 @@
+import { formatDashboardDate } from '@/lib/dashboard/dates';
+
 import Link from 'next/link';
 
 import {
@@ -23,29 +25,6 @@ type RecentContentListProps = {
   showStatus?: boolean;
   variant?: 'compact' | 'table';
 };
-
-function formatEntryTimestamp(timestamp: string) {
-  return new Intl.DateTimeFormat('de-DE', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(new Date(timestamp));
-}
-
-/**
- * Formats table timestamps without forcing awkward line breaks.
- *
- * @param timestamp ISO timestamp from the recent content item.
- * @returns Compact German date and time label for dashboard tables.
- */
-function formatTableTimestamp(timestamp: string) {
-  return new Intl.DateTimeFormat('de-DE', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(timestamp));
-}
 
 /**
  * Resolves the content type label currently known by the dashboard model.
@@ -161,7 +140,7 @@ export function RecentContentList({
                   {getRecentContentAppLabel(item)}
                 </span>
                 <span className="dashboard-meta dashboard-work-date whitespace-nowrap tabular-nums">
-                  {formatEntryTimestamp(item.updatedAt)}
+                  {formatDashboardDate(item.updatedAt)}
                 </span>
                 {showStatus ? (
                   <Badge variant={getRecentStatusMeta(item.status).variant}>
@@ -195,7 +174,7 @@ function RecentContentTableRow({
   const statusMeta = getRecentStatusMeta(item.status);
   const appLabel = getRecentContentAppLabel(item);
   const typeLabel = getRecentContentTypeLabel(item);
-  const updatedAt = formatTableTimestamp(item.updatedAt);
+  const updatedAt = formatDashboardDate(item.updatedAt, 'table');
 
   return (
     <div>

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Synchronize access forms and Vault filters with current values. Retain draft edits on failed requests and show consistent editorial dates on server and client.
 - Require an explicit same-origin logout form for authorized accounts. Keep revoked sessions local to the current browser and display neutral OAuth failures even when optional storage is unavailable.
 - Limited public author cards to published authors' display fields. Full profiles, including email addresses and auth IDs, remain available to authorized dashboard sessions.
 - Bound logout redirects to the configured dashboard origin after URL normalization.

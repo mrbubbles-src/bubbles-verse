@@ -11,7 +11,7 @@ import {
   toDashboardAccessRole,
 } from '@/lib/account/dashboard-access.shared';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
 import { FormDialog } from '@bubbles/ui/components/form-dialog';
 import { Button } from '@bubbles/ui/shadcn/button';
@@ -39,6 +39,12 @@ import {
   createDashboardAccessEntryAction,
   updateDashboardAccessEntryAction,
 } from '@/app/(dashboard)/account/actions';
+
+const roleItems = DASHBOARD_ACCESS_ROLE_VALUES.map((value) => ({
+  value,
+  label: formatDashboardAccessRoleLabel(value),
+}));
+const accessItems = { true: 'Aktiv', false: 'Gesperrt' };
 
 type DashboardAccessDialogProps =
   | {
@@ -82,32 +88,20 @@ function DashboardAccessMutableFields({
   dashboardAccess: boolean;
   userRole: DashboardAccessRole;
 }) {
-  const [selectedRole, setSelectedRole] = useState(userRole);
-  const [selectedAccess, setSelectedAccess] = useState(
-    dashboardAccess ? 'true' : 'false'
-  );
-
   return (
     <FieldGroup className="grid gap-4 sm:grid-cols-2">
       <Field>
         <FieldLabel htmlFor={`${idPrefix}-role`}>Rolle</FieldLabel>
         <FieldContent>
-          <Select
-            defaultValue={userRole}
-            name="userRole"
-            onValueChange={(value) =>
-              setSelectedRole(toDashboardAccessRole(value ?? userRole))
-            }>
+          <Select defaultValue={userRole} name="userRole" items={roleItems}>
             <SelectTrigger id={`${idPrefix}-role`} className="w-full">
-              <SelectValue>
-                {formatDashboardAccessRoleLabel(selectedRole)}
-              </SelectValue>
+              <SelectValue />
             </SelectTrigger>
             <SelectContent align="start">
               <SelectGroup>
-                {DASHBOARD_ACCESS_ROLE_VALUES.map((role) => (
-                  <SelectItem key={role} value={role}>
-                    {formatDashboardAccessRoleLabel(role)}
+                {roleItems.map(({ label, value }) => (
+                  <SelectItem key={value} value={value}>
+                    {label}
                   </SelectItem>
                 ))}
               </SelectGroup>
@@ -122,11 +116,9 @@ function DashboardAccessMutableFields({
           <Select
             defaultValue={dashboardAccess ? 'true' : 'false'}
             name="dashboardAccess"
-            onValueChange={(value) => setSelectedAccess(value ?? 'false')}>
+            items={accessItems}>
             <SelectTrigger id={`${idPrefix}-status`} className="w-full">
-              <SelectValue>
-                {selectedAccess === 'true' ? 'Aktiv' : 'Gesperrt'}
-              </SelectValue>
+              <SelectValue />
             </SelectTrigger>
             <SelectContent align="start">
               <SelectGroup>
@@ -159,6 +151,72 @@ function DashboardAccessMutableFields({
   );
 }
 
+/** Collect the account identity once, then display it read-only when editing access. */
+function AccessIdentity({
+  entry,
+  idPrefix,
+}: {
+  entry?: DashboardAccessEntry;
+  idPrefix: string;
+}) {
+  if (entry)
+    return (
+      <>
+        <input
+          type="hidden"
+          name="githubUsername"
+          value={entry.githubUsername}
+        />
+        <input type="hidden" name="email" value={entry.email} />
+
+        <dl className="grid gap-3 text-sm sm:grid-cols-2">
+          <div className="flex flex-col gap-1">
+            <dt className="text-xs font-semibold tracking-[0.24em] text-muted-foreground uppercase">
+              GitHub-Name
+            </dt>
+            <dd className="font-medium">@{entry.githubUsername}</dd>
+          </div>
+          <div className="flex flex-col gap-1">
+            <dt className="text-xs font-semibold tracking-[0.24em] text-muted-foreground uppercase">
+              E-Mail
+            </dt>
+            <dd className="truncate">{entry.email}</dd>
+          </div>
+        </dl>
+      </>
+    );
+  return (
+    <FieldGroup className="grid gap-4 sm:grid-cols-2">
+      <Field>
+        <FieldLabel htmlFor={`${idPrefix}-github-username`}>
+          GitHub-Name
+        </FieldLabel>
+        <FieldContent>
+          <Input
+            id={`${idPrefix}-github-username`}
+            name="githubUsername"
+            placeholder="mrbubbles-src"
+            autoComplete="off"
+          />
+        </FieldContent>
+      </Field>
+
+      <Field>
+        <FieldLabel htmlFor={`${idPrefix}-email`}>E-Mail</FieldLabel>
+        <FieldContent>
+          <Input
+            id={`${idPrefix}-email`}
+            type="email"
+            name="email"
+            placeholder="name@example.com"
+            autoComplete="off"
+          />
+        </FieldContent>
+      </Field>
+    </FieldGroup>
+  );
+}
+
 /**
  * Opens either the create or edit dialog for dashboard access rows.
  *
@@ -172,12 +230,7 @@ export function DashboardAccessDialog(props: DashboardAccessDialogProps) {
   const submitLabel = isCreateDialog
     ? 'Zugang freigeben'
     : 'Änderungen speichern';
-  const idPrefix = isCreateDialog
-    ? 'dashboard-access-create'
-    : `dashboard-access-${editEntry?.githubUsername ?? 'edit'}-${(
-        editEntry?.email ?? 'entry'
-      ).replace(/[^a-z0-9]/gi, '-')}`;
-
+  const idPrefix = useId();
   return (
     <FormDialog
       open={open}
@@ -205,64 +258,13 @@ export function DashboardAccessDialog(props: DashboardAccessDialogProps) {
             : updateDashboardAccessEntryAction
         }
         className="flex flex-col gap-6">
-        {isCreateDialog ? (
-          <FieldGroup className="grid gap-4 sm:grid-cols-2">
-            <Field>
-              <FieldLabel htmlFor={`${idPrefix}-github-username`}>
-                GitHub-Name
-              </FieldLabel>
-              <FieldContent>
-                <Input
-                  id={`${idPrefix}-github-username`}
-                  name="githubUsername"
-                  placeholder="mrbubbles-src"
-                  autoComplete="off"
-                />
-              </FieldContent>
-            </Field>
-
-            <Field>
-              <FieldLabel htmlFor={`${idPrefix}-email`}>E-Mail</FieldLabel>
-              <FieldContent>
-                <Input
-                  id={`${idPrefix}-email`}
-                  type="email"
-                  name="email"
-                  placeholder="name@example.com"
-                  autoComplete="off"
-                />
-              </FieldContent>
-            </Field>
-          </FieldGroup>
-        ) : (
-          <>
-            <input
-              type="hidden"
-              name="githubUsername"
-              value={editEntry?.githubUsername ?? ''}
-            />
-            <input type="hidden" name="email" value={editEntry?.email ?? ''} />
-
-            <dl className="grid gap-3 text-sm sm:grid-cols-2">
-              <div className="flex flex-col gap-1">
-                <dt className="text-xs font-semibold tracking-[0.24em] text-muted-foreground uppercase">
-                  GitHub-Name
-                </dt>
-                <dd className="font-medium">
-                  @{editEntry?.githubUsername ?? ''}
-                </dd>
-              </div>
-              <div className="flex flex-col gap-1">
-                <dt className="text-xs font-semibold tracking-[0.24em] text-muted-foreground uppercase">
-                  E-Mail
-                </dt>
-                <dd className="truncate">{editEntry?.email ?? ''}</dd>
-              </div>
-            </dl>
-          </>
-        )}
-
+        <AccessIdentity idPrefix={idPrefix} entry={editEntry} />
         <DashboardAccessMutableFields
+          key={JSON.stringify([
+            editEntry?.userRole,
+            editEntry?.dashboardAccess,
+            editEntry?.note,
+          ])}
           idPrefix={idPrefix}
           note={editEntry?.note ?? ''}
           dashboardAccess={editEntry?.dashboardAccess ?? true}

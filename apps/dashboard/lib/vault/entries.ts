@@ -10,6 +10,7 @@ import {
   DASHBOARD_CACHE_PROFILE,
   DASHBOARD_CACHE_TAGS,
 } from '@/lib/cache/tags';
+import { formatDashboardDate } from '@/lib/dashboard/dates';
 import { ensureDashboardProfile } from '@/lib/profile/profile';
 import { listVaultCategories } from '@/lib/vault/categories';
 import { buildVaultCategoryTree } from '@/lib/vault/category-tree';
@@ -411,10 +412,7 @@ async function queryVaultEntryRows(
     categoryId: row.categoryId,
     categoryLabel: row.categoryName,
     updatedAt: row.updatedAt,
-    updatedAtLabel: new Intl.DateTimeFormat('de-DE', {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    }).format(new Date(row.updatedAt)),
+    updatedAtLabel: formatDashboardDate(row.updatedAt),
     previewHref: getVaultEntryDashboardPreviewHref({
       id: row.id,
       mode: 'edit',
@@ -1021,14 +1019,14 @@ export async function duplicateVaultEntry(input: {
     throw new Error('Der gespeicherte Editor-Inhalt ist ungültig.');
   }
 
-  const tagRows = await db
-    .select({
-      tag: contentItemTags.tag,
-    })
-    .from(contentItemTags)
-    .where(eq(contentItemTags.contentItemId, input.id))
-    .orderBy(contentItemTags.tag);
-  const duplicateSlug = await resolveDuplicateVaultEntrySlug(sourceEntry.slug);
+  const [tagRows, duplicateSlug] = await Promise.all([
+    db
+      .select({ tag: contentItemTags.tag })
+      .from(contentItemTags)
+      .where(eq(contentItemTags.contentItemId, input.id))
+      .orderBy(contentItemTags.tag),
+    resolveDuplicateVaultEntrySlug(sourceEntry.slug),
+  ]);
   const duplicateTitle =
     duplicateSlug.copyIndex === 1
       ? `${sourceEntry.title} (Kopie)`

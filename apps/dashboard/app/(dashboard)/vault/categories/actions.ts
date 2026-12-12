@@ -164,8 +164,10 @@ export async function deleteVaultCategoryAction(formData: FormData) {
     redirectToVaultCategoryFeedback('invalid');
   }
 
-  const childCount = await countVaultCategoryChildren(categoryId);
-  const entryCount = await countVaultCategoryEntries(categoryId);
+  const [childCount, entryCount] = await Promise.all([
+    countVaultCategoryChildren(categoryId),
+    countVaultCategoryEntries(categoryId),
+  ]);
 
   if (childCount > 0 || entryCount > 0) {
     redirectToVaultCategoryFeedback('protected');

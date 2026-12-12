@@ -183,6 +183,10 @@ Run `bun --bun drizzle-kit migrate` from `apps/dashboard` against the intended S
 - The RLS helper functions live in the `private` schema so the policies do not
   depend on user-editable `user_metadata`.
 
+## Editorial display and draft saves
+
+The home feed, access table and Vault lists use German dates in `Europe/Berlin` so server and browser agree around midnight. Filters reset when their URL values change. Dashboard editors keep the local draft until a save succeeds. Failed writes show a server message when present and otherwise a neutral explanation. No mutation is retried automatically.
+
 ## Auth flow
 
 - Protected pages use a fast cookie-presence check in the proxy, followed by server-side user and allowlist validation. On `/login`, a browser with an auth cookie returns to the dashboard only after Supabase confirms the user. An expired session can sign in again.

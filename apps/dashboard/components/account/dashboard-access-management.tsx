@@ -6,6 +6,7 @@ import {
   formatDashboardAccessRoleLabel,
   summarizeDashboardAccessEntries,
 } from '@/lib/account/dashboard-access.shared';
+import { formatDashboardDate } from '@/lib/dashboard/dates';
 
 import {
   ManagementTable,
@@ -35,18 +36,6 @@ type DashboardAccessManagementProps = {
     email: string;
   };
 };
-
-/**
- * Formats a dashboard access timestamp for the management table.
- *
- * @param value Serialized timestamp from the DB row.
- * @returns A German medium date string for the current row.
- */
-function formatAccessDate(value: DashboardAccessEntry['createdAt']) {
-  return new Intl.DateTimeFormat('de-DE', {
-    dateStyle: 'medium',
-  }).format(new Date(value));
-}
 
 /**
  * Renders the owner-facing access management table with create/edit/revoke flows.
@@ -139,7 +128,7 @@ export function DashboardAccessManagement({
                     )}
                   </ManagementTableCell>
                   <ManagementTableCell className="text-muted-foreground">
-                    {formatAccessDate(entry.createdAt)}
+                    {formatDashboardDate(entry.createdAt, 'date')}
                   </ManagementTableCell>
                   <ManagementTableCell>
                     <Badge

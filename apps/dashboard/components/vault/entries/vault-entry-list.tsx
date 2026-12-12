@@ -6,11 +6,14 @@ import type {
   VaultEntryListPagination,
 } from '@/lib/vault/entries';
 
+import { mutateVaultEntry } from '@/lib/vault/entry-mutations';
+
 import { useState } from 'react';
 
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
+import { ManagementActionButton } from '@bubbles/ui/components/management-action-button';
 import {
   ManagementTable,
   ManagementTableBody,
@@ -20,7 +23,6 @@ import {
   ManagementTableHeaderRow,
   ManagementTableRow,
 } from '@bubbles/ui/components/management-table';
-import { ManagementActionButton } from '@bubbles/ui/components/management-action-button';
 import { Pagination } from '@bubbles/ui/components/pagination';
 import { StagedConfirmDialog } from '@bubbles/ui/components/staged-confirm-dialog';
 import {
@@ -107,6 +109,7 @@ export function VaultEntryList({
   const searchParams = useSearchParams();
   const [deletingEntryId, setDeletingEntryId] = useState<string | null>(null);
 
+  /** Delete only after the second confirmation and allow retry on any failure. */
   async function handleDeleteConfirmed(entry: VaultEntryListItem) {
     if (deletingEntryId) {
       return;
@@ -114,34 +117,16 @@ export function VaultEntryList({
 
     setDeletingEntryId(entry.id);
 
-    try {
-      const response = await fetch(`/api/vault/entries/${entry.id}`, {
-        method: 'DELETE',
-      });
-
-      if (!response.ok) {
-        const responseBody = (await response.json().catch(() => null)) as {
-          message?: string;
-        } | null;
-        const message =
-          responseBody?.message ??
-          'Der Vault-Eintrag konnte gerade nicht gelöscht werden.';
-
-        toast.error(message);
-        return;
-      }
-
-      const nextParams = new URLSearchParams(searchParams.toString());
-      nextParams.set('entry', 'deleted');
-      const nextHref = nextParams.toString()
-        ? `${pathname}?${nextParams.toString()}`
-        : pathname;
-
-      router.push(nextHref);
-      router.refresh();
-    } finally {
-      setDeletingEntryId(null);
+    const error = await mutateVaultEntry({ mode: 'delete', id: entry.id });
+    setDeletingEntryId(null);
+    if (error) {
+      toast.error(error);
+      return;
     }
+    const nextParams = new URLSearchParams(searchParams.toString());
+    nextParams.set('entry', 'deleted');
+    router.push(`${pathname}?${nextParams.toString()}`);
+    router.refresh();
   }
 
   function handlePageSizeChange(pageSize: string) {
@@ -263,6 +248,7 @@ export function VaultEntryList({
                                     href={entry.previewHref}
                                     target="_blank"
                                     rel="noreferrer"
+                                    aria-label="Vorschau öffnen"
                                   />
                                 }
                                 nativeButton={false}

@@ -5,8 +5,6 @@ import type {
   VaultEntryListFilters,
 } from '@/lib/vault/entries';
 
-import { useMemo, useState } from 'react';
-
 import Link from 'next/link';
 
 import { Button } from '@bubbles/ui/shadcn/button';
@@ -26,6 +24,12 @@ import {
   SelectValue,
 } from '@bubbles/ui/shadcn/select';
 
+const statuses = {
+  all: 'Alle Status',
+  draft: 'Nur Entwürfe',
+  published: 'Nur veröffentlicht',
+} satisfies Record<VaultEntryListFilters['status'], string>;
+
 type VaultEntryFiltersProps = {
   categories: VaultEntryCategoryOption[];
   filters: VaultEntryListFilters;
@@ -41,32 +45,21 @@ export function VaultEntryFilters({
   categories,
   filters,
 }: VaultEntryFiltersProps) {
-  const [selectedStatus, setSelectedStatus] = useState(filters.status);
-  const [selectedCategoryId, setSelectedCategoryId] = useState(
-    filters.categoryId ?? 'all'
-  );
-  const selectedStatusLabel = useMemo(
-    () =>
-      ({
-        all: 'Alle Status',
-        draft: 'Nur Entwürfe',
-        published: 'Nur veröffentlicht',
-      })[selectedStatus],
-    [selectedStatus]
-  );
-  const selectedCategoryLabel = useMemo(() => {
-    if (selectedCategoryId === 'all') {
-      return 'Alle Kategorien';
-    }
-
-    return (
-      categories.find((category) => category.id === selectedCategoryId)
-        ?.label ?? 'Alle Kategorien'
-    );
-  }, [categories, selectedCategoryId]);
+  const categoryItems = [
+    { value: 'all', label: 'Alle Kategorien' },
+    ...categories.map((category) => ({
+      value: category.id,
+      label: category.label,
+    })),
+  ];
+  const key = JSON.stringify([
+    filters.query,
+    filters.status,
+    filters.categoryId,
+  ]);
 
   return (
-    <form action="/vault/entries" className="py-4 sm:py-5">
+    <form key={key} action="/vault/entries" className="py-4 sm:py-5">
       <input type="hidden" name="page" value="1" />
       <input type="hidden" name="pageSize" value={String(filters.pageSize)} />
 
@@ -89,19 +82,17 @@ export function VaultEntryFilters({
             <Select
               defaultValue={filters.status}
               name="status"
-              onValueChange={(value) =>
-                setSelectedStatus(
-                  (value as VaultEntryListFilters['status']) ?? 'all'
-                )
-              }>
+              items={statuses}>
               <SelectTrigger id="vault-entry-status" className="w-full">
-                <SelectValue>{selectedStatusLabel}</SelectValue>
+                <SelectValue />
               </SelectTrigger>
               <SelectContent align="start">
                 <SelectGroup>
-                  <SelectItem value="all">Alle Status</SelectItem>
-                  <SelectItem value="draft">Nur Entwürfe</SelectItem>
-                  <SelectItem value="published">Nur veröffentlicht</SelectItem>
+                  {Object.entries(statuses).map(([value, label]) => (
+                    <SelectItem key={value} value={value}>
+                      {label}
+                    </SelectItem>
+                  ))}
                 </SelectGroup>
               </SelectContent>
             </Select>
@@ -116,18 +107,17 @@ export function VaultEntryFilters({
             <Select
               defaultValue={filters.categoryId ?? 'all'}
               name="categoryId"
-              onValueChange={(value) => setSelectedCategoryId(value ?? 'all')}>
+              items={categoryItems}>
               <SelectTrigger
                 id="vault-entry-category-filter"
                 className="w-full">
-                <SelectValue>{selectedCategoryLabel}</SelectValue>
+                <SelectValue />
               </SelectTrigger>
               <SelectContent align="start">
                 <SelectGroup>
-                  <SelectItem value="all">Alle Kategorien</SelectItem>
-                  {categories.map((category) => (
-                    <SelectItem key={category.id} value={category.id}>
-                      {category.label}
+                  {categoryItems.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
                     </SelectItem>
                   ))}
                 </SelectGroup>
