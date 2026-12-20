@@ -12,9 +12,7 @@ Current baseline in this workspace is validated against **Next.js 16.5.0**.
 
 Vault articles render editor embeds from supported HTTPS player URLs. Older GitHub Gist embeds open as links to the original Gist.
 
-Public sign-up always uses the database's guest role. The login endpoint sets
-the session cookie only after authentication. Keep credentials, user records
-and tokens out of both browser and server logs.
+Public sign-up always uses the database's guest role. The login endpoint sets the session cookie only after authentication. Keep credentials, user records and tokens out of both browser and server logs.
 
 ## Quick start (monorepo)
 
@@ -55,10 +53,7 @@ Published articles preserve nested toggles. The legacy `VaultImage` and
 `VaultChecklist` tags resolve to the shared renderer. Author profiles open by
 keyboard, click or hover. Publication dates use Europe/Berlin.
 
-The legacy entry editor submits JSON to `POST /api/vault/save-entry`. The route
-uses the authenticated session for authorship and the existing submission role
-policy. The database creates entries as unpublished. Sidebar data includes only
-published entries. The no-database fallback rejects writes.
+The legacy entry editor submits JSON to `POST /api/vault/save-entry`. The route uses the authenticated session for authorship and the existing submission role policy. The database creates entries as unpublished. Sidebar data includes only published entries. The no-database fallback rejects writes.
 
 The static sidebar renders anonymously. A mounted account menu refreshes its
 session when the page regains focus or is restored from browser history.
@@ -80,10 +75,7 @@ Cloudinary uses its shared CDN by default. Set `NEXT_PUBLIC_CLOUDINARY_PRIVATE_C
 
 Cross-check new vars with root [`turbo.json`](../../turbo.json) `env` lists if builds look cached or wrong.
 
-The optional Discord error report is visitor-initiated. The server sends a fixed
-notice and, if available, the numeric Next.js error digest. Messages, stack
-traces, causes and URLs are excluded. Without a webhook or after an unsuccessful
-delivery the endpoint returns 503. Page retry works independently.
+The optional Discord error report is visitor-initiated. The server sends a fixed notice and, if available, the numeric Next.js error digest. Messages, stack traces, causes and URLs are excluded. Without a webhook or after an unsuccessful delivery the endpoint returns 503. Page retry works independently.
 
 ## Documentation
 

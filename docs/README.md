@@ -1,9 +1,6 @@
 # Monorepo documentation
 
-This folder is the entrypoint for **bubbles-verse as a monorepo**: architecture,
-setup, tooling, troubleshooting, and cross-cutting contracts. App- and
-package-specific documentation stays beside its owning workspace under
-`apps/*/docs/` or `packages/*/docs/`.
+This folder is the entrypoint for **bubbles-verse as a monorepo**: architecture, setup, tooling, troubleshooting, and cross-cutting contracts. App- and package-specific documentation stays beside its owning workspace under `apps/*/docs/` or `packages/*/docs/`.
 
 ## Start here
 
@@ -13,8 +10,7 @@ package-specific documentation stays beside its owning workspace under
 4. [React Doctor](development/react-doctor.md) - full scans, changed code, and CI
 5. [Troubleshooting](development/troubleshooting.md) - cache, environment, hostname, and workspace issues
 
-The [generated repository knowledge index](archive/repository-scan-2026-04/index.md)
-is a dated snapshot, not the canonical home for new app or package documentation.
+The [generated repository knowledge index](archive/repository-scan-2026-04/index.md) is a dated snapshot, not the canonical home for new app or package documentation.
 
 ## Cross-cutting references
 
@@ -37,12 +33,8 @@ is a dated snapshot, not the canonical home for new app or package documentation
 | TypeScript config | [README](../packages/typescript-config/README.md) | [Docs index](../packages/typescript-config/docs/README.md) |
 | UI                | [README](../packages/ui/README.md)                | [Docs index](../packages/ui/docs/README.md)                |
 
-Packages without deeper documentation use their local `README.md` as the
-entrypoint. Root [`CHANGELOG.md`](../CHANGELOG.md) remains reserved for
-cross-cutting changes.
+Packages without deeper documentation use their local `README.md` as the entrypoint. Root [`CHANGELOG.md`](../CHANGELOG.md) remains reserved for cross-cutting changes.
 
 ## Scope boundary
 
-Generated snapshots and historical workflow artifacts live under `archive/`.
-Do not add new workspace-owned contracts here; put them in the owning app or
-package.
+Generated snapshots and historical workflow artifacts live under `archive/`. Do not add new workspace-owned contracts here; put them in the owning app or package.

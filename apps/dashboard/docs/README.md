@@ -1,8 +1,6 @@
 # Dashboard documentation
 
-The [app README](../README.md) covers setup and the current product surface.
-This folder contains Dashboard-specific design direction, implementation notes,
-and maintenance work.
+The [app README](../README.md) covers setup and the current product surface. This folder contains Dashboard-specific design direction, implementation notes, and maintenance work.
 
 ## Design direction
 

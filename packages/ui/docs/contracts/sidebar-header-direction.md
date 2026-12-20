@@ -2,23 +2,18 @@
 
 ## Status
 
-Implemented. This note now records the direction that shipped after the first
-TeacherBuddy rollout.
+Implemented. This note now records the direction that shipped after the first TeacherBuddy rollout.
 
 ## Why this note exists
 
-`TeacherBuddy` was the first real consumer of `BubblesSidebarLayout`, so some
-header behavior was shaped by concrete app needs:
+`TeacherBuddy` was the first real consumer of `BubblesSidebarLayout`, so some header behavior was shaped by concrete app needs:
 
 - page descriptions
 - page-info actions
 - timer controls
 - mobile-specific header utility placement
 
-That was acceptable for the first rollout, but future apps will not all need
-the same top-bar structure. The shared package should keep the strong default
-sidebar behavior while making header-specific extras injectable instead of
-hard-coded.
+That was acceptable for the first rollout, but future apps will not all need the same top-bar structure. The shared package should keep the strong default sidebar behavior while making header-specific extras injectable instead of hard-coded.
 
 ## What should stay package-default
 
@@ -32,8 +27,7 @@ These behaviors are considered good global defaults for the shared layout:
 - icon-only collapsed navigation without text bleed
 - centered logo behavior in expanded/collapsed sidebar states
 
-These create a consistent repo-wide shell and should not need app-specific
-re-implementation.
+These create a consistent repo-wide shell and should not need app-specific re-implementation.
 
 ## What should not become hard-coded package behavior
 
@@ -46,8 +40,7 @@ These are app-specific concerns and should remain opt-in:
 - custom mobile-only action clusters
 - app-specific toolbar composition
 
-In other words: the package may provide the places where apps inject extra UI,
-but not assume those extras always exist.
+In other words: the package may provide the places where apps inject extra UI, but not assume those extras always exist.
 
 ## Header philosophy
 
@@ -59,8 +52,7 @@ The shared layout should ship a slim default header:
 
 Everything else should be injected by the consuming app when needed.
 
-This keeps the package opinionated without forcing every app into the exact
-TeacherBuddy toolbar shape.
+This keeps the package opinionated without forcing every app into the exact TeacherBuddy toolbar shape.
 
 ## Recommended API direction
 
@@ -80,8 +72,7 @@ The shipped split is now:
 
 ## Styling override direction
 
-The shared layout should gradually expose focused `className` override hooks so
-small app-specific fixes do not require package edits.
+The shared layout should gradually expose focused `className` override hooks so small app-specific fixes do not require package edits.
 
 Recommended future hook points:
 
@@ -157,9 +148,7 @@ again without touching package internals.
 
 The sidebar itself is in a good reusable state.
 
-The sidebar is now in a good reusable state and the header split is much
-cleaner. Future apps can reuse the same shell while injecting only the
-specific top-bar affordances they need.
+The sidebar is now in a good reusable state and the header split is much cleaner. Future apps can reuse the same shell while injecting only the specific top-bar affordances they need.
 
 ## Short version
 

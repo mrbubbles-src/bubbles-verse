@@ -8,16 +8,12 @@ Working tree: dirty after handoff creation; untracked handoff docs present
 
 ## Current Goal
 
-Preserve the current repo/session state around Bun install hardening and the
-root-only dependency workflow so a fresh Codex chat can continue without old
-chat history.
+Preserve the current repo/session state around Bun install hardening and the root-only dependency workflow so a fresh Codex chat can continue without old chat history.
 
 ## Completed
 
-- Added root Bun install hardening via `bunfig.toml` with a 3-day minimum
-  release age.
-- Documented that `bun install` and `bun add` should run from the repository
-  root.
+- Added root Bun install hardening via `bunfig.toml` with a 3-day minimum release age.
+- Documented that `bun install` and `bun add` should run from the repository root.
 - Documented root-level workspace add examples using `bun add ... --filter`.
 - Added the same root-only `bun install` / `bun add` rule to `AGENTS.md`.
 - Verified the final state with formatting, linting, and typechecking.
@@ -27,18 +23,14 @@ chat history.
 Touched:
 
 - `bunfig.toml` - configures Bun installs with `minimumReleaseAge = 259200`.
-- `README.md` - documents the root-only dependency workflow and workspace
-  `--filter` examples.
-- `CHANGELOG.md` - records the Bun install hardening and dependency workflow
-  documentation under `Unreleased`.
-- `AGENTS.md` - tells future agents to run `bun install` and `bun add` only
-  from the repository root.
+- `README.md` - documents the root-only dependency workflow and workspace `--filter` examples.
+- `CHANGELOG.md` - records the Bun install hardening and dependency workflow documentation under `Unreleased`.
+- `AGENTS.md` - tells future agents to run `bun install` and `bun add` only from the repository root.
 - `docs/codex-handoffs/2026-05-25-bun-install-policy.md` - this handoff.
 
 Investigated:
 
-- `package.json` - checked root scripts/workspaces while considering an install
-  guard.
+- `package.json` - checked root scripts/workspaces while considering an install guard.
 - `docs/codex-handoffs/` - existing repo convention for handoff documents.
 
 ## Commands And Checks Run
@@ -56,10 +48,7 @@ Investigated:
 
 ## Known Errors, Warnings, Or Failing Checks
 
-- A `preinstall` guard was tested during the session and then discarded. Bun
-  normalizes workspace install lifecycle context to the repo root, so the guard
-  could not reliably detect whether the original command started inside a
-  workspace folder.
+- A `preinstall` guard was tested during the session and then discarded. Bun normalizes workspace install lifecycle context to the repo root, so the guard could not reliably detect whether the original command started inside a workspace folder.
 - `bun run lint` reports existing React compiler warnings in several workspaces,
   including `packages/ui/src/components/bubbles-sidebar/bubbles-sidebar-nav.tsx`,
   `packages/ui/src/hooks/use-mobile.ts`,
@@ -69,22 +58,13 @@ Investigated:
   `apps/the-coding-vault/hooks/use-mobile.ts`,
   `apps/teacherbuddy/hooks/use-student-generator.ts`, and
   `apps/dashboard/app/login/page.tsx`. The command still exits successfully.
-- `git status --short` after creating this handoff also showed untracked
-  `docs/codex-handoffs/2026-05-25-dashboard-shape.md`,
-  `docs/codex-handoffs/2026-05-25-dependency-catalogs-react-hooks-lint.md`,
-  and `docs/codex-handoffs/2026-05-25-supabase-data-api-grants.md`; those were
-  not created or edited in this handoff task.
+- `git status --short` after creating this handoff also showed untracked `docs/codex-handoffs/2026-05-25-dashboard-shape.md`, `docs/codex-handoffs/2026-05-25-dependency-catalogs-react-hooks-lint.md`, and `docs/codex-handoffs/2026-05-25-supabase-data-api-grants.md`; those were not created or edited in this handoff task.
 - No failing checks remain in the current repo state.
 
 ## Open Decisions
 
-- Decide whether to add a stronger non-Bun enforcement layer later, such as a
-  local Git hook or external shell wrapper. Impact: could catch root-only
-  install policy violations before commit, but would add maintenance overhead
-  and may not be portable.
-- Decide whether to stage/commit the already-present Bun policy changes if they
-  are not part of an existing commit in the receiving environment. Current
-  handoff environment shows a clean worktree.
+- Decide whether to add a stronger non-Bun enforcement layer later, such as a local Git hook or external shell wrapper. Impact: could catch root-only install policy violations before commit, but would add maintenance overhead and may not be portable.
+- Decide whether to stage/commit the already-present Bun policy changes if they are not part of an existing commit in the receiving environment. Current handoff environment shows a clean worktree.
 
 ## Constraints, Preferences, And Do-Not-Touch Areas
 
@@ -96,21 +76,16 @@ Investigated:
   `bun add <dependency> --filter=<workspace-name>` or
   `bun add -d <dependency> --filter=<workspace-name>` for workspace
   dependencies.
-- For Next.js work, read relevant docs in `node_modules/next/dist/docs/` before
-  writing code.
+- For Next.js work, read relevant docs in `node_modules/next/dist/docs/` before writing code.
 - Do not revert user changes or unrelated dirty worktree changes.
 
 ## Next Steps
 
 1. Run `git status --short` and compare with this handoff before editing.
-2. Confirm whether the Bun policy changes are already committed in the target
-   continuation context.
-3. If needed, stage and commit the Bun policy changes with a concise
-   conventional commit message.
-4. If stronger enforcement is requested, propose a Git hook or shell-wrapper
-   approach and ask before adding it.
-5. Keep root-only Bun add/install behavior in mind for all future dependency
-   work.
+2. Confirm whether the Bun policy changes are already committed in the target continuation context.
+3. If needed, stage and commit the Bun policy changes with a concise conventional commit message.
+4. If stronger enforcement is requested, propose a Git hook or shell-wrapper approach and ask before adding it.
+5. Keep root-only Bun add/install behavior in mind for all future dependency work.
 
 ## Reactivation Prompt
 

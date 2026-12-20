@@ -1,7 +1,6 @@
 # @bubbles/markdown-renderer
 
-Shared MDX building blocks, runtime rendering, and renderer-only CSS for
-bubbles-verse apps.
+Shared MDX building blocks, runtime rendering, and renderer-only CSS for bubbles-verse apps.
 
 The package now prefers explicit safety and reference parity for:
 
@@ -12,9 +11,7 @@ The package now prefers explicit safety and reference parity for:
 
 ## Current Scope
 
-Stories 2.1 to 2.3 port the default `Markdown*` components, the typed
-`defaultComponents` map, the runtime `<MdxRenderer>` component, and the
-standalone `renderer.css` stylesheet export.
+Stories 2.1 to 2.3 port the default `Markdown*` components, the typed `defaultComponents` map, the runtime `<MdxRenderer>` component, and the standalone `renderer.css` stylesheet export.
 
 ## Available Imports
 
@@ -35,8 +32,7 @@ import {
 import '@bubbles/markdown-renderer/styles/renderer';
 ```
 
-The stylesheet export defines the renderer syntax-highlighting variables and
-inline-code treatment without importing any editor toolbar or split-pane CSS.
+The stylesheet export defines the renderer syntax-highlighting variables and inline-code treatment without importing any editor toolbar or split-pane CSS.
 
 ## Runtime Rendering
 

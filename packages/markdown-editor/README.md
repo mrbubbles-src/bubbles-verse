@@ -55,27 +55,20 @@ import { createCloudinaryUploadRoute } from '@bubbles/markdown-editor/cloudinary
 Shared client wrapper around the reference EditorJS setup from
 `to-be-integrated/`.
 
-- keeps EditorJS mounts stable across React dev lifecycles with explicit
-  teardown/re-init sequencing
-- tears down the live EditorJS holder in `useLayoutEffect`, which keeps
-  client-side route transitions from tripping browser `removeChild` errors
+- keeps EditorJS mounts stable across React dev lifecycles with explicit teardown/re-init sequencing
+- tears down the live EditorJS holder in `useLayoutEffect`, which keeps client-side route transitions from tripping browser `removeChild` errors
 - tears down and recreates EditorJS explicitly when real configuration changes require it
-- avoids replaying the same initial document back into a freshly mounted
-  EditorJS instance, which prevents DOM teardown races in live app mounts
+- avoids replaying the same initial document back into a freshly mounted EditorJS instance, which prevents DOM teardown races in live app mounts
 - enables the full 15-tool surface by default
 - accepts `plugins` to subset the toolbar without changing the canonical order
 - restores the matching draft after hydration. Changing mode or scope starts a new session. Read-only views show the supplied document without draft restoration or import controls
-- autosaves create/edit drafts into one active local slot per mode while
-  storing the owning route scope inside the payload
-- accepts optional `draftStorageScope` so apps can detect whether the active
-  slot belongs to the current entity before replacing it
-- exports the draft load/clear helpers plus the base storage keys for shells or
-  fullscreen preview routes that need to react to the current local draft state
+- autosaves create/edit drafts into one active local slot per mode while storing the owning route scope inside the payload
+- accepts optional `draftStorageScope` so apps can detect whether the active slot belongs to the current entity before replacing it
+- exports the draft load/clear helpers plus the base storage keys for shells or fullscreen preview routes that need to react to the current local draft state
 - imports `.md`, `.mdx`, and `.markdown` files through the portal-ref modal flow
 - previews converted block counts, image placeholders, and import warnings. Only the latest file selection is applied. A failed import stays open for retry
 - renders the current EditorJS output with the shared stored Markdown renderer
-- uses a client-safe preview component registry so markdown image blocks work
-  inside the client-rendered editor preview
+- uses a client-safe preview component registry so markdown image blocks work inside the client-rendered editor preview
 - keeps editor and preview scroll positions aligned by shared block ids
 - renders a custom metadata form through `renderForm`, or falls back to `EditorForm`
 - forwards image uploads through an app-provided `imageUploader`
@@ -139,30 +132,25 @@ you confirm. Move those blocks outside the list in the source to import them.
 
 ### Default `EditorForm`
 
-`MarkdownEditor` renders `EditorForm` automatically when `renderForm` is not
-provided.
+`MarkdownEditor` renders `EditorForm` automatically when `renderForm` is not provided.
 
 - field state is managed through `react-hook-form`
 - the default package form is composed with shadcn/ui `Field` primitives
 - title is derived from the first H1 block in the editor content
 - slug auto-follows the derived title until the author edits it manually
-- slugs are normalized as paths, so app strategies can safely return
-  `section/title`-style values
+- slugs are normalized as paths, so app strategies can safely return `section/title`-style values
 - description, tags, and status (`published` | `unpublished`) stay package-level
 - create mode uses `editor-create-draft`; edit mode uses `editor-edit-draft`
-- `draftStorageScope` is stored alongside the active draft payload so apps can
-  detect foreign drafts and warn before replacing them
+- `draftStorageScope` is stored alongside the active draft payload so apps can detect foreign drafts and warn before replacing them
 - pass `draftMetadata` for app-owned string fields such as a category ID. Scoped draft loaders return those fields alongside the content.
 - a saved slug or legacy draft permalink survives reopening. New drafts remember which slugs should still follow the title or slug strategy.
 - clearing all tags persists an empty list in the local draft
 - the default metadata form opts out of React Compiler memoization so controlled fields reflect each keystroke
 - successful submits clear the matching draft and stop stale post-submit rewrites. A failed save keeps the form editable and resumes draft writes. Scoped clear calls leave other owners untouched. Omit the scope only when explicitly discarding the active slot
 - loading a new `initialData` session resets form-local overrides instead of relying on a remount key
-- apps can shape the default-form slug through `slugStrategy` and optional
-  `slugStrategyContext`
+- apps can shape the default-form slug through `slugStrategy` and optional `slugStrategyContext`
 - submit calls `onSuccess` with `{ title, slug, description, tags, status, editorContent, serializedContent, isEditMode }`
-- the package TypeScript config also checks `tests/`, so local editor warnings in
-  test files should match `tsc --noEmit`
+- the package TypeScript config also checks `tests/`, so local editor warnings in test files should match `tsc --noEmit`
 
 Use the package form when your app only needs shared entry metadata:
 
@@ -179,8 +167,7 @@ Use `renderForm` when your app needs extra domain-specific fields such as:
 - review or workflow states
 - anything beyond the shared metadata contract
 
-`renderForm` only replaces the **Metadatenformular**. It does not replace the
-shared EditorJS shell, import flow, preview, serializer, or renderer contract.
+`renderForm` only replaces the **Metadatenformular**. It does not replace the shared EditorJS shell, import flow, preview, serializer, or renderer contract.
 
 You can also import and render the default form directly:
 
@@ -197,8 +184,7 @@ You can also import and render the default form directly:
 
 ## Slug helpers
 
-Use the exported helpers when an app needs the exact same slug normalization as
-the package form.
+Use the exported helpers when an app needs the exact same slug normalization as the package form.
 
 ```ts
 const slug = generateSlug('Grüß&nbsp;Gott');
@@ -235,8 +221,7 @@ const portfolioSlug = ({ title }: MarkdownEditorSlugStrategyInput) => [
 ];
 ```
 
-These strategies stay app-owned. The package only normalizes segments and joins
-the final path safely.
+These strategies stay app-owned. The package only normalizes segments and joins the final path safely.
 
 ## Bild-Uploads
 
@@ -263,16 +248,9 @@ const uploadImage = createEditorImageUploader({
 });
 ```
 
-Der Client-Helper normalisiert Blob-basierte EditorJS-Uploads vor dem `fetch`
-zu echten `File`-Objekten mit stabilem Dateinamen. Das hält den Multipart-Body
-näher am Referenzpfad und vermeidet Unterschiede zwischen Datei-, Clipboard-
-und Drag-and-drop-Uploads.
+Der Client-Helper normalisiert Blob-basierte EditorJS-Uploads vor dem `fetch` zu echten `File`-Objekten mit stabilem Dateinamen. Das hält den Multipart-Body näher am Referenzpfad und vermeidet Unterschiede zwischen Datei-, Clipboard- und Drag-and-drop-Uploads.
 
-Der Server-Helper nutzt den offiziell signierten Cloudinary Upload-API-Request
-direkt per `fetch`, statt sich auf den SDK-Streampfad zu verlassen. Das ist im
-Monorepo wichtig, weil dieselbe Datei unter Bun über den SDK-Streampfad als
-unsigned fehlklassifiziert werden konnte, während der signierte REST-Upload
-stabil funktioniert.
+Der Server-Helper nutzt den offiziell signierten Cloudinary Upload-API-Request direkt per `fetch`, statt sich auf den SDK-Streampfad zu verlassen. Das ist im Monorepo wichtig, weil dieselbe Datei unter Bun über den SDK-Streampfad als unsigned fehlklassifiziert werden konnte, während der signierte REST-Upload stabil funktioniert.
 
 Die vollständigen technischen Findings dazu stehen in
 [docs/operations/image-upload-findings.md](./docs/operations/image-upload-findings.md).
@@ -325,9 +303,7 @@ export async function POST(request: Request) {
 }
 ```
 
-`createCloudinaryUploadRoute` stays available as a convenience wrapper when an
-app wants the same behavior with even less route code, but die bevorzugte
-Richtung ist die app-lokale dünne Route plus Shared-Helper.
+`createCloudinaryUploadRoute` stays available as a convenience wrapper when an app wants the same behavior with even less route code, but die bevorzugte Richtung ist die app-lokale dünne Route plus Shared-Helper.
 
 ## `serializeToMdx`
 
@@ -337,45 +313,28 @@ Converts EditorJS `OutputData` into the MDX dialect consumed by
 Server code can import `serializeToMdx` from
 `@bubbles/markdown-editor/serialize-to-mdx` without loading the editor UI.
 
-The split-pane preview renders the serialized content synchronously with
-`renderStoredMarkdown` and the client-side preview components. After each edit,
-scroll sync uses the new content and its block IDs while the pane stays mounted.
+The split-pane preview renders the serialized content synchronously with `renderStoredMarkdown` and the client-side preview components. After each edit, scroll sync uses the new content and its block IDs while the pane stays mounted.
 
-New Markdown imports record their origin in the EditorJS block tunes. Saving or
-reopening an imported paragraph, heading, list or table preserves escaped
-punctuation as literal text. The import dialog and rich-text tools supply actual
-formatting and links. Existing blocks and new manually created blocks continue
-to accept Markdown shortcuts such as backticks and bare URLs.
+New Markdown imports record their origin in the EditorJS block tunes. Saving or reopening an imported paragraph, heading, list or table preserves escaped punctuation as literal text. The import dialog and rich-text tools supply actual formatting and links. Existing blocks and new manually created blocks continue to accept Markdown shortcuts such as backticks and bare URLs.
 
-Toggle blocks group the following `data.items` positions in the saved block
-list. Inner toggles consume their own portion of that range, so collapsing an
-inner toggle hides its children and leaves following siblings visible.
+Toggle blocks group the following `data.items` positions in the saved block list. Inner toggles consume their own portion of that range, so collapsing an inner toggle hides its children and leaves following siblings visible.
 
-The serializer preserves the current security boundary from the reference
-implementation:
+The serializer preserves the current security boundary from the reference implementation:
 
 - escapes `{` and `}` before MDX serialization
 - only expands explicitly allowlisted inline component shortcodes
 - rejects malformed shortcode JSON props and falls back to plain text
 - normalizes rich-text HTML line breaks to `<br />` and preserves literal text in code samples and component props such as captions, filenames, and checklist data
-- rewrites raw inline HTML `class="..."` attributes to `className="..."`
-  so the compiled MDX does not emit React DOM warnings
-- optionally accepts `headingAnchorIdsByBlockId` so heading wrapper elements
-  expose stable hash targets for TOC links
+- rewrites raw inline HTML `class="..."` attributes to `className="..."` so the compiled MDX does not emit React DOM warnings
+- optionally accepts `headingAnchorIdsByBlockId` so heading wrapper elements expose stable hash targets for TOC links
 - forwards optional code block `filename` metadata to `MarkdownCodeBlock`
-- extracts first-line code metadata such as `// @filename app/layout.tsx`
-  before rendering the code block
+- extracts first-line code metadata such as `// @filename app/layout.tsx` before rendering the code block
 
-Legacy demo shortcodes such as `FormBeispiel` are intentionally not part of the
-shared package contract.
+Legacy demo shortcodes such as `FormBeispiel` are intentionally not part of the shared package contract.
 
-String props for embedded MDX components are serialized as MDX expressions so
-quotes in captions, embed URLs, and image metadata do not break the generated
-output. Table cells are normalized before GFM row construction so pipes and
-newlines cannot corrupt the table shape.
+String props for embedded MDX components are serialized as MDX expressions so quotes in captions, embed URLs, and image metadata do not break the generated output. Table cells are normalized before GFM row construction so pipes and newlines cannot corrupt the table shape.
 
-Serializer regression coverage lives in `tests/serializer/` with shared block
-fixtures in `tests/serializer/fixtures/blocks.ts`.
+Serializer regression coverage lives in `tests/serializer/` with shared block fixtures in `tests/serializer/fixtures/blocks.ts`.
 
 ```ts
 const mdx = serializeToMdx({
@@ -423,11 +382,7 @@ bun run --cwd packages/markdown-editor typecheck
 bun run --cwd packages/markdown-editor lint src tests --max-warnings=0
 ```
 
-Draft persistence now keeps exactly one active create draft and one active edit
-draft. The package stores those in the simplified localStorage keys
-`editor-create-draft` and `editor-edit-draft`. Each save replaces the active
-slot before removing legacy keys. If storage is full, the previous draft
-remains available to restore.
+Draft persistence now keeps exactly one active create draft and one active edit draft. The package stores those in the simplified localStorage keys `editor-create-draft` and `editor-edit-draft`. Each save replaces the active slot before removing legacy keys. If storage is full, the previous draft remains available to restore.
 
 Or from the monorepo root:
 

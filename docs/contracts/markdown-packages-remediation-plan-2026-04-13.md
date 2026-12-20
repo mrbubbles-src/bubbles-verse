@@ -129,9 +129,7 @@ Goal:
 
 ### Why this is the right move
 
-`FormBeispiel` exists in the references as a legacy/demo artifact, but the shared
-renderer no longer registers it. Re-adding it would preserve the mismatch and keep
-dead surface area alive. The correct shared-package move is to remove it fully.
+`FormBeispiel` exists in the references as a legacy/demo artifact, but the shared renderer no longer registers it. Re-adding it would preserve the mismatch and keep dead surface area alive. The correct shared-package move is to remove it fully.
 
 ### File-by-file plan
 

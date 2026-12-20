@@ -6,9 +6,7 @@ Implemented. This document records the current shipped contract.
 
 ## Goal
 
-Provide one opinionated shared sidebar shell in `@bubbles/ui` that follows the
-interaction model of the official shadcn `@shadcn/sidebar-08` block while
-keeping app-specific header behavior injectable.
+Provide one opinionated shared sidebar shell in `@bubbles/ui` that follows the interaction model of the official shadcn `@shadcn/sidebar-08` block while keeping app-specific header behavior injectable.
 
 ## High-level split
 
@@ -238,5 +236,4 @@ TeacherBuddy is the first real consumer and now uses:
 </BubblesSidebarLayout>
 ```
 
-That pattern is intentional: the shell stays global, while route-specific and
-app-specific header behavior stays injected.
+That pattern is intentional: the shell stays global, while route-specific and app-specific header behavior stays injected.

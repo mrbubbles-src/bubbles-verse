@@ -9,8 +9,7 @@
 ```json
 { "username": "string", "password": "string" }
 ```
-**Response:** Redirect to `/admin/dashboard` (sets httpOnly JWT cookie, 30 day expiry)
-**Errors:** 401 (invalid credentials)
+**Response:** Redirect to `/admin/dashboard` (sets httpOnly JWT cookie, 30 day expiry) **Errors:** 401 (invalid credentials)
 
 ### `POST /api/auth/register`
 **Request:**

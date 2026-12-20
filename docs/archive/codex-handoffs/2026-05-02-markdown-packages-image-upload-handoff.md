@@ -7,8 +7,7 @@ HEAD: `fb9033a` (`feat: enhance markdown rendering and dashboard styles`)
 
 ## Aktueller Status
 
-Es gibt **kein aktives Codex-Goal-Objekt**. Der zuletzt bearbeitete
-Arbeitsblock in dieser Session war:
+Es gibt **kein aktives Codex-Goal-Objekt**. Der zuletzt bearbeitete Arbeitsblock in dieser Session war:
 
 - Shared-Markdown-Packages stabilisieren
 - Cloudinary-Bild-Upload im `@bubbles/markdown-editor` verlässlich machen
@@ -45,8 +44,7 @@ Der gewünschte Stand für die Markdown-Packages ist aktuell:
   - `joinSlugSegments(...)`
   - `slugStrategy`
   - `slugStrategyContext`
-- Die Editor-Live-Preview wurde auf einen referenznahen, stabileren
-  Compile-Pfad umgestellt.
+- Die Editor-Live-Preview wurde auf einen referenznahen, stabileren Compile-Pfad umgestellt.
 - Der ursprüngliche Scroll-/Preview-Jump wurde behoben.
 - `FormBeispiel` wurde bewusst entfernt und ist kein Teil des Contracts mehr.
 
@@ -61,15 +59,12 @@ Der gewünschte Stand für die Markdown-Packages ist aktuell:
 
 Wichtige technische Erkenntnis:
 
-- Der Cloudinary-Node-SDK-Streampfad `upload_stream(...)` war unter Bun für
-  manche gültigen PNG-Dateien unzuverlässig.
+- Der Cloudinary-Node-SDK-Streampfad `upload_stream(...)` war unter Bun für manche gültigen PNG-Dateien unzuverlässig.
 - Symptom: `Upload preset must be specified when using unsigned upload`
-- Ursache: dieselbe Datei konnte unter Bun im SDK-Stream als unsigned
-  fehlklassifiziert werden.
+- Ursache: dieselbe Datei konnte unter Bun im SDK-Stream als unsigned fehlklassifiziert werden.
 - Finaler Fix:
   - Blob-Uploads clientseitig zu echten `File`-Objekten normalisieren
-  - serverseitig den **signierten REST-Upload** an Cloudinary per `fetch`
-    nutzen statt den SDK-Streampfad
+  - serverseitig den **signierten REST-Upload** an Cloudinary per `fetch` nutzen statt den SDK-Streampfad
 
 Diese Erkenntnisse sind paketnah dokumentiert:
 
@@ -77,8 +72,7 @@ Diese Erkenntnisse sind paketnah dokumentiert:
 
 ### 3. Markdown-Renderer / Preview
 
-- `MdxRenderer` rendert jetzt standardmäßig mit dem client-sicheren
-  `previewComponents`-Registry, nicht mehr mit dem async Server-Image-Pfad.
+- `MdxRenderer` rendert jetzt standardmäßig mit dem client-sicheren `previewComponents`-Registry, nicht mehr mit dem async Server-Image-Pfad.
 - Dadurch tritt der Fehler
   `<MarkdownImage> is an async Client Component`
   im clientseitigen Preview-Pfad nicht mehr auf.
@@ -188,8 +182,7 @@ Historische, nicht mehr priorisierte Nebenwarnung aus der entfernten Test-App:
 
 - `EventDispatcher .off(): there is no subscribers for event "redactor dom changed"`
 
-Da die App entfernt wurde, ist diese Warnung aktuell nicht mehr die relevante
-Arbeitsgrundlage.
+Da die App entfernt wurde, ist diese Warnung aktuell nicht mehr die relevante Arbeitsgrundlage.
 
 ## Offene Entscheidungen
 
@@ -204,8 +197,7 @@ Arbeitsgrundlage.
 
 3. **Soll `MdxRenderer` dauerhaft client-first über `previewComponents` laufen?**
    - Für die aktuellen Fehlerpfade war das richtig.
-   - In einer späteren echten Consumer-App sollte noch einmal geprüft werden,
-     ob ein server-spezifischer alternativer Renderpfad zusätzlich sinnvoll ist.
+   - In einer späteren echten Consumer-App sollte noch einmal geprüft werden, ob ein server-spezifischer alternativer Renderpfad zusätzlich sinnvoll ist.
 
 4. **Wie weit soll die Package-Standardisierung im nächsten Schritt gehen?**
    - nur reale Integrationen nachziehen
@@ -232,8 +224,7 @@ Aus `AGENTS.md` relevant:
 - Funktionierende `markdown-*`-Komponenten möglichst in Ruhe lassen.
 - Größere Umbauten immer erst mit dem Nutzer abstimmen.
 - Offizielle Doku immer mitprüfen.
-- Repo-Standards gehen vor Referenzabweichungen, wenn im Monorepo bereits ein
-  klarer Standard existiert.
+- Repo-Standards gehen vor Referenzabweichungen, wenn im Monorepo bereits ein klarer Standard existiert.
 - Cloudinary-Env-Standard:
   - `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`
   - `NEXT_PUBLIC_CLOUDINARY_API_KEY`
@@ -243,8 +234,7 @@ Aus `AGENTS.md` relevant:
 
 - `apps/markdown-reference` nicht wieder als dauerhafte Lösung einführen.
   Das war bewusst nur eine temporäre Testfläche.
-- Keine großen API- oder Architekturumbauten an den Markdown-Packages ohne
-  erneute Abstimmung.
+- Keine großen API- oder Architekturumbauten an den Markdown-Packages ohne erneute Abstimmung.
 - Keine unnötige zweite Implementierung funktionierender Renderer-Bausteine.
 
 ## Die nächsten 3–7 konkreten Schritte
@@ -280,8 +270,7 @@ Aus `AGENTS.md` relevant:
 
 Zum Zeitpunkt dieses Handoffs:
 
-- `git status --short` zeigt nur das untracked Handoff-Verzeichnis
-  `docs/codex-handoffs/`
+- `git status --short` zeigt nur das untracked Handoff-Verzeichnis `docs/codex-handoffs/`
 - aus dieser Session sind keine anderen offenen Working-Tree-Diffs sichtbar
 
 ## Reaktivierungs-Prompt für einen frischen Codex-Chat

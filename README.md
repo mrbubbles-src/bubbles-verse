@@ -17,15 +17,11 @@ bun --version
 bun install
 ```
 
-Use the Bun version in the requirements table. The `packageManager` field
-records the expected version. Running `bun install` uses the binary on your PATH.
+Use the Bun version in the requirements table. The `packageManager` field records the expected version. Running `bun install` uses the binary on your PATH.
 
-Root installs use [`bunfig.toml`](bunfig.toml) to require a 3-day minimum
-package release age.
+Root installs use [`bunfig.toml`](bunfig.toml) to require a 3-day minimum package release age.
 
-Run dependency installs and adds from the repository root only. For workspace
-dependencies, prefer Bun's root-level filter syntax instead of changing into an
-app or package folder first:
+Run dependency installs and adds from the repository root only. For workspace dependencies, prefer Bun's root-level filter syntax instead of changing into an app or package folder first:
 
 ```bash
 bun add <dependency> --filter=<workspace-name>
@@ -44,8 +40,7 @@ Shared Markdown and syntax-highlighting packages live in the `markdown` catalog.
 Shared forms, validation, UI runtime, Supabase, Cloudinary,
 Node-type, and app-runtime package groups live in their matching named catalogs.
 
-For Next.js maintenance updates, run the official Next codemod in each Next app
-workspace, then run one root install so Bun can consolidate the lockfile:
+For Next.js maintenance updates, run the official Next codemod in each Next app workspace, then run one root install so Bun can consolidate the lockfile:
 
 ```bash
 cd apps/<next-app>

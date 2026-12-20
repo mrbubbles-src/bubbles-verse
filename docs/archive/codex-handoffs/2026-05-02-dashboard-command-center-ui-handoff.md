@@ -6,13 +6,9 @@ Branch: `new-app/dashboard`
 
 ## Current Goal
 
-Continue polishing the new `apps/dashboard` command-center home UI so it
-matches the calm/creative dark dashboard mockup while staying responsive,
-usable, and aligned with the shared `@bubbles/ui` tokens and components.
+Continue polishing the new `apps/dashboard` command-center home UI so it matches the calm/creative dark dashboard mockup while staying responsive, usable, and aligned with the shared `@bubbles/ui` tokens and components.
 
-The dashboard is mainly desktop-first in real usage, but every viewport still
-must be usable. Mobile-first implementation is fine; desktop is the main
-experience and should feel like the polished version.
+The dashboard is mainly desktop-first in real usage, but every viewport still must be usable. Mobile-first implementation is fine; desktop is the main experience and should feel like the polished version.
 
 ## What We Already Completed
 
@@ -23,8 +19,7 @@ experience and should feel like the polished version.
   - `Weiterarbeiten` work row
   - `Letzte Inhalte` recent-content area
   - right-side app/status rail
-- Kept colors and typography tied to shared globals instead of mockup-specific
-  colors.
+- Kept colors and typography tied to shared globals instead of mockup-specific colors.
 - Made dashboard search functional:
   - submitting a query navigates to `/vault/entries?query=...`
   - empty search navigates to `/vault/entries`
@@ -38,12 +33,9 @@ experience and should feel like the polished version.
   - draft uses yellow-ish `chart-3`
   - published uses green-ish `chart-2`
 - Iterated responsive row behavior heavily:
-  - `Letzte Inhalte` is compact on constrained widths and table-like on wide
-    desktop.
-  - `Weiterarbeiten` becomes table-like on larger desktop while avoiding
-    overflow on tablet/medium widths.
-  - Desktop-only duplicate table cells and compact meta rows were made explicit
-    via dashboard-specific display classes.
+  - `Letzte Inhalte` is compact on constrained widths and table-like on wide desktop.
+  - `Weiterarbeiten` becomes table-like on larger desktop while avoiding overflow on tablet/medium widths.
+  - Desktop-only duplicate table cells and compact meta rows were made explicit via dashboard-specific display classes.
 - Quick actions no longer overflow into the aside when the sidebar is open:
   - 4-column layout is delayed to very wide desktop.
   - action labels truncate properly.
@@ -141,8 +133,7 @@ Browser/dev-server context used:
 ### Current Repo Checks
 
 - No known failing dashboard checks after the latest completed run.
-- Current `git status --short` at handoff time showed only untracked handoff
-  docs under `docs/codex-handoffs/`.
+- Current `git status --short` at handoff time showed only untracked handoff docs under `docs/codex-handoffs/`.
 
 ### Runtime DB Timeouts Observed
 
@@ -169,13 +160,9 @@ Mitigation already done for the Vault/recent-items side:
 - `getVaultEntries()` now passes `limit` and `offset` into the query.
 - New DB indexes were added in migration `0003_dashboard_home_indexes.sql`.
 
-Important: the migration must be applied to the actual database before those
-indexes help runtime performance.
+Important: the migration must be applied to the actual database before those indexes help runtime performance.
 
-The allowlist timeout is likely separate. Earlier investigation indicated the
-allowlist table has a composite primary key and the query should be cheap when
-the DB/pool is healthy. Suspected causes are pooler/cold connection/lock/network
-rather than a missing app-side filter.
+The allowlist timeout is likely separate. Earlier investigation indicated the allowlist table has a composite primary key and the query should be cheap when the DB/pool is healthy. Suspected causes are pooler/cold connection/lock/network rather than a missing app-side filter.
 
 ### Browser Warning Seen
 
@@ -186,26 +173,16 @@ Encountered a script tag while rendering React component.
 Scripts inside React components are never executed when rendering on the client.
 ```
 
-This was not resolved in this UI pass. It may be from content rendering or a
-framework/dev overlay path. Investigate only if it persists after DB timeouts
-are stable.
+This was not resolved in this UI pass. It may be from content rendering or a framework/dev overlay path. Investigate only if it persists after DB timeouts are stable.
 
 ## Open Decisions
 
-1. Whether to apply `0003_dashboard_home_indexes.sql` manually now or generate a
-   fresh Drizzle snapshot/journal entry first.
-2. Whether the `Letzte Inhalte` desktop breakpoint should stay at `112rem` or
-   move earlier once the sidebar/content widths are settled.
-3. Whether `Weiterarbeiten` should use pure CSS container queries instead of
-   viewport breakpoints. This would likely be better because sidebar-open width
-   matters more than viewport width.
-4. Whether the dashboard home should display app-aware quick-action selection
-   now, or leave it documented in `dashboard-todo.md`.
-5. Whether the allowlist timeout should be handled with retries/fallback UI or
-   fixed at DB/pooler/config level.
-6. Whether to keep generated dashboard UI assets/mockups in
-   `apps/dashboard/docs/assets/calm-creative-dashboard/` as canonical
-   visual references.
+1. Whether to apply `0003_dashboard_home_indexes.sql` manually now or generate a fresh Drizzle snapshot/journal entry first.
+2. Whether the `Letzte Inhalte` desktop breakpoint should stay at `112rem` or move earlier once the sidebar/content widths are settled.
+3. Whether `Weiterarbeiten` should use pure CSS container queries instead of viewport breakpoints. This would likely be better because sidebar-open width matters more than viewport width.
+4. Whether the dashboard home should display app-aware quick-action selection now, or leave it documented in `dashboard-todo.md`.
+5. Whether the allowlist timeout should be handled with retries/fallback UI or fixed at DB/pooler/config level.
+6. Whether to keep generated dashboard UI assets/mockups in `apps/dashboard/docs/assets/calm-creative-dashboard/` as canonical visual references.
 
 ## Constraints, User Preferences, And Do-Not-Touch Areas
 
@@ -229,15 +206,12 @@ are stable.
 - Do not rebuild shadcn components from docs by hand.
 - Do not default to raw HTML for UI patterns if a shadcn component exists.
 - Build app-specific components on top of shared shadcn/UI primitives.
-- Do not edit shadcn component files directly unless there is a clear shared
-  package reason.
-- Use existing Hugeicons exports; if a needed icon exists upstream but is not
-  exported, add a narrow export in `packages/ui/src/lib/hugeicons.ts`.
+- Do not edit shadcn component files directly unless there is a clear shared package reason.
+- Use existing Hugeicons exports; if a needed icon exists upstream but is not exported, add a narrow export in `packages/ui/src/lib/hugeicons.ts`.
 
 ### Repo / Process Rules From `AGENTS.md`
 
-- Read relevant local Next.js docs under `node_modules/next/dist/docs/` before
-  changing Next.js behavior.
+- Read relevant local Next.js docs under `node_modules/next/dist/docs/` before changing Next.js behavior.
 - Be concise.
 - Avoid overly clever abstractions.
 - Ask before significantly changing a file.
@@ -251,13 +225,9 @@ are stable.
 
 - Do not revert user changes.
 - Do not stop the user’s dev server unless explicitly asked.
-- Be careful with `docs/codex-handoffs/2026-05-02-dashboard-auth-proxy-handoff.md`
-  and `docs/codex-handoffs/2026-05-02-teacherbuddy-sidebar-handoff.md`; they
-  were already untracked at handoff creation time and may belong to adjacent
-  sessions.
+- Be careful with `docs/codex-handoffs/2026-05-02-dashboard-auth-proxy-handoff.md` and `docs/codex-handoffs/2026-05-02-teacherbuddy-sidebar-handoff.md`; they were already untracked at handoff creation time and may belong to adjacent sessions.
 - Avoid broad package redesigns while continuing dashboard UI polish.
-- Avoid global color/font changes unless the user explicitly asks for shared UI
-  token work.
+- Avoid global color/font changes unless the user explicitly asks for shared UI token work.
 
 ## Next 3-7 Concrete Steps
 
@@ -265,8 +235,7 @@ are stable.
    `apps/dashboard/drizzle/0003_dashboard_home_indexes.sql`.
    Confirm the two indexes exist in the DB.
 
-2. Reload `http://dashboard.mrbubbles.test:3004/` with the user’s dev server and
-   verify there are no new `57014` timeouts for the Vault entries query.
+2. Reload `http://dashboard.mrbubbles.test:3004/` with the user’s dev server and verify there are no new `57014` timeouts for the Vault entries query.
 
 3. Inspect the final desktop state at common widths with sidebar open:
    - around `1355px`
@@ -275,9 +244,7 @@ are stable.
    Confirm `Weiterarbeiten` and `Letzte Inhalte` are each one-line/table-like
    only where there is enough content width.
 
-4. If responsive rows still feel brittle, replace viewport breakpoints for
-   `dashboard-work-row` and `dashboard-content-table-row` with container-query
-   based breakpoints tied to the actual panel/content width.
+4. If responsive rows still feel brittle, replace viewport breakpoints for `dashboard-work-row` and `dashboard-content-table-row` with container-query based breakpoints tied to the actual panel/content width.
 
 5. Investigate the allowlist timeout separately:
    - confirm current DB connection string/pooler mode
@@ -285,13 +252,9 @@ are stable.
    - verify the primary-key index on `private.dashboard_github_allowlist`
    - decide retry/fallback vs DB config fix
 
-6. Revisit `dashboard-todo.md` and decide whether quick actions should prompt
-   for app/module selection now or remain a documented future task.
+6. Revisit `dashboard-todo.md` and decide whether quick actions should prompt for app/module selection now or remain a documented future task.
 
-7. Once visual polish is accepted, stage/commit only the intended dashboard/UI
-   and migration files. Avoid sweeping unrelated markdown-renderer or
-   TeacherBuddy changes into the same commit unless they are already committed
-   on the branch.
+7. Once visual polish is accepted, stage/commit only the intended dashboard/UI and migration files. Avoid sweeping unrelated markdown-renderer or TeacherBuddy changes into the same commit unless they are already committed on the branch.
 
 ## Reactivation Prompt For Fresh Codex Chat
 

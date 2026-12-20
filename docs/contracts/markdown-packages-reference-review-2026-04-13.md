@@ -36,29 +36,21 @@ Executed during review:
 
 Observed issue:
 
-- none of the package-local verification commands above indicated a blocking
-  package test-environment failure at review update time
+- none of the package-local verification commands above indicated a blocking package test-environment failure at review update time
 
 ## General Conclusion
 
-The extraction is not fundamentally broken. `packages/markdown-editor` is
-generally a plausible shared extraction of the reference editor flow.
+The extraction is not fundamentally broken. `packages/markdown-editor` is generally a plausible shared extraction of the reference editor flow.
 
-`packages/markdown-renderer` is more divergent. It is not a pure 1:1 port of
-the reference rendering pipeline. It introduces architectural changes that can
-be valid, but they also create technical risks and parity gaps.
+`packages/markdown-renderer` is more divergent. It is not a pure 1:1 port of the reference rendering pipeline. It introduces architectural changes that can be valid, but they also create technical risks and parity gaps.
 
-There are also a few bugs that appear to have been inherited from the reference
-repos rather than introduced here.
+There are also a few bugs that appear to have been inherited from the reference repos rather than introduced here.
 
 ## Important Note About `FormBeispiel`
 
 `FormBeispiel` originated as a legacy/test artifact in the reference repos.
 
-The correct shared-package move is to remove it entirely rather than
-re-establish it as supported shared functionality. Once removed from the
-serializer allowlist, the previous renderer/serializer mismatch disappears and
-the shared contract becomes explicit again.
+The correct shared-package move is to remove it entirely rather than re-establish it as supported shared functionality. Once removed from the serializer allowlist, the previous renderer/serializer mismatch disappears and the shared contract becomes explicit again.
 
 ## Findings
 
@@ -89,8 +81,7 @@ Assessment:
 
 - this was a real technical mismatch
 - the correct fix is removal, not restoration
-- legacy content should be cleaned or migrated rather than keeping the demo
-  component alive in the shared packages
+- legacy content should be cleaned or migrated rather than keeping the demo component alive in the shared packages
 
 What should be addressed:
 
@@ -151,17 +142,14 @@ What happens:
 
 - cleanup skips the first teardown unconditionally
 - that logic is meant to avoid React StrictMode double-mount noise
-- but in shared-package usage, prop changes like `plugins`, `readOnly`,
-  `placeholder`, or `imageUploader` can require a real re-init
+- but in shared-package usage, prop changes like `plugins`, `readOnly`, `placeholder`, or `imageUploader` can require a real re-init
 - the old instance can remain alive longer than intended
 
 Assessment:
 
 - this is not a new invention here; it is carried over
-- in the reference app it was less exposed because the editor config was more
-  fixed
-- in the shared package it is more of a real risk because configurability is
-  now part of the public surface
+- in the reference app it was less exposed because the editor config was more fixed
+- in the shared package it is more of a real risk because configurability is now part of the public surface
 
 What should be addressed:
 
@@ -200,8 +188,7 @@ Assessment:
 What should be addressed:
 
 - clarify intended usage of the shared renderer
-- if it is meant for public SSR content too, align it more closely with the
-  production reference rendering model
+- if it is meant for public SSR content too, align it more closely with the production reference rendering model
 
 ### 5. Image rendering is more restrictive than `portal-ref`
 
@@ -222,8 +209,7 @@ Reference counterpart:
 What happens:
 
 - the shared package is effectively Cloudinary-first
-- `portal-ref` preview supports a direct `url` fallback when `public_id` is
-  missing
+- `portal-ref` preview supports a direct `url` fallback when `public_id` is missing
 - the shared renderer removed that fallback path
 
 Assessment:
@@ -283,8 +269,7 @@ Reference counterparts:
 
 What happens:
 
-- values such as `caption`, `embed`, `language`, and `url` are inserted into
-  JSX-like strings
+- values such as `caption`, `embed`, `language`, and `url` are inserted into JSX-like strings
 - embedded quotes can break MDX generation
 
 Assessment:
@@ -332,8 +317,7 @@ Files:
 
 What happens:
 
-- `resolveDefaultBlock()` falls back to the first active plugin when
-  `paragraph` is absent
+- `resolveDefaultBlock()` falls back to the first active plugin when `paragraph` is absent
 - some valid subsets can yield inline-only tools as `defaultBlock`
 - that is not a valid block default for EditorJS
 
@@ -418,13 +402,11 @@ Clearly inherited from the references:
 
 Reference mismatch rather than simple bug:
 
-- Cloudinary-only image assumptions in the shared renderer versus
-  `portal-ref`'s direct-URL fallback support
+- Cloudinary-only image assumptions in the shared renderer versus `portal-ref`'s direct-URL fallback support
 
 ## What Should Be Fixed
 
-Everything listed in this document should be treated as real technical debt or
-technical correctness work.
+Everything listed in this document should be treated as real technical debt or technical correctness work.
 
 The most important concrete corrections are:
 
@@ -439,11 +421,8 @@ The most important concrete corrections are:
 
 ## Final Assessment
 
-The current implementation is workable, but not yet a clean technical
-equivalent of the references.
+The current implementation is workable, but not yet a clean technical equivalent of the references.
 
-It is good enough to continue building on, but not good enough to treat as
-fully settled infrastructure.
+It is good enough to continue building on, but not good enough to treat as fully settled infrastructure.
 
-Before these packages become long-term foundation code, the issues documented
-here should be addressed deliberately rather than left to accumulate.
+Before these packages become long-term foundation code, the issues documented here should be addressed deliberately rather than left to accumulate.
