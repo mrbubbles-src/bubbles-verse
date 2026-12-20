@@ -1,3 +1,13 @@
+<!-- BEGIN:turborepo-agent-rules -->
+
+# This is NOT the Turborepo you know
+
+Turborepo configuration, task behavior, and CLI commands can vary between installed versions and may differ from your training data. Resolve the `turbo` package from this file's directory or relevant workspace; in monorepos, it may not be visible from the repository root. For example, run `node -p "require.resolve('turbo/package.json')"` from a workspace that depends on `turbo`.
+
+Read `docs/README.md` inside that installed package first, then read the relevant pages from its `docs/` directory before changing Turborepo configuration or commands. Heed deprecation notices. These bundled docs match the installed package version and are available without network access.
+
+This block is written and re-added by `turbo` before repository-scoped commands when an AI agent is detected. In the Turborepo source repository, its template is defined in `crates/turborepo-cli/src/cli/agent_guidance.rs`. Removing the managed block while updates are enabled means a later qualifying invocation will add it again. Set `"agentGuidance": false` in the root `turbo.json` or `turbo.jsonc` to opt out; this does not remove an existing block. Keep the block committed with your work to avoid an uncommitted change on the next agent invocation.
+<!-- END:turborepo-agent-rules -->
 <!-- BEGIN:nextjs-agent-rules -->
 
 # This is NOT the Next.js you know
@@ -8,29 +18,14 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 ## General
 
-- Add concise JSDoc comments that explain what the function or component is for, how to use it, what it expects, and what it returns — even if the implementation seems obvious.
-- Avoid comments that merely restate the function name or implementation.
-- When writing german text, always use umlauts instead of "ae", "oe", "ue".
 - When creating new components, libraries, hooks, etc., think about grouping it into a folder structure that makes sense; don't just throw it into the respective resources folder.
 
 ## UI/UX
 
-- Always check first if there's a shadcn component already available in the @bubbles/ui package.
-  - If not, check if there's a component for that need in the shadcn registry and install it via the official shadcn CLI if it's available.
-- Always build new components, using the shadcn components as a base.
-- A component / package should be adjusatable on a viusal level to the needs of the app it is used in, so it does not break other apps that are using it.
-- Always design mobile-first.
-- Keep skeletons in separate files.
-
-## Large File & Module Structure Policy
-
-- Avoid excessively large files.
-- Prefer cohesive modules over splitting by size.
-- ~400+ lines: briefly check if the file is still clear and focused.
-- ~800+ lines: strong signal to consider splitting.
-- Split when responsibilities diverge or navigation becomes difficult.
-- Do not split tightly coupled logic just to reduce size.
-- If unsure: keep the current structure.
+- Reuse existing components from `@bubbles/ui` first. If you add a shadcn registry component, use the official CLI.
+- Build new components, using the shadcn components as a base.
+- Keep shared components compatible with the apps that use them. Put app-specific behavior in the app unless it belongs in the shared API.
+- Design mobile-first and verify the result at narrow and wide viewport sizes.
 
 ## Documentation
 
