@@ -27,6 +27,12 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - Keep shared components compatible with the apps that use them. Put app-specific behavior in the app unless it belongs in the shared API.
 - Design mobile-first and verify the result at narrow and wide viewport sizes.
 
+## Verification and merges
+
+- Verify the changed behavior with relevant tests and, for affected UI interactions, a real browser check. Report what you tested and what remains unverified.
+- Before marking a PR ready to merge, verify that all required CI checks have passed for its latest commit. Investigate failures and fix the underlying issue. Do not disable checks, weaken assertions, or suppress findings just to make CI pass.
+- For a suspected false positive, show evidence and propose a narrow exception for review. Only an owner may explicitly approve a one-time merge bypass for a specific PR and named check. Document why and what remains unverified. A bypass is not a pass.
+
 ## Documentation
 
 - At the end of a coherent slice or feature, update the relevant documentation so developers can understand the changed system, its contracts, and its usage. Update README and CHANGELOG where appropriate. Batch related documentation changes rather than updating every document after each intermediate fix. Do not expand this into unrelated documentation work.
