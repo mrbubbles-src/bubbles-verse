@@ -6,6 +6,6 @@ The [Dashboard editor](../../apps/dashboard/docs/development/project-texts.md) a
 
 The `/projects` entrypoint validates bilingual drafts separately from publication. It limits pins to slots 1 through 4, keeps image, links and mascot references optional and projects only one locale at a time. New Cloudinary covers must match the configured cloud and environment folder.
 
-The server-only `/sync` entrypoint resolves supported deployment environments, checks the shared bearer credential and target origin, and refuses redirects. The [Dashboard setup](../../apps/dashboard/docs/development/website-projects.md) describes the two server configurations.
+The server-only `/sync` entrypoint requires `WEBSITE_PROJECTS_ENABLED=1` and a supported [server environment](../database-access/README.md). It checks the shared bearer credential and target origin, and refuses redirects. The [Dashboard setup](../../apps/dashboard/docs/development/website-projects.md) describes the two server configurations.
 
 Run `bun run test --run` in this workspace to check both limits, combined Unicode characters and mascot expansion.

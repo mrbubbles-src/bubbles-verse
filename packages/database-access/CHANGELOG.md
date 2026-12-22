@@ -8,6 +8,8 @@ All notable changes to this package will be documented in this file.
 
 ### Added
 
+- Expose `applicationStage` through `@bubbles/database-access/environment` for explicit local and Vercel production targets.
+
 - Added a shared HMR-safe Postgres.js client cache for server-side app database transports.
 
 ### Fixed

@@ -123,12 +123,8 @@ Before using `bun --bun drizzle-kit migrate` from `apps/dashboard`, compare the 
 
 - All dashboard tables in `public` now have RLS enabled, plus the private `dashboard_github_allowlist` table as defense in depth.
 - Internal dashboard reads require a live GitHub OAuth session, a matching private binding and an enabled invitation. Existing JWT role claims do not override those checks.
-- Public read access is intentionally available without login for:
-  - active `app_modules`
-  - published `content_items`
-  - the matching `vault_entries` and `content_item_tags`
-  - `vault_categories` for public taxonomy reads across apps
-  - `published_author_profiles` and `profile_social_links` for authors with published content
+- Guests can read active `app_modules` and the display fields and social links of authors published in production.
+- [Vault and Blog](docs/development/vault-environments.md) use separate development and production schemas. Migration `0010` moves the existing Vault fixtures to development. Only the matching server roles can read or edit each set of tables. The public Vault serves published records through its own reader.
 - Migrations `0005` and `0009` restrict [public author cards](docs/development/author-cards.md) to five fields and grant the private reader no access to email, login IDs or article bodies.
 - Owner-only data like the private allowlist is additionally protected by `user_role = owner`.
 - Profile self-service stays scoped to the signed-in `auth.uid()`, while Vault structure management is limited to `owner` and `editor`.
@@ -169,7 +165,7 @@ The home feed, access table and Vault lists use German dates in `Europe/Berlin` 
 - First save also bootstraps a missing profile row, so older accounts do not need manual prep before using the editor.
 - Social links currently stay intentionally fixed to `website`, `github`, `linkedin`, and `twitter` so the first public profile use cases remain simple.
 - Access role and GitHub identity still come from Auth plus the private allowlist, not from editable profile form fields.
-- Public author cards use `published_author_profiles` (`id`, `displayName`, `slug`, `avatarUrl`, `bio`). Match `content_items.authorProfileId` and `profile_social_links.profileId` to the view's `id`. An author disappears from the view when their last published item returns to draft.
+- Public author cards use `published_author_profiles` (`id`, `displayName`, `slug`, `avatarUrl`, `bio`). Match `content_items.authorProfileId` and `profile_social_links.profileId` to the view's `id`. An author disappears from the view when their last production publication returns to draft.
 
 ## Dashboard home
 
@@ -180,7 +176,7 @@ The home feed, access table and Vault lists use German dates in `Europe/Berlin` 
 ## Vault categories
 
 - `/vault/categories` is available for `owner` and `editor` roles.
-- The page manages `vault_categories` directly against Supabase Postgres via Drizzle.
+- The page manages `vault_categories` inside the selected Vault schema through a Drizzle transaction.
 - V1 enforces a strict two-level tree: top-level categories plus one child layer.
 - Categories with children cannot be moved below another parent.
 - Categories that still have child categories or linked Vault entries cannot be deleted.
@@ -212,11 +208,11 @@ The home feed, access table and Vault lists use German dates in `Europe/Berlin` 
 - Draft links inside `Entwürfe` now keep the same readable trailing `X` color as their surrounding label text, and the indented child row stretches across the full available subnav width instead of collapsing into a narrow chip.
 - The create-draft sidebar item now reopens `/vault/entries/new` through a small resume query flag, so clicking the existing draft item continues that draft directly while the normal `Neuer Eintrag` affordances still ask whether the open create draft should be replaced.
 - Dashboard selects now keep human-readable labels after selection instead of snapping back to raw UUIDs or internal filter values.
-- New entry saves go through `/api/vault/entries`, which bootstraps the shared `vault` app module and the current author's `profiles` row on first save.
+- New entry saves go through `/api/vault/entries`, which resolves the registered `vault` module and creates the current author's shared profile on demand.
 - Entry updates go through `/api/vault/entries/[id]` and keep the original author while updating the latest editor, category, tags, and serialized content.
 - Entry duplicates go through `/api/vault/entries/[id]/duplicate` and reuse content, tags, and category while always creating a new draft copy with a free slug.
-- Entry deletes also go through `/api/vault/entries/[id]` and remove the shared `content_items` row, letting the existing schema cascades clean up `vault_entries` and `content_item_tags`.
+- Entry deletes also go through `/api/vault/entries/[id]` and remove the selected Vault’s `content_items` row, letting the existing schema cascades clean up `vault_entries` and `content_item_tags`.
 - The save API validates the EditorJS blocks and derives the stored article from those blocks. Previews render the supported Markdown and component data as React elements.
 - Reopening a local Vault draft restores the category, custom URL and edited tags. Saving an existing entry refreshes its modification time in the recent activity list.
-- Editor image uploads require an active Owner or Editor session. The dashboard checks access before reading the file and uploads to its fixed `dashboard/editor` Cloudinary folder.
-- Published Vault content, tags, taxonomy, and author data are now readable for unauthenticated apps through RLS, while drafts stay dashboard-only.
+- Editor image uploads require an active Owner or Editor session. The dashboard checks access before reading the file and chooses `bubbles-verse/<development|production>/coding-vault/entries` on the server. Legacy media stays in place.
+- Publishing a development entry only makes it visible in the local Vault. No content is copied to production.

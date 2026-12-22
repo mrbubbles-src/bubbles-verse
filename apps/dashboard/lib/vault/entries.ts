@@ -1,3 +1,4 @@
+import type { VaultTables } from '@/drizzle/db/editorial';
 import type {
   MarkdownEditorContentData,
   MarkdownEditorStatus,
@@ -10,19 +11,12 @@ import {
 import { formatDashboardDate } from '@/lib/dashboard/dates';
 import { listVaultCategories } from '@/lib/vault/categories';
 import { buildVaultCategoryTree } from '@/lib/vault/category-tree';
+import { withVault } from '@/lib/vault/database';
 import { getVaultEntryPreviewHref as getVaultEntryDashboardPreviewHref } from '@/lib/vault/entry-drafts';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
 import { and, count, desc, eq, ilike } from 'drizzle-orm';
-
-import { db } from '@/drizzle/db';
-import {
-  contentItems,
-  contentItemTags,
-  vaultCategories,
-  vaultEntries,
-} from '@/drizzle/db/schema';
 
 export {
   createVaultEntry,
@@ -231,11 +225,14 @@ export function getVaultEntryPreviewHref(slug: string) {
  * @param filters Normalized list filters without pagination data.
  * @returns Drizzle predicates for search, status, and category filters.
  */
-function buildVaultEntryListWhereClauses(filters: {
-  query: string;
-  status: VaultEntryListFilterStatus;
-  categoryId: string | null;
-}) {
+function buildVaultEntryListWhereClauses(
+  { contentItems, vaultEntries }: VaultTables,
+  filters: {
+    query: string;
+    status: VaultEntryListFilterStatus;
+    categoryId: string | null;
+  }
+) {
   return [
     filters.status === 'all' ? null : eq(contentItems.status, filters.status),
     filters.categoryId === null
@@ -256,39 +253,42 @@ export async function getVaultEntryListSummary(filters: {
   status: VaultEntryListFilterStatus;
   categoryId: string | null;
 }): Promise<VaultEntryListSummary> {
-  const whereClauses = buildVaultEntryListWhereClauses(filters);
-  const summaryQuery = db
-    .select({
-      status: contentItems.status,
-      total: count(),
-    })
-    .from(vaultEntries)
-    .innerJoin(contentItems, eq(vaultEntries.contentItemId, contentItems.id))
-    .groupBy(contentItems.status);
-  const rows =
-    whereClauses.length > 0
-      ? await summaryQuery.where(and(...whereClauses))
-      : await summaryQuery;
-  const summary = rows.reduce<VaultEntryListSummary>(
-    (currentSummary, row) => ({
-      totalEntries: currentSummary.totalEntries + row.total,
-      draftEntries:
-        row.status === 'draft'
-          ? currentSummary.draftEntries + row.total
-          : currentSummary.draftEntries,
-      publishedEntries:
-        row.status === 'published'
-          ? currentSummary.publishedEntries + row.total
-          : currentSummary.publishedEntries,
-    }),
-    {
-      totalEntries: 0,
-      draftEntries: 0,
-      publishedEntries: 0,
-    }
-  );
+  return withVault(async (db, tables) => {
+    const { contentItems, vaultEntries } = tables;
+    const whereClauses = buildVaultEntryListWhereClauses(tables, filters);
+    const summaryQuery = db
+      .select({
+        status: contentItems.status,
+        total: count(),
+      })
+      .from(vaultEntries)
+      .innerJoin(contentItems, eq(vaultEntries.contentItemId, contentItems.id))
+      .groupBy(contentItems.status);
+    const rows =
+      whereClauses.length > 0
+        ? await summaryQuery.where(and(...whereClauses))
+        : await summaryQuery;
+    const summary = rows.reduce<VaultEntryListSummary>(
+      (currentSummary, row) => ({
+        totalEntries: currentSummary.totalEntries + row.total,
+        draftEntries:
+          row.status === 'draft'
+            ? currentSummary.draftEntries + row.total
+            : currentSummary.draftEntries,
+        publishedEntries:
+          row.status === 'published'
+            ? currentSummary.publishedEntries + row.total
+            : currentSummary.publishedEntries,
+      }),
+      {
+        totalEntries: 0,
+        draftEntries: 0,
+        publishedEntries: 0,
+      }
+    );
 
-  return summary;
+    return summary;
+  });
 }
 
 /**
@@ -309,52 +309,55 @@ async function queryVaultEntryRows(
     offset?: number;
   }
 ) {
-  const whereClauses = buildVaultEntryListWhereClauses(filters);
-  const baseQuery = db
-    .select({
-      id: contentItems.id,
-      title: contentItems.title,
-      slug: contentItems.slug,
-      description: contentItems.description,
-      status: contentItems.status,
-      updatedAt: contentItems.updatedAt,
-      categoryId: vaultCategories.id,
-      categoryName: vaultCategories.name,
-    })
-    .from(vaultEntries)
-    .innerJoin(contentItems, eq(vaultEntries.contentItemId, contentItems.id))
-    .innerJoin(
-      vaultCategories,
-      eq(vaultEntries.primaryCategoryId, vaultCategories.id)
-    );
-  const orderedQuery =
-    whereClauses.length > 0
-      ? baseQuery
-          .where(and(...whereClauses))
-          .orderBy(desc(contentItems.updatedAt))
-      : baseQuery.orderBy(desc(contentItems.updatedAt));
-  const rows =
-    typeof options?.limit === 'number'
-      ? options.offset && options.offset > 0
-        ? await orderedQuery.limit(options.limit).offset(options.offset)
-        : await orderedQuery.limit(options.limit)
-      : await orderedQuery;
+  return withVault(async (db, tables) => {
+    const { contentItems, vaultEntries, vaultCategories } = tables;
+    const whereClauses = buildVaultEntryListWhereClauses(tables, filters);
+    const baseQuery = db
+      .select({
+        id: contentItems.id,
+        title: contentItems.title,
+        slug: contentItems.slug,
+        description: contentItems.description,
+        status: contentItems.status,
+        updatedAt: contentItems.updatedAt,
+        categoryId: vaultCategories.id,
+        categoryName: vaultCategories.name,
+      })
+      .from(vaultEntries)
+      .innerJoin(contentItems, eq(vaultEntries.contentItemId, contentItems.id))
+      .innerJoin(
+        vaultCategories,
+        eq(vaultEntries.primaryCategoryId, vaultCategories.id)
+      );
+    const orderedQuery =
+      whereClauses.length > 0
+        ? baseQuery
+            .where(and(...whereClauses))
+            .orderBy(desc(contentItems.updatedAt))
+        : baseQuery.orderBy(desc(contentItems.updatedAt));
+    const rows =
+      typeof options?.limit === 'number'
+        ? options.offset && options.offset > 0
+          ? await orderedQuery.limit(options.limit).offset(options.offset)
+          : await orderedQuery.limit(options.limit)
+        : await orderedQuery;
 
-  return rows.map((row) => ({
-    id: row.id,
-    title: row.title,
-    slug: row.slug,
-    description: row.description,
-    status: row.status,
-    categoryId: row.categoryId,
-    categoryLabel: row.categoryName,
-    updatedAt: row.updatedAt,
-    updatedAtLabel: formatDashboardDate(row.updatedAt),
-    previewHref: getVaultEntryDashboardPreviewHref({
+    return rows.map((row) => ({
       id: row.id,
-      mode: 'edit',
-    }),
-  }));
+      title: row.title,
+      slug: row.slug,
+      description: row.description,
+      status: row.status,
+      categoryId: row.categoryId,
+      categoryLabel: row.categoryName,
+      updatedAt: row.updatedAt,
+      updatedAtLabel: formatDashboardDate(row.updatedAt),
+      previewHref: getVaultEntryDashboardPreviewHref({
+        id: row.id,
+        mode: 'edit',
+      }),
+    }));
+  });
 }
 
 /**
@@ -513,47 +516,54 @@ export async function getVaultEntryInitialData(
     DASHBOARD_CACHE_TAGS.vaultEntry(id)
   );
 
-  const [entry] = await db
-    .select({
-      id: contentItems.id,
-      title: contentItems.title,
-      slug: contentItems.slug,
-      description: contentItems.description,
-      status: contentItems.status,
-      editorContent: contentItems.editorContent,
-      primaryCategoryId: vaultEntries.primaryCategoryId,
-    })
-    .from(vaultEntries)
-    .innerJoin(contentItems, eq(vaultEntries.contentItemId, contentItems.id))
-    .where(eq(contentItems.id, id))
-    .limit(1);
+  return withVault(
+    async (db, { contentItems, contentItemTags, vaultEntries }) => {
+      const [entry] = await db
+        .select({
+          id: contentItems.id,
+          title: contentItems.title,
+          slug: contentItems.slug,
+          description: contentItems.description,
+          status: contentItems.status,
+          editorContent: contentItems.editorContent,
+          primaryCategoryId: vaultEntries.primaryCategoryId,
+        })
+        .from(vaultEntries)
+        .innerJoin(
+          contentItems,
+          eq(vaultEntries.contentItemId, contentItems.id)
+        )
+        .where(eq(contentItems.id, id))
+        .limit(1);
 
-  if (!entry) {
-    return null;
-  }
+      if (!entry) {
+        return null;
+      }
 
-  if (!isMarkdownEditorContentData(entry.editorContent)) {
-    throw new Error('Der gespeicherte Editor-Inhalt ist ungültig.');
-  }
+      if (!isMarkdownEditorContentData(entry.editorContent)) {
+        throw new Error('Der gespeicherte Editor-Inhalt ist ungültig.');
+      }
 
-  const tagRows = await db
-    .select({
-      tag: contentItemTags.tag,
-    })
-    .from(contentItemTags)
-    .where(eq(contentItemTags.contentItemId, id))
-    .orderBy(contentItemTags.tag);
+      const tagRows = await db
+        .select({
+          tag: contentItemTags.tag,
+        })
+        .from(contentItemTags)
+        .where(eq(contentItemTags.contentItemId, id))
+        .orderBy(contentItemTags.tag);
 
-  return {
-    id: entry.id,
-    title: entry.title,
-    slug: entry.slug,
-    description: entry.description,
-    tags: tagRows.map((tagRow) => tagRow.tag),
-    status: entry.status === 'published' ? 'published' : 'unpublished',
-    primaryCategoryId: entry.primaryCategoryId,
-    editorContent: entry.editorContent,
-  };
+      return {
+        id: entry.id,
+        title: entry.title,
+        slug: entry.slug,
+        description: entry.description,
+        tags: tagRows.map((tagRow) => tagRow.tag),
+        status: entry.status === 'published' ? 'published' : 'unpublished',
+        primaryCategoryId: entry.primaryCategoryId,
+        editorContent: entry.editorContent,
+      };
+    }
+  );
 }
 
 /**
@@ -607,17 +617,19 @@ export async function getVaultEntryPreviewData(
     DASHBOARD_CACHE_TAGS.vaultEntry(id)
   );
 
-  const [entry] = await db
-    .select({
-      id: contentItems.id,
-      title: contentItems.title,
-      description: contentItems.description,
-      serializedContent: contentItems.serializedContent,
-    })
-    .from(vaultEntries)
-    .innerJoin(contentItems, eq(vaultEntries.contentItemId, contentItems.id))
-    .where(eq(contentItems.id, id))
-    .limit(1);
+  const [entry] = await withVault((db, { contentItems, vaultEntries }) =>
+    db
+      .select({
+        id: contentItems.id,
+        title: contentItems.title,
+        description: contentItems.description,
+        serializedContent: contentItems.serializedContent,
+      })
+      .from(vaultEntries)
+      .innerJoin(contentItems, eq(vaultEntries.contentItemId, contentItems.id))
+      .where(eq(contentItems.id, id))
+      .limit(1)
+  );
 
   if (!entry) {
     return null;

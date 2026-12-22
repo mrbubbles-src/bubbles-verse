@@ -145,9 +145,17 @@ function CategoryTreeListItem({
             </p>
 
             <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-              <span>{category.entryCount} Einträge</span>
+              <span>
+                {category.entryCount}{' '}
+                {category.entryCount === 1 ? 'Eintrag' : 'Einträge'}
+              </span>
               {hasChildren ? (
-                <span>{category.children.length} Unterkategorien</span>
+                <span>
+                  {category.children.length}{' '}
+                  {category.children.length === 1
+                    ? 'Unterkategorie'
+                    : 'Unterkategorien'}
+                </span>
               ) : null}
               <span>Sortierung {category.sortOrder}</span>
             </div>

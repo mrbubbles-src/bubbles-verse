@@ -24,7 +24,7 @@ test('vault entry page uses the shared markdown renderer package', () => {
     'app',
     '(vault)',
     'vault',
-    '[slug]',
+    '[...slug]',
     'page.tsx'
   );
 

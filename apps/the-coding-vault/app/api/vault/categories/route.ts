@@ -1,9 +1,25 @@
+import {
+  dashboardVaultEnabled,
+  isDatabaseFallbackEnabled,
+} from '@/lib/runtime-fallbacks';
+
 import { NextResponse } from 'next/server';
-import { isDatabaseFallbackEnabled } from '@/lib/runtime-fallbacks';
-// import { categories } from '@/drizzle/db/schema';
-// import { asc } from 'drizzle-orm';
 
 export async function GET() {
+  if (dashboardVaultEnabled) {
+    const { publishedCategories } = await import('@/lib/published-vault');
+    const categories = await publishedCategories();
+    return NextResponse.json(
+      categories.map(({ id, name, slug, order, iconKey }) => ({
+        id,
+        name,
+        slug,
+        order,
+        iconKey,
+      })),
+      { headers: { 'Cache-Control': 'private, no-store' } }
+    );
+  }
   if (isDatabaseFallbackEnabled) {
     // FALLBACK(no-db): Expose an empty category list while the DB is offline.
     return NextResponse.json([], {
@@ -14,10 +30,6 @@ export async function GET() {
   }
 
   const { db } = await import('@/drizzle/db/index');
-  // const dbCategories = await db
-  //   .select()
-  //   .from(categories)
-  //   .orderBy(asc(categories.order));
   const dbCategories = await db.query.categories.findMany({
     orderBy: (categories, { asc }) => asc(categories.order),
   });

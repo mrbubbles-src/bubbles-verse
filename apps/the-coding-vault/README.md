@@ -12,7 +12,13 @@ Current baseline in this workspace is validated against **Next.js 16.5.0**.
 
 Vault articles render editor embeds from supported HTTPS player URLs. Older GitHub Gist embeds open as links to the original Gist.
 
-Public sign-up always uses the database's guest role. The login endpoint sets the session cookie only after authentication. Keep credentials, user records and tokens out of both browser and server logs.
+## Read Dashboard publications
+
+Enable `VAULT_CONTENT_ENABLED=1` and provide the server's `DATABASE_URL` for the [Dashboard-managed schemas](../dashboard/docs/development/vault-environments.md). Restart the server after changing the environment.
+
+- Local `next dev` reads `coding_vault_dev` at [vault.mrbubbles.test:3001](http://vault.mrbubbles.test:3001) or [localhost:3001](http://localhost:3001) from loopback. Vercel Production reads `coding_vault_prod`. Previews, local production builds and other targets have no reader.
+- The sidebar and `/vault/[...slug]` share request-scoped reads. Published articles can use nested slugs. Drafts and draft-only categories are omitted. Only the Dashboard edits entries.
+- This mode disables legacy credentials, sign-up and article writes. With the reader off, the default fallback supports UI work without a database. Keep credentials, user records and tokens out of logs.
 
 ## Quick start (monorepo)
 
@@ -20,7 +26,7 @@ Public sign-up always uses the database's guest role. The login endpoint sets th
 cd /path/to/bubbles-verse
 bun install
 cp apps/the-coding-vault/.env.example apps/the-coding-vault/.env
-# edit .env — database URL, JWT secret, Cloudinary, etc.
+# Choose the reader mode and set the matching server variables.
 
 bunx turbo dev --filter=the-coding-vault
 ```
@@ -34,18 +40,18 @@ bun run dev
 
 ## Scripts
 
-| Script              | Purpose                                                             |
-| ------------------- | ------------------------------------------------------------------- |
-| `bun run dev`       | Next development server.                                            |
-| `bun run build`     | Production build.                                                   |
-| `bun run start`     | Run built app.                                                      |
-| `bun run lint`      | ESLint.                                                             |
-| `bun run typecheck` | TypeScript check.                                                   |
-| `bun run seed`      | `tsx ./drizzle/db/seed.ts` — development data (verify before prod). |
+| Script              | Purpose                                                |
+| ------------------- | ------------------------------------------------------ |
+| `bun run dev`       | Next development server.                               |
+| `bun run build`     | Production build.                                      |
+| `bun run start`     | Run built app.                                         |
+| `bun run lint`      | ESLint.                                                |
+| `bun run typecheck` | TypeScript check.                                      |
+| `bun run seed`      | Legacy seed for an isolated, disposable database only. |
 
-Database schema and migrations live under **`drizzle/`**. Use Drizzle Kit (`bunx drizzle-kit …`) after schema changes; commit generated SQL.
+The Dashboard owns migrations for shared Supabase content. Never apply this app’s legacy `drizzle/` migrations or seed to that project.
 
-Public Vault entries now render stored Editor.js content through
+Dashboard entries use server-serialized Markdown. Legacy entries convert stored Editor.js blocks. Both render through
 **`@bubbles/markdown-renderer`**. The app imports
 **`@bubbles/markdown-renderer/styles/renderer`** from the Vault layout instead
 of maintaining local Shiki renderer variables.
@@ -55,7 +61,7 @@ keyboard, click or hover. Publication dates use Europe/Berlin.
 
 The legacy entry editor submits JSON to `POST /api/vault/save-entry`. The route uses the authenticated session for authorship and the existing submission role policy. The database creates entries as unpublished. Sidebar data includes only published entries. The no-database fallback rejects writes.
 
-The static sidebar renders anonymously. A mounted account menu refreshes its
+In legacy mode the sidebar renders anonymously. A mounted account menu refreshes its
 session when the page regains focus or is restored from browser history.
 Both user menus sign out through `POST /api/auth/logout`. Browser helpers must
 stay independent of the server-only JWT and cookie modules. A failed request
@@ -65,7 +71,8 @@ leaves the current view in place and shows a retry message.
 
 Required shape depends on features you enable; **`.env.example`** is authoritative. Commonly:
 
-- **DB:** `DATABASE_URL`, optional `DIRECT_URL`
+- **Dashboard content:** `VAULT_CONTENT_ENABLED=1`, `DATABASE_URL`
+- **Isolated legacy database only:** `DATABASE_URL`, optional `DIRECT_URL`
 - **Auth:** `JWT_SECRET`
 - **App URL:** `NEXT_PUBLIC_APP_URL` sets the HTTP(S) origin for metadata. If invalid or absent, the layouts use `https://thecodingvault.mrbubbles-src.dev`.
 - **Cloudinary:** `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `NEXT_PUBLIC_CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`

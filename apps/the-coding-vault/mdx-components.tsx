@@ -16,6 +16,15 @@ type AnchorProps = ComponentPropsWithoutRef<'a'>;
  */
 const components = {
   ...defaultComponents,
+  table: (props: ComponentPropsWithoutRef<'table'>) => (
+    <div
+      role="region"
+      aria-label="Tabelle"
+      tabIndex={0}
+      className="w-full max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring">
+      <defaultComponents.table {...props} />
+    </div>
+  ),
   a: ({ href, children, ...props }: AnchorProps) =>
     href ? (
       <VaultLink href={href} {...props}>

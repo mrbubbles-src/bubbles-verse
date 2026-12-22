@@ -1,7 +1,11 @@
 import { cache } from 'react';
 
 import { ICategories, IVaultEntry, TContent } from '@/types/types';
-import { isDatabaseFallbackEnabled, logFallback } from './runtime-fallbacks';
+import {
+  dashboardVaultEnabled,
+  isDatabaseFallbackEnabled,
+  logFallback,
+} from './runtime-fallbacks';
 
 async function getDatabase() {
   if (isDatabaseFallbackEnabled) {
@@ -19,6 +23,8 @@ async function getDatabase() {
 }
 
 const getCategories = cache(async (): Promise<Array<ICategories>> => {
+  if (dashboardVaultEnabled)
+    return (await import('./published-vault')).publishedCategories();
   try {
     const db = await getDatabase();
     if (!db) {
@@ -75,41 +81,41 @@ const getMaxOrder = async (): Promise<number> => {
   }
 };
 
-const getVaultEntryBySlug = cache(
-  async (slug: string): Promise<IVaultEntry | null> => {
-    const db = await getDatabase();
-    if (!db) {
-      return null;
-    }
-
-    const entry = await db.query.vaultEntries.findFirst({
-      where: (entries, { eq }) => eq(entries.slug, slug),
-      columns: {
-        title: true,
-        content: true,
-        description: true,
-        published: true,
-        isFeatured: true,
-        createdAt: true,
-        updatedAt: true,
-      },
-      with: {
-        user: true,
-      },
-    });
-
-    if (!entry) {
-      return null;
-    }
-    const { user, ...rest } = entry;
-    return {
-      ...rest,
-      content: rest.content as TContent,
-      author: user.authorInfo ? { ...user.authorInfo } : user.username,
-      createdAt: new Date(rest.createdAt),
-      updatedAt: new Date(rest.updatedAt),
-    };
+const getVaultEntryBySlug = cache(async (slug: string) => {
+  if (dashboardVaultEnabled)
+    return (await import('./published-vault')).publishedArticle(slug);
+  const db = await getDatabase();
+  if (!db) {
+    return null;
   }
-);
+
+  const entry = await db.query.vaultEntries.findFirst({
+    where: (entries, { eq }) => eq(entries.slug, slug),
+    columns: {
+      title: true,
+      content: true,
+      description: true,
+      published: true,
+      isFeatured: true,
+      createdAt: true,
+      updatedAt: true,
+    },
+    with: {
+      user: true,
+    },
+  });
+
+  if (!entry) {
+    return null;
+  }
+  const { user, ...rest } = entry;
+  return {
+    ...rest,
+    content: rest.content as TContent,
+    author: user.authorInfo ? { ...user.authorInfo } : user.username,
+    createdAt: new Date(rest.createdAt),
+    updatedAt: new Date(rest.updatedAt),
+  } satisfies IVaultEntry;
+});
 
 export { getCategories, getMaxOrder, getVaultEntryBySlug };

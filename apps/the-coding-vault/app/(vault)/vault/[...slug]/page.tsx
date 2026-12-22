@@ -14,10 +14,10 @@ import { components } from '@/mdx-components';
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ slug: string[] }>;
 }) {
   const { slug } = await params;
-  const entry = await getVaultEntryBySlug(slug);
+  const entry = await getVaultEntryBySlug(slug.join('/'));
 
   if (!entry || !entry.published) {
     return {
@@ -81,18 +81,21 @@ export async function generateMetadata({
 export default async function VaultEntryPage({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ slug: string[] }>;
 }) {
   const { slug } = await params;
-  const entry = await getVaultEntryBySlug(slug);
+  const entry = await getVaultEntryBySlug(slug.join('/'));
   if (!entry || !entry.published) {
     return notFound();
   }
 
-  const mdx = ConvertEditorJsToMDX({ blocks: entry.content.blocks });
+  const mdx =
+    'serializedContent' in entry
+      ? entry.serializedContent
+      : ConvertEditorJsToMDX({ blocks: entry.content.blocks });
 
   return (
-    <section className="container mx-auto flex flex-col gap-4 p-2 text-pretty">
+    <section className="container mx-auto flex min-w-0 flex-col gap-4 p-2 text-pretty [&_h1]:text-[clamp(1.5rem,7.5vw,2.25rem)] [&_h1]:wrap-anywhere [&_h2]:wrap-anywhere">
       <Suspense fallback={<VaultEntrySkeleton />}>
         <VaultAuthor
           author={entry.author}

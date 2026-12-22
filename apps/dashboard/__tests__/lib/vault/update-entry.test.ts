@@ -12,13 +12,22 @@ import { beforeEach, expect, it, vi } from 'vitest';
 
 const query = vi.hoisted(() => vi.fn<RemoteCallback>());
 
+vi.mock('@bubbles/database-access/environment', () => ({
+  applicationStage: () => 'development',
+}));
 vi.mock('@/drizzle/db', async () => {
   const { drizzle } = await import('drizzle-orm/pg-proxy');
   const client = drizzle(query);
+  const tx = {
+    select: client.select.bind(client),
+    insert: client.insert.bind(client),
+    update: client.update.bind(client),
+    delete: client.delete.bind(client),
+    execute: vi.fn(),
+  };
   return {
     db: {
-      select: client.select.bind(client),
-      transaction: <T>(run: (tx: typeof client) => Promise<T>) => run(client),
+      transaction: <T>(run: (scope: typeof tx) => Promise<T>) => run(tx),
     },
   };
 });
@@ -78,7 +87,7 @@ function mockCreateQueries() {
 
 function expectDerivedContent(write: 'insert into' | 'update') {
   const operation = query.mock.calls.find(([sql]) =>
-    sql.startsWith(`${write} "content_items"`)
+    sql.startsWith(`${write} "coding_vault_dev"."content_items"`)
   );
   expect(operation?.[1]).toContain(expectedMdx);
   expect(operation?.[1]).not.toContain(request.serializedContent);
@@ -133,7 +142,7 @@ it('writes the edit time to both the list row and the Vault row', async () => {
 
     for (const table of ['content_items', 'vault_entries']) {
       const update = query.mock.calls.find(([sql]) =>
-        sql.startsWith(`update "${table}" set`)
+        sql.startsWith(`update "coding_vault_dev"."${table}" set`)
       );
       expect(update).toBeDefined();
       const [sql, params] = update!;

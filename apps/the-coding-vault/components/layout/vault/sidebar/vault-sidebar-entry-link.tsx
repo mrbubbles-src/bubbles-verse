@@ -4,7 +4,7 @@ import { Route } from 'next';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-import { SidebarMenuButton } from '@bubbles/ui/shadcn/sidebar';
+import { SidebarMenuButton, useSidebar } from '@bubbles/ui/shadcn/sidebar';
 import {
   Tooltip,
   TooltipContent,
@@ -17,6 +17,7 @@ interface VaultSidebarEntryLinkProps {
 }
 
 const VaultSidebarEntryLink = ({ slug, title }: VaultSidebarEntryLinkProps) => {
+  const { isMobile, setOpenMobile } = useSidebar();
   const pathname = usePathname();
   const isActive = pathname.toLowerCase() === `/vault/${slug}`.toLowerCase();
 
@@ -26,9 +27,14 @@ const VaultSidebarEntryLink = ({ slug, title }: VaultSidebarEntryLinkProps) => {
         render={
           <SidebarMenuButton
             variant="outline"
-            className={`opacity-0 transition-[opacity,scale] duration-300 ease-in-out group-data-open/collapsible:opacity-100 motion-reduce:transition-none ${isActive ? 'scale-105' : ''}`}
+            className={`opacity-0 transition-[opacity,scale] duration-300 ease-in-out group-data-open/collapsible:opacity-100 motion-reduce:transition-none max-md:h-auto max-md:min-h-9 max-md:[&>span:last-child]:wrap-anywhere max-md:[&>span:last-child]:whitespace-normal ${isActive ? 'scale-105' : ''}`}
             render={
-              <Link href={`/vault/${slug}` as Route} prefetch={false}>
+              <Link
+                href={`/vault/${slug}` as Route}
+                prefetch={false}
+                onNavigate={() => {
+                  if (isMobile) setOpenMobile(false);
+                }}>
                 <span className={isActive ? 'font-bold' : ''}>{title}</span>
               </Link>
             }
@@ -37,6 +43,7 @@ const VaultSidebarEntryLink = ({ slug, title }: VaultSidebarEntryLinkProps) => {
         }
       />
       <TooltipContent
+        hidden={isMobile}
         side="right"
         className="TooltipContent z-[1001] max-w-[20rem] font-bold text-pretty md:max-w-full">
         {title}

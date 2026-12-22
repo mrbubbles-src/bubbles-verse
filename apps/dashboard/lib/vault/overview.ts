@@ -68,7 +68,7 @@ export function buildVaultOverviewModel(
     ],
     statusItems: [
       {
-        label: 'Entwürfe',
+        label: input.draftEntries === 1 ? 'Entwurf' : 'Entwürfe',
         value: String(input.draftEntries),
       },
       {
@@ -76,7 +76,7 @@ export function buildVaultOverviewModel(
         value: String(input.publishedEntries),
       },
       {
-        label: 'Kategorien',
+        label: input.totalCategories === 1 ? 'Kategorie' : 'Kategorien',
         value: String(input.totalCategories),
       },
     ],

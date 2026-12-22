@@ -13,14 +13,12 @@ import {
   parseUpdateVaultCategory,
 } from '@/lib/vault/categories';
 import { getVaultCategoryFeedbackHref } from '@/lib/vault/category-feedback';
+import { withVault } from '@/lib/vault/database';
 
 import { revalidatePath, updateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 
 import { eq } from 'drizzle-orm';
-
-import { db } from '@/drizzle/db';
-import { vaultCategories } from '@/drizzle/db/schema';
 
 /**
  * Redirects back to the categories page after a finished mutation.
@@ -79,13 +77,15 @@ export async function createVaultCategoryAction(formData: FormData) {
   }
 
   try {
-    await db.insert(vaultCategories).values({
-      name: parsedCategory.data.name,
-      slug: parsedCategory.data.slug,
-      description: parsedCategory.data.description,
-      parentId: parsedCategory.data.parentId,
-      sortOrder: parsedCategory.data.sortOrder,
-    });
+    await withVault((db, { vaultCategories }) =>
+      db.insert(vaultCategories).values({
+        name: parsedCategory.data.name,
+        slug: parsedCategory.data.slug,
+        description: parsedCategory.data.description,
+        parentId: parsedCategory.data.parentId,
+        sortOrder: parsedCategory.data.sortOrder,
+      })
+    );
   } catch (error) {
     if (hasPostgresErrorCode(error, '23505')) {
       redirectToVaultCategoryFeedback('duplicate');
@@ -128,16 +128,18 @@ export async function updateVaultCategoryAction(formData: FormData) {
   }
 
   try {
-    await db
-      .update(vaultCategories)
-      .set({
-        name: parsedCategory.data.name,
-        slug: parsedCategory.data.slug,
-        description: parsedCategory.data.description,
-        parentId: parsedCategory.data.parentId,
-        sortOrder: parsedCategory.data.sortOrder,
-      })
-      .where(eq(vaultCategories.id, parsedCategory.data.id));
+    await withVault((db, { vaultCategories }) =>
+      db
+        .update(vaultCategories)
+        .set({
+          name: parsedCategory.data.name,
+          slug: parsedCategory.data.slug,
+          description: parsedCategory.data.description,
+          parentId: parsedCategory.data.parentId,
+          sortOrder: parsedCategory.data.sortOrder,
+        })
+        .where(eq(vaultCategories.id, parsedCategory.data.id))
+    );
   } catch (error) {
     if (hasPostgresErrorCode(error, '23505')) {
       redirectToVaultCategoryFeedback('duplicate');
@@ -174,7 +176,9 @@ export async function deleteVaultCategoryAction(formData: FormData) {
   }
 
   try {
-    await db.delete(vaultCategories).where(eq(vaultCategories.id, categoryId));
+    await withVault((db, { vaultCategories }) =>
+      db.delete(vaultCategories).where(eq(vaultCategories.id, categoryId))
+    );
   } catch (error) {
     console.error('Failed to delete Vault category.', error);
     redirectToVaultCategoryFeedback('error');

@@ -14,6 +14,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { db } from '@/drizzle/db';
 
+const stage = vi.hoisted(() => vi.fn(() => 'development' as string | null));
+vi.mock('@bubbles/database-access/environment', () => ({
+  applicationStage: stage,
+}));
 vi.mock('@/lib/profile/profile', () => ({
   getDashboardProfileByAuthUserId: vi.fn(),
 }));
@@ -79,6 +83,18 @@ describe('dashboard home model', () => {
     expect(getVaultEntryListSummary).not.toHaveBeenCalled();
     expect(listVaultCategories).not.toHaveBeenCalled();
     expect(db.select).not.toHaveBeenCalled();
+  });
+
+  it('keeps the home usable in previews without loading editorial content', async () => {
+    stage.mockReturnValueOnce(null);
+    vi.mocked(getDashboardProfileByAuthUserId).mockResolvedValue(null);
+    const home = await getDashboardHomeModel({
+      ...guestSession,
+      accessEntry: { ...guestSession.accessEntry, userRole: 'editor' },
+    });
+    expect(home.recentDrafts).toEqual([]);
+    expect(getVaultEntries).not.toHaveBeenCalled();
+    expect(listVaultCategories).not.toHaveBeenCalled();
   });
 
   it.each(['home', 'vault'])(

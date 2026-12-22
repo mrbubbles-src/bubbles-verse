@@ -134,6 +134,7 @@
       "name": "the-coding-vault",
       "version": "0.1.0",
       "dependencies": {
+        "@bubbles/database-access": "workspace:*",
         "@bubbles/markdown-renderer": "workspace:*",
         "@bubbles/ui": "workspace:*",
         "@calumk/editorjs-codecup": "^1.3.0",
@@ -500,6 +501,7 @@
       "name": "@bubbles/website-content",
       "version": "0.1.0",
       "dependencies": {
+        "@bubbles/database-access": "workspace:*",
         "server-only": "^0.0.1",
         "zod": "catalog:forms-validation",
       },

@@ -70,8 +70,11 @@ export function CategoryManager({
             Kategorien
           </h1>
           <p className="text-sm text-muted-foreground">
-            {summary.total} Kategorien · {summary.topLevel} Oberkategorien ·{' '}
-            {summary.child} Unterkategorien
+            {summary.total} {summary.total === 1 ? 'Kategorie' : 'Kategorien'} ·{' '}
+            {summary.topLevel}{' '}
+            {summary.topLevel === 1 ? 'Oberkategorie' : 'Oberkategorien'} ·{' '}
+            {summary.child}{' '}
+            {summary.child === 1 ? 'Unterkategorie' : 'Unterkategorien'}
           </p>
         </div>
 

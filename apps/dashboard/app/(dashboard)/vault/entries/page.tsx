@@ -10,6 +10,7 @@ import { Button } from '@bubbles/ui/shadcn/button';
 
 import { VaultEntryFilters } from '@/components/vault/entries/vault-entry-filters';
 import { VaultEntryList } from '@/components/vault/entries/vault-entry-list';
+import { VaultSection } from '../vault-section';
 
 type VaultEntriesPageProps = {
   searchParams: Promise<{
@@ -23,9 +24,15 @@ type VaultEntriesPageProps = {
  * The list stays intentionally compact for V1 and focuses on recently updated
  * entries, category context, and publication state.
  */
-export default async function VaultEntriesPage({
-  searchParams,
-}: VaultEntriesPageProps) {
+export default function VaultEntriesPage(props: VaultEntriesPageProps) {
+  return (
+    <VaultSection>
+      <VaultEntries {...props} />
+    </VaultSection>
+  );
+}
+
+async function VaultEntries({ searchParams }: VaultEntriesPageProps) {
   await requireDashboardManagerSession();
   const filters = parseVaultEntryListFilters(await searchParams);
   const pageModel = await getVaultEntryListPageModel(filters);
@@ -43,8 +50,10 @@ export default async function VaultEntriesPage({
               Einträge
             </h1>
             <p className="text-sm text-muted-foreground">
-              {pageModel.summary.totalEntries} Einträge ·{' '}
-              {pageModel.summary.draftEntries} Entwürfe ·{' '}
+              {pageModel.summary.totalEntries}{' '}
+              {pageModel.summary.totalEntries === 1 ? 'Eintrag' : 'Einträge'} ·{' '}
+              {pageModel.summary.draftEntries}{' '}
+              {pageModel.summary.draftEntries === 1 ? 'Entwurf' : 'Entwürfe'} ·{' '}
               {pageModel.summary.publishedEntries} veröffentlicht
             </p>
           </div>

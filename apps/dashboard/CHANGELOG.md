@@ -8,12 +8,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Security
 
+- Keep Vault and Blog articles, tags and taxonomy inside their app and environment. Show the selected Vault environment in the editor, route new media to its folder and restrict public author cards to production publications.
+
 - Serve public author cards through an invoker view and a restricted reader that cannot access profile emails, login IDs or article bodies. Keep the owner editor on its existing authenticated path.
 
 - Bind dashboard access to a verified GitHub ID, Supabase user and active OAuth session. Vault writes, dashboard roles and row policies use the same membership check. Pending invitations cannot replace the last verified owner.
 
 ### Fixed
 
+- Show the loading state during Vault navigation without caching permission checks. Use singular labels when one draft, entry or category is present.
 - Use the shared Cloudinary CDN unless a dedicated distribution is explicitly enabled at build time.
 - Synchronize access forms and Vault filters with current values. Retain draft edits on failed requests and show consistent editorial dates on server and client.
 - Require an explicit same-origin logout form for authorized accounts. Keep revoked sessions local to the current browser and display neutral OAuth failures even when optional storage is unavailable.

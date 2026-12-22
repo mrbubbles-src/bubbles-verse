@@ -1,3 +1,4 @@
+import type { VaultTables } from '@/drizzle/db/editorial';
 import type { JsonValue } from '@/drizzle/db/schema';
 import type { DashboardAccessEntry } from '@/lib/account/dashboard-access';
 import type { MarkdownEditorStatus } from '@bubbles/markdown-editor';
@@ -10,14 +11,9 @@ import { serializeToMdx } from '@bubbles/markdown-editor/serialize-to-mdx';
 import { and, eq } from 'drizzle-orm';
 import * as z from 'zod';
 
-import { db } from '@/drizzle/db';
-import {
-  appModules,
-  contentItems,
-  contentItemTags,
-  vaultCategories,
-  vaultEntries,
-} from '@/drizzle/db/schema';
+import type { VaultTransaction } from './database';
+import { appModules } from '@/drizzle/db/schema';
+import { requireVaultStage, withVault } from './database';
 
 const VAULT_APP_MODULE_SLUG = 'vault';
 const VAULT_CONTENT_TYPE = 'vault_entry';
@@ -111,119 +107,98 @@ export function parseUpdateVaultEntryRequest(value: Record<string, unknown>) {
   });
 }
 
-/**
- * Finds or creates the shared `vault` app module row.
- *
- * @returns Shared app module used by Vault entries.
- */
-async function ensureVaultAppModule() {
-  const [existingModule] = await db
-    .select()
-    .from(appModules)
-    .where(eq(appModules.slug, VAULT_APP_MODULE_SLUG))
-    .limit(1);
-
-  if (existingModule) {
-    return existingModule;
-  }
-
-  const [createdModule] = await db
-    .insert(appModules)
-    .values({
-      slug: VAULT_APP_MODULE_SLUG,
-      name: 'Coding Vault',
-      description: 'Shared content module for Coding Vault entries.',
-    })
-    .returning();
-
-  if (!createdModule) {
-    throw new Error('Das Vault-App-Modul konnte nicht angelegt werden.');
-  }
-
-  return createdModule;
+/** Bootstrap the shared profile without holding an editorial connection. */
+async function editorProfile(input: {
+  user: User;
+  accessEntry: DashboardAccessEntry;
+}) {
+  requireVaultStage();
+  return ensureDashboardProfile({
+    user: input.user,
+    accessEntry: input.accessEntry,
+    githubUsername: input.accessEntry.githubUsername,
+  });
 }
 
-/**
- * Persists a brand-new Vault entry and its shared content rows.
- *
- * Missing bootstrap data such as the shared `vault` app module or the current
- * author's profile is created on demand during the first successful save.
- *
- * @param input Validated create-entry payload plus current dashboard user.
- * @returns The newly created content item ID and slug.
- */
+/** Insert the article, category assignment and tags under one scoped role. */
 export async function createVaultEntry(input: {
   payload: CreateVaultEntryInput;
   user: User;
   accessEntry: DashboardAccessEntry;
 }) {
-  const [category] = await db
-    .select({
-      id: vaultCategories.id,
-    })
-    .from(vaultCategories)
-    .where(eq(vaultCategories.id, input.payload.primaryCategoryId))
-    .limit(1);
-
-  if (!category) {
-    throw new Error('Bitte wähle eine gültige Vault-Kategorie.');
-  }
-
-  const appModule = await ensureVaultAppModule();
-  const profile = await ensureDashboardProfile({
-    user: input.user,
-    accessEntry: input.accessEntry,
-    githubUsername: input.accessEntry.githubUsername,
-  });
+  const profile = await editorProfile(input);
   const normalizedTags = normalizeVaultEntryTags(input.payload.tags);
+  return withVault(
+    async (
+      tx,
+      { contentItems, contentItemTags, vaultCategories, vaultEntries }
+    ) => {
+      const [category] = await tx
+        .select({
+          id: vaultCategories.id,
+        })
+        .from(vaultCategories)
+        .where(eq(vaultCategories.id, input.payload.primaryCategoryId))
+        .limit(1);
 
-  return db.transaction(async (tx) => {
-    const [createdContentItem] = await tx
-      .insert(contentItems)
-      .values({
-        appModuleId: appModule.id,
-        contentType: VAULT_CONTENT_TYPE,
-        title: input.payload.title,
-        slug: input.payload.slug,
-        description: input.payload.description,
-        status: toContentStatus(input.payload.status),
-        editorContent: toJsonValue(input.payload.editorContent),
-        serializedContent: serializeToMdx({
-          blocks: input.payload.editorContent.blocks,
-        }),
-        authorProfileId: profile.id,
-        createdByProfileId: profile.id,
-        updatedByProfileId: profile.id,
-        publishedAt:
-          input.payload.status === 'published'
-            ? new Date().toISOString()
-            : null,
-      })
-      .returning({
-        id: contentItems.id,
-        slug: contentItems.slug,
+      if (!category) {
+        throw new Error('Bitte wähle eine gültige Vault-Kategorie.');
+      }
+
+      const [appModule] = await tx
+        .select({ id: appModules.id })
+        .from(appModules)
+        .where(eq(appModules.slug, VAULT_APP_MODULE_SLUG))
+        .limit(1);
+      if (!appModule)
+        throw new Error('Das Vault-Modul ist nicht eingerichtet.');
+      const [createdContentItem] = await tx
+        .insert(contentItems)
+        .values({
+          appModuleId: appModule.id,
+          contentType: VAULT_CONTENT_TYPE,
+          title: input.payload.title,
+          slug: input.payload.slug,
+          description: input.payload.description,
+          status: toContentStatus(input.payload.status),
+          editorContent: toJsonValue(input.payload.editorContent),
+          serializedContent: serializeToMdx({
+            blocks: input.payload.editorContent.blocks,
+          }),
+          authorProfileId: profile.id,
+          createdByProfileId: profile.id,
+          updatedByProfileId: profile.id,
+          publishedAt:
+            input.payload.status === 'published'
+              ? new Date().toISOString()
+              : null,
+        })
+        .returning({
+          id: contentItems.id,
+          slug: contentItems.slug,
+        });
+
+      if (!createdContentItem) {
+        throw new Error('Der Content-Eintrag konnte nicht angelegt werden.');
+      }
+
+      await tx.insert(vaultEntries).values({
+        contentItemId: createdContentItem.id,
+        primaryCategoryId: input.payload.primaryCategoryId,
       });
 
-    if (!createdContentItem) {
-      throw new Error('Der Content-Eintrag konnte nicht angelegt werden.');
+      if (normalizedTags.length > 0) {
+        await tx.insert(contentItemTags).values(
+          normalizedTags.map((tag) => ({
+            contentItemId: createdContentItem.id,
+            tag,
+          }))
+        );
+      }
+
+      return createdContentItem;
     }
-
-    await tx.insert(vaultEntries).values({
-      contentItemId: createdContentItem.id,
-      primaryCategoryId: input.payload.primaryCategoryId,
-    });
-
-    if (normalizedTags.length > 0) {
-      await tx.insert(contentItemTags).values(
-        normalizedTags.map((tag) => ({
-          contentItemId: createdContentItem.id,
-          tag,
-        }))
-      );
-    }
-
-    return createdContentItem;
-  });
+  );
 }
 
 /**
@@ -241,96 +216,99 @@ export async function updateVaultEntry(input: {
   user: User;
   accessEntry: DashboardAccessEntry;
 }) {
-  const [existingEntry] = await db
-    .select({
-      id: contentItems.id,
-      authorProfileId: contentItems.authorProfileId,
-      createdByProfileId: contentItems.createdByProfileId,
-      publishedAt: contentItems.publishedAt,
-    })
-    .from(vaultEntries)
-    .innerJoin(contentItems, eq(vaultEntries.contentItemId, contentItems.id))
-    .where(eq(contentItems.id, input.id))
-    .limit(1);
-
-  if (!existingEntry) {
-    throw new Error('Der Vault-Eintrag wurde nicht gefunden.');
-  }
-
-  const [category] = await db
-    .select({
-      id: vaultCategories.id,
-    })
-    .from(vaultCategories)
-    .where(eq(vaultCategories.id, input.payload.primaryCategoryId))
-    .limit(1);
-
-  if (!category) {
-    throw new Error('Bitte wähle eine gültige Vault-Kategorie.');
-  }
-
-  const profile = await ensureDashboardProfile({
-    user: input.user,
-    accessEntry: input.accessEntry,
-    githubUsername: input.accessEntry.githubUsername,
-  });
+  const profile = await editorProfile(input);
   const normalizedTags = normalizeVaultEntryTags(input.payload.tags);
+  return withVault(
+    async (
+      tx,
+      { contentItems, contentItemTags, vaultCategories, vaultEntries }
+    ) => {
+      const [existingEntry] = await tx
+        .select({
+          id: contentItems.id,
+          authorProfileId: contentItems.authorProfileId,
+          createdByProfileId: contentItems.createdByProfileId,
+          publishedAt: contentItems.publishedAt,
+        })
+        .from(vaultEntries)
+        .innerJoin(
+          contentItems,
+          eq(vaultEntries.contentItemId, contentItems.id)
+        )
+        .where(eq(contentItems.id, input.id))
+        .limit(1);
 
-  return db.transaction(async (tx) => {
-    const updatedAt = new Date().toISOString();
-    const [updatedContentItem] = await tx
-      .update(contentItems)
-      .set({
-        title: input.payload.title,
-        slug: input.payload.slug,
-        description: input.payload.description,
-        status: toContentStatus(input.payload.status),
-        editorContent: toJsonValue(input.payload.editorContent),
-        serializedContent: serializeToMdx({
-          blocks: input.payload.editorContent.blocks,
-        }),
-        authorProfileId: existingEntry.authorProfileId,
-        createdByProfileId: existingEntry.createdByProfileId,
-        updatedByProfileId: profile.id,
-        updatedAt,
-        publishedAt:
-          input.payload.status === 'published'
-            ? (existingEntry.publishedAt ?? updatedAt)
-            : null,
-      })
-      .where(eq(contentItems.id, input.id))
-      .returning({
-        id: contentItems.id,
-        slug: contentItems.slug,
-      });
+      if (!existingEntry) {
+        throw new Error('Der Vault-Eintrag wurde nicht gefunden.');
+      }
 
-    if (!updatedContentItem) {
-      throw new Error('Der Vault-Eintrag konnte nicht aktualisiert werden.');
+      const [category] = await tx
+        .select({
+          id: vaultCategories.id,
+        })
+        .from(vaultCategories)
+        .where(eq(vaultCategories.id, input.payload.primaryCategoryId))
+        .limit(1);
+
+      if (!category) {
+        throw new Error('Bitte wähle eine gültige Vault-Kategorie.');
+      }
+
+      const updatedAt = new Date().toISOString();
+      const [updatedContentItem] = await tx
+        .update(contentItems)
+        .set({
+          title: input.payload.title,
+          slug: input.payload.slug,
+          description: input.payload.description,
+          status: toContentStatus(input.payload.status),
+          editorContent: toJsonValue(input.payload.editorContent),
+          serializedContent: serializeToMdx({
+            blocks: input.payload.editorContent.blocks,
+          }),
+          authorProfileId: existingEntry.authorProfileId,
+          createdByProfileId: existingEntry.createdByProfileId,
+          updatedByProfileId: profile.id,
+          updatedAt,
+          publishedAt:
+            input.payload.status === 'published'
+              ? (existingEntry.publishedAt ?? updatedAt)
+              : null,
+        })
+        .where(eq(contentItems.id, input.id))
+        .returning({
+          id: contentItems.id,
+          slug: contentItems.slug,
+        });
+
+      if (!updatedContentItem) {
+        throw new Error('Der Vault-Eintrag konnte nicht aktualisiert werden.');
+      }
+
+      await tx
+        .update(vaultEntries)
+        .set({
+          primaryCategoryId: input.payload.primaryCategoryId,
+          updatedAt,
+        })
+        .where(eq(vaultEntries.contentItemId, input.id));
+
+      await tx
+        .delete(contentItemTags)
+        .where(eq(contentItemTags.contentItemId, input.id));
+
+      if (normalizedTags.length > 0) {
+        await tx.insert(contentItemTags).values(
+          normalizedTags.map((tag) => ({
+            contentItemId: input.id,
+            tag,
+          }))
+        );
+      }
+
+      return updatedContentItem;
     }
-
-    await tx
-      .update(vaultEntries)
-      .set({
-        primaryCategoryId: input.payload.primaryCategoryId,
-        updatedAt,
-      })
-      .where(eq(vaultEntries.contentItemId, input.id));
-
-    await tx
-      .delete(contentItemTags)
-      .where(eq(contentItemTags.contentItemId, input.id));
-
-    if (normalizedTags.length > 0) {
-      await tx.insert(contentItemTags).values(
-        normalizedTags.map((tag) => ({
-          contentItemId: input.id,
-          tag,
-        }))
-      );
-    }
-
-    return updatedContentItem;
-  });
+  );
 }
 
 /**
@@ -342,7 +320,11 @@ export async function updateVaultEntry(input: {
  * @param sourceSlug Existing Vault slug of the original entry.
  * @returns The first available duplicate slug candidate.
  */
-async function resolveDuplicateVaultEntrySlug(sourceSlug: string) {
+async function resolveDuplicateVaultEntrySlug(
+  db: VaultTransaction,
+  contentItems: VaultTables['contentItems'],
+  sourceSlug: string
+) {
   for (let copyIndex = 1; copyIndex < 100; copyIndex += 1) {
     const candidateSlug =
       copyIndex === 1
@@ -390,54 +372,63 @@ export async function duplicateVaultEntry(input: {
   user: User;
   accessEntry: DashboardAccessEntry;
 }) {
-  const [sourceEntry] = await db
-    .select({
-      id: contentItems.id,
-      title: contentItems.title,
-      slug: contentItems.slug,
-      description: contentItems.description,
-      editorContent: contentItems.editorContent,
-      primaryCategoryId: vaultEntries.primaryCategoryId,
-    })
-    .from(vaultEntries)
-    .innerJoin(contentItems, eq(vaultEntries.contentItemId, contentItems.id))
-    .where(eq(contentItems.id, input.id))
-    .limit(1);
+  const copy = await withVault(
+    async (db, { contentItems, contentItemTags, vaultEntries }) => {
+      const [sourceEntry] = await db
+        .select({
+          id: contentItems.id,
+          title: contentItems.title,
+          slug: contentItems.slug,
+          description: contentItems.description,
+          editorContent: contentItems.editorContent,
+          primaryCategoryId: vaultEntries.primaryCategoryId,
+        })
+        .from(vaultEntries)
+        .innerJoin(
+          contentItems,
+          eq(vaultEntries.contentItemId, contentItems.id)
+        )
+        .where(eq(contentItems.id, input.id))
+        .limit(1);
 
-  if (!sourceEntry) {
-    return null;
-  }
+      if (!sourceEntry) {
+        return null;
+      }
 
-  const editorContent = vaultEntryEditorContentSchema.safeParse(
-    sourceEntry.editorContent
+      const editorContent = vaultEntryEditorContentSchema.safeParse(
+        sourceEntry.editorContent
+      );
+      if (!editorContent.success) {
+        throw new Error('Der gespeicherte Editor-Inhalt ist ungültig.');
+      }
+
+      const [tagRows, duplicateSlug] = await Promise.all([
+        db
+          .select({ tag: contentItemTags.tag })
+          .from(contentItemTags)
+          .where(eq(contentItemTags.contentItemId, input.id))
+          .orderBy(contentItemTags.tag),
+        resolveDuplicateVaultEntrySlug(db, contentItems, sourceEntry.slug),
+      ]);
+      const duplicateTitle =
+        duplicateSlug.copyIndex === 1
+          ? `${sourceEntry.title} (Kopie)`
+          : `${sourceEntry.title} (Kopie ${duplicateSlug.copyIndex})`;
+
+      return {
+        title: duplicateTitle,
+        slug: duplicateSlug.slug,
+        description: sourceEntry.description,
+        tags: tagRows.map((tagRow) => tagRow.tag),
+        status: 'unpublished' as const,
+        editorContent: editorContent.data,
+        primaryCategoryId: sourceEntry.primaryCategoryId,
+      };
+    }
   );
-  if (!editorContent.success) {
-    throw new Error('Der gespeicherte Editor-Inhalt ist ungültig.');
-  }
-
-  const [tagRows, duplicateSlug] = await Promise.all([
-    db
-      .select({ tag: contentItemTags.tag })
-      .from(contentItemTags)
-      .where(eq(contentItemTags.contentItemId, input.id))
-      .orderBy(contentItemTags.tag),
-    resolveDuplicateVaultEntrySlug(sourceEntry.slug),
-  ]);
-  const duplicateTitle =
-    duplicateSlug.copyIndex === 1
-      ? `${sourceEntry.title} (Kopie)`
-      : `${sourceEntry.title} (Kopie ${duplicateSlug.copyIndex})`;
-
+  if (!copy) return null;
   return createVaultEntry({
-    payload: {
-      title: duplicateTitle,
-      slug: duplicateSlug.slug,
-      description: sourceEntry.description,
-      tags: tagRows.map((tagRow) => tagRow.tag),
-      status: 'unpublished',
-      editorContent: editorContent.data,
-      primaryCategoryId: sourceEntry.primaryCategoryId,
-    },
+    payload: copy,
     user: input.user,
     accessEntry: input.accessEntry,
   });
@@ -454,25 +445,27 @@ export async function duplicateVaultEntry(input: {
  * @returns `true` when a Vault entry was removed, otherwise `false`.
  */
 export async function deleteVaultEntry(id: string) {
-  const [existingEntry] = await db
-    .select({
-      id: contentItems.id,
-    })
-    .from(vaultEntries)
-    .innerJoin(contentItems, eq(vaultEntries.contentItemId, contentItems.id))
-    .where(eq(contentItems.id, id))
-    .limit(1);
+  return withVault(async (db, { contentItems, vaultEntries }) => {
+    const [existingEntry] = await db
+      .select({
+        id: contentItems.id,
+      })
+      .from(vaultEntries)
+      .innerJoin(contentItems, eq(vaultEntries.contentItemId, contentItems.id))
+      .where(eq(contentItems.id, id))
+      .limit(1);
 
-  if (!existingEntry) {
-    return false;
-  }
+    if (!existingEntry) {
+      return false;
+    }
 
-  const deletedRows = await db
-    .delete(contentItems)
-    .where(eq(contentItems.id, id))
-    .returning({
-      id: contentItems.id,
-    });
+    const deletedRows = await db
+      .delete(contentItems)
+      .where(eq(contentItems.id, id))
+      .returning({
+        id: contentItems.id,
+      });
 
-  return deletedRows.length > 0;
+    return deletedRows.length > 0;
+  });
 }

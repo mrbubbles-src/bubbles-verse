@@ -104,7 +104,7 @@ export function VaultEntryEditor({
     () =>
       createEditorImageUploader({
         endpoint: '/api/editor-image-upload',
-        imageFolder: 'dashboard/editor',
+        imageFolder: 'coding-vault/entries',
       }),
     []
   );

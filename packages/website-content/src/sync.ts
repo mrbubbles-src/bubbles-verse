@@ -2,26 +2,13 @@ import 'server-only';
 
 import { timingSafeEqual } from 'node:crypto';
 
+import { applicationStage } from '@bubbles/database-access/environment';
+
 import type { ProjectStage } from './projects';
 
 export function projectStage(env: NodeJS.ProcessEnv): ProjectStage | null {
   if (env.WEBSITE_PROJECTS_ENABLED !== '1') return null;
-  if (
-    env.NODE_ENV === 'development' &&
-    !env.VERCEL &&
-    !env.VERCEL_ENV &&
-    !env.VERCEL_TARGET_ENV &&
-    !env.VERCEL_URL
-  )
-    return 'development';
-  if (
-    env.NODE_ENV === 'production' &&
-    env.VERCEL === '1' &&
-    env.VERCEL_ENV === 'production' &&
-    (!env.VERCEL_TARGET_ENV || env.VERCEL_TARGET_ENV === 'production')
-  )
-    return 'production';
-  return null;
+  return applicationStage(env);
 }
 
 export function acceptsProjectSync(

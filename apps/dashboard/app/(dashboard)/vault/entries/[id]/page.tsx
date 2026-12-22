@@ -4,6 +4,7 @@ import { getVaultEntryEditModel } from '@/lib/vault/entries';
 import { notFound } from 'next/navigation';
 
 import { VaultEntryEditor } from '@/components/vault/entries/vault-entry-editor';
+import { VaultSection } from '../../vault-section';
 
 type EditVaultEntryPageProps = {
   params: Promise<{
@@ -17,9 +18,15 @@ type EditVaultEntryPageProps = {
  * The page keeps only the route-level data loading and lets the shared Vault
  * editor wrapper own the actual authoring chrome and persistence flow.
  */
-export default async function EditVaultEntryPage({
-  params,
-}: EditVaultEntryPageProps) {
+export default function EditVaultEntryPage(props: EditVaultEntryPageProps) {
+  return (
+    <VaultSection>
+      <EditVaultEntry {...props} />
+    </VaultSection>
+  );
+}
+
+async function EditVaultEntry({ params }: EditVaultEntryPageProps) {
   await requireDashboardManagerSession();
   const { id } = await params;
   const editModel = await getVaultEntryEditModel(id);

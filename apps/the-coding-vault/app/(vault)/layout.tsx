@@ -21,9 +21,6 @@ import { getCachedCategories } from '@/lib/cache';
 
 import { ICategories } from '@/types/types';
 
-export const dynamic = 'force-static';
-export const revalidate = 3600;
-
 const firaCode = Fira_Code({
   variable: '--font-fira-code',
   subsets: ['latin'],
@@ -92,7 +89,7 @@ export default async function RootLayout({
           disableTransitionOnChange>
           <SidebarProvider defaultOpen={defaultOpen}>
             <VaultSidebar categories={categories} />
-            <div className="flex w-full flex-col px-2 py-2 md:px-0 md:pr-2">
+            <div className="flex min-w-0 flex-1 flex-col px-2 py-2 md:px-0 md:pr-2">
               <Navbar />
               <main className="flex w-full flex-1 flex-col place-self-center px-1 pt-2 md:px-0">
                 {children}

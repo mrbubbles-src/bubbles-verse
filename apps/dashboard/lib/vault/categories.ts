@@ -1,3 +1,4 @@
+import type { VaultTables } from '@/drizzle/db/editorial';
 import type { VaultCategoryTreeNode } from '@/lib/vault/category-tree';
 
 import {
@@ -8,16 +9,15 @@ import {
   buildVaultCategoryTree,
   canReparentCategory,
 } from '@/lib/vault/category-tree';
+import { withVault } from '@/lib/vault/database';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
 import { asc, count, eq, inArray, isNull } from 'drizzle-orm';
 import * as z from 'zod';
 
-import { db } from '@/drizzle/db';
-import { vaultCategories, vaultEntries } from '@/drizzle/db/schema';
-
-export type VaultCategoryRecord = typeof vaultCategories.$inferSelect;
+export type VaultCategoryRecord =
+  VaultTables['vaultCategories']['$inferSelect'];
 
 export type VaultCategoryFormValues = {
   id?: string;
@@ -156,11 +156,9 @@ export function parseUpdateVaultCategory(formData: FormData) {
  * @returns The matching category or `null`.
  */
 export async function getVaultCategoryById(id: string) {
-  const [category] = await db
-    .select()
-    .from(vaultCategories)
-    .where(eq(vaultCategories.id, id))
-    .limit(1);
+  const [category] = await withVault((db, { vaultCategories }) =>
+    db.select().from(vaultCategories).where(eq(vaultCategories.id, id)).limit(1)
+  );
 
   return category ?? null;
 }
@@ -176,14 +174,16 @@ export async function listVaultCategories() {
   cacheLife(DASHBOARD_CACHE_PROFILE);
   cacheTag(DASHBOARD_CACHE_TAGS.vaultCategories);
 
-  return db
-    .select()
-    .from(vaultCategories)
-    .orderBy(
-      asc(vaultCategories.parentId),
-      asc(vaultCategories.sortOrder),
-      asc(vaultCategories.name)
-    );
+  return withVault((db, { vaultCategories }) =>
+    db
+      .select()
+      .from(vaultCategories)
+      .orderBy(
+        asc(vaultCategories.parentId),
+        asc(vaultCategories.sortOrder),
+        asc(vaultCategories.name)
+      )
+  );
 }
 
 /**
@@ -197,14 +197,16 @@ export async function listVaultCategoryParentOptions() {
   cacheLife(DASHBOARD_CACHE_PROFILE);
   cacheTag(DASHBOARD_CACHE_TAGS.vaultCategories);
 
-  return db
-    .select({
-      id: vaultCategories.id,
-      name: vaultCategories.name,
-    })
-    .from(vaultCategories)
-    .where(isNull(vaultCategories.parentId))
-    .orderBy(asc(vaultCategories.sortOrder), asc(vaultCategories.name));
+  return withVault((db, { vaultCategories }) =>
+    db
+      .select({
+        id: vaultCategories.id,
+        name: vaultCategories.name,
+      })
+      .from(vaultCategories)
+      .where(isNull(vaultCategories.parentId))
+      .orderBy(asc(vaultCategories.sortOrder), asc(vaultCategories.name))
+  );
 }
 
 /**
@@ -214,10 +216,12 @@ export async function listVaultCategoryParentOptions() {
  * @returns Number of direct child rows.
  */
 export async function countVaultCategoryChildren(parentId: string) {
-  const [result] = await db
-    .select({ total: count() })
-    .from(vaultCategories)
-    .where(eq(vaultCategories.parentId, parentId));
+  const [result] = await withVault((db, { vaultCategories }) =>
+    db
+      .select({ total: count() })
+      .from(vaultCategories)
+      .where(eq(vaultCategories.parentId, parentId))
+  );
 
   return result?.total ?? 0;
 }
@@ -229,10 +233,12 @@ export async function countVaultCategoryChildren(parentId: string) {
  * @returns Number of linked Vault entries.
  */
 export async function countVaultCategoryEntries(categoryId: string) {
-  const [result] = await db
-    .select({ total: count() })
-    .from(vaultEntries)
-    .where(eq(vaultEntries.primaryCategoryId, categoryId));
+  const [result] = await withVault((db, { vaultEntries }) =>
+    db
+      .select({ total: count() })
+      .from(vaultEntries)
+      .where(eq(vaultEntries.primaryCategoryId, categoryId))
+  );
 
   return result?.total ?? 0;
 }
@@ -262,14 +268,16 @@ export async function getVaultCategoryPageModel(): Promise<{
   const entryCounts =
     categoryIds.length === 0
       ? []
-      : await db
-          .select({
-            categoryId: vaultEntries.primaryCategoryId,
-            total: count(),
-          })
-          .from(vaultEntries)
-          .where(inArray(vaultEntries.primaryCategoryId, categoryIds))
-          .groupBy(vaultEntries.primaryCategoryId);
+      : await withVault((db, { vaultEntries }) =>
+          db
+            .select({
+              categoryId: vaultEntries.primaryCategoryId,
+              total: count(),
+            })
+            .from(vaultEntries)
+            .where(inArray(vaultEntries.primaryCategoryId, categoryIds))
+            .groupBy(vaultEntries.primaryCategoryId)
+        );
   const entryCountMap = new Map(
     entryCounts.map((entryCount) => [entryCount.categoryId, entryCount.total])
   );

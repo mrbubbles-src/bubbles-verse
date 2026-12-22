@@ -5,6 +5,7 @@ import { getVaultEntryDraftScope } from '@/lib/vault/entry-drafts';
 import { notFound } from 'next/navigation';
 
 import { VaultEntryPreview } from '@/components/vault/entries/vault-entry-preview';
+import { VaultSection } from '../../vault-section';
 
 type EditVaultEntryPreviewPageProps = {
   params: Promise<{
@@ -21,7 +22,17 @@ type EditVaultEntryPreviewPageProps = {
  * @param props Dynamic route params with the content item identifier.
  * @returns Standalone preview page for the current Vault entry.
  */
-export default async function EditVaultEntryPreviewPage({
+export default function EditVaultEntryPreviewPage(
+  props: EditVaultEntryPreviewPageProps
+) {
+  return (
+    <VaultSection>
+      <EditVaultEntryPreview {...props} />
+    </VaultSection>
+  );
+}
+
+async function EditVaultEntryPreview({
   params,
 }: EditVaultEntryPreviewPageProps) {
   await requireDashboardManagerSession();

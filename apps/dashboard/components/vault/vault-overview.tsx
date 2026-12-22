@@ -104,7 +104,11 @@ export function VaultOverview({ model }: { model: VaultOverviewModel }) {
               <span key={item.label} className="flex items-center gap-2">
                 {index > 0 ? <span aria-hidden="true">•</span> : null}
                 <span>{item.value}</span>
-                <span>{item.label.toLowerCase()}</span>
+                <span>
+                  {item.label === 'Veröffentlicht'
+                    ? 'veröffentlicht'
+                    : item.label}
+                </span>
               </span>
             ))}
           </div>

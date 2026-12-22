@@ -1,4 +1,4 @@
--- Run after 0009. Fail if the card can ever read private columns or write to a source.
+-- Run after 0010. Fail if the card can ever read private columns or write to a source.
 do $reader_check$
 declare
   reader constant text := 'bv_author_card_reader';
@@ -13,12 +13,19 @@ begin
         and relowner=reader::regrole and 'security_barrier=true'=any(reloptions))
     or not exists(select from pg_class where oid='public.published_author_profiles'::regclass
         and 'security_invoker=true'=any(reloptions) and 'security_barrier=true'=any(reloptions))
-    or (select count(*) from pg_policies where schemaname='public'
-         and (tablename,policyname) in (('profiles','author_card_profiles'),('content_items','author_card_content'))
-         and roles=array[reader]::name[] and cmd='SELECT') <> 2
+    or (select count(*) from pg_policies where (schemaname,tablename,policyname) in (
+         ('public','profiles','author_card_profiles'),
+         ('coding_vault_prod','content_items','author_card_content'),
+         ('blog_prod','content_items','author_card_content'))
+         and roles=array[reader]::name[] and cmd='SELECT') <> 3
+    or has_schema_privilege(reader,'coding_vault_dev','usage')
+    or has_schema_privilege(reader,'blog_dev','usage')
+    or has_any_column_privilege(reader,'coding_vault_dev.content_items','select')
+    or has_any_column_privilege(reader,'blog_dev.content_items','select')
   then raise exception 'Unexpected author reader role or view configuration'; end if;
 
-  foreach source in array array['public.profiles'::regclass,'public.content_items'::regclass] loop
+  foreach source in array array['public.profiles'::regclass,
+      'coding_vault_prod.content_items'::regclass,'blog_prod.content_items'::regclass] loop
     if not exists(select from pg_class where oid=source and relrowsecurity)
       or has_table_privilege(reader,source,'insert,update,delete,truncate,trigger,references')
       or has_any_column_privilege(reader,source,'insert,update,references')

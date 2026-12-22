@@ -23,11 +23,6 @@ import {
   SidebarMenuSubItem,
   SidebarSeparator,
 } from '@bubbles/ui/shadcn/sidebar';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@bubbles/ui/shadcn/tooltip';
 
 import { VaultBrand } from '@/components/layout/general/vault-brand';
 import VaultSidebarEntryLink from '@/components/layout/vault/sidebar/vault-sidebar-entry-link';
@@ -43,35 +38,26 @@ const VaultSidebar = async ({
   return (
     <Sidebar collapsible="icon" variant="floating">
       {/* ? Header Start */}
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <SidebarHeader className="py-4">
-              <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    size="lg"
-                    className="h-auto min-h-8 py-1"
-                    render={
-                      <Link
-                        href="/"
-                        prefetch={false}
-                        className="cursor-pointer"
-                      />
-                    }>
-                    <VaultBrand />
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              </SidebarMenu>
-            </SidebarHeader>
-          }
-        />
-        <TooltipContent
-          side="right"
-          className="TooltipContent z-[1001] max-w-[20rem] font-bold text-pretty md:max-w-full">
-          Zurück zum Vault-Eingang
-        </TooltipContent>
-      </Tooltip>
+      <SidebarHeader className="py-4">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              size="lg"
+              tooltip="Zurück zum Vault-Eingang"
+              className="h-auto min-h-8 py-1"
+              render={
+                <Link
+                  href="/"
+                  prefetch={false}
+                  aria-label="Zurück zum Vault-Eingang"
+                  className="cursor-pointer"
+                />
+              }>
+              <VaultBrand />
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarHeader>
       {/* ? Header End */}
       <SidebarSeparator />
       {/* ? Content Start */}

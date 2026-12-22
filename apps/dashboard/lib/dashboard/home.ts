@@ -16,6 +16,7 @@ import { getRecentVaultActivity } from '@/lib/vault/recent-activity';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
+import { applicationStage } from '@bubbles/database-access/environment';
 import { count, eq } from 'drizzle-orm';
 
 import { db } from '@/drizzle/db';
@@ -311,7 +312,9 @@ export async function getDashboardHomeModel(
   const role = toDashboardAccessRole(session.accessEntry.userRole);
   const [profile, vault] = await Promise.all([
     getDashboardProfileByAuthUserId(session.user.id),
-    canManageDashboardVault(role) ? getHomeVaultData() : null,
+    canManageDashboardVault(role) && applicationStage(process.env)
+      ? getHomeVaultData()
+      : null,
   ]);
   const socialLinkCount = profile
     ? await countProfileSocialLinks(profile.id)
