@@ -59,17 +59,20 @@ bunx turbo run typecheck --filter=it-counts
 
 Run from the repository root unless you are intentionally working inside one app or package.
 
-| Script              | What it does                                        |
-| ------------------- | --------------------------------------------------- |
-| `bun run dev`       | Starts every workspace that exposes `dev`.          |
-| `bun run build`     | Builds the dependency graph in `^build` order.      |
-| `bun run lint`      | Runs the lint graph.                                |
-| `bun run test`      | Runs every workspace `test` script through Turbo.   |
-| `bun run format`    | Runs formatting where a workspace defines `format`. |
-| `bun run typecheck` | Runs `tsc --noEmit` where configured.               |
+| Script                         | What it does                                      |
+| ------------------------------ | ------------------------------------------------- |
+| `bun run dev`                  | Starts every workspace that exposes `dev`.        |
+| `bun run build`                | Builds the dependency graph in `^build` order.    |
+| `bun run lint`                 | Runs the lint graph.                              |
+| `bun run test`                 | Runs every workspace `test` script through Turbo. |
+| `bun run format:check:changed` | Checks tracked working changes with Prettier.     |
+| `bun run format:changed`       | Formats tracked working changes.                  |
+| `bun run file-length:check`    | Checks the length of changed source files.        |
+| `bun run format:check`         | Checks all supported tracked files.               |
+| `bun run format`               | Formats all supported tracked files.              |
+| `bun run typecheck`            | Runs `tsc --noEmit` where configured.             |
 
-Run `bun run doctor` for the [workspace React Doctor check](docs/development/react-doctor.md).
-Use `bun run doctor:changed --base origin/dev` to see new findings against a Git reference.
+For a branch review, append `--base origin/dev` to the changed-file commands. See [Code quality](docs/development/tooling.md#code-quality) for the scope of each check. [React Doctor](docs/development/react-doctor.md) runs separately on pull requests to `dev` and `main`.
 
 Single-workspace examples:
 

@@ -8,6 +8,7 @@
         "@bubbles/eslint-config": "workspace:*",
         "@bubbles/typescript-config": "workspace:*",
         "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
+        "@mrbubbles-src/ci-checks": "github:mrbubbles-src/ci-checks#8cf5da533f59a00c72f401b7846a62aec61368a1",
         "prettier": "catalog:tooling",
         "prettier-plugin-tailwindcss": "catalog:tooling",
         "react-doctor": "0.9.23",
@@ -924,6 +925,8 @@
     "@modelcontextprotocol/core": ["@modelcontextprotocol/core@2.4.0", "", { "dependencies": { "zod": "^4.2.0" } }, "sha512-z8QBKqdfXLPzkLQuG4xp8hrVEMm1PZ1IgxMN2sMbJiFiAKOWXnAzogXn2W4aqIBlP1ea6U5yiqVquvUNM1Cj6Q=="],
 
     "@modelcontextprotocol/server": ["@modelcontextprotocol/server@2.4.0", "", { "dependencies": { "@modelcontextprotocol/core": "2.4.0", "zod": "^4.2.0" } }, "sha512-rgR9yxSaAJ+bcsi/XroT/S2AfPiIWloXAnrdfYSCms9ivVju0ishu/wW0J21Ho6+ZOR1r7RyeRbjiRuF87ix5Q=="],
+
+    "@mrbubbles-src/ci-checks": ["@mrbubbles-src/ci-checks@github:mrbubbles-src/ci-checks#8cf5da5", { "bin": { "code-quality": "./code-quality.mjs" } }, "mrbubbles-src-ci-checks-8cf5da5", "sha512-kWPzXRVSNqVC4IUvO0zZ8A0443A5Np46RrCPO/IrIt2NXVnMAOkZb/5D4c6wOiOHfnvhAb46IaLmUem/gT4GXg=="],
 
     "@napi-rs/wasm-runtime": ["@napi-rs/wasm-runtime@1.2.7", "", { "dependencies": { "@tybys/wasm-util": "^0.10.3" }, "peerDependencies": { "@emnapi/core": "^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3", "@emnapi/runtime": "^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3" } }, "sha512-zJccwplOAbgfZju95IUHazLnx9RAPtPN2YGJXI6UbrgeaR9QfPjGrQL6ERkSAtnVCA4Q+83ApGyaX5zdpCaKkQ=="],
 
