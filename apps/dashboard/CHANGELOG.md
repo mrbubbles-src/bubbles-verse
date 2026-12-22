@@ -58,6 +58,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Separated Vault entry validation and writes from cached reads while preserving the existing entry service exports.
 - Reused the shared `@bubbles/supabase-access` cookie and optimistic session-cookie helpers while keeping dashboard authorization inside the app.
 - Updated dashboard management dialogs, Vault status badges, and row action icons to use the shared larger dialog typography plus token-colored `@bubbles/ui` status/action variants.
 - Aligned dashboard home `Entwurf` and `Veröffentlicht` badges with the same shared status variants used across Vault screens.
