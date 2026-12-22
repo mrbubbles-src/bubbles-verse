@@ -133,7 +133,7 @@ const buildClassImportSummary = (
   classCount: number,
   studentCount: number,
   skippedClasses: number,
-  skippedStudents: number,
+  skippedStudents: number
 ) => {
   const summary = `Imported ${classCount} class${classCount === 1 ? '' : 'es'} and ${studentCount} student${studentCount === 1 ? '' : 's'}.`;
   const skippedBits = [
@@ -158,7 +158,7 @@ function ClassFields() {
   const [classError, setClassError] = useState<string | null>(null);
   const [classImportError, setClassImportError] = useState<string | null>(null);
   const [classImportNotice, setClassImportNotice] = useState<string | null>(
-    null,
+    null
   );
 
   /**
@@ -168,8 +168,8 @@ function ClassFields() {
   const addClassNames = (raw: string) => {
     const existing = new Set(
       state.persisted.classes.map((entry) =>
-        entry.name.trim().toLocaleLowerCase(),
-      ),
+        entry.name.trim().toLocaleLowerCase()
+      )
     );
 
     const names = parseClassNamesFromText(raw);
@@ -233,17 +233,17 @@ function ClassFields() {
       actions.importClassRecords(parsed.classes);
       const studentCount = parsed.classes.reduce(
         (count, classRecord) => count + classRecord.students.length,
-        0,
+        0
       );
       const summary = buildClassImportSummary(
         parsed.classes.length,
         studentCount,
         parsed.skippedClasses,
-        parsed.skippedStudents,
+        parsed.skippedStudents
       );
       setClassImportError(null);
       setClassImportNotice(
-        `${summary} Matching class names overwrite that class roster with imported students.`,
+        `${summary} Matching class names overwrite that class roster with imported students.`
       );
       toast.success(summary);
     } catch {
@@ -359,10 +359,10 @@ function StudentFields({
   const [studentNameInput, setStudentNameInput] = useState('');
   const [studentError, setStudentError] = useState<string | null>(null);
   const [studentImportError, setStudentImportError] = useState<string | null>(
-    null,
+    null
   );
   const [studentImportNotice, setStudentImportNotice] = useState<string | null>(
-    null,
+    null
   );
 
   /**
@@ -376,7 +376,7 @@ function StudentFields({
     }
 
     const existingKeys = new Set(
-      studentsInActiveClass.map((student) => studentNameKey(student.name)),
+      studentsInActiveClass.map((student) => studentNameKey(student.name))
     );
     const names = raw
       .split(',')
@@ -433,10 +433,10 @@ function StudentFields({
       } else {
         setStudentImportError(null);
         setStudentImportNotice(
-          `Imported ${addedCount} student${addedCount === 1 ? '' : 's'} into ${activeClass?.name ?? 'the selected class'}.`,
+          `Imported ${addedCount} student${addedCount === 1 ? '' : 's'} into ${activeClass?.name ?? 'the selected class'}.`
         );
         toast.success(
-          `Imported ${addedCount} student${addedCount === 1 ? '' : 's'}.`,
+          `Imported ${addedCount} student${addedCount === 1 ? '' : 's'}.`
         );
       }
     } catch {
@@ -537,9 +537,9 @@ export default function StudentForm({
   const studentsInActiveClass = useMemo(
     () =>
       state.persisted.students.filter(
-        (student) => student.classId === activeClassId,
+        (student) => student.classId === activeClassId
       ),
-    [activeClassId, state.persisted.students],
+    [activeClassId, state.persisted.students]
   );
 
   if (!state.ui.isHydrated) {

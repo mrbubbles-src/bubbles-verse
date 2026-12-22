@@ -1,10 +1,5 @@
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@bubbles/ui/shadcn/card';
+import Image from 'next/image';
+
 import {
   AlertCircleIcon,
   HugeiconsIcon,
@@ -12,9 +7,16 @@ import {
   SmileIcon,
   TriangleIcon,
 } from '@bubbles/ui/lib/hugeicons';
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@bubbles/ui/shadcn/card';
+
 import Vaulty from '@/public/images/icon.png';
 
-import Image from 'next/image';
 const VaultAlerts = ({
   type = 'info',
   children,
@@ -33,7 +35,11 @@ const VaultAlerts = ({
   const alertTitles = {
     info: (
       <>
-        <HugeiconsIcon icon={AlertCircleIcon} strokeWidth={2} className="size-6" />
+        <HugeiconsIcon
+          icon={AlertCircleIcon}
+          strokeWidth={2}
+          className="size-6"
+        />
         <span>Wusstest Du schon?</span>
       </>
     ),

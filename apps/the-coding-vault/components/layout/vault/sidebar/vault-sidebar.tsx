@@ -1,6 +1,13 @@
-import { VaultBrand } from '@/components/layout/general/vault-brand';
 import { iconMap } from '@/lib/icon-map';
+
+import Link from 'next/link';
+
 import { ArrowLeft01Icon, HugeiconsIcon } from '@bubbles/ui/lib/hugeicons';
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@bubbles/ui/shadcn/collapsible';
 import {
   Sidebar,
   SidebarContent,
@@ -16,19 +23,15 @@ import {
   SidebarMenuSubItem,
   SidebarSeparator,
 } from '@bubbles/ui/shadcn/sidebar';
-import Link from 'next/link';
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from '@bubbles/ui/shadcn/collapsible';
-import { ICategories } from '@/types/types';
-import VaultSidebarEntryLink from '@/components/layout/vault/sidebar/vault-sidebar-entry-link';
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@bubbles/ui/shadcn/tooltip';
+
+import { VaultBrand } from '@/components/layout/general/vault-brand';
+import VaultSidebarEntryLink from '@/components/layout/vault/sidebar/vault-sidebar-entry-link';
+import { ICategories } from '@/types/types';
 import { SidebarIconTrigger } from './sidebar-icon-trigger';
 import VaultSidebarFooter from './vault-sidebar-footer';
 
@@ -78,7 +81,7 @@ const VaultSidebar = async ({
           categories
             .filter(
               (category) =>
-                category.vaultEntries && category.vaultEntries.length > 0,
+                category.vaultEntries && category.vaultEntries.length > 0
             )
             .map((category) => (
               <Collapsible key={category.name} className="group/collapsible">
@@ -90,7 +93,7 @@ const VaultSidebar = async ({
                     />
                     <SidebarGroupLabel
                       render={
-                        <CollapsibleTrigger className="group-data-open/collapsible:text-primary flex flex-1 cursor-pointer place-items-center items-center gap-2 text-lg font-semibold transition-colors" />
+                        <CollapsibleTrigger className="flex flex-1 cursor-pointer place-items-center items-center gap-2 text-lg font-semibold transition-colors group-data-open/collapsible:text-primary" />
                       }>
                       <span className="text-lg font-semibold">
                         {category.name}
@@ -99,19 +102,19 @@ const VaultSidebar = async ({
                         <SidebarMenuBadge className="text-sm">
                           (
                           {category?.vaultEntries?.filter(
-                            (entry) => entry.published,
+                            (entry) => entry.published
                           ).length || 0}
                           )
                           <HugeiconsIcon
                             icon={ArrowLeft01Icon}
                             strokeWidth={2}
-                            className="mr-2 ml-auto transition-transform motion-reduce:transition-none duration-500 group-data-open/collapsible:-rotate-z-90"
+                            className="mr-2 ml-auto transition-transform duration-500 group-data-open/collapsible:-rotate-z-90 motion-reduce:transition-none"
                           />
                         </SidebarMenuBadge>
                       </aside>
                     </SidebarGroupLabel>
                   </div>
-                  <CollapsibleContent className="overflow-hidden h-[var(--collapsible-panel-height)] transition-[height] duration-200 ease-out data-starting-style:h-0 data-ending-style:h-0 motion-reduce:transition-none">
+                  <CollapsibleContent className="h-[var(--collapsible-panel-height)] overflow-hidden transition-[height] duration-200 ease-out data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none">
                     <SidebarGroupContent>
                       <SidebarMenuSub>
                         <SidebarMenuSubItem
@@ -126,7 +129,7 @@ const VaultSidebar = async ({
                                     slug={entry.slug}
                                     title={entry.title}
                                   />
-                                ),
+                                )
                             )}
                         </SidebarMenuSubItem>
                       </SidebarMenuSub>

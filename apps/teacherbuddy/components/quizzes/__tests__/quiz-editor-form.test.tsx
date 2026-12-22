@@ -67,7 +67,7 @@ describe('QuizEditorForm', () => {
         }),
       ],
       'quiz.json',
-      { type: 'application/json' },
+      { type: 'application/json' }
     );
 
     await user.upload(fileInput, file);
@@ -77,8 +77,8 @@ describe('QuizEditorForm', () => {
       expect(screen.getByDisplayValue('optional')).toBeInTheDocument();
       expect(
         screen.getByText(
-          'Loaded 2 questions into the draft. Click "Save Quiz" to keep it.',
-        ),
+          'Loaded 2 questions into the draft. Click "Save Quiz" to keep it.'
+        )
       ).toBeInTheDocument();
       expect(screen.getAllByText('What is 2 + 2?').length).toBeGreaterThan(0);
       expect(container.querySelector('.overflow-y-auto')).toBeInTheDocument();
@@ -99,8 +99,8 @@ describe('QuizEditorForm', () => {
     await waitFor(() => {
       expect(
         screen.getByText(
-          'Invalid JSON file. Please check the format and try again.',
-        ),
+          'Invalid JSON file. Please check the format and try again.'
+        )
       ).toBeInTheDocument();
     });
   });
@@ -115,7 +115,7 @@ describe('QuizEditorForm', () => {
       'invalid-schema.json',
       {
         type: 'application/json',
-      },
+      }
     );
 
     await user.upload(fileInput, file);
@@ -123,8 +123,8 @@ describe('QuizEditorForm', () => {
     await waitFor(() => {
       expect(
         screen.getByText(
-          'Import must match quiz objects with title and questions[{prompt,answer}].',
-        ),
+          'Import must match quiz objects with title and questions[{prompt,answer}].'
+        )
       ).toBeInTheDocument();
     });
   });
@@ -150,7 +150,7 @@ describe('QuizEditorForm', () => {
         ]),
       ],
       'bulk.json',
-      { type: 'application/json' },
+      { type: 'application/json' }
     );
 
     await user.upload(fileInput, file);
@@ -162,8 +162,8 @@ describe('QuizEditorForm', () => {
           .mock.calls.some(
             ([message]) =>
               message ===
-              'Saved 2 quizzes from file. The last imported quiz is selected.',
-          ),
+              'Saved 2 quizzes from file. The last imported quiz is selected.'
+          )
       ).toBe(true);
     });
   });

@@ -1,12 +1,14 @@
+import { ComponentPropsWithoutRef } from 'react';
+
+import { Route } from 'next';
+import Link from 'next/link';
+
+import { isSafeMarkdownUrl } from '@bubbles/markdown-renderer/urls';
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@bubbles/ui/shadcn/tooltip';
-import { isSafeMarkdownUrl } from '@bubbles/markdown-renderer/urls';
-import { Route } from 'next';
-import Link from 'next/link';
-import { ComponentPropsWithoutRef } from 'react';
 
 type AnchorProps = ComponentPropsWithoutRef<'a'>;
 

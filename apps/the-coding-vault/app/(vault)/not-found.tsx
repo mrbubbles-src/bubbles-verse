@@ -1,6 +1,6 @@
 import Image from 'next/image';
-import Vaulty from '@/public/images/vaulty.png';
 import Link from 'next/link';
+
 import {
   ArrowLeft01Icon,
   DoorOpenIcon,
@@ -12,24 +12,26 @@ import {
   TooltipTrigger,
 } from '@bubbles/ui/shadcn/tooltip';
 
+import Vaulty from '@/public/images/vaulty.png';
+
 const NotFound = () => {
   return (
     <section className="flex h-screen flex-col items-center justify-center gap-8 p-4">
       <h1 className="flex items-center justify-center gap-4">
-        <span className="text-destructive motion-safe:animate-pulse text-7xl font-extrabold">
+        <span className="text-7xl font-extrabold text-destructive motion-safe:animate-pulse">
           404
         </span>
         <span className="text-9xl font-extralight">|</span>
         <span className="text-xl">Vaulty konnte den Eintrag nicht finden</span>
       </h1>
       <article className="relative flex flex-col items-center">
-        <div className="bg-muted text-muted-foreground relative max-w-xs rounded-lg px-4 py-2 text-center shadow">
+        <div className="relative max-w-xs rounded-lg bg-muted px-4 py-2 text-center text-muted-foreground shadow">
           <p className="z-10 text-center text-lg font-semibold text-pretty">
             Hey! Der Eintrag den Du suchst ist vermutlich noch nicht fertig.
             Schau doch später nochmal vorbei!
           </p>
           <div className="absolute -bottom-8 left-1/2 -z-10 -translate-x-1/2">
-            <div className="bg-muted absolute bottom-3 left-1/2 h-12 w-12 -translate-x-1/2 rotate-45 shadow-md" />
+            <div className="absolute bottom-3 left-1/2 h-12 w-12 -translate-x-1/2 rotate-45 bg-muted shadow-md" />
           </div>
         </div>
         <Image
@@ -45,7 +47,7 @@ const NotFound = () => {
             render={
               <Link
                 href="/"
-                className="hover:text-primary/80 group flex items-center justify-center gap-1 text-lg underline-offset-4 transition-colors duration-300 ease-in-out">
+                className="group flex items-center justify-center gap-1 text-lg underline-offset-4 transition-colors duration-300 ease-in-out hover:text-primary/80">
                 <HugeiconsIcon
                   icon={DoorOpenIcon}
                   strokeWidth={2}
@@ -54,7 +56,7 @@ const NotFound = () => {
                 <HugeiconsIcon
                   icon={ArrowLeft01Icon}
                   strokeWidth={2}
-                  className="text-primary motion-safe:animate-caret-blink group-hover:text-foreground size-14 transition-colors motion-reduce:transition-none duration-300 ease-in-out group-hover:animate-none"
+                  className="size-14 text-primary transition-colors duration-300 ease-in-out group-hover:animate-none group-hover:text-foreground motion-safe:animate-caret-blink motion-reduce:transition-none"
                 />
                 <span className="font-bold underline underline-offset-4">
                   Zurück zum Vault-Eingang!

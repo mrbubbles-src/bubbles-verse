@@ -152,7 +152,7 @@ export default function StudentNameGenerator() {
                       'rounded-md border border-border/60 px-3 py-2 text-sm/relaxed',
                       isGenerated
                         ? 'border-primary/50 text-primary line-through'
-                        : 'bg-background/70',
+                        : 'bg-background/70'
                     )}>
                     {formatStudentName(name)}
                   </li>

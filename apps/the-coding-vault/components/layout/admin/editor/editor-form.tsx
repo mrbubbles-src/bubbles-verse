@@ -1,5 +1,7 @@
 'use client';
 
+import { toast } from '@bubbles/ui/lib/sonner';
+import { Button } from '@bubbles/ui/shadcn/button';
 import {
   Form,
   FormControl,
@@ -9,21 +11,20 @@ import {
   FormLabel,
   FormMessage,
 } from '@bubbles/ui/shadcn/form';
-import { Button } from '@bubbles/ui/shadcn/button';
 import { Input } from '@bubbles/ui/shadcn/input';
-import { useForm } from 'react-hook-form';
 import {
   Select,
-  SelectTrigger,
-  SelectValue,
   SelectContent,
   SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from '@bubbles/ui/shadcn/select';
-import { ICategories } from '@/types/types';
-import { OutputData } from '@editorjs/editorjs';
-import { toast } from '@bubbles/ui/lib/sonner';
 import { Textarea } from '@bubbles/ui/shadcn/textarea';
+import { OutputData } from '@editorjs/editorjs';
+import { useForm } from 'react-hook-form';
+
 import Spinner from '@/components/ui/loading/spinner';
+import { ICategories } from '@/types/types';
 
 interface IEditorFormValues {
   title: string;
@@ -160,12 +161,12 @@ const EditorForm = ({
                 </FormControl>
                 <FormDescription className="min-h-[3rem] text-base font-semibold">
                   Aktuell ist{' '}
-                  <span className="text-primary font-bold">{maxOrder}</span> der
+                  <span className="font-bold text-primary">{maxOrder}</span> der
                   höchste{' '}
-                  <span className="text-primary font-bold">Ordnungswert</span>{' '}
+                  <span className="font-bold text-primary">Ordnungswert</span>{' '}
                   für die Sortierung von Vault-Einträgen. Wenn du es unverändert
                   lässt, wird es standardmäßig auf{' '}
-                  <span className="text-primary font-bold">{maxOrder + 1}</span>{' '}
+                  <span className="font-bold text-primary">{maxOrder + 1}</span>{' '}
                   gesetzt.
                 </FormDescription>
                 <FormMessage />

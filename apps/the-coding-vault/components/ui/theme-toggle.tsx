@@ -1,12 +1,6 @@
 'use client';
 
-import { useTheme } from 'next-themes';
-
-import {
-  HugeiconsIcon,
-  Moon02Icon,
-  SunIcon,
-} from '@bubbles/ui/lib/hugeicons';
+import { HugeiconsIcon, Moon02Icon, SunIcon } from '@bubbles/ui/lib/hugeicons';
 import { Button } from '@bubbles/ui/shadcn/button';
 import {
   DropdownMenu,
@@ -14,6 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@bubbles/ui/shadcn/dropdown-menu';
+import { useTheme } from 'next-themes';
 
 export function ThemeToggle() {
   const { setTheme } = useTheme();

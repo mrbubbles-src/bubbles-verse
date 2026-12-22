@@ -241,8 +241,8 @@ This was not resolved in this UI pass. It may be from content rendering or a fra
    - around `1355px`
    - around `1594px`
    - around `1947px`
-   Confirm `Weiterarbeiten` and `Letzte Inhalte` are each one-line/table-like
-   only where there is enough content width.
+     Confirm `Weiterarbeiten` and `Letzte Inhalte` are each one-line/table-like
+     only where there is enough content width.
 
 4. If responsive rows still feel brittle, replace viewport breakpoints for `dashboard-work-row` and `dashboard-content-table-row` with container-query based breakpoints tied to the actual panel/content width.
 

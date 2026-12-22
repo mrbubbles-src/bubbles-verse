@@ -1,9 +1,10 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
-import Link from 'next/link';
-import { SidebarMenuButton } from '@bubbles/ui/shadcn/sidebar';
 import { Route } from 'next';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+
+import { SidebarMenuButton } from '@bubbles/ui/shadcn/sidebar';
 import {
   Tooltip,
   TooltipContent,
@@ -25,7 +26,7 @@ const VaultSidebarEntryLink = ({ slug, title }: VaultSidebarEntryLinkProps) => {
         render={
           <SidebarMenuButton
             variant="outline"
-            className={`opacity-0 transition-[opacity,scale] motion-reduce:transition-none duration-300 ease-in-out group-data-open/collapsible:opacity-100 ${isActive ? 'scale-105' : ''}`}
+            className={`opacity-0 transition-[opacity,scale] duration-300 ease-in-out group-data-open/collapsible:opacity-100 motion-reduce:transition-none ${isActive ? 'scale-105' : ''}`}
             render={
               <Link href={`/vault/${slug}` as Route} prefetch={false}>
                 <span className={isActive ? 'font-bold' : ''}>{title}</span>

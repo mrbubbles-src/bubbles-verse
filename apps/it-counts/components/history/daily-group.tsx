@@ -1,7 +1,7 @@
-import type { ActivityEntry } from '@/types'
+import type { ActivityEntry } from '@/types';
 
-import { formatLogTime } from '@/lib/dates'
-import { calculateDailyXp } from '@/lib/xp'
+import { formatLogTime } from '@/lib/dates';
+import { calculateDailyXp } from '@/lib/xp';
 
 /**
  * Renders one calendar day's worth of activity entries.
@@ -15,11 +15,11 @@ export function DailyGroup({
   date,
   entries,
 }: {
-  date: string
-  entries: ActivityEntry[]
+  date: string;
+  entries: ActivityEntry[];
 }) {
-  const totalMinutes = entries.reduce((sum, e) => sum + e.durationMin, 0)
-  const dailyXp = calculateDailyXp(totalMinutes)
+  const totalMinutes = entries.reduce((sum, e) => sum + e.durationMin, 0);
+  const dailyXp = calculateDailyXp(totalMinutes);
 
   return (
     <article className="w-full space-y-2 rounded-xl bg-muted/40 px-4 py-3 text-sm">
@@ -40,5 +40,5 @@ export function DailyGroup({
         {totalMinutes} min total · {dailyXp} XP
       </p>
     </article>
-  )
+  );
 }

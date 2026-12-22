@@ -1,5 +1,6 @@
-import HomeLogo from '@/public/images/homelogo.png';
 import Image from 'next/image';
+
+import HomeLogo from '@/public/images/homelogo.png';
 
 /** Shows the current Vault wordmark at its natural aspect ratio. */
 export default function Home() {

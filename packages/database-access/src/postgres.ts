@@ -24,8 +24,7 @@ const POSTGRES_CLIENT_CACHE_PROPERTY =
 
 type BubblesDatabaseAccessGlobal = typeof globalThis & {
   __bubblesDatabaseAccessPostgresClientCache?:
-    | Map<string, BubblesPostgresClient>
-    | Record<string, BubblesPostgresClient>;
+    Map<string, BubblesPostgresClient> | Record<string, BubblesPostgresClient>;
 };
 
 /**

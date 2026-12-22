@@ -1,139 +1,139 @@
-import { saveCurrentLevel, saveEntries } from '@/lib/storage'
+import { saveCurrentLevel, saveEntries } from '@/lib/storage';
 
-import { StrictMode } from 'react'
+import { StrictMode } from 'react';
 
-import { startVt } from '@bubbles/theme'
-import { fireEvent, render, screen } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { startVt } from '@bubbles/theme';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import LevelUpPage from '@/app/level-up/page'
-import { StoreHydrator } from '@/components/shared/store-hydrator'
-import { useLevelStore } from '@/hooks/use-level-store'
-import { useUiStore } from '@/hooks/use-ui-store'
+import LevelUpPage from '@/app/level-up/page';
+import { StoreHydrator } from '@/components/shared/store-hydrator';
+import { useLevelStore } from '@/hooks/use-level-store';
+import { useUiStore } from '@/hooks/use-ui-store';
 
-const mockPush = vi.fn()
-const mockRedirect = vi.hoisted(() => vi.fn(() => null))
+const mockPush = vi.fn();
+const mockRedirect = vi.hoisted(() => vi.fn(() => null));
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: mockPush }),
   redirect: mockRedirect,
-}))
+}));
 
 vi.mock('@bubbles/theme', () => ({
   startVt: vi.fn((cb: () => void) => cb()),
-}))
+}));
 
-const mockTriggerLevelUp = vi.fn()
+const mockTriggerLevelUp = vi.fn();
 
 const eligibleState = {
   levelState: { level: 2, startDate: '2025-12-01', xp: 115, overXp: 15 },
   isEligible: true,
   triggerLevelUp: mockTriggerLevelUp,
-}
+};
 
 describe('LevelUpPage', () => {
   beforeEach(() => {
-    vi.clearAllMocks()
-    useUiStore.setState({ hydration: 'ready' })
-    useLevelStore.setState(eligibleState)
-  })
+    vi.clearAllMocks();
+    useUiStore.setState({ hydration: 'ready' });
+    useLevelStore.setState(eligibleState);
+  });
 
   it('waits for the local XP calculation on a direct visit', () => {
-    useUiStore.setState({ hydration: 'loaded' })
-    useLevelStore.setState({ isEligible: false })
-    render(<LevelUpPage />)
-    expect(mockRedirect).not.toHaveBeenCalled()
-    expect(screen.queryByRole('heading')).toBeNull()
-  })
+    useUiStore.setState({ hydration: 'loaded' });
+    useLevelStore.setState({ isEligible: false });
+    render(<LevelUpPage />);
+    expect(mockRedirect).not.toHaveBeenCalled();
+    expect(screen.queryByRole('heading')).toBeNull();
+  });
 
   it('recomputes XP before redirecting on a real cold start, including Strict Mode replay', () => {
-    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.useFakeTimers({ toFake: ['Date'] });
     try {
-      vi.setSystemTime(new Date(2026, 3, 7, 10))
-      useUiStore.setState({ hydration: 'initial' })
-      useLevelStore.setState({ isEligible: false })
-      saveCurrentLevel({ level: 2, startDate: '2026-03-01', xp: 0, overXp: 0 })
+      vi.setSystemTime(new Date(2026, 3, 7, 10));
+      useUiStore.setState({ hydration: 'initial' });
+      useLevelStore.setState({ isEligible: false });
+      saveCurrentLevel({ level: 2, startDate: '2026-03-01', xp: 0, overXp: 0 });
       saveEntries(
         Array.from({ length: 20 }, (_, i) => {
-          const date = '2026-03-' + String(i + 1).padStart(2, '0')
+          const date = '2026-03-' + String(i + 1).padStart(2, '0');
           return {
             id: String(i),
             date,
             durationMin: 30,
             loggedAt: date + 'T12:00:00.000Z',
-          }
+          };
         })
-      )
+      );
       render(
         <StrictMode>
           <StoreHydrator />
           <LevelUpPage />
         </StrictMode>
-      )
-      expect(mockRedirect).not.toHaveBeenCalled()
+      );
+      expect(mockRedirect).not.toHaveBeenCalled();
       expect(
         screen.getByRole('heading', { name: 'Level 2 complete' })
-      ).toBeInTheDocument()
-      expect(useLevelStore.getState().levelState.xp).toBe(100)
+      ).toBeInTheDocument();
+      expect(useLevelStore.getState().levelState.xp).toBe(100);
     } finally {
-      vi.useRealTimers()
+      vi.useRealTimers();
     }
-  })
+  });
 
   it('redirects to the dashboard only after checking eligibility', () => {
-    useLevelStore.setState({ isEligible: false })
-    render(<LevelUpPage />)
-    expect(mockRedirect).toHaveBeenCalledWith('/')
-  })
+    useLevelStore.setState({ isEligible: false });
+    render(<LevelUpPage />);
+    expect(mockRedirect).toHaveBeenCalledWith('/');
+  });
 
   it('renders the completed level summary when eligible', () => {
-    render(<LevelUpPage />)
+    render(<LevelUpPage />);
     expect(
       screen.getByRole('heading', { name: /Level 2 complete/i })
-    ).toBeInTheDocument()
-  })
+    ).toBeInTheDocument();
+  });
 
   it('shows total XP earned', () => {
-    render(<LevelUpPage />)
-    expect(screen.getByText(/115/)).toBeInTheDocument()
-  })
+    render(<LevelUpPage />);
+    expect(screen.getByText(/115/)).toBeInTheDocument();
+  });
 
   it('shows OverXP amount', () => {
-    render(<LevelUpPage />)
-    expect(screen.getByText(/\+15/)).toBeInTheDocument()
-  })
+    render(<LevelUpPage />);
+    expect(screen.getByText(/\+15/)).toBeInTheDocument();
+  });
 
   it('shows pace indicator', () => {
-    render(<LevelUpPage />)
+    render(<LevelUpPage />);
     // overXp: 15 → "Slightly over"
-    expect(screen.getByText(/Slightly over/i)).toBeInTheDocument()
-  })
+    expect(screen.getByText(/Slightly over/i)).toBeInTheDocument();
+  });
 
   it('shows next level requirements', () => {
-    render(<LevelUpPage />)
+    render(<LevelUpPage />);
     // Level 3 requirements from LEVEL_DEFINITIONS
-    expect(screen.getByText(/12 XP per week/i)).toBeInTheDocument()
-  })
+    expect(screen.getByText(/12 XP per week/i)).toBeInTheDocument();
+  });
 
   it('shows next level unlocked abilities', () => {
-    render(<LevelUpPage />)
-    expect(screen.getByText(/Higher weekly target/i)).toBeInTheDocument()
-  })
+    render(<LevelUpPage />);
+    expect(screen.getByText(/Higher weekly target/i)).toBeInTheDocument();
+  });
 
   it('renders the Start Level CTA button with correct label', () => {
-    render(<LevelUpPage />)
+    render(<LevelUpPage />);
     expect(
       screen.getByRole('button', { name: /start level 3/i })
-    ).toBeInTheDocument()
-  })
+    ).toBeInTheDocument();
+  });
 
   it('calls triggerLevelUp and navigates to dashboard on CTA click', () => {
-    render(<LevelUpPage />)
-    const btn = screen.getByRole('button', { name: /start level 3/i })
-    fireEvent.click(btn)
-    expect(mockTriggerLevelUp).toHaveBeenCalledTimes(1)
-    expect(startVt).toHaveBeenCalled()
-    expect(mockPush).toHaveBeenCalledWith('/')
-    expect(mockRedirect).not.toHaveBeenCalled()
-  })
-})
+    render(<LevelUpPage />);
+    const btn = screen.getByRole('button', { name: /start level 3/i });
+    fireEvent.click(btn);
+    expect(mockTriggerLevelUp).toHaveBeenCalledTimes(1);
+    expect(startVt).toHaveBeenCalled();
+    expect(mockPush).toHaveBeenCalledWith('/');
+    expect(mockRedirect).not.toHaveBeenCalled();
+  });
+});

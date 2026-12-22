@@ -1,13 +1,18 @@
 import type { Metadata } from 'next';
+
 import { getVaultMetadataBase } from '@/lib/metadata';
-import { cookies } from 'next/headers';
+
 import { Fira_Code, Fira_Mono, Montserrat, Poppins } from 'next/font/google';
+import { cookies } from 'next/headers';
+
 import { SidebarProvider } from '@bubbles/ui/shadcn/sidebar';
 import { Toaster } from '@bubbles/ui/shadcn/sonner';
-import { ThemeProvider } from '@/context/theme-provider';
+
 import AdminSidebar from '@/components/layout/admin/sidebar/admin-sidebar';
-import Navbar from '@/components/layout/general/navbar';
 import Footer from '@/components/layout/general/footer';
+import Navbar from '@/components/layout/general/navbar';
+import { ThemeProvider } from '@/context/theme-provider';
+
 import '@bubbles/ui/globals.css';
 import '@/app/globals.css';
 

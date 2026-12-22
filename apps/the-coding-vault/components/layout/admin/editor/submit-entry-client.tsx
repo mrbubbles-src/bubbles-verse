@@ -1,7 +1,8 @@
 'use client';
 
-import { ICategories } from '@/types/types';
 import dynamic from 'next/dynamic';
+
+import { ICategories } from '@/types/types';
 
 const Editor = dynamic<{
   maxOrder: number;

@@ -26,7 +26,7 @@ const VaultAuthorCard = ({ author }: { author: IAuthorInfo }) => {
                 render={
                   <a
                     href={`mailto:${author.email}`}
-                    className="cursor-pointer py-2 text-sm font-semibold underline underline-offset-4 duration-300 ease-in-out hover:text-primary/80 transition-colors motion-reduce:transition-none">
+                    className="cursor-pointer py-2 text-sm font-semibold underline underline-offset-4 transition-colors duration-300 ease-in-out hover:text-primary/80 motion-reduce:transition-none">
                     {author.email}
                   </a>
                 }

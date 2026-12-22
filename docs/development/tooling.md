@@ -10,13 +10,13 @@
 
 Configuration lives in [`turbo.json`](../../turbo.json).
 
-| Task | Behavior |
-| ---- | -------- |
-| `build` | Runs in dependency order via `^build` |
-| `dev` | Persistent, uncached |
-| `lint` | Runs through the lint graph |
-| `typecheck` | Runs through the typecheck graph |
-| `format` | Only runs where a workspace exposes `format` |
+| Task        | Behavior                                     |
+| ----------- | -------------------------------------------- |
+| `build`     | Runs in dependency order via `^build`        |
+| `dev`       | Persistent, uncached                         |
+| `lint`      | Runs through the lint graph                  |
+| `typecheck` | Runs through the typecheck graph             |
+| `format`    | Only runs where a workspace exposes `format` |
 
 ### Useful filters
 

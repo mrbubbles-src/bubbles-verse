@@ -1,5 +1,6 @@
-import { ICategories, IVaultEntry, TContent } from '@/types/types';
 import { cache } from 'react';
+
+import { ICategories, IVaultEntry, TContent } from '@/types/types';
 import { isDatabaseFallbackEnabled, logFallback } from './runtime-fallbacks';
 
 async function getDatabase() {
@@ -108,7 +109,7 @@ const getVaultEntryBySlug = cache(
       createdAt: new Date(rest.createdAt),
       updatedAt: new Date(rest.updatedAt),
     };
-  },
+  }
 );
 
 export { getCategories, getMaxOrder, getVaultEntryBySlug };

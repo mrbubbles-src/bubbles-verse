@@ -1,8 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import VaultyIcon from '@/public/images/icon.png';
+
 import Image from 'next/image';
+
+import VaultyIcon from '@/public/images/icon.png';
 
 const logLines = [
   '> sudo vault -e -f vaulty.core',
@@ -68,11 +70,11 @@ const Loading = () => {
         height={250}
         className="animate-pulse drop-shadow"
       />
-      <div className="text-muted-foreground font-code text-left text-sm">
+      <div className="text-left font-code text-sm text-muted-foreground">
         {visibleLines.map((line, i) => (
           <p
             key={`${i}-${line}`}
-            className="text-accent-foreground font-semibold whitespace-pre">
+            className="font-semibold whitespace-pre text-accent-foreground">
             {line}
           </p>
         ))}

@@ -13,17 +13,23 @@ Configurable countdown timer with persistence and alert thresholds.
 ```typescript
 const {
   displaySeconds,
-  formattedTime,      // "01:30:00"
+  formattedTime, // "01:30:00"
   isRunning,
   isAlerting,
-  hours, minutes, seconds,
-  setHours, setMinutes, setSeconds,
-  start, pause, reset,
+  hours,
+  minutes,
+  seconds,
+  setHours,
+  setMinutes,
+  setSeconds,
+  start,
+  pause,
+  reset,
   hasTimeConfigured,
 } = useTimer({
-  alertThresholds: [600, 300, 60, 0],  // 10min, 5min, 1min, 0
+  alertThresholds: [600, 300, 60, 0], // 10min, 5min, 1min, 0
   alertDuration: 5000,
-})
+});
 ```
 
 ### Features
@@ -36,14 +42,15 @@ const {
 ### Exported Utilities
 
 ```typescript
-import { formatTime } from "@/hooks/use-timer"
+import { formatTime } from '@/hooks/use-timer';
 
-formatTime(3661)  // "01:01:01"
+formatTime(3661); // "01:01:01"
 ```
 
 ### Test Coverage
 
 Tests in `hooks/__tests__/use-timer.test.ts` cover the following behavior.
+
 - Initialization and input handling
 - Start, pause, reset behavior
 - Countdown and stop-at-zero logic
@@ -60,9 +67,9 @@ Clipboard operations with copy state feedback.
 ### Usage
 
 ```typescript
-const { copy, isCopied, reset } = useCopyToClipboard(2000)
+const { copy, isCopied, reset } = useCopyToClipboard(2000);
 
-await copy("text to copy")  // Returns true on success
+await copy('text to copy'); // Returns true on success
 
 // isCopied is true for 2000ms after successful copy
 ```
@@ -77,6 +84,7 @@ await copy("text to copy")  // Returns true on success
 ### Test Coverage
 
 11 tests in `hooks/__tests__/use-copy-to-clipboard.test.ts` covering:
+
 - Success and error scenarios
 - State management and auto-reset
 - Multiple rapid copies
@@ -92,16 +100,16 @@ Global state access via React context.
 ### Usage
 
 ```typescript
-const { state, actions } = useAppStore()
+const { state, actions } = useAppStore();
 
 // Read state
-state.persisted.students
-state.ui.isHydrated
+state.persisted.students;
+state.ui.isHydrated;
 
 // Dispatch actions
-actions.addStudent("John Doe")
-actions.drawStudent()
-actions.createQuiz("Math Quiz", [])
+actions.addStudent('John Doe');
+actions.drawStudent();
+actions.createQuiz('Math Quiz', []);
 ```
 
 ### Note
@@ -119,7 +127,7 @@ Viewport width detection for responsive behavior. Exported as `useIsMobile` (use
 ### Usage
 
 ```typescript
-const isMobile = useIsMobile()  // default breakpoint 768px
+const isMobile = useIsMobile(); // default breakpoint 768px
 
 // Returns true for viewport < 768px
 ```
@@ -139,7 +147,7 @@ Theme state access (wraps `next-themes`).
 ### Usage
 
 ```typescript
-const { theme, setTheme, resolvedTheme } = useTheme()
+const { theme, setTheme, resolvedTheme } = useTheme();
 
 // resolvedTheme is actual theme when "system" is selected
 ```
@@ -154,9 +162,13 @@ The standalone name picker uses `teacherbuddy:student-generator` for names and d
 
 ```typescript
 const {
-  students, currentName, remaining,
-  addStudent, generateStudent, resetGenerator,
-} = useStudentGenerator()
+  students,
+  currentName,
+  remaining,
+  addStudent,
+  generateStudent,
+  resetGenerator,
+} = useStudentGenerator();
 ```
 
 The class-based generator and quiz cards use the app store. They filter the active class by attendance and look up previous draws in sets.

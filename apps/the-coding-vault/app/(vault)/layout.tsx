@@ -1,18 +1,25 @@
 import type { Metadata } from 'next';
+
 import { getVaultMetadataBase } from '@/lib/metadata';
-import { cookies } from 'next/headers';
+
 import { Fira_Code, Fira_Mono, Montserrat, Poppins } from 'next/font/google';
+import { cookies } from 'next/headers';
+
 import { SidebarProvider } from '@bubbles/ui/shadcn/sidebar';
 import { Toaster } from '@bubbles/ui/shadcn/sonner';
-import { ThemeProvider } from '@/context/theme-provider';
-import VaultSidebar from '@/components/layout/vault/sidebar/vault-sidebar';
-import Navbar from '@/components/layout/general/navbar';
+
 import Footer from '@/components/layout/general/footer';
+import Navbar from '@/components/layout/general/navbar';
+import VaultSidebar from '@/components/layout/vault/sidebar/vault-sidebar';
+import { ThemeProvider } from '@/context/theme-provider';
+
 import '@bubbles/markdown-renderer/styles/renderer';
 import '@bubbles/ui/globals.css';
 import '@/app/globals.css';
-import { ICategories } from '@/types/types';
+
 import { getCachedCategories } from '@/lib/cache';
+
+import { ICategories } from '@/types/types';
 
 export const dynamic = 'force-static';
 export const revalidate = 3600;

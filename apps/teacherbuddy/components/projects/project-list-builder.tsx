@@ -72,7 +72,7 @@ function ProjectForm() {
       includeExcluded
         ? students
         : students.filter((student) => student.status === 'active'),
-    [includeExcluded, students],
+    [includeExcluded, students]
   );
 
   const orderedSelectedIds = useMemo(() => {
@@ -91,7 +91,7 @@ function ProjectForm() {
   const toggleSelection = (id: string) => {
     clearFeedback();
     setSelectedIds((prev) =>
-      prev.includes(id) ? prev.filter((entry) => entry !== id) : [...prev, id],
+      prev.includes(id) ? prev.filter((entry) => entry !== id) : [...prev, id]
     );
   };
 
@@ -137,7 +137,7 @@ function ProjectForm() {
       trimmedType,
       description,
       orderedSelectedIds,
-      groups,
+      groups
     );
     setDetails({ name: '', projectType: '', description: '' });
     setSelectedIds([]);

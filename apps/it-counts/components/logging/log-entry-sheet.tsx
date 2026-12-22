@@ -1,80 +1,80 @@
-'use client'
+'use client';
 
-import { getTodayString, getWeekStart, parseLocalDate } from '@/lib/dates'
-import { getRandomMessage } from '@/lib/messages'
+import { getTodayString, getWeekStart, parseLocalDate } from '@/lib/dates';
+import { getRandomMessage } from '@/lib/messages';
 
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
-import { Button } from '@bubbles/ui/shadcn/button'
+import { Button } from '@bubbles/ui/shadcn/button';
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from '@bubbles/ui/shadcn/sheet'
+} from '@bubbles/ui/shadcn/sheet';
 
-import { ActivityDateInput } from '@/components/logging/activity-date-input'
-import { DurationInput } from '@/components/logging/duration-input'
-import { TimeRangeInput } from '@/components/logging/time-range-input'
-import { MotivationalMessage } from '@/components/shared/motivational-message'
-import { useActivityStore } from '@/hooks/use-activity-store'
+import { ActivityDateInput } from '@/components/logging/activity-date-input';
+import { DurationInput } from '@/components/logging/duration-input';
+import { TimeRangeInput } from '@/components/logging/time-range-input';
+import { MotivationalMessage } from '@/components/shared/motivational-message';
+import { useActivityStore } from '@/hooks/use-activity-store';
 import {
   LEVEL_ONE_START_DATE_LOCK_KEY,
   useLevelStore,
-} from '@/hooks/use-level-store'
-import { useSettingsStore } from '@/hooks/use-settings-store'
-import { useUiStore } from '@/hooks/use-ui-store'
+} from '@/hooks/use-level-store';
+import { useSettingsStore } from '@/hooks/use-settings-store';
+import { useUiStore } from '@/hooks/use-ui-store';
 
 /** Measure the visible bottom edge on phones with an on-screen keyboard. */
 function keyboardHeight() {
-  const viewport = window.visualViewport
+  const viewport = window.visualViewport;
   return viewport
     ? Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)
-    : 0
+    : 0;
 }
 
 /** Listen only while the sheet is open so closed forms perform no layout reads. */
 function subscribeKeyboard(notify: () => void) {
-  const viewport = window.visualViewport
-  viewport?.addEventListener('resize', notify)
-  viewport?.addEventListener('scroll', notify)
+  const viewport = window.visualViewport;
+  viewport?.addEventListener('resize', notify);
+  viewport?.addEventListener('scroll', notify);
   return () => {
-    viewport?.removeEventListener('resize', notify)
-    viewport?.removeEventListener('scroll', notify)
-  }
+    viewport?.removeEventListener('resize', notify);
+    viewport?.removeEventListener('scroll', notify);
+  };
 }
 
-const skipKeyboard = () => () => {}
-const noOffset = () => 0
+const skipKeyboard = () => () => {};
+const noOffset = () => 0;
 
 /** Weekly XP threshold for the goal-reached message (matches WeeklySummary). */
-const WEEKLY_XP_GOAL = 10
+const WEEKLY_XP_GOAL = 10;
 
-const AUTO_CLOSE_DELAY_MS = 900
+const AUTO_CLOSE_DELAY_MS = 900;
 
-type InputMode = 'duration' | 'time-range'
+type InputMode = 'duration' | 'time-range';
 
 type ConfirmationState = {
   /** Today's total daily XP after this log (`calculateDailyXp` on aggregated minutes). */
-  dailyXpToday: number
-  message: string
-}
+  dailyXpToday: number;
+  message: string;
+};
 
 /**
  * Parses a HH:MM clock time into total minutes from midnight.
  * Returns null if empty, malformed, non-integer parts, or out of 0–23 / 0–59.
  */
 function parseTimeToMinutes(t: string): number | null {
-  if (!t) return null
-  const parts = t.split(':')
-  if (parts.length !== 2) return null
-  const h = Number(parts[0])
-  const m = Number(parts[1])
-  if (!Number.isFinite(h) || !Number.isFinite(m)) return null
-  if (!Number.isInteger(h) || !Number.isInteger(m)) return null
-  if (h < 0 || h > 23 || m < 0 || m > 59) return null
-  return h * 60 + m
+  if (!t) return null;
+  const parts = t.split(':');
+  if (parts.length !== 2) return null;
+  const h = Number(parts[0]);
+  const m = Number(parts[1]);
+  if (!Number.isFinite(h) || !Number.isFinite(m)) return null;
+  if (!Number.isInteger(h) || !Number.isInteger(m)) return null;
+  if (h < 0 || h > 23 || m < 0 || m > 59) return null;
+  return h * 60 + m;
 }
 
 /**
@@ -85,17 +85,17 @@ function parseTimeToMinutes(t: string): number | null {
 function computeTimeRange(
   startTime: string,
   endTime: string,
-  nonWalking: string,
+  nonWalking: string
 ): {
-  endTimeError: string | null
-  nonWalkingError: string | null
-  walkingMinutes: number | null
+  endTimeError: string | null;
+  nonWalkingError: string | null;
+  walkingMinutes: number | null;
 } {
-  const startMin = parseTimeToMinutes(startTime)
-  const endMin = parseTimeToMinutes(endTime)
+  const startMin = parseTimeToMinutes(startTime);
+  const endMin = parseTimeToMinutes(endTime);
 
   if (startMin === null || endMin === null) {
-    return { endTimeError: null, nonWalkingError: null, walkingMinutes: null }
+    return { endTimeError: null, nonWalkingError: null, walkingMinutes: null };
   }
 
   if (endMin <= startMin) {
@@ -103,25 +103,25 @@ function computeTimeRange(
       endTimeError: 'End time must be after start time.',
       nonWalkingError: null,
       walkingMinutes: null,
-    }
+    };
   }
 
-  const totalMin = endMin - startMin
-  const nonWalkingMin = nonWalking ? Number(nonWalking) : 0
+  const totalMin = endMin - startMin;
+  const nonWalkingMin = nonWalking ? Number(nonWalking) : 0;
 
   if (nonWalkingMin > totalMin) {
     return {
       endTimeError: null,
       nonWalkingError: 'Non-walking time exceeds trip duration.',
       walkingMinutes: null,
-    }
+    };
   }
 
   return {
     endTimeError: null,
     nonWalkingError: null,
     walkingMinutes: Math.max(0, totalMin - nonWalkingMin),
-  }
+  };
 }
 
 /**
@@ -130,14 +130,14 @@ function computeTimeRange(
  */
 function isValidSelectedDate(value: string, maxDate: string): boolean {
   if (value.length === 0) {
-    return false
+    return false;
   }
 
   try {
-    parseLocalDate(value)
-    return value <= maxDate
+    parseLocalDate(value);
+    return value <= maxDate;
   } catch {
-    return false
+    return false;
   }
 }
 
@@ -147,87 +147,87 @@ function isValidSelectedDate(value: string, maxDate: string): boolean {
  * inline confirmation before close.
  */
 export function LogEntrySheet() {
-  const today = getTodayString()
-  const addDurationEntry = useActivityStore((s) => s.addDurationEntry)
-  const currentLevel = useLevelStore((s) => s.levelState.level)
-  const syncXpFromEntries = useLevelStore((s) => s.syncXpFromEntries)
+  const today = getTodayString();
+  const addDurationEntry = useActivityStore((s) => s.addDurationEntry);
+  const currentLevel = useLevelStore((s) => s.levelState.level);
+  const syncXpFromEntries = useLevelStore((s) => s.syncXpFromEntries);
   const levelOneStartDateLocked = useSettingsStore(
-    (s) => s.settings[LEVEL_ONE_START_DATE_LOCK_KEY] === true,
-  )
-  const setSetting = useSettingsStore((s) => s.setSetting)
+    (s) => s.settings[LEVEL_ONE_START_DATE_LOCK_KEY] === true
+  );
+  const setSetting = useSettingsStore((s) => s.setSetting);
 
-  const open = useUiStore((s) => s.logSheetOpen)
-  const setOpen = useUiStore((s) => s.setLogSheetOpen)
-  const [inputMode, setInputMode] = useState<InputMode>('duration')
-  const [selectedDate, setSelectedDate] = useState(today)
+  const open = useUiStore((s) => s.logSheetOpen);
+  const setOpen = useUiStore((s) => s.setLogSheetOpen);
+  const [inputMode, setInputMode] = useState<InputMode>('duration');
+  const [selectedDate, setSelectedDate] = useState(today);
   const previousDailyMinutes = useActivityStore((s) =>
-    s.getDailyTotalMinutes(selectedDate),
-  )
+    s.getDailyTotalMinutes(selectedDate)
+  );
 
   // Duration mode state
-  const [durationValue, setDurationValue] = useState('')
-  const [durationError, setDurationError] = useState('')
-  const [selectedDateError, setSelectedDateError] = useState('')
+  const [durationValue, setDurationValue] = useState('');
+  const [durationError, setDurationError] = useState('');
+  const [selectedDateError, setSelectedDateError] = useState('');
 
   // Time-range mode state
-  const [startTime, setStartTime] = useState('')
-  const [endTime, setEndTime] = useState('')
-  const [nonWalking, setNonWalking] = useState('')
+  const [startTime, setStartTime] = useState('');
+  const [endTime, setEndTime] = useState('');
+  const [nonWalking, setNonWalking] = useState('');
 
   const [confirmation, setConfirmation] = useState<ConfirmationState | null>(
-    null,
-  )
+    null
+  );
   const keyboardOffset = useSyncExternalStore(
     open ? subscribeKeyboard : skipKeyboard,
     open ? keyboardHeight : noOffset,
-    noOffset,
-  )
-  const inputRef = useRef<HTMLInputElement>(null)
-  const closeTimeoutRef = useRef<number | null>(null)
+    noOffset
+  );
+  const inputRef = useRef<HTMLInputElement>(null);
+  const closeTimeoutRef = useRef<number | null>(null);
 
   const { endTimeError, nonWalkingError, walkingMinutes } = computeTimeRange(
     startTime,
     endTime,
-    nonWalking,
-  )
+    nonWalking
+  );
 
-  const isTimeRangeValid = walkingMinutes !== null
+  const isTimeRangeValid = walkingMinutes !== null;
 
   useEffect(() => {
     if (!open || inputMode !== 'duration') {
-      return
+      return;
     }
 
     const frame = window.requestAnimationFrame(() => {
-      inputRef.current?.focus()
-    })
+      inputRef.current?.focus();
+    });
 
     return () => {
-      window.cancelAnimationFrame(frame)
-    }
-  }, [open, inputMode])
+      window.cancelAnimationFrame(frame);
+    };
+  }, [open, inputMode]);
 
   useEffect(() => {
     return () => {
       if (closeTimeoutRef.current !== null) {
-        window.clearTimeout(closeTimeoutRef.current)
+        window.clearTimeout(closeTimeoutRef.current);
       }
-    }
-  }, [])
+    };
+  }, []);
 
   /**
    * Resets all transient form state whenever the sheet is dismissed or reopened.
    */
   function resetSheetState() {
-    setInputMode('duration')
-    setSelectedDate(getTodayString())
-    setSelectedDateError('')
-    setDurationValue('')
-    setDurationError('')
-    setStartTime('')
-    setEndTime('')
-    setNonWalking('')
-    setConfirmation(null)
+    setInputMode('duration');
+    setSelectedDate(getTodayString());
+    setSelectedDateError('');
+    setDurationValue('');
+    setDurationError('');
+    setStartTime('');
+    setEndTime('');
+    setNonWalking('');
+    setConfirmation(null);
   }
 
   /**
@@ -236,15 +236,15 @@ export function LogEntrySheet() {
    */
   function handleOpenChange(nextOpen: boolean) {
     if (!nextOpen && closeTimeoutRef.current !== null) {
-      window.clearTimeout(closeTimeoutRef.current)
-      closeTimeoutRef.current = null
+      window.clearTimeout(closeTimeoutRef.current);
+      closeTimeoutRef.current = null;
     }
 
     if (!nextOpen) {
-      resetSheetState()
+      resetSheetState();
     }
 
-    setOpen(nextOpen)
+    setOpen(nextOpen);
   }
 
   /**
@@ -252,61 +252,61 @@ export function LogEntrySheet() {
    * mirrors earned XP into level progress and shows the inline confirmation.
    */
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (confirmation) return
+    event.preventDefault();
+    if (confirmation) return;
 
     if (!isValidSelectedDate(selectedDate, today)) {
-      setSelectedDateError('Choose a valid date.')
-      return
+      setSelectedDateError('Choose a valid date.');
+      return;
     }
 
-    let durationMin: number
+    let durationMin: number;
 
     if (inputMode === 'duration') {
-      const parsed = Number(durationValue)
+      const parsed = Number(durationValue);
       if (!Number.isInteger(parsed) || parsed <= 0) {
-        setDurationError('Enter whole minutes greater than 0.')
-        return
+        setDurationError('Enter whole minutes greater than 0.');
+        return;
       }
-      durationMin = parsed
+      durationMin = parsed;
     } else {
-      if (walkingMinutes === null) return
-      durationMin = walkingMinutes
+      if (walkingMinutes === null) return;
+      durationMin = walkingMinutes;
     }
 
     const { dailyXpToday, nextEntries } = addDurationEntry(
       durationMin,
-      selectedDate,
-    )
+      selectedDate
+    );
     const shouldEstablishLevelOneAnchor =
       currentLevel === 1 &&
       levelOneStartDateLocked === false &&
-      nextEntries.length > 0
+      nextEntries.length > 0;
 
     syncXpFromEntries(
       nextEntries,
       shouldEstablishLevelOneAnchor
         ? { establishLevelOneAnchor: true }
-        : undefined,
-    )
+        : undefined
+    );
     if (shouldEstablishLevelOneAnchor) {
-      setSetting(LEVEL_ONE_START_DATE_LOCK_KEY, true)
+      setSetting(LEVEL_ONE_START_DATE_LOCK_KEY, true);
     }
-    setSelectedDateError('')
-    setDurationError('')
+    setSelectedDateError('');
+    setDurationError('');
 
-    const weekStart = getWeekStart(selectedDate)
-    const weeklyXp = useActivityStore.getState().getWeeklyXp(weekStart)
+    const weekStart = getWeekStart(selectedDate);
+    const weeklyXp = useActivityStore.getState().getWeeklyXp(weekStart);
     const goalReachedShownForWeek = useSettingsStore
       .getState()
-      .getSetting('goalReachedShownForWeek')
+      .getSetting('goalReachedShownForWeek');
     const isGoalJustReached =
-      weeklyXp >= WEEKLY_XP_GOAL && goalReachedShownForWeek !== weekStart
+      weeklyXp >= WEEKLY_XP_GOAL && goalReachedShownForWeek !== weekStart;
 
     if (isGoalJustReached) {
       useSettingsStore
         .getState()
-        .setSetting('goalReachedShownForWeek', weekStart)
+        .setSetting('goalReachedShownForWeek', weekStart);
     }
 
     setConfirmation({
@@ -314,17 +314,17 @@ export function LogEntrySheet() {
       message: isGoalJustReached
         ? getRandomMessage('goal-reached')
         : getRandomMessage('log-confirm'),
-    })
+    });
 
     closeTimeoutRef.current = window.setTimeout(() => {
-      setOpen(false)
-      resetSheetState()
-      closeTimeoutRef.current = null
-    }, AUTO_CLOSE_DELAY_MS)
+      setOpen(false);
+      resetSheetState();
+      closeTimeoutRef.current = null;
+    }, AUTO_CLOSE_DELAY_MS);
   }
 
   const submitDisabled =
-    confirmation !== null || (inputMode === 'time-range' && !isTimeRangeValid)
+    confirmation !== null || (inputMode === 'time-range' && !isTimeRangeValid);
 
   return (
     <Sheet open={open} onOpenChange={handleOpenChange}>
@@ -354,8 +354,8 @@ export function LogEntrySheet() {
             disabled={confirmation !== null}
             error={selectedDateError}
             onChange={(value) => {
-              setSelectedDate(value)
-              setSelectedDateError('')
+              setSelectedDate(value);
+              setSelectedDateError('');
             }}
           />
 
@@ -367,9 +367,9 @@ export function LogEntrySheet() {
                 previousDailyMinutes={previousDailyMinutes}
                 disabled={confirmation !== null}
                 onValueChange={(nextValue) => {
-                  setDurationValue(nextValue)
+                  setDurationValue(nextValue);
                   if (durationError) {
-                    setDurationError('')
+                    setDurationError('');
                   }
                 }}
               />
@@ -435,5 +435,5 @@ export function LogEntrySheet() {
         </form>
       </SheetContent>
     </Sheet>
-  )
+  );
 }

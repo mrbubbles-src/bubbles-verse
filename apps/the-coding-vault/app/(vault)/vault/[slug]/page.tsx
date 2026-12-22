@@ -1,11 +1,15 @@
-import { MdxRenderer } from '@bubbles/markdown-renderer';
-import ConvertEditorJsToMDX from '@/components/layout/admin/editor/convert-editor-js-to-mdx';
-import { Suspense } from 'react';
-import { components } from '@/mdx-components';
-import { notFound } from 'next/navigation';
 import { getVaultEntryBySlug } from '@/lib/db';
+
+import { Suspense } from 'react';
+
+import { notFound } from 'next/navigation';
+
+import { MdxRenderer } from '@bubbles/markdown-renderer';
+
+import ConvertEditorJsToMDX from '@/components/layout/admin/editor/convert-editor-js-to-mdx';
 import VaultAuthor from '@/components/layout/vault/vault-author/vault-author';
 import VaultEntrySkeleton from '@/components/ui/loading/vault-entry-skeleton';
+import { components } from '@/mdx-components';
 
 export async function generateMetadata({
   params,
@@ -94,7 +98,7 @@ export default async function VaultEntryPage({
           author={entry.author}
           dates={{ createdAt: entry.createdAt, updatedAt: entry.updatedAt }}
         />
-        <hr className="border-muted-foreground/15 rounded-md" />
+        <hr className="rounded-md border-muted-foreground/15" />
         <MdxRenderer content={mdx} components={components} />
       </Suspense>
     </section>

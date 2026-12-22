@@ -70,13 +70,13 @@ Shared TypeScript baselines for apps and internal packages.
 
 ## App persistence model
 
-| App                | Primary state                            | Persistence                                |
-| ------------------ | ---------------------------------------- | ------------------------------------------ |
-| `dashboard`        | DB-backed editorial and access state     | PostgreSQL + Supabase Auth                 |
-| `it-counts`        | Zustand stores                           | `localStorage` + custom PWA service worker |
-| `website`          | Static personal website + disclosures    | Local project and career data              |
-| `teacherbuddy`     | reducer + React context                  | `localStorage`                             |
-| `the-coding-vault` | DB-backed server state                   | PostgreSQL + JWT cookies                   |
+| App                | Primary state                         | Persistence                                |
+| ------------------ | ------------------------------------- | ------------------------------------------ |
+| `dashboard`        | DB-backed editorial and access state  | PostgreSQL + Supabase Auth                 |
+| `it-counts`        | Zustand stores                        | `localStorage` + custom PWA service worker |
+| `website`          | Static personal website + disclosures | Local project and career data              |
+| `teacherbuddy`     | reducer + React context               | `localStorage`                             |
+| `the-coding-vault` | DB-backed server state                | PostgreSQL + JWT cookies                   |
 
 ## Build graph
 

@@ -76,15 +76,15 @@ export default function StudentTable({
       [...state.persisted.students]
         .filter((student) => student.classId === activeClassId)
         .sort((a, b) => a.name.localeCompare(b.name)),
-    [activeClassId, state.persisted.students],
+    [activeClassId, state.persisted.students]
   );
 
   const activeCount = students.filter(
-    (student) => student.status === 'active',
+    (student) => student.status === 'active'
   ).length;
 
   const editingStudent = students.find(
-    (student) => student.id === editingStudentId,
+    (student) => student.id === editingStudentId
   );
   /**
    * Clears all students from the selected class.
@@ -184,7 +184,7 @@ function EditStudent({
   const editName = name ?? student.name;
   const editClassId = classId ?? student.classId;
   const selectedEditClass = state.persisted.classes.find(
-    (entry) => entry.id === editClassId,
+    (entry) => entry.id === editClassId
   );
   /**
    * Validates the edited student fields and persists updates.
@@ -203,7 +203,7 @@ function EditStudent({
       (student) =>
         student.id !== studentId &&
         student.classId === targetClassId &&
-        studentNameKey(student.name) === nextKey,
+        studentNameKey(student.name) === nextKey
     );
     if (hasDuplicate) {
       setEditError('That student already exists in this class.');
@@ -295,7 +295,7 @@ function StudentRow({
     actions.toggleStudentExcluded(student.id);
     const nextStatus = student.status === 'active' ? 'excluded' : 'active';
     toast.success(
-      `${formatStudentName(student.name)} marked as ${nextStatus}.`,
+      `${formatStudentName(student.name)} marked as ${nextStatus}.`
     );
   }
 
@@ -321,7 +321,7 @@ function StudentRow({
             'shrink-0 px-2.5 py-1 text-sm/relaxed shadow-sm',
             isExcluded
               ? 'border-destructive/50 bg-destructive/10 text-destructive'
-              : 'border-ctp-latte-green/50 bg-ctp-latte-green/10 text-ctp-latte-green',
+              : 'border-ctp-latte-green/50 bg-ctp-latte-green/10 text-ctp-latte-green'
           )}>
           {isExcluded ? 'Excluded' : 'Active'}
         </Badge>
@@ -395,19 +395,19 @@ function useRosterHeight(hydrated: boolean) {
       }
 
       const formCard = document.querySelector<HTMLElement>(
-        '[data-students-form-card]',
+        '[data-students-form-card]'
       );
       if (!formCard) return;
       const nextHeight = Math.round(formCard.getBoundingClientRect().height);
       setLinkedCardHeight((currentHeight) =>
-        currentHeight === nextHeight ? currentHeight : nextHeight,
+        currentHeight === nextHeight ? currentHeight : nextHeight
       );
     };
 
     syncHeight();
 
     const formCard = document.querySelector<HTMLElement>(
-      '[data-students-form-card]',
+      '[data-students-form-card]'
     );
     if (formCard && typeof ResizeObserver !== 'undefined') {
       resizeObserver = new ResizeObserver(() => syncHeight());

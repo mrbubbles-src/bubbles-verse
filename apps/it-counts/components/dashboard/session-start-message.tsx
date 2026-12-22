@@ -1,13 +1,13 @@
-'use client'
+'use client';
 
-import { getTodayString, getWeekStart } from '@/lib/dates'
-import { getRandomMessage } from '@/lib/messages'
+import { getTodayString, getWeekStart } from '@/lib/dates';
+import { getRandomMessage } from '@/lib/messages';
 
-import { useEffect, useId } from 'react'
+import { useEffect, useId } from 'react';
 
-import { MotivationalMessage } from '@/components/shared/motivational-message'
-import { useSettingsStore } from '@/hooks/use-settings-store'
-import { useUiStore } from '@/hooks/use-ui-store'
+import { MotivationalMessage } from '@/components/shared/motivational-message';
+import { useSettingsStore } from '@/hooks/use-settings-store';
+import { useUiStore } from '@/hooks/use-ui-store';
 
 /**
  * Shows one contextual message per in-memory session:
@@ -18,29 +18,29 @@ import { useUiStore } from '@/hooks/use-ui-store'
  * navigations even after the weekly-reset message has been shown.
  */
 export function SessionStartMessage() {
-  const owner = useId()
-  const ready = useUiStore((s) => s.hydration === 'ready')
+  const owner = useId();
+  const ready = useUiStore((s) => s.hydration === 'ready');
   const message = useUiStore((s) =>
     s.sessionMessage?.owner === owner ? s.sessionMessage.text : null
-  )
+  );
 
   useEffect(() => {
     // Only the first mounted welcome in this session may consume the weekly message.
-    const ui = useUiStore.getState()
-    if (!ready || ui.sessionMessageShown) return
-    const settings = useSettingsStore.getState()
-    const week = getWeekStart(getTodayString())
-    const newWeek = settings.getSetting('weeklyResetShownForWeek') !== week
+    const ui = useUiStore.getState();
+    if (!ready || ui.sessionMessageShown) return;
+    const settings = useSettingsStore.getState();
+    const week = getWeekStart(getTodayString());
+    const newWeek = settings.getSetting('weeklyResetShownForWeek') !== week;
     ui.setSessionMessageShown({
       owner,
       text: getRandomMessage(newWeek ? 'weekly-reset' : 'session-start'),
-    })
-    if (newWeek) settings.setSetting('weeklyResetShownForWeek', week)
-  }, [owner, ready])
+    });
+    if (newWeek) settings.setSetting('weeklyResetShownForWeek', week);
+  }, [owner, ready]);
 
   if (!message) {
-    return null
+    return null;
   }
 
-  return <MotivationalMessage message={message} className="mb-8" />
+  return <MotivationalMessage message={message} className="mb-8" />;
 }

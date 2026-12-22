@@ -34,14 +34,14 @@ bun run dev
 
 ## Scripts
 
-| Script | Purpose |
-| ------ | ------- |
-| `bun run dev` | Next development server. |
-| `bun run build` | Production build. |
-| `bun run start` | Run built app. |
-| `bun run lint` | ESLint. |
-| `bun run typecheck` | TypeScript check. |
-| `bun run seed` | `tsx ./drizzle/db/seed.ts` — development data (verify before prod). |
+| Script              | Purpose                                                             |
+| ------------------- | ------------------------------------------------------------------- |
+| `bun run dev`       | Next development server.                                            |
+| `bun run build`     | Production build.                                                   |
+| `bun run start`     | Run built app.                                                      |
+| `bun run lint`      | ESLint.                                                             |
+| `bun run typecheck` | TypeScript check.                                                   |
+| `bun run seed`      | `tsx ./drizzle/db/seed.ts` — development data (verify before prod). |
 
 Database schema and migrations live under **`drizzle/`**. Use Drizzle Kit (`bunx drizzle-kit …`) after schema changes; commit generated SQL.
 

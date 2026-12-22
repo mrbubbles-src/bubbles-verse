@@ -1,21 +1,23 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+
+import editorjsCodecup from '@calumk/editorjs-codecup';
+import Delimiter from '@coolbytes/editorjs-delimiter';
 import EditorJS, { ToolConstructable } from '@editorjs/editorjs';
-import Header from '@editorjs/header';
-import EditorjsList from '@editorjs/list';
 import Embed from '@editorjs/embed';
+import Header from '@editorjs/header';
+import ImageTool from '@editorjs/image';
+import InlineCode from '@editorjs/inline-code';
+import EditorjsList from '@editorjs/list';
 import Quote from '@editorjs/quote';
 import Table from '@editorjs/table';
-import InlineCode from '@editorjs/inline-code';
-import Delimiter from '@coolbytes/editorjs-delimiter';
-import ToggleBlock from 'editorjs-toggle-block';
-import Alert from 'editorjs-alert';
 import Strikethrough from '@sotaproject/strikethrough';
+import Alert from 'editorjs-alert';
 import Annotation from 'editorjs-annotation';
 import EditorJSInlineHotkey from 'editorjs-inline-hotkey';
-import ImageTool from '@editorjs/image';
-import editorjsCodecup from '@calumk/editorjs-codecup';
+import ToggleBlock from 'editorjs-toggle-block';
+
 import EditorForm from '@/components/layout/admin/editor/editor-form';
 import { ICategories } from '@/types/types';
 
@@ -182,7 +184,7 @@ const Editor = ({
   };
 
   return (
-    <section className="border-border bg-background mb-4 flex w-full flex-col items-center justify-center rounded-md border-2 p-4 text-base shadow-sm">
+    <section className="mb-4 flex w-full flex-col items-center justify-center rounded-md border-2 border-border bg-background p-4 text-base shadow-sm">
       <div id="editorjs" className="w-[60%]" />
       <EditorForm
         editorOutput={editorOutput}

@@ -6,20 +6,20 @@
 
 ## Store map
 
-| Store | Persistence | Responsibility |
-| ----- | ----------- | -------------- |
-| `useActivityStore` | yes | activity entries, day/week selectors, duration logging |
-| `useLevelStore` | yes | current level state, eligibility, level-up |
-| `useSettingsStore` | yes | lightweight app settings and flags |
-| `useUiStore` | no | hydration phase, log sheet, owner of the first session message |
+| Store              | Persistence | Responsibility                                                 |
+| ------------------ | ----------- | -------------------------------------------------------------- |
+| `useActivityStore` | yes         | activity entries, day/week selectors, duration logging         |
+| `useLevelStore`    | yes         | current level state, eligibility, level-up                     |
+| `useSettingsStore` | yes         | lightweight app settings and flags                             |
+| `useUiStore`       | no          | hydration phase, log sheet, owner of the first session message |
 
 ## Storage keys
 
-| Key | Shape |
-| --- | ----- |
-| `it-counts:entries` | `ActivityEntry[]` |
+| Key                       | Shape                |
+| ------------------------- | -------------------- |
+| `it-counts:entries`       | `ActivityEntry[]`    |
 | `it-counts:current-level` | `LevelState \| null` |
-| `it-counts:settings` | `AppSettings` |
+| `it-counts:settings`      | `AppSettings`        |
 
 All storage reads and writes go through [`lib/storage.ts`](../../lib/storage.ts). Invalid payloads fall back to safe defaults.
 

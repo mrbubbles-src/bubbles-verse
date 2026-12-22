@@ -439,4 +439,3 @@ V1 is complete when:
 - Vault public reading uses the shared DB instead of Vault-local admin writes
 - author profiles and social links are stored in the new shared model
 - the implementation relies on shared monorepo packages and shared UI bases
-

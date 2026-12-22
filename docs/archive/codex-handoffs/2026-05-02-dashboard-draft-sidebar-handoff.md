@@ -71,8 +71,8 @@ This produced several symptoms:
 - Restored `data-sidebar="menu-action"` on the nested button so the existing right-padding reservation logic still works.
 - Adjusted nested sub-button styling in:
   - `packages/ui/src/components/shadcn/sidebar.tsx`
-  so child-item transitions feel smoother and the right-side action gutter is
-  respected.
+    so child-item transitions feel smoother and the right-side action gutter is
+    respected.
 
 #### Dashboard app
 

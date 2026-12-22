@@ -38,12 +38,12 @@ type Members = Pick<ProjectList, 'studentIds' | 'groups'>;
 /** Keep only students from this class in an editable draft. Opening a list never writes to storage. */
 function editableList(
   list: ProjectList,
-  students: ReadonlyMap<string, Student>,
+  students: ReadonlyMap<string, Student>
 ): ProjectList {
   const members = new Set(list.studentIds.filter((id) => students.has(id)));
   if (!list.groups.length) return { ...list, studentIds: [...members] };
   const groups = list.groups.map((group) =>
-    group.filter((id) => members.delete(id)),
+    group.filter((id) => members.delete(id))
   );
   // Preserve unassigned members from older data in the last group.
   groups.at(-1)?.push(...members);
@@ -174,14 +174,14 @@ export default function ProjectListView() {
   const students = useProjectStudents();
   const studentMap = useMemo(
     () => new Map(students.map((student) => [student.id, student])),
-    [students],
+    [students]
   );
   const lists = useMemo(
     () =>
       projectLists
         .filter((list) => list.classId === activeClassId)
         .sort((a, b) => b.createdAt - a.createdAt),
-    [activeClassId, projectLists],
+    [activeClassId, projectLists]
   );
   const [editingListId, setEditingListId] = useState<string | null>(null);
   if (!state.ui.isHydrated) return null;
@@ -265,7 +265,7 @@ function SavedProject({
       current.projectType,
       current.description,
       current.studentIds,
-      current.groups,
+      current.groups
     );
     onEditing(null);
   }
@@ -278,7 +278,7 @@ function SavedProject({
       ...current,
       studentIds: [...current.studentIds, id],
       groups: current.groups.map((group, index) =>
-        index === current.groups.length - 1 ? [...group, id] : group,
+        index === current.groups.length - 1 ? [...group, id] : group
       ),
     });
   }
@@ -363,7 +363,7 @@ function SavedProject({
             <ProjectRoster
               mode="edit"
               visible={[...students.values()].filter(
-                (s) => includeAbsent || s.status === 'active',
+                (s) => includeAbsent || s.status === 'active'
               )}
               includeAbsent={includeAbsent}
               onIncludeAbsent={setIncludeAbsent}

@@ -1,5 +1,8 @@
-import { clsx, type ClassValue } from 'clsx';
+import type { ClassValue } from 'clsx';
+
+import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+
 import { TEditorJsListItem } from '@/types/types';
 
 export function cn(...inputs: ClassValue[]) {
@@ -9,7 +12,7 @@ export function cn(...inputs: ClassValue[]) {
 export const transformAvatar = (src: string) => {
   return src.replace(
     '/upload/',
-    '/upload/c_fill,g_face,w_160,h_160,q_auto,f_auto/',
+    '/upload/c_fill,g_face,w_160,h_160,q_auto,f_auto/'
   );
 };
 
@@ -21,14 +24,14 @@ export const replaceLinksWithVaultLinks = (text: string): string => {
   return text.replace(
     /<a\s+href=["']([^"']+)["']>(.*?)<\/a>/g,
     (_, href, content) =>
-      `<VaultLink href="${escapeHtmlAttr(href)}">${content}</VaultLink>`,
+      `<VaultLink href="${escapeHtmlAttr(href)}">${content}</VaultLink>`
   );
 };
 
 export const renderListItems = (
   items: TEditorJsListItem[],
   style: 'ordered' | 'unordered' | 'checklist',
-  depth = 0,
+  depth = 0
 ): string => {
   return items
     .map((item, idx) => {

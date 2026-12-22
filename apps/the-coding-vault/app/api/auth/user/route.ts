@@ -1,6 +1,7 @@
 import { verifyJWT } from '@/lib/auth';
 import { getCookie } from '@/lib/cookies';
 import { isAuthFallbackEnabled } from '@/lib/runtime-fallbacks';
+
 import { NextResponse } from 'next/server';
 
 export async function GET() {

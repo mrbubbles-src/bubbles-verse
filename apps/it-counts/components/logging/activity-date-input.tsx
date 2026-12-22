@@ -1,13 +1,13 @@
-import { Input } from '@bubbles/ui/shadcn/input'
-import { Label } from '@bubbles/ui/shadcn/label'
+import { Input } from '@bubbles/ui/shadcn/input';
+import { Label } from '@bubbles/ui/shadcn/label';
 
 type ActivityDateInputProps = {
-  value: string
-  today: string
-  disabled: boolean
-  error: string
-  onChange: (value: string) => void
-}
+  value: string;
+  today: string;
+  disabled: boolean;
+  error: string;
+  onChange: (value: string) => void;
+};
 
 /** Limit log dates to today and connect invalid input to the inline explanation. */
 export function ActivityDateInput({
@@ -43,5 +43,5 @@ export function ActivityDateInput({
         </p>
       )}
     </div>
-  )
+  );
 }

@@ -6,10 +6,10 @@ The shared preset supplies the TypeScript 6 compiler API required by `typescript
 
 ## Package exports
 
-| Import path | Intended for |
-| ----------- | ------------- |
-| `@bubbles/eslint-config/base` | Non-React or generic TS; extend with your framework. |
-| `@bubbles/eslint-config/next-js` | Next.js **App Router** applications (`apps/*` Next projects). |
+| Import path                             | Intended for                                                               |
+| --------------------------------------- | -------------------------------------------------------------------------- |
+| `@bubbles/eslint-config/base`           | Non-React or generic TS; extend with your framework.                       |
+| `@bubbles/eslint-config/next-js`        | Next.js **App Router** applications (`apps/*` Next projects).              |
 | `@bubbles/eslint-config/react-internal` | React **libraries** (e.g. `@bubbles/ui`) without Next runtime assumptions. |
 
 ## Wire-up
