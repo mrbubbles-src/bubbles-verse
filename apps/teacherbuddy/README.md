@@ -90,7 +90,8 @@ teacherbuddy/
 │   ├── utility/           # Theme toggle, etc.
 │   └── app-shell.tsx      # Layout shell (shared sidebar/header + main)
 ├── context/                # React context
-│   ├── app-store.tsx      # Global state and reducer
+│   ├── app-store.tsx      # Store provider, public hook and persistence
+│   ├── store/             # State definitions and reducers
 │   └── theme-provider.tsx  # next-themes
 ├── hooks/                  # Custom hooks (use-timer, use-copy-to-clipboard, etc.)
 ├── lib/                    # Utilities and types
@@ -106,7 +107,7 @@ teacherbuddy/
 
 ### Key Architectural Patterns
 
-- **App Store**: `context/app-store.tsx` holds global state with `useReducer`, hydrated from `localStorage` on mount.
+- **App Store**: `context/app-store.tsx` provides `useAppStore()` and hydrates persisted state from `localStorage`. The reducers in `context/store/` handle state transitions, including class and student changes.
 - **Hydration**: Components check `state.ui.isHydrated` and show skeletons until data is loaded.
 - **Server components**: Dashboard cards are server-rendered; feature pages are client-driven.
 - **Shared app shell**: `components/app-shell.tsx` now composes `@bubbles/ui/components/bubbles-sidebar-layout` with an injected `@bubbles/ui/components/bubbles-app-header`, so TeacherBuddy keeps route-specific breadcrumbs, subtitle copy, help trigger, timer controls, and theme toggles app-local.

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Separated roster updates and shared state helpers from the provider. The store hook, action names and saved class data are unchanged.
+
 ### Fixed
 
 - Keep project selections in their own class on desktop and mobile. A group change now moves each student exactly once, and invalid memberships are rejected on save.

@@ -53,7 +53,8 @@ teacherbuddy/
 │   ├── privacy-notice.tsx  # One-time privacy notice (root layout)
 │   └── student-name-generator.tsx
 ├── context/                # React context providers
-│   ├── app-store.tsx       # Global state and reducer
+│   ├── app-store.tsx       # Store provider and public hook
+│   ├── store/              # State, main reducer and roster reducer
 │   ├── theme-provider.tsx  # next-themes wrapper
 │   └── __tests__/          # Context tests
 ├── hooks/                  # Custom React hooks
@@ -109,7 +110,8 @@ Tests are colocated with source code in `__tests__/` directories:
 | File                       | Purpose                                                                                                                                                                                |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `app/layout.tsx`           | Root layout: metadata (template, OG, Twitter), ld+json WebApplication schema, fonts (Geist), ThemeProvider, AppStoreProvider, AppShell, shared Footer, PrivacyNotice, Toaster (sonner) |
-| `context/app-store.tsx`    | Central state: reducer, useAppStore, hydration, persistence effects                                                                                                                    |
+| `context/app-store.tsx`    | Provider, useAppStore, hydration and persistence effects                                                                                                                               |
+| `context/store/`           | State definitions, class and student changes, and other reducer actions                                                                                                                |
 | `lib/storage.ts`           | localStorage read/write and validation                                                                                                                                                 |
 | `lib/type-guards.ts`       | Runtime type checking for persisted data                                                                                                                                               |
 | `lib/models.ts`            | Shared TypeScript types (Student, Quiz, ProjectList, etc.)                                                                                                                             |
