@@ -1,8 +1,8 @@
 # Project texts
 
-An owner opens **Website → Projekttexte** at `/website/project-texts`. German and English drafts share the project name and notes. Edit either description by hand or ask for bilingual suggestions. Apply one field in the current language or both languages together. Replacing an existing draft requires confirmation. Copy the text before leaving the page. Drafts and suggestions live only in component state. There is no save, publication or write to the Website database.
+Open **Website → Projekte** at `/website/project-texts`. Select a project or **Neues Projekt**, then expand **Textvorschläge mit Orbit** for optional writing assistance. Manual editing works independently. Apply one field in the current language or both languages together. Confirm replacements before overwriting existing text. [Saving a project](website-projects.md) persists the chosen fields. Notes and unapplied suggestions stay in the tab. When the project connection is disabled, the standalone text tool remains available with no persistence.
 
-Both apps use [the same copy rules](../../../../packages/website-content/README.md). Write the mascot name in full in this editor. If the browser blocks clipboard access on the local HTTP origin, **Kopieren** selects the text for manual copying.
+Both apps use [the same copy rules](../../../../packages/website-content/README.md). In a managed project, select a mascot and use `{mascot}` to link its name. In the standalone tool write the full name. If the browser blocks clipboard access on the local HTTP origin, **Kopieren** selects the text for manual copying.
 
 ## Access and billing
 

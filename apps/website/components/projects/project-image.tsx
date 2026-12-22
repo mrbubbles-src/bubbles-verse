@@ -10,10 +10,12 @@ import { ImageOff } from 'lucide-react';
 export function ProjectImage({
   fallback,
   src,
+  alt = '',
   compact,
 }: {
   fallback: string;
   src?: string;
+  alt?: string;
   compact: boolean;
 }) {
   const [failedSrc, setFailedSrc] = useState<string>();
@@ -27,7 +29,8 @@ export function ProjectImage({
   return (
     <Image
       src={src}
-      alt=""
+      alt={alt}
+      unoptimized={src.startsWith('https://')}
       fill
       sizes={
         compact

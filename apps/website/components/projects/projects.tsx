@@ -81,6 +81,7 @@ function Project({
         <ProjectImage
           fallback={labels.missingImage}
           src={project.image}
+          alt={project.alt}
           compact={compact}
         />
       </div>

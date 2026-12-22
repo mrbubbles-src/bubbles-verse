@@ -23,6 +23,7 @@
     }
   },
   "dependencies": {
+    "@bubbles/cloudinary": "workspace:*",
     "@bubbles/markdown-renderer": "workspace:*",
     "@bubbles/ui": "workspace:*",
     "@calumk/editorjs-codecup": "^1.3.0",

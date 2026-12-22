@@ -33,7 +33,7 @@ describe('dashboard sidebar helpers', () => {
     expect(getDashboardBreadcrumbs('/website/project-texts')).toEqual([
       { label: 'Dashboard', href: '/' },
       { label: 'Website' },
-      { label: 'Projekttexte' },
+      { label: 'Projekte' },
     ]);
   });
 

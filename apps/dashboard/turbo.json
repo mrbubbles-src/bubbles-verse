@@ -7,8 +7,11 @@
         "VERCEL",
         "VERCEL_TARGET_ENV",
         "DASHBOARD_AI_OWNER_ID",
-        "DASHBOARD_LOCAL_OPENAI_MODELS"
-      ]
+        "DASHBOARD_LOCAL_OPENAI_MODELS",
+        "WEBSITE_PROJECTS_ENABLED",
+        "WEBSITE_ORIGIN"
+      ],
+      "passThroughEnv": ["WEBSITE_SYNC_SECRET"]
     },
     "build": {
       "env": [
@@ -16,9 +19,11 @@
         "VERCEL",
         "VERCEL_TARGET_ENV",
         "DASHBOARD_AI_OWNER_ID",
-        "DASHBOARD_OPENAI_MODELS"
+        "DASHBOARD_OPENAI_MODELS",
+        "WEBSITE_PROJECTS_ENABLED",
+        "WEBSITE_ORIGIN"
       ],
-      "passThroughEnv": ["DASHBOARD_OPENAI_API_KEY"]
+      "passThroughEnv": ["DASHBOARD_OPENAI_API_KEY", "WEBSITE_SYNC_SECRET"]
     }
   }
 }

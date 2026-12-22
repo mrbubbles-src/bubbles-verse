@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Die Website lädt freigegebene Projekte auf Deutsch und Englisch aus dem passenden Dashboard. Nach Freigabe und Rücknahme aktualisieren sich HTML und Markdown ohne neues Deployment.
+
 - Website und Dashboard teilen sich die Prüfung für angepinnte und weitere Projekte. Die veröffentlichten Inhalte bleiben unverändert.
 - Der Himmel reicht bis hinter die Navigation. Beim Scrollen erhält sie schrittweise ihren Glashintergrund. Die Sternschnuppe fliegt erst beim Wechsel zu den Projekten, auch wenn die Überschrift schon beim Laden sichtbar ist.
 - HTML und Markdown bleiben im Cache von Next.js. Gemeinsame Caches dürfen keine Antwort in der falschen Sprache oder im falschen Format ausliefern. Die HTTP-Prüfung deckt auch Crawler, unbekannte Pfade und die Header nach dem Deployment ab.

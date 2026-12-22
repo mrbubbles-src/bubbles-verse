@@ -17,7 +17,9 @@ The [app README](../README.md) covers setup and the current product surface. Thi
 ## Delivery notes
 
 - [GitHub identity binding and role checks](development/github-access.md)
+- [Website projects and publishing](development/website-projects.md)
 - [Project texts, local ChatGPT and API setup](development/project-texts.md)
+- [Vault environments](development/vault-environments.md)
 - [Private AI usage and estimates](development/ai-usage.md)
 - [Redesign implementation plan](development/dashboard-redesign-implementation-plan.md)
 - [Dashboard todo](development/dashboard-todo.md)

@@ -273,7 +273,7 @@ function ReportBody({ data }: { data: Report }) {
             <Link
               className="font-medium underline underline-offset-4"
               href="/website/project-texts">
-              Zu den Projekttexten
+              Zu den Projekten
             </Link>
           </CardContent>
         </Card>

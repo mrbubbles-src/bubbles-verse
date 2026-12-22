@@ -1,166 +1,248 @@
 'use client';
 
+import type { EditingProject } from '@/components/website-projects/workspace';
 import type {
   ProjectLanguage,
   ProjectTextSource,
-  ProjectTranslation,
 } from '@/lib/project-texts/contract';
 import type {
   ProjectCopy,
   ProjectCopyField,
 } from '@bubbles/website-content/project-copy';
+import type { ProjectDraft } from '@bubbles/website-content/projects';
+import type { Ref } from 'react';
 
 import { projectInputLimits } from '@/lib/project-texts/contract';
 
-import { useId, useRef, useState } from 'react';
+import { useState } from 'react';
 
 import Image from 'next/image';
 
-import {
-  Copy01Icon,
-  HugeiconsIcon,
-  PencilEdit01Icon,
-} from '@bubbles/ui/lib/hugeicons';
+import { HugeiconsIcon, PencilEdit01Icon } from '@bubbles/ui/lib/hugeicons';
 import { Button } from '@bubbles/ui/shadcn/button';
 import { Field, FieldDescription, FieldLabel } from '@bubbles/ui/shadcn/field';
 import { Input } from '@bubbles/ui/shadcn/input';
 import { Textarea } from '@bubbles/ui/shadcn/textarea';
-import { measureProjectCopy } from '@bubbles/website-content/project-copy';
+import { mascotNames } from '@bubbles/website-content/projects';
 
+import { ProjectActions } from '@/components/website-projects/project-actions';
+import { ProjectDetails } from '@/components/website-projects/project-details';
+import { ProjectMedia } from '@/components/website-projects/project-media';
 import Orbit from '@/public/images/icon/bubbles-verse-dashboard-icon.webp';
+import { CopyField } from './copy-field';
 import { ProjectSuggestions } from './suggestions';
 
 const empty: ProjectCopy = { featuredDescription: '', shortDescription: '' };
-const labels = {
-  featuredDescription: 'Angepinnt',
-  shortDescription: 'Weitere Projekte',
-};
 
-function CopyField({
-  name,
-  title,
-  value,
-  change,
-}: {
-  name: ProjectCopyField;
-  title: string;
-  value: string;
-  change: (v: string) => void;
-}) {
-  const id = useId();
-  const field = useRef<HTMLTextAreaElement>(null);
-  const [copyResult, setCopyResult] = useState<{
-    value: string;
-    message: string;
-  }>();
-  const { length, limit, valid } = measureProjectCopy(
-    name,
-    value,
-    title.trim()
+function emptyProject(workspace?: EditingProject): ProjectDraft {
+  const maxOrder = Math.max(
+    0,
+    ...(workspace?.rows.map((row) => row.draft.order) ?? [])
   );
-  const invalid = value.length > 0 && (!valid || value.includes('{mascot}'));
-  const long = name === 'featuredDescription';
-  const label = labels[name];
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopyResult({ value, message: 'Kopiert' });
-    } catch {
-      // The local HTTP .test origin has no Clipboard API in a standard browser.
-      if (field.current?.value !== value) return;
-      field.current.focus();
-      field.current.select();
-      setCopyResult({
-        value,
-        message:
-          'Text markiert. Kopiere ihn über das Menü, mit ⌘C oder Strg+C.',
-      });
-    }
-  }
-
-  return (
-    <Field data-invalid={invalid || undefined} className="gap-2">
-      <div className="flex items-center justify-between gap-2">
-        <FieldLabel htmlFor={id} className="text-base">
-          {label}
-        </FieldLabel>
-        <span
-          className="text-sm text-muted-foreground tabular-nums"
-          id={id + '-count'}>
-          {length} / {limit}
-        </span>
-      </div>
-      <Textarea
-        ref={field}
-        id={id}
-        rows={long ? 4 : 2}
-        value={value}
-        placeholder={
-          long
-            ? 'Was macht das Projekt für dich besonders?'
-            : 'Die Kurzfassung für die Projektliste'
-        }
-        onChange={(event) => {
-          change(event.target.value);
-          setCopyResult(undefined);
-        }}
-        aria-invalid={invalid}
-        aria-describedby={id + '-count ' + id + '-message'}
-        className="resize-y bg-background/70 p-3 leading-relaxed md:text-base dark:bg-background/65"
-      />
-      <div className="flex min-h-8 flex-wrap items-center justify-between gap-1">
-        <FieldDescription
-          aria-live="polite"
-          id={id + '-message'}
-          className={invalid ? 'text-destructive' : ''}>
-          {invalid
-            ? value.includes('{mascot}')
-              ? 'Bitte schreib den Namen des Maskottchens aus.'
-              : length > limit
-                ? 'Bitte um ' + (length - limit) + ' Zeichen kürzen.'
-                : 'Bitte gib einen Text ein.'
-            : copyResult?.value === value
-              ? copyResult.message
-              : null}
-        </FieldDescription>
-        <Button
-          type="button"
-          className="ml-auto"
-          variant="ghost"
-          size="sm"
-          disabled={!valid || invalid}
-          onClick={copy}
-          aria-label={label + ' kopieren'}>
-          <HugeiconsIcon icon={Copy01Icon} data-icon="inline-start" />
-          Kopieren
-        </Button>
-      </div>
-    </Field>
-  );
+  return {
+    title: '',
+    copy: { de: empty, en: empty },
+    alt: { de: '', en: '' },
+    order: Math.min(9999, maxOrder + 1),
+  };
 }
 
-/** Keep drafts in this tab only. Applying a suggestion is always an explicit field-level action. */
+/** With storage disabled the same controls still work as a private in-tab writing tool. */
 export function ProjectTextEditor({
   sources,
+  workspace,
+  headingRef,
 }: {
+  headingRef?: Ref<HTMLHeadingElement>;
   sources: readonly ProjectTextSource[];
+  workspace?: EditingProject;
 }) {
-  const [title, setTitle] = useState('');
+  const [initial] = useState(
+    () => workspace?.record?.draft ?? emptyProject(workspace)
+  );
+  const [data, setData] = useState(initial);
   const [notes, setNotes] = useState('');
   const [language, setLanguage] = useState<ProjectLanguage>('de');
-  const [copies, setCopies] = useState<ProjectTranslation>({
-    de: empty,
-    en: empty,
-  });
-  const [busy, setBusy] = useState(false);
+  const [working, setWorking] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const busy = working || uploading || saving;
+  const { title, copy: copies } = data;
   const draft = copies[language];
+  function change(patch: Partial<ProjectDraft>) {
+    setData((previous) => ({ ...previous, ...patch }));
+  }
   function update(field: ProjectCopyField, value: string) {
-    setCopies((previous) => ({
+    setData((previous) => ({
       ...previous,
-      [language]: { ...previous[language], [field]: value },
+      copy: {
+        ...previous.copy,
+        [language]: { ...previous.copy[language], [field]: value },
+      },
     }));
   }
-
+  const languages = (
+    <div
+      className="inline-flex shrink-0 gap-1 rounded-lg bg-card p-1"
+      role="group"
+      aria-label="Textsprache">
+      {(['de', 'en'] as const).map((lang) => (
+        <Button
+          key={lang}
+          type="button"
+          variant={language === lang ? 'secondary' : 'ghost'}
+          className="min-w-24"
+          disabled={busy}
+          onClick={() => setLanguage(lang)}
+          aria-pressed={language === lang}>
+          {lang === 'de' ? 'Deutsch' : 'Englisch'}
+        </Button>
+      ))}
+    </div>
+  );
+  const name = (
+    <Field>
+      <FieldLabel htmlFor="project-title" className="text-base">
+        Projektname
+      </FieldLabel>
+      <Input
+        id="project-title"
+        placeholder="z. B. It Counts"
+        value={title}
+        disabled={busy}
+        maxLength={projectInputLimits.title}
+        onChange={(e) => change({ title: e.target.value })}
+        className="h-11 md:text-base"
+      />
+    </Field>
+  );
+  const ideas = (
+    <>
+      {' '}
+      <Field>
+        <FieldLabel htmlFor="project-notes" className="text-base">
+          Stichpunkte
+        </FieldLabel>
+        <Textarea
+          id="project-notes"
+          className="min-h-32 resize-y p-3 leading-relaxed md:text-base"
+          rows={4}
+          maxLength={projectInputLimits.notes}
+          placeholder="Ich wollte, dass auch ein kurzer Spaziergang zählt. Dotty macht dabei Mut."
+          value={notes}
+          disabled={busy}
+          onChange={(e) => setNotes(e.target.value)}
+        />
+        <FieldDescription>
+          {workspace
+            ? 'Die Notizen bleiben nach dem Speichern des Projekts nur in diesem Tab.'
+            : 'Für beide Sprachen verwendest du dieselben Notizen.'}
+        </FieldDescription>
+      </Field>
+      {sources.length > 0 && (
+        <ProjectSuggestions
+          key={sources.join('-')}
+          sources={sources}
+          title={title}
+          notes={notes}
+          language={language}
+          copies={copies}
+          applyBoth={(copy) => change({ copy })}
+          update={update}
+          busy={working}
+          setBusy={setWorking}
+        />
+      )}
+    </>
+  );
+  const fields = (
+    <>
+      {' '}
+      <CopyField
+        key={language + '-featured'}
+        title={title}
+        mascot={data.mascotId ? mascotNames[data.mascotId] : undefined}
+        name="featuredDescription"
+        value={draft.featuredDescription}
+        change={(value) => update('featuredDescription', value)}
+      />
+      <CopyField
+        key={language + '-short'}
+        title={title}
+        mascot={data.mascotId ? mascotNames[data.mascotId] : undefined}
+        name="shortDescription"
+        value={draft.shortDescription}
+        change={(value) => update('shortDescription', value)}
+      />
+    </>
+  );
+  if (workspace) {
+    return (
+      <section className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-6">
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0 space-y-1">
+            <h1
+              ref={headingRef}
+              tabIndex={-1}
+              className="scroll-mt-32 font-heading text-2xl font-semibold tracking-tight outline-none sm:text-3xl">
+              {workspace.record ? 'Projekt bearbeiten' : 'Neues Projekt'}
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              {workspace.stage === 'development'
+                ? 'Entwicklung · Nur auf deiner lokalen Website'
+                : 'Produktion · Öffentliche Website'}
+            </p>
+          </div>
+          {languages}
+        </header>
+        <fieldset
+          disabled={busy}
+          className="grid min-w-0 items-start gap-8 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] xl:gap-10">
+          <div className="flex min-w-0 flex-col gap-5">
+            {name}
+            {sources.length > 0 && (
+              <details className="min-w-0 rounded-lg bg-card/60 p-4">
+                <summary className="cursor-pointer rounded-sm text-sm font-medium text-primary focus-visible:outline-2 focus-visible:outline-ring">
+                  Textvorschläge mit Orbit
+                </summary>
+                <div className="mt-4 flex min-w-0 flex-col gap-4">{ideas}</div>
+              </details>
+            )}
+            {fields}
+            <ProjectDetails
+              draft={data}
+              change={change}
+              id={workspace.record?.id}
+              rows={workspace.rows}
+            />
+          </div>
+          <div className="min-w-0 xl:top-24 xl:[@media(min-height:60rem)]:sticky">
+            <ProjectMedia
+              draft={data}
+              language={language}
+              website={workspace.website}
+              change={change}
+              uploading={uploading}
+              onUploading={setUploading}
+            />
+          </div>
+        </fieldset>
+        <ProjectActions
+          workspace={{
+            ...workspace,
+            onChange: (record) => {
+              setData(record.draft);
+              workspace.onChange(record);
+            },
+          }}
+          draft={data}
+          initial={initial}
+          busy={busy}
+          setSaving={setSaving}
+        />
+      </section>
+    );
+  }
   return (
     <section className="flex min-w-0 flex-col gap-7 lg:gap-10">
       <header className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
@@ -172,23 +254,7 @@ export function ProjectTextEditor({
             Eine ausführliche und eine kurze Fassung für deine Website.
           </p>
         </div>
-        <div
-          className="inline-flex shrink-0 gap-1 rounded-lg bg-card p-1"
-          role="group"
-          aria-label="Textsprache">
-          {(['de', 'en'] as const).map((lang) => (
-            <Button
-              key={lang}
-              type="button"
-              variant={language === lang ? 'secondary' : 'ghost'}
-              className="min-w-24"
-              disabled={busy}
-              onClick={() => setLanguage(lang)}
-              aria-pressed={language === lang}>
-              {lang === 'de' ? 'Deutsch' : 'Englisch'}
-            </Button>
-          ))}
-        </div>
+        {languages}
       </header>
       <div className="grid min-w-0 items-start gap-8 xl:grid-cols-2 xl:gap-12">
         <div className="flex min-w-0 flex-col gap-6">
@@ -206,52 +272,9 @@ export function ProjectTextEditor({
               </p>
             </div>
           </div>
-          <Field>
-            <FieldLabel htmlFor="project-title" className="text-base">
-              Projektname
-            </FieldLabel>
-            <Input
-              id="project-title"
-              placeholder="z. B. It Counts"
-              value={title}
-              disabled={busy}
-              maxLength={projectInputLimits.title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="h-11 md:text-base"
-            />
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="project-notes" className="text-base">
-              Stichpunkte
-            </FieldLabel>
-            <Textarea
-              id="project-notes"
-              className="min-h-32 resize-y p-3 leading-relaxed md:text-base"
-              rows={4}
-              maxLength={projectInputLimits.notes}
-              placeholder="Ich wollte, dass auch ein kurzer Spaziergang zählt. Dotty macht dabei Mut."
-              value={notes}
-              disabled={busy}
-              onChange={(e) => setNotes(e.target.value)}
-            />
-            <FieldDescription>
-              Für beide Sprachen verwendest du dieselben Notizen.
-            </FieldDescription>
-          </Field>
-          {sources.length > 0 && (
-            <ProjectSuggestions
-              key={sources.join('-')}
-              sources={sources}
-              title={title}
-              notes={notes}
-              language={language}
-              copies={copies}
-              applyBoth={setCopies}
-              update={update}
-              busy={busy}
-              setBusy={setBusy}
-            />
-          )}
+
+          {name}
+          {ideas}
         </div>
         <section className="dashboard-studio-panel flex min-w-0 flex-col gap-5 p-4 sm:p-6 xl:sticky xl:top-28 xl:p-7">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -269,20 +292,8 @@ export function ProjectTextEditor({
           <p className="text-pretty text-muted-foreground">
             Beim Sprachwechsel bleiben beide Fassungen erhalten.
           </p>
-          <CopyField
-            key={language + '-featured'}
-            title={title}
-            name="featuredDescription"
-            value={draft.featuredDescription}
-            change={(value) => update('featuredDescription', value)}
-          />
-          <CopyField
-            key={language + '-short'}
-            title={title}
-            name="shortDescription"
-            value={draft.shortDescription}
-            change={(value) => update('shortDescription', value)}
-          />
+
+          {fields}
           <p className="text-sm text-muted-foreground">
             Nur in diesem Tab. Kopiere deine Texte, bevor du die Seite verlässt.
           </p>

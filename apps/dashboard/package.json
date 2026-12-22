@@ -4,15 +4,16 @@
   "private": true,
   "packageManager": "bun@1.4.5",
   "scripts": {
-    "dev": "bun --bun next dev --hostname dashboard.mrbubbles.test --port 3004",
-    "build": "bun --bun next build",
-    "start": "bun --bun next start",
+    "dev": "next dev --hostname dashboard.mrbubbles.test --port 3004",
+    "build": "next build",
+    "start": "next start",
     "lint": "bun --bun eslint",
     "typecheck": "bun --bun next typegen && bun --bun tsc",
     "test": "bun --bun vitest",
     "test:run": "bun --bun vitest run"
   },
   "dependencies": {
+    "@bubbles/cloudinary": "workspace:*",
     "@bubbles/ai": "workspace:*",
     "@bubbles/ai-ui": "workspace:*",
     "@bubbles/database-access": "workspace:*",

@@ -15,7 +15,7 @@ Start with the [Dashboard documentation index](docs/README.md) for the current d
 
 ## Current scope
 
-- [Project texts](docs/development/project-texts.md) at `/website/project-texts` lets an owner write German and English project descriptions. One optional request returns paired German and English suggestions with a model and reasoning selector. Local development can use a separate API key by default or an explicitly selected ChatGPT plan. Vercel Production requires a dedicated API key and a specific owner.
+- [Website projects](docs/development/website-projects.md) at `/website/project-texts` let the owner manage bilingual descriptions, images, links, mascots, pin slots and explicit publication. [Optional text suggestions](docs/development/project-texts.md) use the local API by default when configured. Local ChatGPT access requires an explicit selection. Vercel Production requires a dedicated API key and a specific owner.
 - [Private AI usage](docs/development/ai-usage.md) at `/ai-usage` shows token counts, estimated API costs and a separate plan comparison.
 - `/login` starts the owner-only GitHub OAuth flow through Supabase.
 - `/` now renders a live protected dashboard home with current identity context, Vault stats, profile readiness, and recent editorial activity.
@@ -119,7 +119,7 @@ New user profiles are created on demand. Reloading the profile page or opening i
 
 ## Row Level Security
 
-Run `bun --bun drizzle-kit migrate` from `apps/dashboard` against the intended Supabase database. The migration journal applies schema changes, indexes and RLS policies in order. Existing databases that ran the original RLS SQL manually can apply the registered policy migration again.
+Before using `bun --bun drizzle-kit migrate` from `apps/dashboard`, compare the target's Drizzle journal with the checked-in migrations and the separate Supabase migration log. On an existing installation, stop if timestamps, hashes or independently installed objects differ. Replaying an older policy can restore broader permissions. Apply only reviewed changes with a recovery plan. See [Website projects](docs/development/website-projects.md).
 
 - All dashboard tables in `public` now have RLS enabled, plus the private `dashboard_github_allowlist` table as defense in depth.
 - Internal dashboard reads require a live GitHub OAuth session, a matching private binding and an enabled invitation. Existing JWT role claims do not override those checks.

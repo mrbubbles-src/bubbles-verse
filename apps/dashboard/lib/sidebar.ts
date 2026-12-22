@@ -148,7 +148,7 @@ export function getDashboardSidebarData(
       items: [
         {
           id: 'website-project-texts',
-          title: 'Projekttexte',
+          title: 'Projekte',
           href: '/website/project-texts',
           icon: PencilEdit01Icon,
         },

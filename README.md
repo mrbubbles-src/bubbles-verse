@@ -85,6 +85,8 @@ bunx turbo test --filter=@bubbles/markdown-editor
 
 ## Repository layout
 
+See [app data in Supabase](docs/contracts/application-data.md) for per-app development and production schemas.
+
 ```text
 apps/
   it-counts/          Local-first walking XP tracker (Next.js 16, Zustand, Vitest, PWA)
@@ -93,6 +95,7 @@ apps/
   teacherbuddy/       Classroom tools (localStorage, reducer/context, Vitest)
   the-coding-vault/   CMS-style app (Drizzle, PostgreSQL, MDX, Editor.js)
 packages/
+  @bubbles/cloudinary       Shared server-side image uploads
   @bubbles/ui               Shared components, globals.css, hooks, utilities
   @bubbles/ai-ui            Model and reasoning selection, local ChatGPT connection UI
   @bubbles/theme            Shared ThemeProvider, ThemeToggle, transitions

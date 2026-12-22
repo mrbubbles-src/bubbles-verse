@@ -14,6 +14,7 @@ The [generated repository knowledge index](archive/repository-scan-2026-04/index
 
 ## Cross-cutting references
 
+- [Supabase schemas by app and environment](contracts/application-data.md)
 - [Markdown package reference review](contracts/markdown-packages-reference-review-2026-04-13.md)
 - [Markdown package remediation plan](contracts/markdown-packages-remediation-plan-2026-04-13.md)
 - [Archive](archive/README.md) — generated snapshots and historical handoffs
@@ -28,6 +29,7 @@ The [generated repository knowledge index](archive/repository-scan-2026-04/index
 | Website           | [README](../apps/website/README.md)               | [Changelog](../apps/website/CHANGELOG.md)                  |
 | TeacherBuddy      | [README](../apps/teacherbuddy/README.md)          | [Docs index](../apps/teacherbuddy/docs/README.md)          |
 | The Coding Vault  | [README](../apps/the-coding-vault/README.md)      | [Docs index](../apps/the-coding-vault/docs/README.md)      |
+| Cloudinary        | [README](../packages/cloudinary/README.md)        | [Changelog](../packages/cloudinary/CHANGELOG.md)           |
 | AI controls       | [README](../packages/ai-ui/README.md)             | [Changelog](../packages/ai-ui/CHANGELOG.md)                |
 | ESLint config     | [README](../packages/eslint-config/README.md)     | [Docs index](../packages/eslint-config/docs/README.md)     |
 | Markdown editor   | [README](../packages/markdown-editor/README.md)   | [Docs index](../packages/markdown-editor/docs/README.md)   |

@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Define [separate app schemas for development and production](docs/contracts/application-data.md) and connect Dashboard publishing to the Website. Share the signed Cloudinary upload code with the existing Markdown editor.
+
 - Added `@bubbles/ai-ui` for reusable model, reasoning and local ChatGPT controls. Apps retain their own access and billing policies.
 - Integrated the new `website` workspace and retained `apps/portfolio_old` outside the active graph.
 - Refreshed shared tooling dependencies and fixed advisories in the active lockfile.

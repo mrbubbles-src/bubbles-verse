@@ -4,16 +4,23 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./project-copy": "./src/project-copy.ts"
+    "./project-copy": "./src/project-copy.ts",
+    "./projects": "./src/projects.ts",
+    "./sync": "./src/sync.ts"
   },
   "scripts": {
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest"
   },
+  "dependencies": {
+    "server-only": "^0.0.1",
+    "zod": "catalog:forms-validation"
+  },
   "devDependencies": {
     "@bubbles/eslint-config": "workspace:*",
     "@bubbles/typescript-config": "workspace:*",
+    "@types/node": "catalog:node-types",
     "eslint": "catalog:tooling",
     "typescript": "catalog:tooling",
     "vitest": "catalog:testing"

@@ -1,13 +1,23 @@
 import { loadUsageHistory } from '@/lib/ai-usage/store';
 import { requireOwnerSession } from '@/lib/auth/session';
 
+import { Suspense } from 'react';
+
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { UsageOverview } from '@/components/ai-usage/overview';
 
 /** Read server-side for this request only. No model or billing API calls here. */
-export default async function AiUsagePage() {
+export default function AiUsagePage() {
+  return (
+    <Suspense fallback={<p role="status">Verbrauch wird geladen …</p>}>
+      <UsageHistory />
+    </Suspense>
+  );
+}
+
+async function UsageHistory() {
   const session = await requireOwnerSession();
   const history = await loadUsageHistory(session, await headers()).catch(
     () => undefined

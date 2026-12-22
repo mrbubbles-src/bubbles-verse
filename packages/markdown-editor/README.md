@@ -12,7 +12,7 @@ This package now ships:
 - the portal-ref markdown import modal and markdown-to-EditorJS conversion flow
 - a live split-pane MDX preview with block-aware bidirectional scroll sync
 - the exported default `EditorForm` fallback for app-agnostic entry metadata
-- thin shared helpers for EditorJS image uploads and signed Cloudinary uploads
+- EditorJS image upload helpers backed by the shared [Cloudinary package](../cloudinary/README.md), with the original API and folder options
 - stylesheet exports and the shared EditorJS plugin dependency surface
 
 ## Available Imports

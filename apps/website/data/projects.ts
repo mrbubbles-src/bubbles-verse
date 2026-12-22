@@ -17,6 +17,7 @@ export interface WebsiteProject {
   featuredDescription: string;
   shortDescription: string;
   image?: string;
+  alt?: string;
   live?: string;
   github?: string;
   /** A sibling's stable ID. Place {mascot} in either text to link its current name. */

@@ -72,7 +72,7 @@ export const ROUTE_PAGE_META_BY_PATH: Record<RoutePath, DashboardPageInfo> = {
     description: 'Pflege die Daten für Autorenansicht, Bio und Links.',
   },
   '/website/project-texts': {
-    title: 'Projekttexte',
+    title: 'Projekte',
     description: 'Deutsch und Englisch',
   },
   '/vault': {
