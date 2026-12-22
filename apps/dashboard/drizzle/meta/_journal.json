@@ -64,6 +64,13 @@
       "when": 1797976831807,
       "tag": "0008_separate_website_projects",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797979307797,
+      "tag": "0009_restrict_author_card_reader",
+      "breakpoints": true
     }
   ]
 }

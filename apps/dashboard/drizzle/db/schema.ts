@@ -1,6 +1,6 @@
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 
-import { and, eq, exists, sql } from 'drizzle-orm';
+import { sql } from 'drizzle-orm';
 import {
   boolean,
   index,
@@ -17,12 +17,7 @@ import {
 } from 'drizzle-orm/pg-core';
 
 export type JsonValue =
-  | string
-  | number
-  | boolean
-  | null
-  | JsonObject
-  | JsonValue[];
+  string | number | boolean | null | JsonObject | JsonValue[];
 
 export interface JsonObject {
   [key: string]: JsonValue;
@@ -167,31 +162,16 @@ export const contentItems = pgTable(
 );
 
 /** Public author cards for profiles with at least one published content item. */
-export const publishedAuthorProfiles = pgView('published_author_profiles')
-  .with({ securityBarrier: true })
-  .as((qb) =>
-    qb
-      .select({
-        id: profiles.id,
-        displayName: profiles.displayName,
-        slug: profiles.slug,
-        avatarUrl: profiles.avatarUrl,
-        bio: profiles.bio,
-      })
-      .from(profiles)
-      .where(
-        exists(
-          qb
-            .select({ id: contentItems.id })
-            .from(contentItems)
-            .where(
-              and(
-                eq(contentItems.authorProfileId, profiles.id),
-                eq(contentItems.status, 'published')
-              )
-            )
-        )
-      )
+export const publishedAuthorProfiles = pgView('published_author_profiles', {
+  id: text().notNull(),
+  displayName: text().notNull(),
+  slug: text().notNull(),
+  avatarUrl: text(),
+  bio: text().notNull(),
+})
+  .with({ securityBarrier: true, securityInvoker: true })
+  .as(
+    sql`select id, "displayName", slug, "avatarUrl", bio from private.published_author_cards`
   );
 
 export const contentItemTags = pgTable(

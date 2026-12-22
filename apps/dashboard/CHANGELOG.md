@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Security
 
+- Serve public author cards through an invoker view and a restricted reader that cannot access profile emails, login IDs or article bodies. Keep the owner editor on its existing authenticated path.
+
 - Bind dashboard access to a verified GitHub ID, Supabase user and active OAuth session. Vault writes, dashboard roles and row policies use the same membership check. Pending invitations cannot replace the last verified owner.
 
 ### Fixed

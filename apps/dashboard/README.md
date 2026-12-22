@@ -119,7 +119,7 @@ New user profiles are created on demand. Reloading the profile page or opening i
 
 ## Row Level Security
 
-Before using `bun --bun drizzle-kit migrate` from `apps/dashboard`, compare the target's Drizzle journal with the checked-in migrations and the separate Supabase migration log. On an existing installation, stop if timestamps, hashes or independently installed objects differ. Replaying an older policy can restore broader permissions. Apply only reviewed changes with a recovery plan. See [Website projects](docs/development/website-projects.md).
+Before using `bun --bun drizzle-kit migrate` from `apps/dashboard`, compare the target's Drizzle journal with the checked-in migrations and the separate Supabase migration log. On an existing installation, stop if timestamps, hashes or independently installed objects differ. Replaying an older policy can restore broader permissions. Apply only reviewed changes with a recovery plan. See [Website projects](docs/development/website-projects.md) and [public author cards](docs/development/author-cards.md).
 
 - All dashboard tables in `public` now have RLS enabled, plus the private `dashboard_github_allowlist` table as defense in depth.
 - Internal dashboard reads require a live GitHub OAuth session, a matching private binding and an enabled invitation. Existing JWT role claims do not override those checks.
@@ -129,7 +129,7 @@ Before using `bun --bun drizzle-kit migrate` from `apps/dashboard`, compare the 
   - the matching `vault_entries` and `content_item_tags`
   - `vault_categories` for public taxonomy reads across apps
   - `published_author_profiles` and `profile_social_links` for authors with published content
-- Migration `0005` replaces public reads of `profiles` with the read-only `published_author_profiles` view. It grants the view to each Supabase API role (`anon`, `authenticated`) that already has `SELECT` on both `profiles` and `content_items`. For projects using opt-in Data API privileges, grant `SELECT` on the view to the intended reader roles.
+- Migrations `0005` and `0009` restrict [public author cards](docs/development/author-cards.md) to five fields and grant the private reader no access to email, login IDs or article bodies.
 - Owner-only data like the private allowlist is additionally protected by `user_role = owner`.
 - Profile self-service stays scoped to the signed-in `auth.uid()`, while Vault structure management is limited to `owner` and `editor`.
 - The RLS helper functions live in the `private` schema so the policies do not depend on user-editable `user_metadata`.
