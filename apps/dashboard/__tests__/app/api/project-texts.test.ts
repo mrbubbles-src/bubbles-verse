@@ -1,24 +1,31 @@
 // @vitest-environment node
 
+import { measureUsage } from '@bubbles/ai/usage';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { POST } from '@/app/api/project-texts/route';
 
-const { authorize, generate, local } = vi.hoisted(() => ({
-  authorize: vi.fn(),
-  generate: vi.fn(),
-  local: {
-    beginConnection: vi.fn(),
-    disconnect: vi.fn(),
-    getLocalModels: vi.fn(),
-    connectionStatus: vi.fn(),
-  },
-}));
+const { authorize, generate, local, saveUsage, readLocalApiKey } = vi.hoisted(
+  () => ({
+    readLocalApiKey: vi.fn(),
+    authorize: vi.fn(),
+    generate: vi.fn(),
+    saveUsage: vi.fn(),
+    local: {
+      beginConnection: vi.fn(),
+      disconnect: vi.fn(),
+      getLocalModels: vi.fn(),
+      connectionStatus: vi.fn(),
+    },
+  })
+);
+vi.mock('@/lib/ai-usage/store', () => ({ saveProjectUsage: saveUsage }));
 vi.mock('@/lib/auth/session', () => ({ checkDashboardAccess: authorize }));
 vi.mock('@/lib/project-texts/generate', () => ({
   generateProjectTexts: generate,
 }));
 vi.mock('@/lib/project-texts/local/connection', () => local);
+vi.mock('@/lib/project-texts/local/api-key', () => ({ readLocalApiKey }));
 
 const ownerId = 'ccba5bfb-cceb-4367-a17a-59eccca6b1f1';
 const profileId = '4a62aea0-0d62-45ff-9102-15b403218f58';
@@ -83,6 +90,7 @@ function development() {
 
 beforeEach(() => {
   vi.resetAllMocks();
+  vi.stubEnv('DASHBOARD_LOCAL_OPENAI_MODELS', undefined);
   vi.stubEnv('NODE_ENV', 'production');
   vi.stubEnv('NEXT_PUBLIC_APP_URL', prod);
   vi.stubEnv('VERCEL_ENV', 'production');
@@ -94,7 +102,14 @@ beforeEach(() => {
   vi.stubEnv('DASHBOARD_OPENAI_MODELS', 'little, big, little, not allowed');
   vi.stubEnv('DASHBOARD_OPENAI_API_KEY', 'only-an-example');
   setup();
-  generate.mockResolvedValue([pair]);
+  generate.mockImplementation(async (ctx) => ({
+    variants: [pair],
+    usage: measureUsage(ctx, 'success'),
+  }));
+  saveUsage.mockImplementation(async (_session, _headers, usage) => ({
+    ...usage,
+    saved: true,
+  }));
 });
 
 afterEach(() => vi.unstubAllEnvs());
@@ -127,6 +142,10 @@ describe('private project texts on Vercel', () => {
     expect(response.headers.get('cache-control')).toContain('no-store');
     expect(await response.json()).toEqual({
       kind: 'suggestions',
+      usage: {
+        ...measureUsage({ source: 'api', model: 'little' }, 'success'),
+        saved: true,
+      },
       variants: [pair],
     });
     expect(generate).toHaveBeenCalledExactlyOnceWith(
@@ -134,7 +153,32 @@ describe('private project texts on Vercel', () => {
       'only-an-example',
       expect.any(AbortSignal)
     );
+    expect(saveUsage).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        user: expect.objectContaining({ id: ownerId }),
+      }),
+      expect.any(Headers),
+      measureUsage({ source: 'api', model: 'little' }, 'success')
+    );
     expect(local.getLocalModels).not.toHaveBeenCalled();
+  });
+
+  it('returns a receipt with rejected output, never accepts client metrics', async () => {
+    const usage = measureUsage(
+      { source: 'api', model: 'gpt-6-luna' },
+      'rejected'
+    );
+    expect((await request({ ...draft, usage })).status).toBe(400);
+    expect(saveUsage).not.toHaveBeenCalled();
+    generate.mockResolvedValueOnce({ variants: [], usage });
+    const result = await request(draft);
+    expect(result.status).toBe(422);
+    expect(await result.json()).toEqual({
+      kind: 'error',
+      error: 'result',
+      usage: { ...usage, saved: true },
+    });
+    expect(saveUsage).toHaveBeenCalledTimes(1);
   });
 
   it.each(['owner', 'editor', 'guest_author'])(
@@ -229,7 +273,15 @@ describe('private project texts on Vercel', () => {
     generate.mockRejectedValue({ status: 429, message: 'only-an-example' });
     const res = await request(draft);
     expect(res.status).toBe(429);
-    expect(await res.json()).toEqual({ kind: 'error', error: 'limit' });
+    expect(await res.json()).toEqual({
+      kind: 'error',
+      error: 'limit',
+      usage: {
+        ...measureUsage({ source: 'api', model: 'little' }, 'failed'),
+        saved: true,
+      },
+    });
+    expect(saveUsage).toHaveBeenCalledTimes(1);
     expect(generate).toHaveBeenCalledTimes(1);
     expect(local.getLocalModels).not.toHaveBeenCalled();
   });
@@ -237,6 +289,44 @@ describe('private project texts on Vercel', () => {
 
 describe('development only', () => {
   beforeEach(development);
+
+  it('uses the selected root key only when the local owner explicitly requests the API', async () => {
+    vi.stubEnv('DASHBOARD_LOCAL_OPENAI_MODELS', 'gpt-6-luna,gpt-6.2-sol');
+    readLocalApiKey.mockResolvedValue('test-local-only');
+    const req = { ...draft, model: 'gpt-6-luna', effort: 'low' };
+    const status = await request({ action: 'status', source: 'api' });
+    expect(
+      (await status.json()).models.map((m: { id: string }) => m.id)
+    ).toEqual(['gpt-6-luna', 'gpt-6.2-sol']);
+    expect(generate).not.toHaveBeenCalled();
+    expect((await request({ ...req, model: 'gpt-6.3-astra' })).status).toBe(
+      400
+    );
+    expect((await request({ ...req, profileId })).status).toBe(400);
+    expect((await request(req)).status).toBe(200);
+    expect(generate).toHaveBeenCalledExactlyOnceWith(
+      req,
+      'test-local-only',
+      expect.any(AbortSignal)
+    );
+    expect(local.getLocalModels).not.toHaveBeenCalled();
+  });
+
+  it('never sends a local API request through the deployment key, a plan or another account', async () => {
+    vi.stubEnv('DASHBOARD_LOCAL_OPENAI_MODELS', 'little');
+    setup('editor');
+    expect((await request(draft)).status).toBe(403);
+    expect(readLocalApiKey).not.toHaveBeenCalled();
+    setup();
+    expect((await request(draft)).status).toBe(409);
+    expect(generate).not.toHaveBeenCalled();
+    readLocalApiKey.mockResolvedValue('test-local-only');
+    generate.mockRejectedValueOnce({ status: 429 });
+    expect((await request(draft)).status).toBe(429);
+    expect(generate).toHaveBeenCalledTimes(1);
+    expect(local.getLocalModels).not.toHaveBeenCalled();
+    expect(local.beginConnection).not.toHaveBeenCalled();
+  });
 
   it('rechecks supported levels with the connected account before sending', async () => {
     const req = { ...draft, source: 'chatgpt', profileId, effort: 'high' };
@@ -265,7 +355,14 @@ describe('development only', () => {
     expect((await request(req)).status).toBe(409);
     expect(generate).not.toHaveBeenCalled();
     const res = await request(req);
-    expect(await res.json()).toEqual({ kind: 'suggestions', variants: [pair] });
+    expect(await res.json()).toEqual({
+      kind: 'suggestions',
+      variants: [pair],
+      usage: {
+        ...measureUsage({ source: 'chatgpt', model: 'little' }, 'success'),
+        saved: true,
+      },
+    });
     expect(generate).toHaveBeenCalledExactlyOnceWith(
       req,
       'test-session',

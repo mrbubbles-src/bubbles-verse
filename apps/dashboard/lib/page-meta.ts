@@ -2,6 +2,7 @@ export type RoutePath =
   | '/'
   | '/profile'
   | '/account'
+  | '/ai-usage'
   | '/website/project-texts'
   | '/vault'
   | '/vault/categories'
@@ -57,6 +58,10 @@ export const ROUTE_PAGE_META_BY_PATH: Record<RoutePath, DashboardPageInfo> = {
   '/': {
     title: 'Dashboard',
     description: 'Dein Arbeitsbereich für Inhalte und Redaktion.',
+  },
+  '/ai-usage': {
+    title: 'KI-Verbrauch',
+    description: 'Deine Anfragen im Bubbles-Verse',
   },
   '/account': {
     title: 'Zugangsverwaltung',

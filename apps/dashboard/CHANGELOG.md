@@ -30,6 +30,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Track owner-only AI usage in private Supabase storage and show costs, tokens and budget projections by source, feature and model. Keep prompts and responses out of the report.
+- Prefer the local API when explicitly configured. Keep plan usage an independent choice and require structured bilingual output for API suggestions.
+
 - Added owner-only project drafts with paired German and English suggestions in one request. Select a model and supported reasoning level, then apply one field or both languages with overwrite protection. The Dashboard isolates local ChatGPT sign-in from production API access and keeps both off in previews.
 - Added the shared markdown renderer stylesheet to dashboard styles so fullscreen Vault previews receive inline-code and renderer token styles.
 - Added a dashboard TODO note for future app selection in the home quick-start actions once more content apps are managed from the dashboard.

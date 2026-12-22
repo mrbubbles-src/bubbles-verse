@@ -13,6 +13,7 @@
     "./chatgpt": "./src/chatgpt.tsx"
   },
   "dependencies": {
+    "@bubbles/ai": "workspace:*",
     "@bubbles/ui": "workspace:*",
     "react": "catalog:"
   },

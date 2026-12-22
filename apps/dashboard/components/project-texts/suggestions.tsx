@@ -10,6 +10,7 @@ import type {
   ProjectTranslation,
 } from '@/lib/project-texts/contract';
 import type { ModelSelection } from '@bubbles/ai-ui/options';
+import type { UsageReceipt } from '@bubbles/ai/usage';
 import type { ProjectCopyField } from '@bubbles/website-content/project-copy';
 
 import { useRef, useState } from 'react';
@@ -23,10 +24,11 @@ import { ModelPicker } from '@bubbles/ai-ui/model-picker';
 import { HugeiconsIcon, SparklesIcon } from '@bubbles/ui/lib/hugeicons';
 import { Button } from '@bubbles/ui/shadcn/button';
 
+import { LastRequest } from '@/components/ai-usage/last-request';
 import { Variants } from './variants';
 
 type Props = {
-  source: ProjectTextSource;
+  sources: readonly ProjectTextSource[];
   language: ProjectLanguage;
   copies: ProjectTranslation;
   applyBoth: (choice: ProjectTranslation) => void;
@@ -59,7 +61,7 @@ function initialSelection(model?: ProjectModel): ModelSelection {
 
 /** Nothing is fetched until the owner opens this panel. Drafts never leave the browser. */
 export function ProjectSuggestions({
-  source,
+  sources,
   language,
   title,
   notes,
@@ -69,6 +71,7 @@ export function ProjectSuggestions({
   busy,
   setBusy,
 }: Props) {
+  const [source, selectSource] = useState<ProjectTextSource>(sources[0]!);
   const [open, show] = useState(false);
   const [profile, setProfile] = useState<ChatGPTProfile>();
   const [profiles, setProfiles] = useState<ChatGPTProfile[]>([]);
@@ -77,6 +80,7 @@ export function ProjectSuggestions({
   const [selection, choose] = useState<ModelSelection>({ model: '' });
   const { model, effort } = selection;
   const [welcome, greet] = useState(false);
+  const [receipt, setReceipt] = useState<UsageReceipt>();
   const [notice, setNotice] = useState('');
   const [manageUsage, offerUsage] = useState(false);
   const [result, save] = useState<{
@@ -86,13 +90,35 @@ export function ProjectSuggestions({
   }>();
   const inFlight = useRef(false);
   const local = process.env.NODE_ENV !== 'production' && source === 'chatgpt';
-  const key = JSON.stringify([title, notes, model, effort, profile?.id]);
+  const key = JSON.stringify([
+    source,
+    title,
+    notes,
+    model,
+    effort,
+    profile?.id,
+  ]);
+
+  function changeSource(next: ProjectTextSource) {
+    if (busy || inFlight.current || authUrl || next === source) return;
+    selectSource(next);
+    setModels(null);
+    setProfile(undefined);
+    setProfiles([]);
+    choose({ model: '' });
+    setReceipt(undefined);
+    save(undefined);
+    greet(false);
+    void send({ source: next, action: 'status' });
+  }
 
   async function send(input: ProjectTextRequest, tab?: Window | null) {
     if (inFlight.current) return;
     inFlight.current = true;
     setBusy(true);
     setNotice('');
+    if (input.action === 'suggest' || input.action === 'disconnect')
+      setReceipt(undefined);
     offerUsage(false);
     let authorized = false;
     try {
@@ -120,9 +146,10 @@ export function ProjectSuggestions({
             )
               return previous;
             // Short copy can use a small model. Respect the owner's API order in production.
-            const preferred = local
-              ? reply.models.find((item) => item.id === 'gpt-6-luna')
-              : undefined;
+            const preferred =
+              input.source === 'chatgpt'
+                ? reply.models.find((item) => item.id === 'gpt-6-luna')
+                : undefined;
             return initialSelection(match ?? preferred ?? reply.models[0]);
           });
           if (reply.welcome) greet(true);
@@ -168,12 +195,14 @@ export function ProjectSuggestions({
           }
           break;
         case 'suggestions':
+          setReceipt(reply.usage);
           save({ key, variants: reply.variants, selected: 0 });
           break;
         case 'error':
+          if (reply.usage) setReceipt(reply.usage);
           setNotice(messages[reply.error]);
           offerUsage(reply.error === 'limit');
-          if (reply.error === 'connection' && local) {
+          if (reply.error === 'connection' && input.source === 'chatgpt') {
             setModels(null);
             setAuthUrl('');
             choose({ model: '' });
@@ -223,6 +252,25 @@ export function ProjectSuggestions({
           Ausblenden
         </Button>
       </div>
+      {sources.length > 1 && (
+        <div
+          role="group"
+          aria-label="Abrechnung"
+          className="flex flex-wrap gap-1 self-start">
+          {sources.map((value) => (
+            <Button
+              key={value}
+              type="button"
+              size="sm"
+              variant={source === value ? 'secondary' : 'ghost'}
+              disabled={busy || !!authUrl}
+              aria-pressed={source === value}
+              onClick={() => changeSource(value)}>
+              {value === 'api' ? 'API-Guthaben' : 'ChatGPT-Abo'}
+            </Button>
+          ))}
+        </div>
+      )}
       {local && !models && (
         <LocalChatGPTSignIn
           busy={busy}
@@ -240,7 +288,11 @@ export function ProjectSuggestions({
       {models && (
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-            <strong>{local ? 'Dein ChatGPT-Plan' : 'Dein API-Guthaben'}</strong>
+            {sources.length === 1 && (
+              <strong>
+                {local ? 'Dein ChatGPT-Plan' : 'Dein API-Guthaben'}
+              </strong>
+            )}
             {local && <ChatGPTUsageLink />}
           </div>
           {local && profile && (
@@ -251,7 +303,18 @@ export function ProjectSuggestions({
             Projektnamen, deine Stichpunkte und die Textvorgaben.{' '}
             {local
               ? 'Das verbraucht dein ChatGPT-Kontingent.'
-              : 'Die API kann nach Verbrauch der Gutschrift kostenpflichtig sein.'}
+              : 'Die API kann nach Verbrauch der Gutschrift kostenpflichtig sein. Dein ChatGPT-Abo bleibt unberührt.'}
+          </p>
+          <p className="text-sm text-muted-foreground">
+            Im privaten Verlauf landen nur Nutzungsdaten wie Modell, Tokenzahlen
+            und Kostenschätzung. Deine Texte werden dort nicht gespeichert.{' '}
+            <a
+              className="underline underline-offset-4"
+              href="/ai-usage"
+              target="_blank"
+              rel="noopener noreferrer">
+              KI-Verbrauch öffnen
+            </a>
           </p>
           <ModelPicker
             models={models}
@@ -321,6 +384,7 @@ export function ProjectSuggestions({
           </div>
         )}
       </div>
+      {receipt && <LastRequest usage={receipt} />}
       {result?.key === key && (
         <Variants
           key={JSON.stringify([language, result.variants])}

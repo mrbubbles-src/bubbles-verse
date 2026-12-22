@@ -1,0 +1,27 @@
+import { loadUsageHistory } from '@/lib/ai-usage/store';
+import { requireOwnerSession } from '@/lib/auth/session';
+
+import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
+
+import { UsageOverview } from '@/components/ai-usage/overview';
+
+/** Read server-side for this request only. No model or billing API calls here. */
+export default async function AiUsagePage() {
+  const session = await requireOwnerSession();
+  const history = await loadUsageHistory(session, await headers()).catch(
+    () => undefined
+  );
+  if (history === null) redirect('/');
+  if (!history)
+    return (
+      <section role="alert" className="flex flex-col gap-2">
+        <h1 className="text-2xl font-semibold">KI-Verbrauch</h1>
+        <p>
+          Der Verlauf konnte nicht geladen werden. Bitte versuche es später
+          erneut.
+        </p>
+      </section>
+    );
+  return <UsageOverview history={history} />;
+}

@@ -13,6 +13,7 @@
     "test:run": "bun --bun vitest run"
   },
   "dependencies": {
+    "@bubbles/ai": "workspace:*",
     "@bubbles/ai-ui": "workspace:*",
     "@bubbles/database-access": "workspace:*",
     "@bubbles/footer": "workspace:*",
@@ -27,7 +28,6 @@
     "drizzle-orm": "catalog:database",
     "jose": "catalog:app-runtime",
     "next": "catalog:",
-    "openai": "^7.79.0",
     "postgres": "catalog:database",
     "react": "catalog:",
     "react-dom": "catalog:",

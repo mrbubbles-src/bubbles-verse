@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
     },
   },
   transpilePackages: [
+    '@bubbles/ai',
     '@bubbles/ai-ui',
     '@bubbles/markdown-editor',
     '@bubbles/markdown-renderer',

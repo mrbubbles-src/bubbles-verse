@@ -15,7 +15,8 @@ Start with the [Dashboard documentation index](docs/README.md) for the current d
 
 ## Current scope
 
-- [Project texts](docs/development/project-texts.md) at `/website/project-texts` lets an owner write German and English project descriptions. One optional request returns paired German and English suggestions with a model and reasoning selector. Local development uses a personal ChatGPT connection. Vercel Production requires an explicitly configured API key and a specific owner.
+- [Project texts](docs/development/project-texts.md) at `/website/project-texts` lets an owner write German and English project descriptions. One optional request returns paired German and English suggestions with a model and reasoning selector. Local development can use a separate API key by default or an explicitly selected ChatGPT plan. Vercel Production requires a dedicated API key and a specific owner.
+- [Private AI usage](docs/development/ai-usage.md) at `/ai-usage` shows token counts, estimated API costs and a separate plan comparison.
 - `/login` starts the owner-only GitHub OAuth flow through Supabase.
 - `/` now renders a live protected dashboard home with current identity context, Vault stats, profile readiness, and recent editorial activity.
 - The shared shell already uses `BubblesSidebar`, the shared app header, theme toggle, and footer.

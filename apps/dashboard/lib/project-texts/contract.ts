@@ -3,9 +3,10 @@ import type {
   ModelOption,
   ReasoningEffort,
 } from '@bubbles/ai-ui/options';
+import type { UsageReceipt, UsageSource } from '@bubbles/ai/usage';
 import type { ProjectCopy } from '@bubbles/website-content/project-copy';
 
-export type ProjectTextSource = 'chatgpt' | 'api';
+export type ProjectTextSource = UsageSource;
 export type { ChatGPTProfile, ModelOption as ProjectModel };
 export type ProjectLanguage = 'de' | 'en';
 export type ProjectTranslation = Record<ProjectLanguage, ProjectCopy>;
@@ -39,9 +40,10 @@ export type ProjectTextReply =
       pending?: boolean;
       revocationPending?: boolean;
     }
-  | { kind: 'suggestions'; variants: ProjectTranslation[] }
+  | { kind: 'suggestions'; variants: ProjectTranslation[]; usage: UsageReceipt }
   | {
       kind: 'error';
+      usage?: UsageReceipt;
       error:
         | 'access'
         | 'limit'

@@ -165,8 +165,10 @@ function getDashboardDraftNavigationItems(
 export default function AppShell({
   children,
   role,
+  showUsage = false,
   user,
 }: {
+  showUsage?: boolean;
   role: DashboardAccessRole;
   children: React.ReactNode;
   user: BubblesSidebarUser;
@@ -179,8 +181,8 @@ export default function AppShell({
   const breadcrumbs = getDashboardBreadcrumbs(pathname);
   const isDashboardHome = pathname === '/';
   const sidebarData = useMemo(
-    () => getDashboardSidebarData(role, draftItems),
-    [role, draftItems]
+    () => getDashboardSidebarData(role, draftItems, showUsage),
+    [role, draftItems, showUsage]
   );
 
   const canManageVault = canManageDashboardVault(role);

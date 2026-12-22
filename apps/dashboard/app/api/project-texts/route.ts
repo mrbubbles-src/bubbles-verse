@@ -1,16 +1,23 @@
 import type { ProjectTextReply } from '@/lib/project-texts/contract';
 
+import { saveProjectUsage } from '@/lib/ai-usage/store';
 import { checkDashboardAccess } from '@/lib/auth/session';
 import {
+  apiCredential,
+  apiModels,
   dashboardOrigin,
-  productionModels,
-  projectTextSource,
+  ownerUsageRuntime,
+  projectTextSources,
 } from '@/lib/project-texts/access';
 import { projectInputLimits } from '@/lib/project-texts/contract';
 import { generateProjectTexts } from '@/lib/project-texts/generate';
-import { acceptsSelection, projectModel } from '@/lib/project-texts/models';
 
-import { effortLevels } from '@bubbles/ai-ui/options';
+import {
+  acceptsSelection,
+  effortLevels,
+  modelOption,
+} from '@bubbles/ai/models';
+import { measureUsage } from '@bubbles/ai/usage';
 import { z } from 'zod';
 
 const suggestion = {
@@ -65,11 +72,13 @@ export async function POST(request: Request) {
   if (Number(request.headers.get('content-length')) > 12000)
     return failure('input', 413);
 
+  let lastUsage: Awaited<ReturnType<typeof saveProjectUsage>> | undefined;
   try {
     const access = await checkDashboardAccess();
     if (access.status !== 200) return failure('access', access.status);
-    const source = projectTextSource(access.session, request.headers);
-    if (!source) return failure('access', 403);
+    const runtime = ownerUsageRuntime(access.session, request.headers);
+    const sources = projectTextSources(runtime);
+    if (!runtime || !sources.length) return failure('access', 403);
     const parsed = requestSchema.safeParse(
       await request.json().catch(() => null)
     );
@@ -77,7 +86,8 @@ export async function POST(request: Request) {
 
     const data = parsed.data;
     // A stale local tab must never turn a ChatGPT request into a billable API call.
-    if (source !== data.source) return failure('access', 403);
+    const { source } = data;
+    if (!sources.includes(source)) return failure('access', 403);
     let credential: string;
     if (process.env.NODE_ENV === 'development' && source === 'chatgpt') {
       const local = await import('@/lib/project-texts/local/connection');
@@ -99,7 +109,9 @@ export async function POST(request: Request) {
         return failure('model', 400);
       credential = connection.accessToken;
     } else if (source === 'api') {
-      const models = productionModels().map((id) => projectModel(id, id));
+      const models = apiModels(runtime).map((id) => modelOption(id, id));
+      const key = await apiCredential(runtime);
+      if (!key) return failure('connection', 409);
       if (data.action === 'status')
         return reply({
           kind: 'ready',
@@ -108,25 +120,41 @@ export async function POST(request: Request) {
       if (data.action !== 'suggest') return failure('access', 403);
       if (!acceptsSelection(models, data.model, data.effort))
         return failure('model', 400);
-      credential = process.env.DASHBOARD_OPENAI_API_KEY?.trim() ?? '';
+      credential = key;
     } else {
       return failure('access', 403);
     }
-    const variants = await generateProjectTexts(
+    const { variants, usage } = await generateProjectTexts(
       data,
       credential,
       request.signal
+    ).catch(async (error: unknown) => {
+      lastUsage = await saveProjectUsage(
+        access.session,
+        request.headers,
+        measureUsage(data, 'failed')
+      );
+      throw error;
+    });
+    const receipt = await saveProjectUsage(
+      access.session,
+      request.headers,
+      usage
     );
     return variants.length
-      ? reply({ kind: 'suggestions', variants })
-      : failure('result', 422);
+      ? reply({ kind: 'suggestions', variants, usage: receipt })
+      : reply({ kind: 'error', error: 'result', usage: receipt }, 422);
   } catch (error) {
+    const unavailable = (
+      reason: Extract<ProjectTextReply, { kind: 'error' }>['error'],
+      status: number
+    ) => reply({ kind: 'error', error: reason, usage: lastUsage }, status);
     if (error && typeof error === 'object' && 'status' in error) {
-      if (error.status === 429) return failure('limit', 429);
+      if (error.status === 429) return unavailable('limit', 429);
       if (error.status === 401 || error.status === 403)
-        return failure('connection', 409);
+        return unavailable('connection', 409);
     }
     // Never log provider errors, prompts, credentials or sensitive query parameters.
-    return failure('request', 502);
+    return unavailable('request', 502);
   }
 }

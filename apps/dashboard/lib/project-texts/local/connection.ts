@@ -2,11 +2,11 @@ import 'server-only';
 
 import { createServer } from 'node:http';
 
+import { modelOption } from '@bubbles/ai/models';
 import { z } from 'zod';
 
 import type { ProjectModel } from '../contract';
 import type { LocalAccount } from './store';
-import { projectModel } from '../models';
 import { createLogin, currentToken, finishLogin, signOut } from './oauth';
 import { withLocalAccount } from './store';
 
@@ -148,7 +148,7 @@ export async function getLocalModels(userId: string, profileId?: string) {
   const models: ProjectModel[] = data.models
     .filter((m) => m.visibility === 'list')
     .map((m) =>
-      projectModel(m.slug, m.display_name, m.supported_reasoning_levels)
+      modelOption(m.slug, m.display_name, m.supported_reasoning_levels)
     );
   // Signing out while the catalog was loading must also cancel this request.
   return withLocalAccount(userId, (account) => {

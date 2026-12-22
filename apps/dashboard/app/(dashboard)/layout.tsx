@@ -2,9 +2,11 @@ import type { BubblesSidebarUser } from '@bubbles/ui/lib/bubbles-sidebar';
 
 import { toDashboardAccessRole } from '@/lib/account/dashboard-access.shared';
 import { requireDashboardSession } from '@/lib/auth/session';
+import { ownerUsageRuntime } from '@/lib/project-texts/access';
 
 import { Suspense } from 'react';
 
+import { headers } from 'next/headers';
 import { connection } from 'next/server';
 
 import { ThemeProvider } from '@bubbles/theme';
@@ -75,7 +77,9 @@ async function AuthenticatedDashboardShell({
 }) {
   await connection();
 
-  const { accessEntry, user } = await requireDashboardSession();
+  const session = await requireDashboardSession();
+  const { accessEntry, user } = session;
+  const showUsage = !!ownerUsageRuntime(session, await headers());
   const metadata: BubblesSidebarUser = {
     name:
       typeof user.user_metadata?.full_name === 'string'
@@ -102,6 +106,7 @@ async function AuthenticatedDashboardShell({
       </Suspense>
       <AppShell
         user={metadata}
+        showUsage={showUsage}
         role={toDashboardAccessRole(accessEntry.userRole)}>
         {children}
       </AppShell>

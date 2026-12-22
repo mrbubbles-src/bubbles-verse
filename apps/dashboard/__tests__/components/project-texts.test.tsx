@@ -58,13 +58,43 @@ afterEach(() => {
 });
 
 describe('project text workspace', () => {
+  it('defaults to the local API and only changes billing on explicit choice, keeping manual text', async () => {
+    const user = userEvent.setup();
+    answer(ready);
+    answer({ kind: 'error', error: 'limit' });
+    answer({ ...ready, profile });
+    answer(ready);
+    render(<ProjectTextEditor sources={['api', 'chatgpt']} />);
+    change('Projektname', 'Sternkarte');
+    change('Stichpunkte', 'Ich markiere Sternbilder.');
+    change('Angepinnt', 'Mein Entwurf');
+    expect(fetcher).not.toHaveBeenCalled();
+    await user.click(button('KI-Vorschläge einblenden'));
+    await screen.findByText('Vorschläge erstellen');
+    expect(request(0)).toEqual({ source: 'api', action: 'status' });
+    expect(button('API-Guthaben')).toHaveAttribute('aria-pressed', 'true');
+    await user.click(button('Vorschläge erstellen'));
+    await screen.findByText(/Kontingent oder das Anfragelimit/);
+    expect(request(1).source).toBe('api');
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    await user.click(button('ChatGPT-Abo'));
+    await screen.findByText(profile.label);
+    expect(request(2)).toEqual({ source: 'chatgpt', action: 'status' });
+    await user.click(button('API-Guthaben'));
+    await waitFor(() =>
+      expect(screen.queryByText(profile.label)).not.toBeInTheDocument()
+    );
+    expect(request(3)).toEqual({ source: 'api', action: 'status' });
+    expect(input('Angepinnt')).toHaveValue('Mein Entwurf');
+    expect(fetcher).toHaveBeenCalledTimes(4);
+  });
   it('selects the exact draft when clipboard access is unavailable and reports success only after copying', async () => {
     const user = userEvent.setup();
     const write = vi
       .spyOn(navigator.clipboard, 'writeText')
       .mockRejectedValueOnce(new Error('Clipboard unavailable'))
       .mockResolvedValueOnce(undefined);
-    render(<ProjectTextEditor source={null} />);
+    render(<ProjectTextEditor sources={[]} />);
     const text = 'Nur meine Kurzfassung.';
     change('Weitere Projekte', text);
     await user.click(button('Weitere Projekte kopieren'));
@@ -82,7 +112,7 @@ describe('project text workspace', () => {
 
   it('works manually with two separate languages and shared website character limits', async () => {
     const user = userEvent.setup();
-    render(<ProjectTextEditor source={null} />);
+    render(<ProjectTextEditor sources={[]} />);
     expect(
       screen.queryByText('KI-Vorschläge einblenden')
     ).not.toBeInTheDocument();
@@ -107,7 +137,7 @@ describe('project text workspace', () => {
     const user = userEvent.setup();
     answer(ready);
     answer({ kind: 'suggestions', variants });
-    render(<ProjectTextEditor source="api" />);
+    render(<ProjectTextEditor sources={['api']} />);
     change('Angepinnt', 'Selbst geschrieben.');
     change('Weitere Projekte', 'Aus der alten Version.');
     expect(fetcher).not.toHaveBeenCalled();
@@ -169,7 +199,7 @@ describe('project text workspace', () => {
       models: [{ id: 'small', label: 'Small', efforts: ['low', 'high'] }],
     });
     answer({ kind: 'suggestions', variants });
-    render(<ProjectTextEditor source="api" />);
+    render(<ProjectTextEditor sources={['api']} />);
     await user.click(button('Englisch'));
     change('Projektname', 'It Counts');
     change('Stichpunkte', 'I count my steps.');
@@ -205,7 +235,7 @@ describe('project text workspace', () => {
       profile,
     });
     const user = userEvent.setup();
-    render(<ProjectTextEditor source="chatgpt" />);
+    render(<ProjectTextEditor sources={['chatgpt']} />);
     await user.click(button('KI-Vorschläge einblenden'));
     expect(
       await screen.findByRole('combobox', { name: 'Modell' })
@@ -229,7 +259,7 @@ describe('project text workspace', () => {
       profiles: [profile],
       revocationPending: true,
     });
-    render(<ProjectTextEditor source="chatgpt" />);
+    render(<ProjectTextEditor sources={['chatgpt']} />);
     await user.click(button('KI-Vorschläge einblenden'));
     await user.click(
       await screen.findByRole('button', { name: 'Continue with ChatGPT' })

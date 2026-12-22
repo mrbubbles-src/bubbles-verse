@@ -28,13 +28,24 @@ const rawPair = {
 };
 const call = vi.fn();
 
+const usage = {
+  input_tokens: 1000,
+  input_tokens_details: { cached_tokens: 0 },
+  output_tokens: 500,
+  output_tokens_details: { reasoning_tokens: 120 },
+  total_tokens: 1500,
+};
 function stream(raw: string, end = 'response.completed') {
   const event = (type: string, extra: Record<string, unknown>) =>
     'event: ' + type + '\ndata: ' + JSON.stringify({ type, ...extra }) + '\n\n';
   const data =
     event('response.output_text.delta', { delta: raw.slice(0, 10) }) +
     event('response.output_text.delta', { delta: raw.slice(10) }) +
-    (end ? event(end, { response: {} }) : '');
+    (end
+      ? event(end, {
+          response: { usage, model: 'gpt-6-luna', id: 'never-store-this' },
+        })
+      : '');
   return new Response(data, {
     headers: { 'Content-Type': 'text/event-stream' },
   });
@@ -63,12 +74,25 @@ describe('single-purpose project text generation', () => {
         ...(source === 'chatgpt' ? { profileId: 'local-only' } : {}),
         privateDraft: 'keep private',
       };
-      const variants = await generateProjectTexts(
+      const { variants, usage: measurement } = await generateProjectTexts(
         request,
         'selected-credential',
         new AbortController().signal
       );
       expect(variants).toEqual([pair]);
+      expect(measurement).toEqual({
+        outcome: 'success',
+        model: 'gpt-6-luna',
+        source,
+        effort: 'low',
+        input: 1000,
+        output: 500,
+        cached: 0,
+        write30m: 0,
+        write12h: 0,
+        reasoning: 120,
+        nanoUsd: 350000,
+      });
       expect(call).toHaveBeenCalledTimes(1);
       const [url, init] = call.mock.calls[0]!;
       expect(String(url)).toBe('https://api.openai.com/v1/responses');
@@ -98,10 +122,67 @@ describe('single-purpose project text generation', () => {
             content: JSON.stringify({ title: input.title, notes: input.notes }),
           },
         ],
-        ...(source === 'api' ? { max_output_tokens: 1400 } : {}),
+        ...(source === 'api'
+          ? {
+              max_output_tokens: 1400,
+              text: {
+                format: {
+                  name: 'project_descriptions',
+                  type: 'json_schema',
+                  strict: true,
+                  schema: expect.objectContaining({
+                    additionalProperties: false,
+                  }),
+                },
+              },
+            }
+          : {}),
       });
     }
   );
+  it('binds both language pairs to the length limits and accepts a final structured message without streaming deltas', async () => {
+    const response = {
+      type: 'response.completed',
+      response: {
+        model: 'gpt-6-luna',
+        usage,
+        output: [
+          {
+            type: 'message',
+            content: [
+              {
+                type: 'output_text',
+                text: JSON.stringify({ variants: [pair] }),
+              },
+            ],
+          },
+        ],
+      },
+    };
+    call.mockResolvedValue(
+      new Response(
+        'event: response.completed\ndata: ' + JSON.stringify(response) + '\n\n',
+        { headers: { 'Content-Type': 'text/event-stream' } }
+      )
+    );
+    const result = await generateProjectTexts(
+      input,
+      'selected',
+      new AbortController().signal
+    );
+    expect(result.variants).toEqual([pair]);
+    const { schema } = JSON.parse(call.mock.calls[0]![1].body).text.format;
+    const def = schema.properties.variants;
+    expect(def).toMatchObject({ minItems: 1, maxItems: 2 });
+    for (const language of ['de', 'en'])
+      expect(def.items.properties[language]).toMatchObject({
+        additionalProperties: false,
+        properties: {
+          featuredDescription: { maxLength: 111 },
+          shortDescription: { maxLength: 47 },
+        },
+      });
+  });
   it('only keeps fully valid pairs, including for English copy', async () => {
     call.mockResolvedValue(
       stream(
@@ -111,11 +192,13 @@ describe('single-purpose project text generation', () => {
       )
     );
     expect(
-      await generateProjectTexts(
-        { ...input, effort: undefined },
-        'sample',
-        new AbortController().signal
-      )
+      (
+        await generateProjectTexts(
+          { ...input, effort: undefined },
+          'sample',
+          new AbortController().signal
+        )
+      ).variants
     ).toEqual([pair]);
     expect(JSON.parse(call.mock.calls[0]![1].body)).not.toHaveProperty(
       'reasoning'
@@ -155,13 +238,16 @@ describe('single-purpose project text generation', () => {
     ],
   ])('does not retry or use %s output', async (_, raw, end) => {
     call.mockResolvedValue(stream(raw, end));
-    expect(
-      await generateProjectTexts(
-        input,
-        'selected',
-        new AbortController().signal
-      )
-    ).toEqual([]);
+    const result = await generateProjectTexts(
+      input,
+      'selected',
+      new AbortController().signal
+    );
+    expect(result.variants).toEqual([]);
+    expect(result.usage.outcome).toBe(
+      end === 'response.completed' ? 'rejected' : 'incomplete'
+    );
+    expect(result.usage.nanoUsd).toBe(end ? 350000 : null);
     expect(call).toHaveBeenCalledTimes(1);
   });
   it('never retries a rate limit or substitutes an ambient key', async () => {

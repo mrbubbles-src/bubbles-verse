@@ -141,9 +141,9 @@ function CopyField({
 
 /** Keep drafts in this tab only. Applying a suggestion is always an explicit field-level action. */
 export function ProjectTextEditor({
-  source,
+  sources,
 }: {
-  source: ProjectTextSource | null;
+  sources: readonly ProjectTextSource[];
 }) {
   const [title, setTitle] = useState('');
   const [notes, setNotes] = useState('');
@@ -238,9 +238,10 @@ export function ProjectTextEditor({
               Für beide Sprachen verwendest du dieselben Notizen.
             </FieldDescription>
           </Field>
-          {source && (
+          {sources.length > 0 && (
             <ProjectSuggestions
-              source={source}
+              key={sources.join('-')}
+              sources={sources}
               title={title}
               notes={notes}
               language={language}

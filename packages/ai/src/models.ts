@@ -1,6 +1,22 @@
-import type { ModelOption, ReasoningEffort } from '@bubbles/ai-ui/options';
+/** Only public display metadata can cross this boundary. */
+export const effortLevels = [
+  'none',
+  'minimal',
+  'low',
+  'medium',
+  'high',
+  'xhigh',
+  'max',
+] as const;
+export type ReasoningEffort = (typeof effortLevels)[number];
 
-import { effortLevels } from '@bubbles/ai-ui/options';
+export type ModelOption = {
+  id: string;
+  label: string;
+  efforts?: readonly ReasoningEffort[];
+};
+
+export type ModelSelection = { model: string; effort?: ReasoningEffort };
 
 const standard = ['low', 'medium', 'high', 'xhigh', 'max'] as const;
 const flexible = ['none', ...standard] as const;
@@ -17,7 +33,7 @@ const known = new Map<string, readonly ReasoningEffort[]>([
 ]);
 
 /** An explicit catalog takes precedence, including an empty list. */
-export function projectModel(
+export function modelOption(
   id: string,
   label: string,
   supported?: unknown

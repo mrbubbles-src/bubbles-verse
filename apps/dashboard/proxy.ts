@@ -33,6 +33,7 @@ export const config = {
     '/',
     '/login',
     '/account',
+    '/ai-usage',
     '/profile',
     '/website/project-texts',
     '/vault',

@@ -6,7 +6,8 @@
         "$TURBO_EXTENDS$",
         "VERCEL",
         "VERCEL_TARGET_ENV",
-        "DASHBOARD_AI_OWNER_ID"
+        "DASHBOARD_AI_OWNER_ID",
+        "DASHBOARD_LOCAL_OPENAI_MODELS"
       ]
     },
     "build": {

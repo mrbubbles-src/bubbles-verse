@@ -6,6 +6,23 @@ import {
 import { describe, expect, it } from 'vitest';
 
 describe('dashboard sidebar helpers', () => {
+  it('only offers usage to the server-verified AI owner', () => {
+    for (const role of ['owner', 'editor', 'guest_author'] as const) {
+      for (const verified of [false, true]) {
+        const links = getDashboardSidebarData(
+          role,
+          [],
+          verified
+        ).sections.flatMap((s) => s.items.map((i) => i.href));
+        expect(links.includes('/ai-usage')).toBe(role === 'owner' && verified);
+      }
+    }
+    expect(getDashboardBreadcrumbs('/ai-usage')).toEqual([
+      { label: 'Dashboard', href: '/' },
+      { label: 'KI-Verbrauch' },
+    ]);
+  });
+
   it('only shows project texts to the owner', () => {
     for (const role of ['owner', 'editor', 'guest_author'] as const) {
       const links = getDashboardSidebarData(role).sections.flatMap((section) =>

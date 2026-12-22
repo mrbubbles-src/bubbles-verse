@@ -18,6 +18,7 @@ import {
   DashboardSquare01Icon,
   Files02Icon,
   PencilEdit01Icon,
+  SparklesIcon,
   TagsIcon,
   UserGroupIcon,
 } from '@bubbles/ui/lib/hugeicons';
@@ -105,11 +106,13 @@ function getDashboardDraftSidebarItems(
  *
  * @param role - The current dashboard user's allowlist role.
  * @param drafts - Optional temporary entry drafts from local storage.
+ * @param showUsage - Whether the server verified the configured AI owner.
  * @returns Sidebar structure for the current shell render.
  */
 export function getDashboardSidebarData(
   role: DashboardAccessRole,
-  drafts: DashboardDraftNavigationItem[] = []
+  drafts: DashboardDraftNavigationItem[] = [],
+  showUsage = false
 ): BubblesSidebarData {
   const overviewItems: BubblesSidebarItem[] = [
     {
@@ -125,6 +128,14 @@ export function getDashboardSidebarData(
       title: 'Zugangsverwaltung',
       href: '/account',
       icon: UserGroupIcon,
+    });
+  }
+  if (role === 'owner' && showUsage) {
+    overviewItems.push({
+      id: 'ai-usage',
+      title: 'KI-Verbrauch',
+      href: '/ai-usage',
+      icon: SparklesIcon,
     });
   }
   const sections: BubblesSidebarData['sections'] = [
@@ -215,7 +226,11 @@ export function getDashboardBreadcrumbs(pathname: string): BubblesBreadcrumb[] {
     return [{ label: 'Dashboard' }];
   }
 
-  if (routePath === '/profile' || routePath === '/account') {
+  if (
+    routePath === '/profile' ||
+    routePath === '/account' ||
+    routePath === '/ai-usage'
+  ) {
     return [{ label: 'Dashboard', href: '/' }, { label: currentPage.title }];
   }
 

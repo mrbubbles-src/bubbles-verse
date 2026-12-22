@@ -27,10 +27,14 @@ export function dashboardOrigin(headers: Pick<Headers, 'get'>) {
   return app.origin;
 }
 
-export function productionModels() {
-  const models = (process.env.DASHBOARD_OPENAI_MODELS ?? '')
-    .split(',')
-    .map((model) => model.trim());
+type Runtime = 'local' | 'production';
+
+export function apiModels(runtime: Runtime) {
+  const configured =
+    runtime === 'local'
+      ? process.env.DASHBOARD_LOCAL_OPENAI_MODELS
+      : process.env.DASHBOARD_OPENAI_MODELS;
+  const models = (configured ?? '').split(',').map((model) => model.trim());
   return [
     ...new Set(
       models.filter((model) => /^[a-z0-9][a-z0-9._-]{0,99}$/.test(model))
@@ -38,11 +42,11 @@ export function productionModels() {
   ];
 }
 
-/** No provider is selected by the client. A dev server must never inherit API billing. */
-export function projectTextSource(
+/** Authorization is independent of model availability, so history remains readable without a key. */
+export function ownerUsageRuntime(
   session: DashboardSession,
   headers: Pick<Headers, 'get'>
-): ProjectTextSource | null {
+): Runtime | null {
   const { accessEntry, user } = session;
   const origin = dashboardOrigin(headers);
   if (
@@ -68,13 +72,13 @@ export function projectTextSource(
       return null;
 
     // Existing local installs have a single trusted GitHub owner. Never trust editable metadata.
-    if (ownerId) return user.id === ownerId ? 'chatgpt' : null;
+    if (ownerId) return user.id === ownerId ? 'local' : null;
     const allowed = parseGithubOwnerAllowlist(
       process.env.GITHUB_OWNER_ALLOWLIST ?? ''
     );
     const github = getGithubIdentityUsername(user);
     return allowed.length === 1 && isAllowedGithubIdentity(github, allowed)
-      ? 'chatgpt'
+      ? 'local'
       : null;
   }
 
@@ -85,10 +89,32 @@ export function projectTextSource(
       process.env.VERCEL_TARGET_ENV !== 'production') ||
     !origin.startsWith('https://') ||
     !ownerId ||
-    ownerId !== user.id ||
-    !process.env.DASHBOARD_OPENAI_API_KEY?.trim() ||
-    !productionModels().length
+    ownerId !== user.id
   )
     return null;
-  return 'api';
+  return 'production';
+}
+
+/** First entry is the UI default. Every request must still name one allowed source explicitly. */
+export function projectTextSources(
+  runtime: Runtime | null
+): ProjectTextSource[] {
+  if (!runtime) return [];
+  const models = apiModels(runtime);
+  if (runtime === 'local')
+    return models.length ? ['api', 'chatgpt'] : ['chatgpt'];
+  return models.length && process.env.DASHBOARD_OPENAI_API_KEY?.trim()
+    ? ['api']
+    : [];
+}
+
+export async function apiCredential(
+  runtime: Runtime
+): Promise<string | undefined> {
+  if (process.env.NODE_ENV === 'development' && runtime === 'local') {
+    const { readLocalApiKey } = await import('./local/api-key');
+    return readLocalApiKey();
+  }
+  if (process.env.NODE_ENV === 'production' && runtime === 'production')
+    return process.env.DASHBOARD_OPENAI_API_KEY?.trim();
 }
