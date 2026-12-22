@@ -1,0 +1,21 @@
+{
+  "name": "@bubbles/website-content",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./project-copy": "./src/project-copy.ts"
+  },
+  "scripts": {
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest"
+  },
+  "devDependencies": {
+    "@bubbles/eslint-config": "workspace:*",
+    "@bubbles/typescript-config": "workspace:*",
+    "eslint": "catalog:tooling",
+    "typescript": "catalog:tooling",
+    "vitest": "catalog:testing"
+  }
+}

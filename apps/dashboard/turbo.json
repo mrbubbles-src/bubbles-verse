@@ -1,0 +1,23 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "dev": {
+      "env": [
+        "$TURBO_EXTENDS$",
+        "VERCEL",
+        "VERCEL_TARGET_ENV",
+        "DASHBOARD_AI_OWNER_ID"
+      ]
+    },
+    "build": {
+      "env": [
+        "$TURBO_EXTENDS$",
+        "VERCEL",
+        "VERCEL_TARGET_ENV",
+        "DASHBOARD_AI_OWNER_ID",
+        "DASHBOARD_OPENAI_MODELS"
+      ],
+      "passThroughEnv": ["DASHBOARD_OPENAI_API_KEY"]
+    }
+  }
+}

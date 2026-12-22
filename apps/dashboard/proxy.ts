@@ -36,6 +36,7 @@ export const config = {
     '/login',
     '/account',
     '/profile',
+    '/website/project-texts',
     '/vault',
     '/vault/categories',
     '/vault/entries',

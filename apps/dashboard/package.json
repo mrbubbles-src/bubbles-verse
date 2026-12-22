@@ -20,13 +20,17 @@
     "@bubbles/supabase-access": "workspace:*",
     "@bubbles/theme": "workspace:*",
     "@bubbles/ui": "workspace:*",
+    "@bubbles/website-content": "workspace:*",
     "@supabase/ssr": "catalog:supabase",
     "@supabase/supabase-js": "catalog:supabase",
     "drizzle-orm": "catalog:database",
+    "jose": "catalog:app-runtime",
     "next": "catalog:",
+    "openai": "^7.79.0",
     "postgres": "catalog:database",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "server-only": "^0.0.1",
     "zod": "catalog:forms-validation"
   },
   "devDependencies": {

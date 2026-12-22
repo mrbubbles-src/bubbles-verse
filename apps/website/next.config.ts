@@ -6,7 +6,12 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
-  transpilePackages: ['@bubbles/ui', '@bubbles/footer', '@bubbles/theme'],
+  transpilePackages: [
+    '@bubbles/ui',
+    '@bubbles/footer',
+    '@bubbles/theme',
+    '@bubbles/website-content',
+  ],
 };
 
 export default nextConfig;

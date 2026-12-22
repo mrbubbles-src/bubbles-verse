@@ -16,6 +16,7 @@
     "@bubbles/footer": "workspace:*",
     "@bubbles/theme": "workspace:*",
     "@bubbles/ui": "workspace:*",
+    "@bubbles/website-content": "workspace:*",
     "@fontsource-variable/montserrat": "^5.3.1",
     "@fortawesome/fontawesome-svg-core": "catalog:icons",
     "@fortawesome/free-brands-svg-icons": "catalog:icons",

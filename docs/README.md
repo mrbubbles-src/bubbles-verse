@@ -32,6 +32,7 @@ The [generated repository knowledge index](archive/repository-scan-2026-04/index
 | Markdown editor   | [README](../packages/markdown-editor/README.md)   | [Docs index](../packages/markdown-editor/docs/README.md)   |
 | TypeScript config | [README](../packages/typescript-config/README.md) | [Docs index](../packages/typescript-config/docs/README.md) |
 | UI                | [README](../packages/ui/README.md)                | [Docs index](../packages/ui/docs/README.md)                |
+| Website content   | [README](../packages/website-content/README.md)   | [Changelog](../packages/website-content/CHANGELOG.md)      |
 
 Packages without deeper documentation use their local `README.md` as the entrypoint. Root [`CHANGELOG.md`](../CHANGELOG.md) remains reserved for cross-cutting changes.
 

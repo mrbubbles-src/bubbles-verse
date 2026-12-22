@@ -20,6 +20,7 @@ const nextConfig: NextConfig = {
     '@bubbles/markdown-renderer',
     '@bubbles/theme',
     '@bubbles/ui',
+    '@bubbles/website-content',
   ],
   reactCompiler: true,
 };

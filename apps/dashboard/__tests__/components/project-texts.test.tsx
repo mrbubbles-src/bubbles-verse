@@ -1,0 +1,198 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { ProjectTextEditor } from '@/components/project-texts/editor';
+
+vi.mock('next/image', () => ({ default: () => null }));
+const fetcher = vi.fn();
+const profile = {
+  id: 'a12efafe-6ec1-4568-9d07-dfac3a064e22',
+  label: 'Konto 1',
+};
+const ready = { kind: 'ready', models: [{ id: 'little', label: 'Small' }] };
+const variants = [
+  {
+    featuredDescription: 'Ich zähle Spaziergänge.',
+    shortDescription: 'Das zählt.',
+  },
+  {
+    featuredDescription: 'Ich gehe eine Runde.',
+    shortDescription: 'Kleine Schritte zählen.',
+  },
+];
+const button = (name: string) => screen.getByRole('button', { name });
+const input = (name: string) => screen.getByRole('textbox', { name });
+function answer(body: unknown) {
+  fetcher.mockResolvedValueOnce(Response.json(body));
+}
+function change(name: string, value: string) {
+  fireEvent.change(input(name), { target: { value } });
+}
+function request(index: number) {
+  const [url, init] = fetcher.mock.calls[index]!;
+  expect(url).toBe('/api/project-texts');
+  expect(init.method).toBe('POST');
+  return JSON.parse(init.body);
+}
+
+beforeEach(() => {
+  vi.stubGlobal('fetch', fetcher.mockReset());
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe('project text workspace', () => {
+  it('selects the exact draft when clipboard access is unavailable and reports success only after copying', async () => {
+    const user = userEvent.setup();
+    const write = vi
+      .spyOn(navigator.clipboard, 'writeText')
+      .mockRejectedValueOnce(new Error('Clipboard unavailable'))
+      .mockResolvedValueOnce(undefined);
+    render(<ProjectTextEditor source={null} />);
+    const text = 'Nur meine Kurzfassung.';
+    change('Weitere Projekte', text);
+    await user.click(button('Weitere Projekte kopieren'));
+    const field = input('Weitere Projekte') as HTMLTextAreaElement;
+    expect(await screen.findByText(/Text markiert/)).toBeVisible();
+    expect(field).toHaveFocus();
+    expect(field.value.slice(field.selectionStart, field.selectionEnd)).toBe(
+      text
+    );
+    await user.click(button('Weitere Projekte kopieren'));
+    expect(await screen.findByText('Kopiert')).toBeVisible();
+    expect(write).toHaveBeenLastCalledWith(text);
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it('works manually with two separate languages and shared website character limits', async () => {
+    const user = userEvent.setup();
+    render(<ProjectTextEditor source={null} />);
+    expect(
+      screen.queryByText('KI-Vorschläge einblenden')
+    ).not.toBeInTheDocument();
+    change('Angepinnt', 'Hallo Köln');
+    change('Weitere Projekte', '🐉'.repeat(47));
+    expect(screen.getByText('47 / 47')).toBeInTheDocument();
+    expect(button('Weitere Projekte kopieren')).toBeEnabled();
+    change('Weitere Projekte', 'v'.repeat(48));
+    expect(input('Weitere Projekte')).toBeInvalid();
+    expect(button('Weitere Projekte kopieren')).toBeDisabled();
+    await user.click(button('Englisch'));
+    expect(input('Angepinnt')).toHaveValue('');
+    change('Angepinnt', 'Hello Cologne');
+    await user.click(button('Deutsch'));
+    expect(input('Angepinnt')).toHaveValue('Hallo Köln');
+    await user.click(button('Englisch'));
+    expect(input('Angepinnt')).toHaveValue('Hello Cologne');
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it('requests only on a click and asks before replacing either field', async () => {
+    const user = userEvent.setup();
+    answer(ready);
+    answer({ kind: 'suggestions', variants });
+    render(<ProjectTextEditor source="api" />);
+    change('Angepinnt', 'Selbst geschrieben.');
+    change('Weitere Projekte', 'Aus der alten Version.');
+    expect(fetcher).not.toHaveBeenCalled();
+    await user.click(button('KI-Vorschläge einblenden'));
+    expect(await screen.findByText('Dein API-Guthaben')).toBeVisible();
+    expect(screen.queryByText('Continue with ChatGPT')).not.toBeInTheDocument();
+    expect(button('Vorschläge erstellen')).toBeDisabled();
+    change('Projektname', 'It Counts');
+    change('Stichpunkte', 'Ich gehe eine Runde.');
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(request(0)).toEqual({ source: 'api', action: 'status' });
+    await user.click(button('Vorschläge erstellen'));
+    expect(request(1)).toEqual({
+      source: 'api',
+      action: 'suggest',
+      language: 'de',
+      model: 'little',
+      title: 'It Counts',
+      notes: 'Ich gehe eine Runde.',
+    });
+    await user.click(await screen.findByRole('button', { name: 'Variante B' }));
+    await user.click(button('Langen Text übernehmen'));
+    await user.click(button('Behalten'));
+    expect(input('Angepinnt')).toHaveValue('Selbst geschrieben.');
+    await user.click(button('Langen Text übernehmen'));
+    await user.click(button('Ersetzen'));
+    expect(input('Angepinnt')).toHaveValue(variants[1]!.featuredDescription);
+    expect(input('Weitere Projekte')).toHaveValue('Aus der alten Version.');
+    await user.click(button('Englisch'));
+    expect(screen.queryByText('Variante A')).not.toBeInTheDocument();
+    answer({
+      kind: 'suggestions',
+      variants: [
+        {
+          featuredDescription: 'I count every walk.',
+          shortDescription: 'Small steps count.',
+        },
+      ],
+    });
+    await user.click(button('Vorschläge erstellen'));
+    expect(await screen.findByText('Small steps count.')).toBeVisible();
+    await user.click(button('Deutsch'));
+    expect(button('Variante B')).toHaveAttribute('aria-pressed', 'true');
+    expect(input('Angepinnt')).toHaveValue(variants[1]!.featuredDescription);
+    await user.click(button('Englisch'));
+    expect(screen.getByText('Small steps count.')).toBeVisible();
+    expect(fetcher).toHaveBeenCalledTimes(3);
+  });
+
+  it('uses only the selected local plan and displays a limit without a paid fallback', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(window, 'open').mockReturnValue(null);
+    answer({ kind: 'disconnected', profiles: [profile] });
+    answer({ kind: 'authorization', url: 'https://auth.openai.com/example' });
+    answer({ ...ready, profile, welcome: true });
+    answer({ kind: 'error', error: 'limit' });
+    answer({
+      kind: 'disconnected',
+      profiles: [profile],
+      revocationPending: true,
+    });
+    render(<ProjectTextEditor source="chatgpt" />);
+    await user.click(button('KI-Vorschläge einblenden'));
+    await user.click(
+      await screen.findByRole('button', { name: 'Continue with ChatGPT' })
+    );
+    expect(request(1)).toEqual({
+      source: 'chatgpt',
+      action: 'connect',
+      profileId: profile.id,
+    });
+    const link = await screen.findByRole('link', {
+      name: 'Anmeldung erneut öffnen',
+    });
+    expect(link).toHaveAttribute('href', 'https://auth.openai.com/example');
+    await user.click(button('Verbindung prüfen'));
+    await user.click(await screen.findByRole('button', { name: 'Verstanden' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    );
+    expect(screen.getByText(profile.label)).toBeVisible();
+    change('Projektname', 'It Counts');
+    change('Stichpunkte', 'Ich gehe eine Runde.');
+    await user.click(button('Vorschläge erstellen'));
+    expect(await screen.findByText(/Das Kontingent oder/)).toBeVisible();
+    expect(request(3)).toMatchObject({
+      source: 'chatgpt',
+      action: 'suggest',
+      profileId: profile.id,
+    });
+    expect(screen.queryByText('Dein API-Guthaben')).not.toBeInTheDocument();
+    await user.click(button('Verbindung trennen'));
+    expect(request(4)).toEqual({
+      source: 'chatgpt',
+      action: 'disconnect',
+      profileId: profile.id,
+    });
+    expect(await screen.findByText(/Bitte prüfe den Widerruf/)).toBeVisible();
+    expect(fetcher).toHaveBeenCalledTimes(5);
+  });
+});

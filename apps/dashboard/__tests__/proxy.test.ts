@@ -124,6 +124,7 @@ describe('proxy', () => {
       '/login',
       '/account',
       '/profile',
+      '/website/project-texts',
       '/vault',
       '/vault/categories',
       '/vault/entries',

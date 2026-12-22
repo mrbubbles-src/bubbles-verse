@@ -26,6 +26,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Added owner-only German and English project drafts with optional, individually reviewed suggestions. The Dashboard isolates local ChatGPT sign-in from production API access and keeps both off in previews.
 - Added the shared markdown renderer stylesheet to dashboard styles so fullscreen Vault previews receive inline-code and renderer token styles.
 - Added a dashboard TODO note for future app selection in the home quick-start actions once more content apps are managed from the dashboard.
 - Added a calm creative dashboard visual spec with checked-in mockup references,

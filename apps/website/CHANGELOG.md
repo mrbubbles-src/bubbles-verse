@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Website und Dashboard teilen sich die Prüfung für angepinnte und weitere Projekte. Die veröffentlichten Inhalte bleiben unverändert.
 - Der Himmel reicht bis hinter die Navigation. Beim Scrollen erhält sie schrittweise ihren Glashintergrund. Die Sternschnuppe fliegt erst beim Wechsel zu den Projekten, auch wenn die Überschrift schon beim Laden sichtbar ist.
 - HTML und Markdown bleiben im Cache von Next.js. Gemeinsame Caches dürfen keine Antwort in der falschen Sprache oder im falschen Format ausliefern. Die HTTP-Prüfung deckt auch Crawler, unbekannte Pfade und die Header nach dem Deployment ab.
 - Beide Sprachfassungen haben ein strukturiertes Personenprofil, Social Cards und direkt abrufbare Markdown-Alternativen. Suchfreigabe, Sitemap und HTTP-Prüfung sind für die Veröffentlichung vorbereitet.

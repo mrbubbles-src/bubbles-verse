@@ -1,7 +1,15 @@
 import type { Language } from '@/data/languages';
 import type { Mascot } from '@/data/mascots';
 
+import {
+  mascotMention,
+  measureProjectCopy,
+  projectDescriptionLimits,
+} from '@bubbles/website-content/project-copy';
+
 import { profile } from '@/data/profile';
+
+export { projectDescriptionLimits };
 
 export interface WebsiteProject {
   id: string;
@@ -36,15 +44,6 @@ export function groupProjects(items: readonly WebsiteProject[]) {
   return { featured, others: items.filter((project) => !pinned.has(project)) };
 }
 
-/** Visible character limits taken from the longest approved examples in each layout. */
-export const projectDescriptionLimits = {
-  featuredDescription: 111,
-  shortDescription: 47,
-} as const;
-
-const characters = new Intl.Segmenter('de', { granularity: 'grapheme' });
-const mention = '{mascot}';
-
 /** Resolves editorial copy for display and validation. Missing siblings fall back to the app title. */
 export function projectDescription(
   project: WebsiteProject,
@@ -52,22 +51,12 @@ export function projectDescription(
   mascots: readonly Mascot[]
 ) {
   const template = project[field];
-  const start = template.indexOf(mention);
+  const start = template.indexOf(mascotMention);
   const mascot =
     start < 0 ? undefined : mascots.find(({ id }) => id === project.mascotId);
-  const text = template.replaceAll(
-    mention,
-    () => mascot?.name ?? project.title
-  );
-  const length = Array.from(characters.segment(text)).length;
-  const limit = projectDescriptionLimits[field];
-
   return {
-    text,
+    ...measureProjectCopy(field, template, mascot?.name ?? project.title),
     link: mascot ? { start, name: mascot.name, id: mascot.id } : undefined,
-    length,
-    limit,
-    valid: text.trim().length > 0 && length <= limit,
   };
 }
 

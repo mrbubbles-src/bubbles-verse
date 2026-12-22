@@ -17,6 +17,7 @@ import {
   Cancel01Icon,
   DashboardSquare01Icon,
   Files02Icon,
+  PencilEdit01Icon,
   TagsIcon,
   UserGroupIcon,
 } from '@bubbles/ui/lib/hugeicons';
@@ -129,6 +130,20 @@ export function getDashboardSidebarData(
   const sections: BubblesSidebarData['sections'] = [
     { id: 'overview', title: 'Übersicht', items: overviewItems },
   ];
+  if (role === 'owner') {
+    sections.push({
+      id: 'website',
+      title: 'Website',
+      items: [
+        {
+          id: 'website-project-texts',
+          title: 'Projekttexte',
+          href: '/website/project-texts',
+          icon: PencilEdit01Icon,
+        },
+      ],
+    });
+  }
   if (canManageDashboardVault(role)) {
     const draftItems = getDashboardDraftSidebarItems(drafts);
     sections.push({
@@ -202,6 +217,14 @@ export function getDashboardBreadcrumbs(pathname: string): BubblesBreadcrumb[] {
 
   if (routePath === '/profile' || routePath === '/account') {
     return [{ label: 'Dashboard', href: '/' }, { label: currentPage.title }];
+  }
+
+  if (routePath === '/website/project-texts') {
+    return [
+      { label: 'Dashboard', href: '/' },
+      { label: 'Website' },
+      { label: currentPage.title },
+    ];
   }
 
   const vaultBreadcrumbs: BubblesBreadcrumb[] = [

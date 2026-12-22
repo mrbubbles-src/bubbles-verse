@@ -4,7 +4,9 @@
 
 Die URL legt die Sprache fest. Die Website liest die Bedienoberfläche aus `i18n/de.json` oder `i18n/en.json`. [getWebsiteContent(language)](../../data/website-content.ts) liefert getrennt davon die drei sortierten Listen `projects`, `mascots` und `career` in genau dieser Sprache. Die lokalen Daten bleiben bis zur Umstellung die Quelle der veröffentlichten Website. Nur der Dev-Server zeigt die beiden Beispielprojekte.
 
-Das [Dashboard](../../../dashboard/docs/design/calm-creative-dashboard-visual-spec.md#portfolio) hat bereits [Module und Inhalte](../../../dashboard/drizzle/db/schema.ts) mit Entwurfs- und Veröffentlichungsstatus. Für die Website fehlen noch Editor, Datenbankschema, Lesezugriff und die Benachrichtigung nach einer Veröffentlichung.
+Im Dashboard können Owner bereits [Projekttexte entwerfen](../../../dashboard/docs/development/project-texts.md). Der Entwurf bleibt im Tab. Dashboard und Website zählen sichtbare Zeichen mit [denselben Regeln](../../../../packages/website-content/README.md).
+
+Das [Dashboard](../../../dashboard/docs/design/calm-creative-dashboard-visual-spec.md#portfolio) hat bereits [Module und Inhalte](../../../dashboard/drizzle/db/schema.ts) mit Entwurfs- und Veröffentlichungsstatus. Für die Website fehlen noch die vollständige Projektverwaltung, das Datenbankschema, der Lesezugriff und die Benachrichtigung nach einer Veröffentlichung.
 
 ## Vorschlag für die Anbindung
 

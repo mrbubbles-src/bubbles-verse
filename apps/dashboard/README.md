@@ -15,6 +15,7 @@ Start with the [Dashboard documentation index](docs/README.md) for the current d
 
 ## Current scope
 
+- [Project texts](docs/development/project-texts.md) at `/website/project-texts` lets an owner write German and English project descriptions. Suggestions are optional. Local development uses a personal ChatGPT connection. Vercel Production requires an explicitly configured API key and a specific owner.
 - `/login` starts the owner-only GitHub OAuth flow through Supabase.
 - `/` now renders a live protected dashboard home with current identity context, Vault stats, profile readiness, and recent editorial activity.
 - The shared shell already uses `BubblesSidebar`, the shared app header, theme toggle, and footer.
@@ -86,6 +87,7 @@ The Drizzle/Postgres client is cached process-wide so local Next.js HMR does not
 - `@bubbles/ui` - shared globals, fonts, shadcn-style primitives, utilities
 - `@bubbles/theme` - shared theme provider and theming behavior
 - `@bubbles/footer` - shared footer package available for app-shell use
+- `@bubbles/website-content` - shared project description limits and visible character counts
 - `@bubbles/eslint-config` - shared lint configuration
 - `@bubbles/typescript-config` - shared TypeScript baseline
 

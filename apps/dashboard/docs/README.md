@@ -16,6 +16,7 @@ The [app README](../README.md) covers setup and the current product surface. Thi
 
 ## Delivery notes
 
+- [Project texts, local ChatGPT and production API setup](development/project-texts.md)
 - [Redesign implementation plan](development/dashboard-redesign-implementation-plan.md)
 - [Dashboard todo](development/dashboard-todo.md)
 - [Reference images](design/assets/calm-creative-dashboard/)

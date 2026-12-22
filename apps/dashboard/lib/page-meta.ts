@@ -2,6 +2,7 @@ export type RoutePath =
   | '/'
   | '/profile'
   | '/account'
+  | '/website/project-texts'
   | '/vault'
   | '/vault/categories'
   | '/vault/entries'
@@ -64,6 +65,10 @@ export const ROUTE_PAGE_META_BY_PATH: Record<RoutePath, DashboardPageInfo> = {
   '/profile': {
     title: 'Autorenprofil',
     description: 'Pflege die Daten für Autorenansicht, Bio und Links.',
+  },
+  '/website/project-texts': {
+    title: 'Projekttexte',
+    description: 'Deutsch und Englisch',
   },
   '/vault': {
     title: 'Coding Vault',
