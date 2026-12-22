@@ -1,11 +1,6 @@
-import {
-  getDashboardAccessEntryByIdentity,
-  normalizeDashboardEmail,
-  normalizeGithubUsername,
-} from '@/lib/account/dashboard-access';
-import { getGithubIdentityUsername } from '@/lib/auth/allowed-identities';
+import { canManageDashboardVault } from '@/lib/account/dashboard-access.shared';
+import { checkDashboardAccess } from '@/lib/auth/session';
 import { DASHBOARD_CACHE_TAGS } from '@/lib/cache/tags';
-import { createDashboardServerSupabaseClient } from '@/lib/supabase/server';
 import {
   deleteVaultEntry,
   parseUpdateVaultEntryRequest,
@@ -32,50 +27,23 @@ export async function PATCH(
   request: Request,
   context: UpdateVaultEntryRouteProps
 ) {
-  const supabase = await createDashboardServerSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
+  const access = await checkDashboardAccess();
+  if (access.status === 401) {
     return NextResponse.json(
       { message: 'Bitte melde dich zuerst im Dashboard an.' },
       { status: 401 }
     );
   }
-
-  const githubUsername = normalizeGithubUsername(
-    getGithubIdentityUsername({
-      identities: user.identities,
-      userMetadata:
-        user.user_metadata && typeof user.user_metadata === 'object'
-          ? user.user_metadata
-          : null,
-    })
-  );
-  const email = normalizeDashboardEmail(user.email);
-
-  if (!githubUsername || !email) {
-    return NextResponse.json(
-      { message: 'Die GitHub-Identität ist unvollständig.' },
-      { status: 403 }
-    );
-  }
-
-  const accessEntry = await getDashboardAccessEntryByIdentity({
-    githubUsername,
-    email,
-  });
-
   if (
-    !accessEntry?.dashboardAccess ||
-    (accessEntry.userRole !== 'owner' && accessEntry.userRole !== 'editor')
+    access.status !== 200 ||
+    !canManageDashboardVault(access.session.accessEntry.userRole)
   ) {
     return NextResponse.json(
       { message: 'Dieser User darf keine Vault-Einträge bearbeiten.' },
       { status: 403 }
     );
   }
+  const { user, accessEntry } = access.session;
 
   const { id } = await context.params;
   const requestBody = (await request.json()) as Record<string, unknown>;
@@ -153,44 +121,16 @@ export async function DELETE(
   _request: Request,
   context: UpdateVaultEntryRouteProps
 ) {
-  const supabase = await createDashboardServerSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
+  const access = await checkDashboardAccess();
+  if (access.status === 401) {
     return NextResponse.json(
       { message: 'Bitte melde dich zuerst im Dashboard an.' },
       { status: 401 }
     );
   }
-
-  const githubUsername = normalizeGithubUsername(
-    getGithubIdentityUsername({
-      identities: user.identities,
-      userMetadata:
-        user.user_metadata && typeof user.user_metadata === 'object'
-          ? user.user_metadata
-          : null,
-    })
-  );
-  const email = normalizeDashboardEmail(user.email);
-
-  if (!githubUsername || !email) {
-    return NextResponse.json(
-      { message: 'Die GitHub-Identität ist unvollständig.' },
-      { status: 403 }
-    );
-  }
-
-  const accessEntry = await getDashboardAccessEntryByIdentity({
-    githubUsername,
-    email,
-  });
-
   if (
-    !accessEntry?.dashboardAccess ||
-    (accessEntry.userRole !== 'owner' && accessEntry.userRole !== 'editor')
+    access.status !== 200 ||
+    !canManageDashboardVault(access.session.accessEntry.userRole)
   ) {
     return NextResponse.json(
       { message: 'Dieser User darf keine Vault-Einträge löschen.' },

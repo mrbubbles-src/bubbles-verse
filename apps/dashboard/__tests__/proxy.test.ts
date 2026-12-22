@@ -7,13 +7,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { config, proxy } from '@/proxy';
 
 const getUser = vi.fn();
+const getClaims = vi.fn();
 const serverClient = vi.fn(
   (
     _url: string,
     _key: string,
     { cookies }: { cookies: CookieMethodsServer }
   ) => ({
-    auth: { getUser: () => getUser(cookies) },
+    auth: {
+      getUser: () => getUser(cookies),
+      getClaims: () => getClaims(cookies),
+    },
   })
 );
 
@@ -36,6 +40,7 @@ describe('proxy', () => {
     vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://test.supabase.co');
     vi.stubEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY', 'local-test');
     getUser.mockReset();
+    getClaims.mockReset().mockResolvedValue({ data: null, error: null });
     serverClient.mockClear();
   });
 
@@ -91,13 +96,51 @@ describe('proxy', () => {
       expect((await proxy(createRequest('/', name + '=expired'))).status).toBe(
         200
       );
-      expect(serverClient).not.toHaveBeenCalled();
+      expect(getClaims).toHaveBeenCalledOnce();
+      expect(getUser).not.toHaveBeenCalled();
       const response = await proxy(createRequest('/login', name + '=expired'));
       expect(response.headers.get('location')).toBeNull();
       expect(response.cookies.get(name)?.maxAge).toBe(0);
       expect(response.headers.get('cache-control')).toContain('no-store');
     }
   );
+
+  it('persists rotated cookies on protected pages and removes stale chunks before rendering', async () => {
+    const request = createRequest(
+      '/account',
+      'sb-test-auth-token.0=old; sb-test-auth-token.1=old-tail'
+    );
+    getClaims.mockImplementation(async (cookies: CookieMethodsServer) => {
+      await cookies.setAll?.(
+        [
+          {
+            name: 'sb-test-auth-token.0',
+            value: 'new',
+            options: { path: '/', domain: '.mrbubbles.test' },
+          },
+          {
+            name: 'sb-test-auth-token.1',
+            value: '',
+            options: { path: '/', maxAge: 0 },
+          },
+        ],
+        { 'Cache-Control': 'private, no-store' }
+      );
+      return { data: { claims: { sub: 'authenticated' } }, error: null };
+    });
+    const response = await proxy(request);
+    expect(response.status).toBe(200);
+    expect(request.cookies.get('sb-test-auth-token.0')?.value).toBe('new');
+    expect(request.cookies.has('sb-test-auth-token.1')).toBe(false);
+    expect(response.cookies.get('sb-test-auth-token.0')).toMatchObject({
+      value: 'new',
+      domain: '.mrbubbles.test',
+    });
+    expect(response.cookies.get('sb-test-auth-token.1')?.maxAge).toBe(0);
+    expect(response.headers.get('cache-control')).toContain('no-store');
+    expect(response.headers.get('location')).toBeNull();
+    expect(getUser).not.toHaveBeenCalled();
+  });
 
   it('keeps login reachable and preserves cookies when auth is unavailable', async () => {
     getUser.mockRejectedValue(new Error('Unavailable'));

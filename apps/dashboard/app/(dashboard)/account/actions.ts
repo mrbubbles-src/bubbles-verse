@@ -4,8 +4,8 @@ import type { DashboardAccessFeedbackStatus } from '@/lib/account/access-feedbac
 
 import { getDashboardAccessFeedbackHref } from '@/lib/account/access-feedback';
 import {
-  countActiveDashboardOwners,
   getDashboardAccessEntryByIdentity,
+  hasOtherDashboardOwner,
   parseCreateDashboardAccessEntry,
   parseUpdateDashboardAccessEntry,
   toDashboardAccessInsertValues,
@@ -69,6 +69,8 @@ function hasPostgresErrorCode(error: unknown, code: string) {
  */
 async function wouldRemoveLastOwner(
   currentAccess: {
+    githubUsername: string;
+    email: string;
     userRole: string;
     dashboardAccess: boolean;
   },
@@ -91,7 +93,7 @@ async function wouldRemoveLastOwner(
     return false;
   }
 
-  return (await countActiveDashboardOwners()) <= 1;
+  return !(await hasOtherDashboardOwner(currentAccess));
 }
 
 /**

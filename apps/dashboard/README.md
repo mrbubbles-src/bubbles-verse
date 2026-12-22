@@ -108,7 +108,7 @@ Cloudinary uses its shared CDN by default. Set `NEXT_PUBLIC_CLOUDINARY_PRIVATE_C
 
 If you change `NEXT_PUBLIC_*` values while `next dev` is already running, restart the dashboard dev server so the browser bundle picks up the new values.
 
-The dashboard UI no longer depends on `GITHUB_OWNER_ALLOWLIST` for secure route checks. Access now comes from the private Supabase table `private.dashboard_github_allowlist`, which should also back your Supabase auth hooks.
+The dashboard checks a [bound GitHub identity and live Supabase session](docs/development/github-access.md). An invitation alone cannot grant access.
 
 The home page, sidebar and search follow the current allowlist role. Guest authors can open their profile, editors can manage Vault content and owners can also manage dashboard access.
 
@@ -121,8 +121,7 @@ New user profiles are created on demand. Reloading the profile page or opening i
 Run `bun --bun drizzle-kit migrate` from `apps/dashboard` against the intended Supabase database. The migration journal applies schema changes, indexes and RLS policies in order. Existing databases that ran the original RLS SQL manually can apply the registered policy migration again.
 
 - All dashboard tables in `public` now have RLS enabled, plus the private `dashboard_github_allowlist` table as defense in depth.
-- Internal dashboard reads are tied to the custom JWT claim
-  `dashboard_access = true`.
+- Internal dashboard reads require a live GitHub OAuth session, a matching private binding and an enabled invitation. Existing JWT role claims do not override those checks.
 - Public read access is intentionally available without login for:
   - active `app_modules`
   - published `content_items`
@@ -140,7 +139,7 @@ The home feed, access table and Vault lists use German dates in `Europe/Berlin` 
 
 ## Auth flow
 
-- Protected pages use a fast cookie-presence check in the proxy, followed by server-side user and allowlist validation. On `/login`, a browser with an auth cookie returns to the dashboard only after Supabase confirms the user. An expired session can sign in again.
+- The proxy skips Supabase for anonymous requests. It refreshes expiring sessions before protected pages render and forwards cookie changes to the current request and the browser. The server verifies the user and active binding for each request. On `/login`, a browser with an auth cookie returns to the dashboard only after Supabase confirms the user. An expired session can sign in again.
 - The proxy matcher covers page routes. API handlers perform their own authorization.
 - The request-time allowlist read logs slow development timings and retries one transient Postgres statement timeout before surfacing the auth error.
 - The sidebar submits a same-origin form to `POST /auth/logout`. It keeps the existing global Supabase sign-out. The optional form field `next` accepts a local dashboard path, including query and fragment. Invalid destinations return to `/login` on the configured origin. URL parameters cannot start a sign-out or supply this destination.
@@ -148,19 +147,19 @@ The home feed, access table and Vault lists use German dates in `Europe/Berlin` 
 - GitHub OAuth returns to `/auth/callback`, where the PKCE auth code is exchanged for the dashboard session cookie before redirecting to `/`.
 - `requireDashboardSession()` remains the authoritative secure check and logs out stale or unauthorized sessions on the server.
 - `requireOwnerSession()` builds on top of that DB-backed session check and protects owner-only routes like `/account`.
-- the server-side identity fallback still accepts the GitHub username from `user_metadata` when Supabase does not populate `identities`
+- Server checks reject missing provider identities. Editable profile fields only affect presentation.
 - The login page keeps Supabase auth errors neutral and does not expose that access is controlled by an internal allowlist.
 - A one-time success toast is only shown after a real GitHub OAuth round-trip, not when an already valid session is redirected away from `/login`.
 
 ## Account access management
 
 - `/account` is Owner-only and reads from `private.dashboard_github_allowlist`.
-- Every row stores the exact GitHub username + verified email pair that Supabase should allow.
-- The same row also feeds the custom JWT claims hook for `dashboard_access` and `user_role`.
+- Each invitation stores a GitHub username and verified email. Its private binding pins the numeric GitHub ID and Supabase user UUID.
+- The custom JWT claims hook resolves `dashboard_access` and `user_role` against the same session and binding.
 - Shared role/summary/form helpers for this area now live in `lib/account/dashboard-access.shared.ts`, while DB reads stay in the server-only `lib/account/dashboard-access.ts` module so client components do not bundle the Postgres driver.
 - Dashboard management dialogs now reuse shared `@bubbles/ui` shells for form and staged destructive flows instead of repeating modal wiring per feature.
 - Identity fields are immutable in the first UI slice. If a GitHub username or email changes, remove the row and create a new one.
-- The dashboard protects the final active Owner row from being disabled or deleted in the UI.
+- The dashboard protects the final verified Owner from being disabled or deleted. Pending invitations cannot serve as a replacement.
 
 ## Profile
 

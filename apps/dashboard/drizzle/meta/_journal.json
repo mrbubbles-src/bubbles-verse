@@ -43,6 +43,13 @@
       "when": 1796212326956,
       "tag": "0005_published_author_profiles",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797966922637,
+      "tag": "0006_pin_dashboard_github_identities",
+      "breakpoints": true
     }
   ]
 }

@@ -1,7 +1,6 @@
 import type { DashboardAccessEntry } from '@/lib/account/dashboard-access';
 import type { User } from '@supabase/supabase-js';
 
-import { getGithubIdentityUsername } from '@/lib/auth/allowed-identities';
 import {
   DASHBOARD_CACHE_PROFILE,
   DASHBOARD_CACHE_TAGS,
@@ -175,14 +174,7 @@ export async function ensureDashboardProfile(input: {
     return existingProfile;
   }
 
-  const fallbackGithubUsername =
-    getGithubIdentityUsername({
-      identities: input.user.identities,
-      userMetadata:
-        input.user.user_metadata && typeof input.user.user_metadata === 'object'
-          ? input.user.user_metadata
-          : null,
-    }) ?? input.accessEntry.githubUsername;
+  const fallbackGithubUsername = input.githubUsername;
   const avatarUrl =
     typeof input.user.user_metadata?.avatar_url === 'string'
       ? input.user.user_metadata.avatar_url

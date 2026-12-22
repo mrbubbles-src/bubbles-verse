@@ -1,13 +1,9 @@
 import type { DashboardAccessEntry } from '@/lib/account/dashboard-access';
 import type { User } from '@supabase/supabase-js';
 
-import {
-  getDashboardAccessEntryByIdentity,
-  normalizeDashboardEmail,
-  normalizeGithubUsername,
-} from '@/lib/account/dashboard-access';
+import { getDashboardAccessForSession } from '@/lib/account/dashboard-access';
 import { canManageDashboardVault } from '@/lib/account/dashboard-access.shared';
-import { getGithubIdentityUsername } from '@/lib/auth/allowed-identities';
+import { dashboardPrincipal } from '@/lib/auth/allowed-identities';
 import { createDashboardServerSupabaseClient } from '@/lib/supabase/server';
 
 import { cache } from 'react';
@@ -33,32 +29,18 @@ export async function checkDashboardAccess(): Promise<DashboardAccessResult> {
   const supabase = await createDashboardServerSupabaseClient();
   const {
     data: { user },
+    error,
   } = await supabase.auth.getUser();
 
-  if (!user) {
-    return { status: 401 };
-  }
+  if (error || !user) return { status: 401 };
 
-  const githubUsername = normalizeGithubUsername(
-    getGithubIdentityUsername({
-      identities: user.identities,
-      userMetadata:
-        user.user_metadata && typeof user.user_metadata === 'object'
-          ? user.user_metadata
-          : null,
-    })
-  );
-  const email = normalizeDashboardEmail(user.email);
+  const claims = await supabase.auth.getClaims();
+  if (claims.error) return { status: 401 };
+  const principal = dashboardPrincipal(user, claims.data?.claims);
+  if (!principal) return { status: 403 };
 
-  if (!githubUsername || !email) {
-    return { status: 403 };
-  }
-
-  const accessEntry = await getDashboardAccessEntryByIdentity({
-    githubUsername,
-    email,
-  });
-
+  const { githubUsername } = principal;
+  const accessEntry = await getDashboardAccessForSession(principal);
   if (!accessEntry?.dashboardAccess) {
     return { status: 403 };
   }

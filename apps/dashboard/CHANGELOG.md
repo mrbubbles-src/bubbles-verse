@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Security
+
+- Bind dashboard access to a verified GitHub ID, Supabase user and active OAuth session. Vault writes, dashboard roles and row policies use the same membership check. Pending invitations cannot replace the last verified owner.
+
 ### Fixed
 
 - Use the shared Cloudinary CDN unless a dedicated distribution is explicitly enabled at build time.

@@ -72,10 +72,7 @@ export function projectTextSource(
     const allowed = parseGithubOwnerAllowlist(
       process.env.GITHUB_OWNER_ALLOWLIST ?? ''
     );
-    const github = getGithubIdentityUsername({
-      identities: user.identities,
-      userMetadata: null,
-    });
+    const github = getGithubIdentityUsername(user);
     return allowed.length === 1 && isAllowedGithubIdentity(github, allowed)
       ? 'chatgpt'
       : null;
