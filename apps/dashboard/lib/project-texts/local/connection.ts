@@ -6,6 +6,7 @@ import { z } from 'zod';
 
 import type { ProjectModel } from '../contract';
 import type { LocalAccount } from './store';
+import { projectModel } from '../models';
 import { createLogin, currentToken, finishLogin, signOut } from './oauth';
 import { withLocalAccount } from './store';
 
@@ -118,6 +119,7 @@ const catalog = z.object({
       slug: z.string().min(1),
       display_name: z.string().min(1),
       visibility: z.string(),
+      supported_reasoning_levels: z.unknown().optional(),
     })
   ),
 });
@@ -145,7 +147,9 @@ export async function getLocalModels(userId: string, profileId?: string) {
   const data = catalog.parse(await response.json());
   const models: ProjectModel[] = data.models
     .filter((m) => m.visibility === 'list')
-    .map((m) => ({ id: m.slug, label: m.display_name }));
+    .map((m) =>
+      projectModel(m.slug, m.display_name, m.supported_reasoning_levels)
+    );
   // Signing out while the catalog was loading must also cancel this request.
   return withLocalAccount(userId, (account) => {
     if (accessToken !== account.session?.accessToken) return null;

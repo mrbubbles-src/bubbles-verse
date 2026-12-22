@@ -28,6 +28,7 @@ The [generated repository knowledge index](archive/repository-scan-2026-04/index
 | Website           | [README](../apps/website/README.md)               | [Changelog](../apps/website/CHANGELOG.md)                  |
 | TeacherBuddy      | [README](../apps/teacherbuddy/README.md)          | [Docs index](../apps/teacherbuddy/docs/README.md)          |
 | The Coding Vault  | [README](../apps/the-coding-vault/README.md)      | [Docs index](../apps/the-coding-vault/docs/README.md)      |
+| AI controls       | [README](../packages/ai-ui/README.md)             | [Changelog](../packages/ai-ui/CHANGELOG.md)                |
 | ESLint config     | [README](../packages/eslint-config/README.md)     | [Docs index](../packages/eslint-config/docs/README.md)     |
 | Markdown editor   | [README](../packages/markdown-editor/README.md)   | [Docs index](../packages/markdown-editor/docs/README.md)   |
 | TypeScript config | [README](../packages/typescript-config/README.md) | [Docs index](../packages/typescript-config/docs/README.md) |

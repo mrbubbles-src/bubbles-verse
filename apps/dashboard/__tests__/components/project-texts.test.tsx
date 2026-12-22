@@ -11,7 +11,7 @@ const profile = {
   label: 'Konto 1',
 };
 const ready = { kind: 'ready', models: [{ id: 'little', label: 'Small' }] };
-const variants = [
+const german = [
   {
     featuredDescription: 'Ich zähle Spaziergänge.',
     shortDescription: 'Das zählt.',
@@ -21,6 +21,19 @@ const variants = [
     shortDescription: 'Kleine Schritte zählen.',
   },
 ];
+const variants = german.map((de, i) => ({
+  de,
+  en:
+    i === 0
+      ? {
+          featuredDescription: 'I count every walk.',
+          shortDescription: 'It counts.',
+        }
+      : {
+          featuredDescription: 'I go for a walk.',
+          shortDescription: 'Small steps count.',
+        },
+}));
 const button = (name: string) => screen.getByRole('button', { name });
 const input = (name: string) => screen.getByRole('textbox', { name });
 function answer(body: unknown) {
@@ -110,7 +123,6 @@ describe('project text workspace', () => {
     expect(request(1)).toEqual({
       source: 'api',
       action: 'suggest',
-      language: 'de',
       model: 'little',
       title: 'It Counts',
       notes: 'Ich gehe eine Runde.',
@@ -121,27 +133,88 @@ describe('project text workspace', () => {
     expect(input('Angepinnt')).toHaveValue('Selbst geschrieben.');
     await user.click(button('Langen Text übernehmen'));
     await user.click(button('Ersetzen'));
-    expect(input('Angepinnt')).toHaveValue(variants[1]!.featuredDescription);
+    expect(input('Angepinnt')).toHaveValue(variants[1]!.de.featuredDescription);
     expect(input('Weitere Projekte')).toHaveValue('Aus der alten Version.');
     await user.click(button('Englisch'));
-    expect(screen.queryByText('Variante A')).not.toBeInTheDocument();
-    answer({
-      kind: 'suggestions',
-      variants: [
-        {
-          featuredDescription: 'I count every walk.',
-          shortDescription: 'Small steps count.',
-        },
-      ],
-    });
-    await user.click(button('Vorschläge erstellen'));
-    expect(await screen.findByText('Small steps count.')).toBeVisible();
+    expect(button('Variante B')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('Small steps count.')).toBeVisible();
+    expect(input('Angepinnt')).toHaveValue('');
     await user.click(button('Deutsch'));
     expect(button('Variante B')).toHaveAttribute('aria-pressed', 'true');
-    expect(input('Angepinnt')).toHaveValue(variants[1]!.featuredDescription);
+    expect(input('Angepinnt')).toHaveValue(variants[1]!.de.featuredDescription);
     await user.click(button('Englisch'));
     expect(screen.getByText('Small steps count.')).toBeVisible();
-    expect(fetcher).toHaveBeenCalledTimes(3);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    await user.click(button('Beide Sprachen übernehmen'));
+    await user.click(button('Behalten'));
+    expect(input('Angepinnt')).toHaveValue('');
+    await user.click(button('Beide Sprachen übernehmen'));
+    await user.click(button('Beide ersetzen'));
+    expect(input('Angepinnt')).toHaveValue(variants[1]!.en.featuredDescription);
+    expect(input('Weitere Projekte')).toHaveValue(
+      variants[1]!.en.shortDescription
+    );
+    await user.click(button('Deutsch'));
+    expect(input('Weitere Projekte')).toHaveValue(
+      variants[1]!.de.shortDescription
+    );
+    expect(button('Beide Sprachen übernommen')).toBeDisabled();
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it('uses low effort for short copy and applies a full bilingual pair in one action', async () => {
+    const user = userEvent.setup();
+    answer({
+      kind: 'ready',
+      models: [{ id: 'small', label: 'Small', efforts: ['low', 'high'] }],
+    });
+    answer({ kind: 'suggestions', variants });
+    render(<ProjectTextEditor source="api" />);
+    await user.click(button('Englisch'));
+    change('Projektname', 'It Counts');
+    change('Stichpunkte', 'I count my steps.');
+    await user.click(button('KI-Vorschläge einblenden'));
+    expect(
+      await screen.findByRole('combobox', { name: 'Denkstufe' })
+    ).toHaveTextContent('Niedrig');
+    await user.click(button('Vorschläge erstellen'));
+    expect(request(1)).toEqual({
+      action: 'suggest',
+      source: 'api',
+      notes: 'I count my steps.',
+      title: 'It Counts',
+      model: 'small',
+      effort: 'low',
+    });
+    await user.click(
+      await screen.findByRole('button', { name: 'Beide Sprachen übernehmen' })
+    );
+    expect(input('Angepinnt')).toHaveValue(variants[0]!.en.featuredDescription);
+    await user.click(button('Deutsch'));
+    expect(input('Angepinnt')).toHaveValue(variants[0]!.de.featuredDescription);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it('preselects Luna for local copy without changing the catalog or charging for a suggestion', async () => {
+    answer({
+      kind: 'ready',
+      models: [
+        { id: 'gpt-6.3-astra', label: 'Astra', efforts: ['high'] },
+        { id: 'gpt-6-luna', label: 'Luna', efforts: ['low', 'medium'] },
+      ],
+      profile,
+    });
+    const user = userEvent.setup();
+    render(<ProjectTextEditor source="chatgpt" />);
+    await user.click(button('KI-Vorschläge einblenden'));
+    expect(
+      await screen.findByRole('combobox', { name: 'Modell' })
+    ).toHaveTextContent('Luna');
+    expect(
+      screen.getByRole('combobox', { name: 'Denkstufe' })
+    ).toHaveTextContent('Niedrig');
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(request(0)).toEqual({ source: 'chatgpt', action: 'status' });
   });
 
   it('uses only the selected local plan and displays a limit without a paid fallback', async () => {

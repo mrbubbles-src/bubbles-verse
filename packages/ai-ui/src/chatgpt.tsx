@@ -1,31 +1,46 @@
 'use client';
 
-import type {
-  ChatGPTProfile,
-  ProjectTextRequest,
-} from '@/lib/project-texts/contract';
-
 import { useState } from 'react';
 
 import { ChatGptIcon, HugeiconsIcon } from '@bubbles/ui/lib/hugeicons';
-import { Button } from '@bubbles/ui/shadcn/button';
+import { Button, buttonVariants } from '@bubbles/ui/shadcn/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@bubbles/ui/shadcn/dialog';
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from '@bubbles/ui/shadcn/select';
 
+import type { ChatGPTProfile } from './options';
+
 type Props = {
   busy: boolean;
   profiles: ChatGPTProfile[];
   url: string;
-  send: (input: ProjectTextRequest, tab?: Window | null) => Promise<void>;
+  onConnect: (profileId: string | undefined, tab: Window | null) => void;
+  onCheck: () => void;
+  onCancel: () => void;
 };
 
 /** Never replace the editor's tab. Keep a plain link available for popup blockers. */
-export function LocalSignIn({ busy, profiles, url, send }: Props) {
+export function LocalChatGPTSignIn({
+  busy,
+  profiles,
+  url,
+  onConnect,
+  onCheck,
+  onCancel,
+}: Props) {
   const [choice, setChoice] = useState<string>();
   const selected =
     profiles.find((item) => item.id === choice)?.id ??
@@ -37,14 +52,7 @@ export function LocalSignIn({ busy, profiles, url, send }: Props) {
   function connect() {
     const tab = window.open('about:blank', '_blank');
     if (tab) tab.opener = null;
-    void send(
-      {
-        source: 'chatgpt',
-        action: 'connect',
-        profileId: selected === 'new' ? undefined : selected,
-      },
-      tab
-    );
+    onConnect(selected === 'new' ? undefined : selected, tab);
   }
 
   return (
@@ -52,8 +60,7 @@ export function LocalSignIn({ busy, profiles, url, send }: Props) {
       {url ? (
         <>
           <p className="text-sm text-muted-foreground">
-            Bestätige die Nutzung deines ChatGPT-Plans im neuen Tab. Der Link
-            gilt zehn Minuten.
+            Bestätige die Nutzung deines ChatGPT-Plans im neuen Tab.
           </p>
           <a
             href={url}
@@ -63,17 +70,14 @@ export function LocalSignIn({ busy, profiles, url, send }: Props) {
             Anmeldung erneut öffnen
           </a>
           <div className="flex flex-wrap items-center gap-2">
-            <Button
-              type="button"
-              disabled={busy}
-              onClick={() => send({ source: 'chatgpt', action: 'status' })}>
+            <Button type="button" disabled={busy} onClick={onCheck}>
               Verbindung prüfen
             </Button>
             <Button
               type="button"
               disabled={busy}
               variant="ghost"
-              onClick={() => send({ source: 'chatgpt', action: 'disconnect' })}>
+              onClick={onCancel}>
               Abbrechen
             </Button>
           </div>
@@ -92,15 +96,17 @@ export function LocalSignIn({ busy, profiles, url, send }: Props) {
               disabled={busy}>
               <SelectTrigger
                 aria-label="ChatGPT-Konto"
-                className="w-full min-w-0">
+                className="w-full min-w-0 data-[size=default]:h-10">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {items.map((item) => (
-                  <SelectItem key={item.value} value={item.value}>
-                    {item.label}
-                  </SelectItem>
-                ))}
+                <SelectGroup>
+                  {items.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
               </SelectContent>
             </Select>
           )}
@@ -116,5 +122,50 @@ export function LocalSignIn({ busy, profiles, url, send }: Props) {
         </>
       )}
     </div>
+  );
+}
+
+export function ChatGPTUsageLink({ primary = false }: { primary?: boolean }) {
+  return (
+    <a
+      target="_blank"
+      rel="noopener noreferrer"
+      href="https://chatgpt.com/settings/usage"
+      className={
+        primary
+          ? buttonVariants({ size: 'sm' })
+          : 'font-medium text-primary underline underline-offset-4'
+      }>
+      Nutzung verwalten
+    </a>
+  );
+}
+
+export function ChatGPTWelcome({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Dein ChatGPT-Plan ist verbunden</DialogTitle>
+          <DialogDescription>
+            KI-Anfragen verwenden das Kontingent oder freigegebene Guthaben
+            deines ChatGPT-Kontos. In ChatGPT kannst du das Limit für diese App
+            ändern oder die Nutzung ausschalten.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <ChatGPTUsageLink />
+          <Button type="button" onClick={() => onOpenChange(false)}>
+            Verstanden
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -27,14 +27,19 @@ const prod = 'https://dashboard.example.org';
 const draft = {
   action: 'suggest',
   source: 'api',
-  language: 'de',
   title: 'It Counts',
   notes: 'Ich gehe eine Runde.',
   model: 'little',
 };
 const pair = {
-  featuredDescription: 'Ich gehe eine Runde.',
-  shortDescription: 'Das zählt!',
+  de: {
+    featuredDescription: 'Ich gehe eine Runde.',
+    shortDescription: 'Das zählt!',
+  },
+  en: {
+    featuredDescription: 'I go for a walk.',
+    shortDescription: 'It counts!',
+  },
 };
 
 function setup(role = 'owner', id = ownerId) {
@@ -95,6 +100,19 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe('private project texts on Vercel', () => {
+  it('validates the thinking level against each configured API model', async () => {
+    vi.stubEnv('DASHBOARD_OPENAI_MODELS', 'gpt-6.3-astra,gpt-6-luna');
+    const req = { ...draft, model: 'gpt-6.3-astra', effort: 'low' };
+    expect((await request({ ...req, effort: 'none' })).status).toBe(400);
+    expect(generate).not.toHaveBeenCalled();
+    expect((await request(req)).status).toBe(200);
+    expect(generate).toHaveBeenCalledExactlyOnceWith(
+      req,
+      'only-an-example',
+      expect.any(AbortSignal)
+    );
+  });
+
   it('only uses the separate project key for the pinned owner', async () => {
     const options = await request({ action: 'status', source: 'api' });
     expect(await options.json()).toEqual({
@@ -178,6 +196,8 @@ describe('private project texts on Vercel', () => {
       { action: 'connect', source: 'api' },
       { action: 'disconnect', source: 'api' },
       { ...draft, model: 'other' },
+      { ...draft, effort: 'low' },
+      { ...draft, effort: 'unsupported' },
       { ...draft, notes: ' ' },
       { ...draft, notes: 'x'.repeat(1201) },
       { ...draft, ownerId },
@@ -217,6 +237,22 @@ describe('private project texts on Vercel', () => {
 
 describe('development only', () => {
   beforeEach(development);
+
+  it('rechecks supported levels with the connected account before sending', async () => {
+    const req = { ...draft, source: 'chatgpt', profileId, effort: 'high' };
+    local.getLocalModels.mockResolvedValue({
+      models: [{ id: 'little', label: 'Little', efforts: ['low'] }],
+      accessToken: 'test-session',
+    });
+    expect((await request(req)).status).toBe(400);
+    expect(generate).not.toHaveBeenCalled();
+    expect((await request({ ...req, effort: 'low' })).status).toBe(200);
+    expect(generate).toHaveBeenCalledExactlyOnceWith(
+      { ...req, effort: 'low' },
+      'test-session',
+      expect.any(AbortSignal)
+    );
+  });
 
   it('uses only the local account and never falls back to the configured project key', async () => {
     const req = { ...draft, source: 'chatgpt', profileId };

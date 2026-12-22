@@ -1,10 +1,14 @@
+import type {
+  ChatGPTProfile,
+  ModelOption,
+  ReasoningEffort,
+} from '@bubbles/ai-ui/options';
 import type { ProjectCopy } from '@bubbles/website-content/project-copy';
 
 export type ProjectTextSource = 'chatgpt' | 'api';
-export type ProjectModel = { id: string; label: string };
-/** A local opaque reference, never an OAuth client ID or a token. */
-export type ChatGPTProfile = { id: string; label: string };
+export type { ChatGPTProfile, ModelOption as ProjectModel };
 export type ProjectLanguage = 'de' | 'en';
+export type ProjectTranslation = Record<ProjectLanguage, ProjectCopy>;
 export const projectInputLimits = { title: 100, notes: 1200 } as const;
 
 export type ProjectTextRequest =
@@ -17,14 +21,14 @@ export type ProjectTextRequest =
       model: string;
       title: string;
       notes: string;
-      language: ProjectLanguage;
+      effort?: ReasoningEffort;
     };
 
 export type ProjectTextReply =
   | { kind: 'authorization'; url: string }
   | {
       kind: 'ready';
-      models: ProjectModel[];
+      models: ModelOption[];
       catalogUnavailable?: boolean;
       welcome?: boolean;
       profile?: ChatGPTProfile;
@@ -35,7 +39,7 @@ export type ProjectTextReply =
       pending?: boolean;
       revocationPending?: boolean;
     }
-  | { kind: 'suggestions'; variants: ProjectCopy[] }
+  | { kind: 'suggestions'; variants: ProjectTranslation[] }
   | {
       kind: 'error';
       error:

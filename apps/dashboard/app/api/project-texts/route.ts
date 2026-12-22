@@ -8,12 +8,14 @@ import {
 } from '@/lib/project-texts/access';
 import { projectInputLimits } from '@/lib/project-texts/contract';
 import { generateProjectTexts } from '@/lib/project-texts/generate';
+import { acceptsSelection, projectModel } from '@/lib/project-texts/models';
 
+import { effortLevels } from '@bubbles/ai-ui/options';
 import { z } from 'zod';
 
 const suggestion = {
   action: z.literal('suggest'),
-  language: z.enum(['de', 'en']),
+  effort: z.enum(effortLevels).optional(),
   title: z.string().trim().min(1).max(projectInputLimits.title),
   notes: z.string().trim().min(1).max(projectInputLimits.notes),
   model: z.string().min(1).max(128),
@@ -93,18 +95,19 @@ export async function POST(request: Request) {
 
       const connection = await local.getLocalModels(userId, data.profileId);
       if (!connection) return failure('connection', 409);
-      if (!connection.models.some((model) => model.id === data.model))
+      if (!acceptsSelection(connection.models, data.model, data.effort))
         return failure('model', 400);
       credential = connection.accessToken;
     } else if (source === 'api') {
-      const models = productionModels();
+      const models = productionModels().map((id) => projectModel(id, id));
       if (data.action === 'status')
         return reply({
           kind: 'ready',
-          models: models.map((id) => ({ id, label: id })),
+          models,
         });
       if (data.action !== 'suggest') return failure('access', 403);
-      if (!models.includes(data.model)) return failure('model', 400);
+      if (!acceptsSelection(models, data.model, data.effort))
+        return failure('model', 400);
       credential = process.env.DASHBOARD_OPENAI_API_KEY?.trim() ?? '';
     } else {
       return failure('access', 403);

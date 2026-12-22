@@ -21,6 +21,7 @@
       "name": "dashboard",
       "version": "1.0.0",
       "dependencies": {
+        "@bubbles/ai-ui": "workspace:*",
         "@bubbles/database-access": "workspace:*",
         "@bubbles/footer": "workspace:*",
         "@bubbles/markdown-editor": "workspace:*",
@@ -243,6 +244,21 @@
         "tailwindcss": "catalog:tooling",
         "typescript": "catalog:tooling",
         "vitest": "catalog:testing",
+      },
+    },
+    "packages/ai-ui": {
+      "name": "@bubbles/ai-ui",
+      "version": "1.0.0",
+      "dependencies": {
+        "@bubbles/ui": "workspace:*",
+        "react": "catalog:",
+      },
+      "devDependencies": {
+        "@bubbles/eslint-config": "workspace:*",
+        "@bubbles/typescript-config": "workspace:*",
+        "@types/react": "catalog:",
+        "eslint": "catalog:tooling",
+        "typescript": "catalog:tooling",
       },
     },
     "packages/database-access": {
@@ -637,6 +653,8 @@
     "@base-ui/utils": ["@base-ui/utils@0.5.0", "", { "dependencies": { "@babel/runtime": "^7.29.7 || ^8.0.0", "@floating-ui/utils": "^0.2.12", "reselect": "^5.3.0", "use-sync-external-store": "^1.7.0" }, "peerDependencies": { "@types/react": "^17 || ^18 || ^19", "react": "^17 || ^18 || ^19", "react-dom": "^17 || ^18 || ^19" }, "optionalPeers": ["@types/react"] }, "sha512-dYGGcEttjkYiMoa5nHm8vLaJ2UcuTWxo3BFAwOYXeRg/q7UVVvA6cacEIXEs3FgBfK1CGtW1ptElqs7wsx+t9A=="],
 
     "@bcoe/v8-coverage": ["@bcoe/v8-coverage@1.0.2", "", {}, "sha512-6zABk/ECA/QYSCQ1NGiVwwbQerUCZ+TQbp64Q3AgmfNvurHH0j8TtXa1qbShXA6qqkpAj4V5W8pP6mLe1mcMqA=="],
+
+    "@bubbles/ai-ui": ["@bubbles/ai-ui@workspace:packages/ai-ui"],
 
     "@bubbles/database-access": ["@bubbles/database-access@workspace:packages/database-access"],
 

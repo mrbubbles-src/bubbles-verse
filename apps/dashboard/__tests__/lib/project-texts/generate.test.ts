@@ -7,14 +7,24 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const input = {
   source: 'api',
   action: 'suggest',
-  language: 'de',
+  effort: 'low',
   notes: 'Kurze Spaziergänge zählen auch.',
   model: 'small',
   title: 'It Counts',
 } as const;
 const pair = {
-  featuredDescription: 'Ich zähle auch den Spaziergang zum Bäcker.',
-  shortDescription: 'Auch kleine Schritte zählen.',
+  de: {
+    featuredDescription: 'Ich zähle auch den Spaziergang zum Bäcker.',
+    shortDescription: 'Auch kleine Schritte zählen.',
+  },
+  en: {
+    featuredDescription: 'I count my walks to the bakery, too.',
+    shortDescription: 'Small steps count, too.',
+  },
+};
+const rawPair = {
+  de: [pair.de.featuredDescription, pair.de.shortDescription],
+  en: [pair.en.featuredDescription, pair.en.shortDescription],
 };
 const call = vi.fn();
 
@@ -46,7 +56,7 @@ describe('single-purpose project text generation', () => {
   it.each(['api', 'chatgpt'] as const)(
     'sends one minimal request with explicit %s credentials',
     async (source) => {
-      call.mockResolvedValue(stream(JSON.stringify({ variants: [pair] })));
+      call.mockResolvedValue(stream(JSON.stringify({ variants: [rawPair] })));
       const request = {
         ...input,
         source,
@@ -72,11 +82,16 @@ describe('single-purpose project text generation', () => {
       expect(headers.has('OpenAI-Organization')).toBe(false);
       expect(headers.has('OpenAI-Project')).toBe(false);
       const body = JSON.parse(init.body);
+      expect(body.instructions).toContain('ä, ö, ü and ß');
+      expect(body.instructions).toContain('111');
+      expect(body.instructions).toContain('47');
+      expect(body.instructions).not.toContain('keep private');
       expect(body).toEqual({
         model: input.model,
         store: false,
         stream: true,
-        instructions: expect.stringContaining('Deutsch'),
+        instructions: expect.stringContaining('German and English'),
+        reasoning: { effort: 'low' },
         input: [
           {
             role: 'user',
@@ -91,41 +106,51 @@ describe('single-purpose project text generation', () => {
     call.mockResolvedValue(
       stream(
         JSON.stringify({
-          variants: [pair, { ...pair, shortDescription: 'x'.repeat(48) }],
+          variants: [rawPair, { ...rawPair, en: ['Valid', 'x'.repeat(48)] }],
         })
       )
     );
     expect(
       await generateProjectTexts(
-        { ...input, language: 'en' },
+        { ...input, effort: undefined },
         'sample',
         new AbortController().signal
       )
     ).toEqual([pair]);
-    expect(JSON.parse(call.mock.calls[0]![1].body).instructions).toContain(
-      'Englisch'
+    expect(JSON.parse(call.mock.calls[0]![1].body)).not.toHaveProperty(
+      'reasoning'
     );
   });
   it.each([
     ['invalid', 'bad JSON', 'response.completed'],
-    ['partial', JSON.stringify({ variants: [pair] }), 'response.incomplete'],
-    ['aborted', JSON.stringify({ variants: [pair] }), ''],
+    [
+      'missing translation',
+      JSON.stringify({ variants: [{ de: rawPair.de }] }),
+      'response.completed',
+    ],
+    [
+      'short only',
+      JSON.stringify({ variants: [{ de: rawPair.de, en: ['No short text'] }] }),
+      'response.completed',
+    ],
+    ['partial', JSON.stringify({ variants: [rawPair] }), 'response.incomplete'],
+    ['aborted', JSON.stringify({ variants: [rawPair] }), ''],
     [
       'placeholder',
-      JSON.stringify({ variants: [{ ...pair, shortDescription: '{mascot}' }] }),
+      JSON.stringify({ variants: [{ ...rawPair, de: ['Titel', '{mascot}'] }] }),
       'response.completed',
     ],
     ['oversized', 'x'.repeat(6001), 'response.completed'],
     [
       'too long',
       JSON.stringify({
-        variants: [{ ...pair, featuredDescription: 'x'.repeat(112) }],
+        variants: [{ ...rawPair, de: ['x'.repeat(112), 'Kurz'] }],
       }),
       'response.completed',
     ],
     [
       'surprise fields',
-      JSON.stringify({ variants: [{ ...pair, more: 'x' }] }),
+      JSON.stringify({ variants: [{ ...rawPair, more: 'x' }] }),
       'response.completed',
     ],
   ])('does not retry or use %s output', async (_, raw, end) => {

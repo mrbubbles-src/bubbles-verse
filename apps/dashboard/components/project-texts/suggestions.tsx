@@ -7,39 +7,29 @@ import type {
   ProjectTextReply,
   ProjectTextRequest,
   ProjectTextSource,
+  ProjectTranslation,
 } from '@/lib/project-texts/contract';
-import type {
-  ProjectCopy,
-  ProjectCopyField,
-} from '@bubbles/website-content/project-copy';
+import type { ModelSelection } from '@bubbles/ai-ui/options';
+import type { ProjectCopyField } from '@bubbles/website-content/project-copy';
 
 import { useRef, useState } from 'react';
 
+import {
+  ChatGPTUsageLink,
+  ChatGPTWelcome,
+  LocalChatGPTSignIn,
+} from '@bubbles/ai-ui/chatgpt';
+import { ModelPicker } from '@bubbles/ai-ui/model-picker';
 import { HugeiconsIcon, SparklesIcon } from '@bubbles/ui/lib/hugeicons';
-import { Button, buttonVariants } from '@bubbles/ui/shadcn/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@bubbles/ui/shadcn/dialog';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@bubbles/ui/shadcn/select';
+import { Button } from '@bubbles/ui/shadcn/button';
 
-import { LocalSignIn } from './local-sign-in';
 import { Variants } from './variants';
 
 type Props = {
   source: ProjectTextSource;
   language: ProjectLanguage;
-  draft: ProjectCopy;
+  copies: ProjectTranslation;
+  applyBoth: (choice: ProjectTranslation) => void;
   title: string;
   notes: string;
   update: (field: ProjectCopyField, value: string) => void;
@@ -53,28 +43,18 @@ const messages = {
     'Das Kontingent oder das Anfragelimit ist erreicht. Es wird nicht automatisch erneut angefragt.',
   connection:
     'Die Verbindung ist abgelaufen oder nicht freigegeben. Bitte prüfe deinen Zugang.',
-  input: 'Bitte prüfe Projektname, Notizen und Sprache.',
-  model: 'Dieses Modell ist nicht mehr verfügbar. Bitte lade die Auswahl neu.',
+  input: 'Bitte prüfe den Projektnamen und die Stichpunkte.',
+  model:
+    'Modell oder Denkstufe nicht verfügbar. Bitte aktualisiere die Auswahl.',
   result:
     'Die Antwort war unvollständig oder zu lang. Deine Texte sind unverändert.',
   request:
     'Die Anfrage konnte nicht abgeschlossen werden. Bitte prüfe die Verbindung.',
 };
 
-function UsageLink({ primary = false }: { primary?: boolean }) {
-  return (
-    <a
-      target="_blank"
-      rel="noopener noreferrer"
-      href="https://chatgpt.com/settings/usage"
-      className={
-        primary
-          ? buttonVariants({ size: 'sm' })
-          : 'font-medium text-primary underline underline-offset-4'
-      }>
-      Nutzung verwalten
-    </a>
-  );
+function initialSelection(model?: ProjectModel): ModelSelection {
+  const effort = model?.efforts?.includes('low') ? 'low' : undefined;
+  return { model: model?.id ?? '', effort };
 }
 
 /** Nothing is fetched until the owner opens this panel. Drafts never leave the browser. */
@@ -83,7 +63,8 @@ export function ProjectSuggestions({
   language,
   title,
   notes,
-  draft,
+  copies,
+  applyBoth,
   update,
   busy,
   setBusy,
@@ -93,26 +74,19 @@ export function ProjectSuggestions({
   const [profiles, setProfiles] = useState<ChatGPTProfile[]>([]);
   const [authUrl, setAuthUrl] = useState('');
   const [models, setModels] = useState<ProjectModel[] | null>(null);
-  const [model, choose] = useState('');
+  const [selection, choose] = useState<ModelSelection>({ model: '' });
+  const { model, effort } = selection;
   const [welcome, greet] = useState(false);
   const [notice, setNotice] = useState('');
   const [manageUsage, offerUsage] = useState(false);
-  const [results, save] = useState<
-    Partial<
-      Record<
-        ProjectLanguage,
-        {
-          key: string;
-          variants: ProjectCopy[];
-          selected: number;
-        }
-      >
-    >
-  >({});
-  const result = results[language];
+  const [result, save] = useState<{
+    key: string;
+    variants: ProjectTranslation[];
+    selected: number;
+  }>();
   const inFlight = useRef(false);
   const local = process.env.NODE_ENV !== 'production' && source === 'chatgpt';
-  const key = JSON.stringify([language, title, notes, model, profile?.id]);
+  const key = JSON.stringify([title, notes, model, effort, profile?.id]);
 
   async function send(input: ProjectTextRequest, tab?: Window | null) {
     if (inFlight.current) return;
@@ -132,15 +106,25 @@ export function ProjectSuggestions({
       const reply: ProjectTextReply = await response.json();
       switch (reply.kind) {
         case 'ready':
-          if (profile?.id !== reply.profile?.id) save({});
+          if (profile?.id !== reply.profile?.id) save(undefined);
           setProfile(reply.profile);
           setModels(reply.models);
           setAuthUrl('');
-          choose(
-            reply.models.find((m) => m.id === model)?.id ??
-              reply.models[0]?.id ??
-              ''
-          );
+          choose((previous) => {
+            const match = reply.models.find(
+              (item) => item.id === previous.model
+            );
+            if (
+              match &&
+              (!previous.effort || match.efforts?.includes(previous.effort))
+            )
+              return previous;
+            // Short copy can use a small model. Respect the owner's API order in production.
+            const preferred = local
+              ? reply.models.find((item) => item.id === 'gpt-6-luna')
+              : undefined;
+            return initialSelection(match ?? preferred ?? reply.models[0]);
+          });
           if (reply.welcome) greet(true);
           if (reply.catalogUnavailable)
             setNotice(
@@ -160,8 +144,8 @@ export function ProjectSuggestions({
           setProfile(undefined);
           setProfiles(reply.profiles);
           setModels(null);
-          choose('');
-          save({});
+          choose({ model: '' });
+          save(undefined);
           if (input.action === 'disconnect') {
             setAuthUrl('');
             setNotice(
@@ -184,10 +168,7 @@ export function ProjectSuggestions({
           }
           break;
         case 'suggestions':
-          save((previous) => ({
-            ...previous,
-            [language]: { key, variants: reply.variants, selected: 0 },
-          }));
+          save({ key, variants: reply.variants, selected: 0 });
           break;
         case 'error':
           setNotice(messages[reply.error]);
@@ -195,8 +176,8 @@ export function ProjectSuggestions({
           if (reply.error === 'connection' && local) {
             setModels(null);
             setAuthUrl('');
-            choose('');
-            save({});
+            choose({ model: '' });
+            save(undefined);
           }
           break;
         default:
@@ -243,48 +224,42 @@ export function ProjectSuggestions({
         </Button>
       </div>
       {local && !models && (
-        <LocalSignIn
+        <LocalChatGPTSignIn
           busy={busy}
           profiles={profiles}
           url={authUrl}
-          send={send}
+          onConnect={(profileId, tab) =>
+            void send({ source: 'chatgpt', action: 'connect', profileId }, tab)
+          }
+          onCheck={() => void send({ source: 'chatgpt', action: 'status' })}
+          onCancel={() =>
+            void send({ source: 'chatgpt', action: 'disconnect' })
+          }
         />
       )}
       {models && (
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
             <strong>{local ? 'Dein ChatGPT-Plan' : 'Dein API-Guthaben'}</strong>
-            {local && <UsageLink />}
+            {local && <ChatGPTUsageLink />}
           </div>
           {local && profile && (
             <p className="text-sm wrap-anywhere">{profile.label}</p>
           )}
           <p className="text-sm text-muted-foreground">
-            Nur Projektname, Stichpunkte, Zielsprache und Textvorgaben gehen an
-            OpenAI.{' '}
+            Eine Anfrage liefert beide Sprachen. OpenAI erhält nur den
+            Projektnamen, deine Stichpunkte und die Textvorgaben.{' '}
             {local
               ? 'Das verbraucht dein ChatGPT-Kontingent.'
               : 'Die API kann nach Verbrauch der Gutschrift kostenpflichtig sein.'}
           </p>
-          <Select
-            items={models.map((item) => ({
-              label: item.label,
-              value: item.id,
-            }))}
-            value={model || null}
-            disabled={busy || !models.length}
-            onValueChange={(value) => choose(value ?? '')}>
-            <SelectTrigger aria-label="Modell" className="w-full min-w-0">
-              <SelectValue placeholder="Modell wählen" />
-            </SelectTrigger>
-            <SelectContent>
-              {models.map((item) => (
-                <SelectItem key={item.id} value={item.id}>
-                  {item.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <ModelPicker
+            models={models}
+            selection={selection}
+            disabled={busy}
+            onModelChange={(next) => choose(initialSelection(next))}
+            onEffortChange={(next) => choose({ model, effort: next })}
+          />
           <div className="flex flex-wrap items-center gap-2">
             <Button
               type="button"
@@ -303,7 +278,7 @@ export function ProjectSuggestions({
                   ...(local && { profileId: profile?.id }),
                   title,
                   notes,
-                  language,
+                  effort,
                 })
               }>
               Vorschläge erstellen
@@ -331,7 +306,7 @@ export function ProjectSuggestions({
         {busy ? 'Einen Moment …' : notice}
         {!busy && local && manageUsage && (
           <div>
-            <UsageLink primary />
+            <ChatGPTUsageLink primary />
           </div>
         )}
         {!busy && notice && !authUrl && (
@@ -348,39 +323,17 @@ export function ProjectSuggestions({
       </div>
       {result?.key === key && (
         <Variants
-          key={JSON.stringify(result.variants)}
+          key={JSON.stringify([language, result.variants])}
           variants={result.variants}
           index={result.selected}
-          select={(selected) =>
-            save((previous) => ({
-              ...previous,
-              [language]: { ...result, selected },
-            }))
-          }
-          draft={draft}
+          select={(selected) => save({ ...result, selected })}
+          language={language}
+          copies={copies}
+          applyBoth={applyBoth}
           update={update}
         />
       )}
-      {local && (
-        <Dialog open={welcome} onOpenChange={greet}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Dein ChatGPT-Plan ist verbunden</DialogTitle>
-              <DialogDescription>
-                Wenn du hier Texte vorschlagen lässt, verwendest du das
-                Kontingent oder freigegebene Guthaben deines ChatGPT-Kontos. Du
-                kannst dein Limit in ChatGPT ändern.
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter>
-              <UsageLink />
-              <Button type="button" onClick={() => greet(false)}>
-                Verstanden
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      )}
+      {local && <ChatGPTWelcome open={welcome} onOpenChange={greet} />}
     </section>
   );
 }

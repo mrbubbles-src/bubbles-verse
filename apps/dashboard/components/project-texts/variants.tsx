@@ -1,9 +1,10 @@
 'use client';
 
 import type {
-  ProjectCopy,
-  ProjectCopyField,
-} from '@bubbles/website-content/project-copy';
+  ProjectLanguage,
+  ProjectTranslation,
+} from '@/lib/project-texts/contract';
+import type { ProjectCopyField } from '@bubbles/website-content/project-copy';
 
 import { useState } from 'react';
 
@@ -13,21 +14,37 @@ export function Variants({
   variants,
   index,
   select,
-  draft,
+  language,
+  copies,
+  applyBoth,
   update,
 }: {
-  variants: ProjectCopy[];
+  variants: ProjectTranslation[];
   index: number;
   select: (index: number) => void;
-  draft: ProjectCopy;
+  language: ProjectLanguage;
+  copies: ProjectTranslation;
+  applyBoth: (choice: ProjectTranslation) => void;
   update: (field: ProjectCopyField, value: string) => void;
 }) {
   const [replacing, confirm] = useState<{
-    field: ProjectCopyField;
+    field: ProjectCopyField | 'both';
     previous: string;
   } | null>(null);
-  const choice = variants[index];
-  if (!choice) return null;
+  const pair = variants[index];
+  if (!pair) return null;
+  const draft = copies[language];
+  const choice = pair[language];
+  const other = language === 'de' ? 'en' : 'de';
+  const fields = ['featuredDescription', 'shortDescription'] as const;
+  const current = JSON.stringify(copies);
+  const differs = (['de', 'en'] as const).flatMap((lang) =>
+    fields.flatMap((field) =>
+      copies[lang][field] === pair[lang][field] ? [] : [copies[lang][field]]
+    )
+  );
+  const confirmBoth =
+    replacing?.field === 'both' && replacing.previous === current;
   function apply(field: ProjectCopyField, value: string) {
     update(field, value);
     confirm(null);
@@ -41,7 +58,7 @@ export function Variants({
           className="flex flex-wrap gap-1">
           {variants.map((item, i) => (
             <Button
-              key={item.featuredDescription + i}
+              key={item[language].featuredDescription + i}
               type="button"
               aria-pressed={i === index}
               variant={i === index ? 'secondary' : 'ghost'}
@@ -55,7 +72,7 @@ export function Variants({
           ))}
         </div>
       )}
-      {(['featuredDescription', 'shortDescription'] as const).map((field) => {
+      {fields.map((field) => {
         const value = choice[field];
         const label =
           field === 'featuredDescription' ? 'Langen Text' : 'Kurztext';
@@ -70,7 +87,17 @@ export function Variants({
                 ? 'Angepinnt'
                 : 'Weitere Projekte'}
             </p>
-            <p className="leading-relaxed wrap-anywhere">{value}</p>
+            <p lang={language} className="leading-relaxed wrap-anywhere">
+              {value}
+            </p>
+            <p className="flex items-start gap-2 text-sm leading-relaxed text-muted-foreground">
+              <span className="mt-0.5 text-xs font-semibold">
+                {other.toUpperCase()}
+              </span>
+              <span lang={other} className="min-w-0 wrap-anywhere">
+                {pair[other][field]}
+              </span>
+            </p>
             {warning ? (
               <div
                 className="space-y-2"
@@ -110,6 +137,47 @@ export function Variants({
           </div>
         );
       })}
+      {confirmBoth ? (
+        <div
+          className="space-y-2"
+          role="group"
+          aria-label="Beide Sprachen ersetzen">
+          <p>
+            Vorhandene Entwürfe auf Deutsch und Englisch durch diese Variante
+            ersetzen?
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              onClick={() => {
+                applyBoth(pair);
+                confirm(null);
+              }}>
+              Beide ersetzen
+            </Button>
+            <Button type="button" variant="ghost" onClick={() => confirm(null)}>
+              Behalten
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <Button
+          type="button"
+          disabled={!differs.length}
+          className="h-auto min-h-10 max-w-full whitespace-normal"
+          onClick={() => {
+            if (differs.some((value) => value.trim()))
+              confirm({ field: 'both', previous: current });
+            else {
+              applyBoth(pair);
+              confirm(null);
+            }
+          }}>
+          {differs.length
+            ? 'Beide Sprachen übernehmen'
+            : 'Beide Sprachen übernommen'}
+        </Button>
+      )}
     </div>
   );
 }

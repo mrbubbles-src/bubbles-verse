@@ -3,6 +3,7 @@
 import type {
   ProjectLanguage,
   ProjectTextSource,
+  ProjectTranslation,
 } from '@/lib/project-texts/contract';
 import type {
   ProjectCopy,
@@ -147,7 +148,7 @@ export function ProjectTextEditor({
   const [title, setTitle] = useState('');
   const [notes, setNotes] = useState('');
   const [language, setLanguage] = useState<ProjectLanguage>('de');
-  const [copies, setCopies] = useState<Record<ProjectLanguage, ProjectCopy>>({
+  const [copies, setCopies] = useState<ProjectTranslation>({
     de: empty,
     en: empty,
   });
@@ -243,7 +244,8 @@ export function ProjectTextEditor({
               title={title}
               notes={notes}
               language={language}
-              draft={draft}
+              copies={copies}
+              applyBoth={setCopies}
               update={update}
               busy={busy}
               setBusy={setBusy}

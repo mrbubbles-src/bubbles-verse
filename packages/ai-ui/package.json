@@ -1,0 +1,26 @@
+{
+  "name": "@bubbles/ai-ui",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit"
+  },
+  "exports": {
+    "./options": "./src/options.ts",
+    "./model-picker": "./src/model-picker.tsx",
+    "./chatgpt": "./src/chatgpt.tsx"
+  },
+  "dependencies": {
+    "@bubbles/ui": "workspace:*",
+    "react": "catalog:"
+  },
+  "devDependencies": {
+    "@bubbles/eslint-config": "workspace:*",
+    "@bubbles/typescript-config": "workspace:*",
+    "@types/react": "catalog:",
+    "eslint": "catalog:tooling",
+    "typescript": "catalog:tooling"
+  }
+}

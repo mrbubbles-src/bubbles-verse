@@ -18,6 +18,7 @@ bubbles-verse
 │   ├── teacherbuddy
 │   └── the-coding-vault
 └── packages/
+    ├── @bubbles/ai-ui
     ├── @bubbles/database-access
     ├── @bubbles/markdown-editor
     ├── @bubbles/markdown-renderer
@@ -40,6 +41,10 @@ bubbles-verse
 The repo treats packages as the reusable surface and apps as deployment units.
 
 ## Shared packages
+
+### `@bubbles/ai-ui`
+
+Reusable model and reasoning controls plus local ChatGPT sign-in UI. Each app owns its provider requests, authorization and billing.
 
 ### `@bubbles/ui`
 

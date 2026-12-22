@@ -13,6 +13,7 @@
     "test:run": "bun --bun vitest run"
   },
   "dependencies": {
+    "@bubbles/ai-ui": "workspace:*",
     "@bubbles/database-access": "workspace:*",
     "@bubbles/footer": "workspace:*",
     "@bubbles/markdown-editor": "workspace:*",

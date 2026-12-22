@@ -94,6 +94,7 @@ apps/
   the-coding-vault/   CMS-style app (Drizzle, PostgreSQL, MDX, Editor.js)
 packages/
   @bubbles/ui               Shared components, globals.css, hooks, utilities
+  @bubbles/ai-ui            Model and reasoning selection, local ChatGPT connection UI
   @bubbles/theme            Shared ThemeProvider, ThemeToggle, transitions
   @bubbles/footer           Shared footer surface for app-level legal/footer links
   @bubbles/website-content  Project copy limits shared by Dashboard and Website

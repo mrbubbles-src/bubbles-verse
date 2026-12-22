@@ -1,6 +1,6 @@
 # Project texts
 
-An owner opens **Website → Projekttexte** at `/website/project-texts`. German and English drafts share the project name and notes. Edit either description by hand, or request suggestions and apply one field at a time. Replacing a nonempty field requires confirmation. Copy the text before leaving the page. Drafts and suggestions live only in component state. There is no save, publication or write to the Website database.
+An owner opens **Website → Projekttexte** at `/website/project-texts`. German and English drafts share the project name and notes. Edit either description by hand or ask for bilingual suggestions. Apply one field in the current language or both languages together. Replacing an existing draft requires confirmation. Copy the text before leaving the page. Drafts and suggestions live only in component state. There is no save, publication or write to the Website database.
 
 Both apps use [the same copy rules](../../../../packages/website-content/README.md). Write the mascot name in full in this editor. If the browser blocks clipboard access on the local HTTP origin, **Kopieren** selects the text for manual copying.
 
@@ -14,7 +14,15 @@ Dashboard sign-in still uses GitHub and Supabase. A ChatGPT grant confers no Das
 | Vercel Production on the configured HTTPS host                                 | The pinned owner's dedicated OpenAI API key |
 | Preview, custom environments, local production builds or missing configuration | Disabled                                    |
 
-The panel starts closed. Opening it checks connection and model availability. Only **Vorschläge erstellen** sends the title, notes, target language and copy instructions to OpenAI using the selected model. The Responses API request uses streaming and `store: false`. The client makes no automatic retries and sends no existing draft, chat history or tools. Only complete, validated pairs can be applied. There is no provider fallback.
+The panel starts closed. Opening it checks connection and model availability. Only **Vorschläge erstellen** sends the title and notes to OpenAI. A short [English instruction](../../lib/project-texts/generate.ts) asks for two paired German and English variants, correct umlauts and ß, and the same facts in each language. Existing drafts, conversation history and tools stay out of the request. Streaming uses `store: false` and zero automatic retries.
+
+Each result must have a long and short text in each language. The server validates all four texts against the shared limits of 111 and 47 visible characters. An overlong translation invalidates its whole variant. The editor keeps the selected variant when switching languages. Reviewing, copying and applying suggestions make no additional model calls.
+
+## Models and reasoning
+
+The [shared picker](../../../../packages/ai-ui/README.md) shows the connected account's visible models in [OpenAI's catalog order](https://developers.openai.com/siwc/token-sharing-open-source/models-and-inference). Local project texts start on `gpt-6-luna` when available. Production follows the configured API order. Both prefer low reasoning effort if offered. **Modellstandard** omits the parameter.
+
+The [capability check](../../lib/project-texts/models.ts) prioritizes explicit catalog levels. If the catalog omits them, the Dashboard uses [documented Responses API levels](https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort) for known IDs. Unknown models without levels keep the provider default. The endpoint checks both choices again before sending anything. A higher effort can consume more of the output allowance.
 
 ## Local development
 
