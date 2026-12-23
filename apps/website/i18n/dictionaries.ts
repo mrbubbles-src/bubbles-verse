@@ -25,10 +25,10 @@ const dictionaries = {
 /** Loads static UI copy for a validated route. Only selected strings reach client components. */
 export async function getDictionary(language: Language) {
   const ui = await dictionaries[language]();
-  const { greeting, hero, family } = defaultHomeTexts[language];
+  const { greeting, hero, family, city, country } = defaultHomeTexts[language];
   return {
     ...ui,
-    intro: { ...ui.intro, greeting, text: hero },
+    intro: { ...ui.intro, greeting, text: hero, city, country },
     mascots: { ...ui.mascots, intro: family },
   };
 }

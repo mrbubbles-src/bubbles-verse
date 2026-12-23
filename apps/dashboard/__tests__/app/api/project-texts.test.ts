@@ -27,6 +27,8 @@ vi.mock('@/lib/project-texts/generate', () => ({
 vi.mock('@/lib/project-texts/local/connection', () => local);
 vi.mock('@/lib/project-texts/local/api-key', () => ({ readLocalApiKey }));
 
+const translate = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/project-texts/translate', () => ({ translateCopy: translate }));
 const ownerId = 'ccba5bfb-cceb-4367-a17a-59eccca6b1f1';
 const profileId = '4a62aea0-0d62-45ff-9102-15b403218f58';
 const dev = 'http://dashboard.mrbubbles.test:3004';
@@ -115,6 +117,78 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe('private project texts on Vercel', () => {
+  const translation = {
+    action: 'translate',
+    source: 'api',
+    model: 'little',
+    content: { from: 'de', topic: 'mascot', fields: { line: 'Das zählt.' } },
+  } as const;
+  it('only accepts translations from the verified owner with valid source fields', async () => {
+    setup('editor');
+    expect((await request(translation)).status).toBe(403);
+    setup('owner', profileId);
+    expect((await request(translation)).status).toBe(403);
+    setup();
+    expect(
+      (await request({ ...translation, source: 'chatgpt', profileId })).status
+    ).toBe(403);
+    for (const fields of [
+      {},
+      { line: ' ' },
+      { line: 'x'.repeat(101) },
+      { title: 'Other object' },
+      { url: 'irrelevant' },
+      { line: '{mascot}' },
+    ]) {
+      expect(
+        (
+          await request({
+            ...translation,
+            content: { ...translation.content, fields },
+          })
+        ).status
+      ).toBe(400);
+    }
+    expect(translate).not.toHaveBeenCalled();
+    expect(saveUsage).not.toHaveBeenCalled();
+    const usage = measureUsage(translation, 'success');
+    translate.mockResolvedValueOnce({ result: { line: 'It counts.' }, usage });
+    const result = await request(translation);
+    expect(await result.json()).toMatchObject({
+      kind: 'translation',
+      fields: { line: 'It counts.' },
+      usage: { saved: true },
+    });
+    expect(translate).toHaveBeenCalledExactlyOnceWith(
+      translation,
+      'only-an-example',
+      expect.any(AbortSignal)
+    );
+    expect(saveUsage).toHaveBeenCalledExactlyOnceWith(
+      expect.anything(),
+      expect.anything(),
+      usage,
+      'translate-mascot'
+    );
+    expect(generate).not.toHaveBeenCalled();
+  });
+  it('keeps failure receipts on the right task and never falls back to another source', async () => {
+    translate.mockRejectedValueOnce(new Error('private data'));
+    const res = await request(translation);
+    expect(res.status).toBe(502);
+    expect(await res.json()).toMatchObject({
+      error: 'request',
+      usage: { outcome: 'failed', saved: true },
+    });
+    expect(saveUsage).toHaveBeenCalledExactlyOnceWith(
+      expect.anything(),
+      expect.anything(),
+      expect.objectContaining({ outcome: 'failed' }),
+      'translate-mascot'
+    );
+    expect(generate).not.toHaveBeenCalled();
+    expect(local.getLocalModels).not.toHaveBeenCalled();
+  });
   it('validates the thinking level against each configured API model', async () => {
     vi.stubEnv('DASHBOARD_OPENAI_MODELS', 'gpt-6.3-astra,gpt-6-luna');
     const req = { ...draft, model: 'gpt-6.3-astra', effort: 'low' };

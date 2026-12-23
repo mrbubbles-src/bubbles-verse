@@ -6,7 +6,7 @@ Die URL legt die Sprache fest. Die Bedienoberfläche kommt aus `i18n/de.json` od
 
 Mit `WEBSITE_PROJECTS_ENABLED=1` ist das Dashboard die Quelle aller drei Listen. Eine leere Liste blendet ihren Abschnitt und die dazugehörigen Navigationslinks aus. Bei einem fehlgeschlagenen Abruf erscheinen keine redaktionellen Inhalte aus Beispieldateien. Die statischen Bereiche bleiben sichtbar. Nach zehn Sekunden kann der nächste Abruf die Daten erneut anfragen. Nur eine lokale Entwicklung oder ein Test ohne aktivierte Verbindung verwendet gebündelte Beispiele. Produktion und Vercel-Previews zeigen diese nie.
 
-Unter `/website/texts` bearbeitest du die Begrüßung vor „Manuel.“, deine Kurzvorstellung und den Einstieg zum Bubbles-Verse. Die Website verwendet ohne Veröffentlichung die [Standardtexte](../../../../packages/website-content/src/home-copy.ts). Die Einleitung zum Bubbles-Verse bleibt ausgeblendet, solange kein Maskottchen veröffentlicht ist. Die Vorschau unter `/de/empty-preview` oder `/en/empty-preview` zeigt diesen Ausgangszustand nur im lokalen Dev-Server und liest keine Entwürfe.
+Unter `/website/texts` bearbeitest du die Begrüßung vor „Manuel.“, deine Kurzvorstellung, Ort und Land unter dem Porträt und den Einstieg zum Bubbles-Verse. Die Website verwendet ohne Veröffentlichung die [Standardtexte](../../../../packages/website-content/src/home-copy.ts). Die Einleitung zum Bubbles-Verse bleibt ausgeblendet, solange kein Maskottchen veröffentlicht ist. Die Vorschau unter `/de/empty-preview` oder `/en/empty-preview` zeigt diesen Ausgangszustand nur im lokalen Dev-Server und liest keine Entwürfe.
 
 ## Veröffentlichen ohne erneutes Deployment
 

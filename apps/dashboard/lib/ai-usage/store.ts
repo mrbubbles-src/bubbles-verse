@@ -1,6 +1,7 @@
 import 'server-only';
 
 import type { DashboardSession } from '@/lib/auth/session';
+import type { translationFeature } from '@/lib/project-texts/translation';
 import type { UsageMeasurement, UsageReceipt } from '@bubbles/ai/usage';
 
 import { ownerUsageRuntime } from '@/lib/project-texts/access';
@@ -18,7 +19,10 @@ type RequestHeaders = Pick<Headers, 'get'>;
 export async function saveProjectUsage(
   session: DashboardSession,
   headers: RequestHeaders,
-  usage: UsageMeasurement
+  usage: UsageMeasurement,
+  feature:
+    | 'project-texts'
+    | (typeof translationFeature)[keyof typeof translationFeature] = 'project-texts'
 ): Promise<UsageReceipt> {
   const {
     source,
@@ -43,7 +47,7 @@ export async function saveProjectUsage(
           cached_tokens, write_30m_tokens, write_12h_tokens, output_tokens, reasoning_tokens,
           estimated_nano_usd, price_version
         )
-        select b.auth_user_id, 'dashboard', 'project-texts', ${source}, ${model}, ${effort},
+        select b.auth_user_id, 'dashboard', ${feature}, ${source}, ${model}, ${effort},
           ${outcome}, ${input}, ${cached}, ${write30m}, ${write12h}, ${output}, ${reasoning},
           ${nanoUsd}, ${nanoUsd === null ? null : pricingDate}::date
         from private.dashboard_github_bindings b

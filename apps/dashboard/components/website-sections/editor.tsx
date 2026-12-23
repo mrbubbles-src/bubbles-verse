@@ -1,3 +1,4 @@
+import type { ProjectTextSource } from '@/lib/project-texts/contract';
 import type { SectionRecord } from '@/lib/website-sections/contract';
 import type {
   ProjectLocale,
@@ -19,6 +20,8 @@ import { Input } from '@bubbles/ui/shadcn/input';
 import { defaultHomeTexts } from '@bubbles/website-content/home-copy';
 import { sectionDraft, sectionIssue } from '@bubbles/website-content/sections';
 
+import { OrbitPanel } from '@/components/project-texts/suggestions';
+import { sectionGroups } from '@/components/project-texts/translation';
 import { CareerFields, newPosition } from './career-fields';
 import { HomeFields, HomePreview } from './home-fields';
 import { WebsiteImageUpload } from './image-upload';
@@ -26,6 +29,7 @@ import { MascotArtwork, MascotFields } from './mascot-fields';
 import { PublicationActions } from './publication-actions';
 
 type Props = {
+  sources?: readonly ProjectTextSource[];
   record?: SectionRecord;
   kind: SectionDraft['kind'];
   stage: ProjectStage;
@@ -167,6 +171,7 @@ function Preview({
 }
 
 export function SectionEditor({
+  sources = [],
   record,
   kind,
   stage,
@@ -176,12 +181,14 @@ export function SectionEditor({
   onBack,
   onChange,
 }: Props) {
+  const [selectedRole, setSelectedRole] = useState<string>();
   const [initial] = useState(() => record?.draft ?? blank(kind, nextOrder));
   const [draft, setDraft] = useState(initial);
   const [language, setLanguage] = useState<ProjectLocale>('de');
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const busy = saving || uploading;
+  const [working, setWorking] = useState(false);
+  const busy = saving || uploading || working;
   const parsed = sectionDraft.safeParse(draft);
   const baseline = record?.draft ?? initial;
   const changed =
@@ -249,7 +256,29 @@ export function SectionEditor({
           ) : draft.kind === 'mascot' ? (
             <MascotFields draft={draft} language={language} change={setDraft} />
           ) : (
-            <CareerFields draft={draft} language={language} change={setDraft} />
+            <CareerFields
+              selected={selectedRole}
+              select={setSelectedRole}
+              draft={draft}
+              language={language}
+              change={setDraft}
+            />
+          )}
+          {sources.length > 0 && (
+            <OrbitPanel
+              key={sources.join('-')}
+              sources={sources}
+              groups={sectionGroups(
+                draft,
+                setDraft,
+                selectedRole,
+                setSelectedRole
+              )}
+              language={language}
+              changeLanguage={setLanguage}
+              busy={busy}
+              setBusy={setWorking}
+            />
           )}
           {draft.kind !== 'intro' && (
             <Field>

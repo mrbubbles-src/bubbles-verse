@@ -9,7 +9,10 @@ import {
 } from '@bubbles/ui/shadcn/field';
 import { Input } from '@bubbles/ui/shadcn/input';
 import { Textarea } from '@bubbles/ui/shadcn/textarea';
-import { homeTextLimits } from '@bubbles/website-content/home-copy';
+import {
+  defaultHomeTexts,
+  homeTextLimits,
+} from '@bubbles/website-content/home-copy';
 
 type HomeDraft = Extract<SectionDraft, { kind: 'intro' }>;
 
@@ -22,7 +25,7 @@ export function HomeFields({
   language: ProjectLocale;
   change: (draft: HomeDraft) => void;
 }) {
-  const copy = draft.copy[language];
+  const copy = { ...defaultHomeTexts[language], ...draft.copy[language] };
   function set(field: keyof typeof copy, value: string) {
     change({
       ...draft,
@@ -42,6 +45,28 @@ export function HomeFields({
         />
         <FieldDescription>Darunter steht dein Name „Manuel.“</FieldDescription>
       </Field>
+      <div className="space-y-2">
+        <div className="grid gap-3 sm:grid-cols-2">
+          {(['city', 'country'] as const).map((field) => (
+            <Field key={field}>
+              <FieldLabel htmlFor={'intro-' + field}>
+                {field === 'city' ? 'Ort' : 'Land'}
+              </FieldLabel>
+              <Input
+                id={'intro-' + field}
+                lang={language}
+                value={copy[field]}
+                maxLength={homeTextLimits[field]}
+                onChange={(e) => set(field, e.target.value)}
+              />
+            </Field>
+          ))}
+        </div>
+        <FieldDescription>
+          Steht unter deinem Foto. Die Anschrift im Impressum bleibt
+          unverändert.
+        </FieldDescription>
+      </div>
       {(['hero', 'family'] as const).map((field) => (
         <Field key={field}>
           <FieldLabel htmlFor={'intro-' + field}>
@@ -75,7 +100,10 @@ export function HomePreview({
   draft: HomeDraft;
   language: ProjectLocale;
 }) {
-  const { greeting, hero, family } = draft.copy[language];
+  const { greeting, hero, family, city, country } = {
+    ...defaultHomeTexts[language],
+    ...draft.copy[language],
+  };
   return (
     <div lang={language} className="flex flex-col gap-6 wrap-anywhere">
       <div className="flex flex-col gap-3">
@@ -85,6 +113,9 @@ export function HomePreview({
           <span className="text-primary">Manuel.</span>
         </h3>
         <p className="leading-relaxed">{hero}</p>
+        <p className="text-sm text-muted-foreground">
+          {[city, country].filter(Boolean).join(', ')}
+        </p>
       </div>
       <div className="flex flex-col gap-2">
         <h3 className="font-heading text-xl font-bold">

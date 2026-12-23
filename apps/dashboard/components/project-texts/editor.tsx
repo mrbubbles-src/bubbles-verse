@@ -29,7 +29,8 @@ import { ProjectDetails } from '@/components/website-projects/project-details';
 import { ProjectMedia } from '@/components/website-projects/project-media';
 import Orbit from '@/public/images/icon/bubbles-verse-dashboard-icon.webp';
 import { CopyField } from './copy-field';
-import { ProjectSuggestions } from './suggestions';
+import { OrbitPanel } from './suggestions';
+import { projectGroup } from './translation';
 
 const empty: ProjectCopy = { featuredDescription: '', shortDescription: '' };
 
@@ -140,20 +141,6 @@ export function ProjectTextEditor({
             : 'Für beide Sprachen verwendest du dieselben Notizen.'}
         </FieldDescription>
       </Field>
-      {sources.length > 0 && (
-        <ProjectSuggestions
-          key={sources.join('-')}
-          sources={sources}
-          title={title}
-          notes={notes}
-          language={language}
-          copies={copies}
-          applyBoth={(copy) => change({ copy })}
-          update={update}
-          busy={working}
-          setBusy={setWorking}
-        />
-      )}
     </>
   );
   const fields = (
@@ -175,6 +162,25 @@ export function ProjectTextEditor({
         value={draft.shortDescription}
         change={(value) => update('shortDescription', value)}
       />
+      {sources.length > 0 && (
+        <OrbitPanel
+          key={sources.join('-')}
+          sources={sources}
+          groups={[projectGroup(data, mascotName, setData)]}
+          language={language}
+          changeLanguage={setLanguage}
+          busy={busy}
+          setBusy={setWorking}
+          suggestions={{
+            title,
+            notes,
+            copies,
+            applyBoth: (copy) => change({ copy }),
+            update,
+            notesInput: workspace ? ideas : undefined,
+          }}
+        />
+      )}
     </>
   );
   if (workspace) {
@@ -201,14 +207,7 @@ export function ProjectTextEditor({
           className="grid min-w-0 items-start gap-8 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] xl:gap-10">
           <div className="flex min-w-0 flex-col gap-5">
             {name}
-            {sources.length > 0 && (
-              <details className="min-w-0 rounded-lg bg-card/60 p-4">
-                <summary className="cursor-pointer rounded-sm text-sm font-medium text-primary focus-visible:outline-2 focus-visible:outline-ring">
-                  Textvorschläge mit Orbit
-                </summary>
-                <div className="mt-4 flex min-w-0 flex-col gap-4">{ideas}</div>
-              </details>
-            )}
+
             {fields}
             <ProjectDetails
               mascots={mascots}

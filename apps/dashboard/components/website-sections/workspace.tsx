@@ -1,5 +1,6 @@
 'use client';
 
+import type { ProjectTextSource } from '@/lib/project-texts/contract';
 import type { SectionRecord } from '@/lib/website-sections/contract';
 import type { ProjectStage } from '@bubbles/website-content/projects';
 import type { Section, SectionDraft } from '@bubbles/website-content/sections';
@@ -34,6 +35,7 @@ import { MascotArtwork } from './mascot-fields';
 
 type Props = {
   section: Section;
+  sources?: readonly ProjectTextSource[];
   initial: SectionRecord[];
   stage: ProjectStage;
   website: string;
@@ -178,7 +180,13 @@ function Entries({
   );
 }
 
-export function SectionWorkspace({ section, initial, website, stage }: Props) {
+export function SectionWorkspace({
+  section,
+  initial,
+  website,
+  stage,
+  sources,
+}: Props) {
   const [records, setRecords] = useState(initial);
   const [selected, select] = useState<{ id?: string; kind: Kind }>();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -194,6 +202,7 @@ export function SectionWorkspace({ section, initial, website, stage }: Props) {
   if (section === 'texts')
     return (
       <SectionEditor
+        sources={sources}
         kind="intro"
         stage={stage}
         website={website}
@@ -207,6 +216,7 @@ export function SectionWorkspace({ section, initial, website, stage }: Props) {
   if (selected)
     return (
       <SectionEditor
+        sources={sources}
         kind={selected.kind}
         website={website}
         stage={stage}

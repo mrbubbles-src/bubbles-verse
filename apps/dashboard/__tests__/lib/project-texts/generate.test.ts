@@ -1,6 +1,7 @@
 // @vitest-environment node
 
 import { generateProjectTexts } from '@/lib/project-texts/generate';
+import { translateCopy } from '@/lib/project-texts/translate';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -63,6 +64,73 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+describe('website translations', () => {
+  const source = {
+    from: 'en',
+    topic: 'project',
+    fields: { shortDescription: '{mascot} tracks my steps.' },
+    mentionLength: 10,
+  } as const;
+  const translated = { shortDescription: '{mascot} zählt meine Schritte.' };
+  it.each(['api', 'chatgpt'] as const)(
+    'uses only selected fields with %s and enforces the marker',
+    async (provider) => {
+      call.mockResolvedValue(stream(JSON.stringify(translated)));
+      const request = {
+        source: provider,
+        action: 'translate',
+        model: 'small',
+        content: source,
+        otherDraft: 'do not send this',
+      } as const;
+      const response = await translateCopy(
+        request,
+        'credential',
+        new AbortController().signal
+      );
+      expect(response.result).toEqual(translated);
+      expect(response.usage.outcome).toBe('success');
+      expect(call).toHaveBeenCalledTimes(1);
+      const body = JSON.parse(call.mock.calls[0]![1].body);
+      expect(body.input).toEqual([
+        { role: 'user', content: JSON.stringify(source.fields) },
+      ]);
+      expect(body.instructions).toContain('ä, ö, ü and ß');
+      expect(body.instructions).toContain('47');
+      expect(JSON.stringify(body)).not.toContain('do not send');
+      if (provider === 'api')
+        expect(body.text.format.schema).toMatchObject({
+          required: ['shortDescription'],
+          additionalProperties: false,
+        });
+      else expect(body.text).toBeUndefined();
+    }
+  );
+  it.each([
+    'not JSON',
+    '{}',
+    JSON.stringify({ ...translated, alt: 'extra' }),
+    JSON.stringify({ shortDescription: 'I dropped the token' }),
+    JSON.stringify({ shortDescription: '{mascot}{mascot}' }),
+    JSON.stringify({ shortDescription: '{mascot}' + 'a'.repeat(38) }),
+  ])(
+    'rejects invalid results and records measured usage for %s',
+    async (raw) => {
+      call.mockResolvedValue(stream(raw));
+      const response = await translateCopy(
+        { source: 'api', action: 'translate', model: 'small', content: source },
+        'credential',
+        new AbortController().signal
+      );
+      expect(response.result).toBeNull();
+      expect(response.usage).toMatchObject({
+        outcome: 'rejected',
+        output: 500,
+      });
+      expect(call).toHaveBeenCalledTimes(1);
+    }
+  );
+});
 describe('single-purpose project text generation', () => {
   it.each(['api', 'chatgpt'] as const)(
     'sends one minimal request with explicit %s credentials',

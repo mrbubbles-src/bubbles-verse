@@ -32,10 +32,11 @@ const dotty: SectionRecord = {
   },
 };
 
-function mount(section: Section, initial: SectionRecord[] = []) {
+function mount(section: Section, initial: SectionRecord[] = [], ai = false) {
   render(
     <SectionWorkspace
       section={section}
+      sources={ai ? ['api'] : []}
       initial={initial}
       stage="development"
       website={website}
@@ -58,11 +59,80 @@ beforeEach(() => vi.stubGlobal('fetch', fetcher.mockReset()));
 afterEach(() => vi.unstubAllGlobals());
 
 describe('website section editor', () => {
+  function prepare(fields: Record<string, string>) {
+    fetcher.mockResolvedValueOnce(
+      Response.json({
+        kind: 'ready',
+        models: [{ id: 'small', label: 'Small' }],
+      })
+    );
+    fetcher.mockResolvedValueOnce(
+      Response.json({ kind: 'translation', fields })
+    );
+  }
+  it('can translate an individual role without sending the employer, dates or other roles', async () => {
+    const user = mount('career', [], true);
+    await user.click(button('Neue Station'));
+    await user.click(
+      await screen.findByRole('menuitem', { name: 'Beruf oder Ausbildung' })
+    );
+    edit('Unternehmen oder Einrichtung', 'DCI');
+    edit('Rollenbezeichnung', 'Tutor');
+    await user.click(button('Rolle hinzufügen'));
+    edit('Rollenbezeichnung', 'Lehrer');
+    prepare({ title: 'Teacher' });
+    await user.click(button('Ins Englische übersetzen'));
+    await user.click(
+      await screen.findByRole('combobox', { name: 'Bereich übersetzen' })
+    );
+    await user.click(
+      await screen.findByRole('option', { name: /Rolle 2.*Lehrer/ })
+    );
+    await user.click(button('Übersetzung anfordern'));
+    await user.click(
+      await screen.findByRole('button', { name: 'Übersetzung übernehmen' })
+    );
+    expect(JSON.parse(fetcher.mock.calls[1]![1].body).content).toEqual({
+      topic: 'role',
+      from: 'de',
+      fields: { title: 'Lehrer' },
+    });
+    expect(input('Rollenbezeichnung')).toHaveValue('Teacher');
+    expect(input('Unternehmen oder Einrichtung')).toHaveValue('DCI');
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+  it('translates mascot copy from English without changing the source or publishing', async () => {
+    const user = mount('mascots', [dotty], true);
+    await user.click(button('Dotty bearbeiten'));
+    await user.click(button('Englisch'));
+    prepare({ line: 'Das zählt wirklich!', story: 'Er motiviert.' });
+    await user.click(button('Ins Deutsche übersetzen'));
+    await user.click(
+      await screen.findByRole('button', { name: 'Übersetzung anfordern' })
+    );
+    await user.click(
+      await screen.findByRole('button', { name: 'Zieltexte ersetzen' })
+    );
+    expect(input('Zitat')).toHaveValue('Das zählt wirklich!');
+    expect(JSON.parse(fetcher.mock.calls[1]![1].body).content).toEqual({
+      topic: 'mascot',
+      from: 'en',
+      fields: dotty.draft.copy.en,
+    });
+    await user.click(button('Englisch'));
+    expect(input('Zitat')).toHaveValue('It counts!');
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
   it('starts with the real homepage copy and saves a bilingual draft without publishing', async () => {
     const user = mount('texts');
     expect(input('Begrüßung')).toHaveValue('Hey, ich bin');
+    expect(input('Ort')).toHaveValue('Köln');
+    expect(input('Land')).toHaveValue('Deutschland');
+    edit('Ort', 'Aachen');
     edit('Kurzvorstellung', 'Mein eigener Einstieg.');
     await user.click(button('Englisch'));
+    expect(input('Ort')).toHaveValue('Cologne');
+    expect(input('Land')).toHaveValue('Germany');
     expect(input('Kurzvorstellung')).not.toHaveValue('Mein eigener Einstieg.');
     edit('Einleitung zum Bubbles-Verse', 'Meet my little helpers.');
     await user.click(button('Deutsch'));
@@ -87,7 +157,7 @@ describe('website section editor', () => {
         kind: 'intro',
         order: 1,
         copy: {
-          de: { hero: 'Mein eigener Einstieg.' },
+          de: { hero: 'Mein eigener Einstieg.', city: 'Aachen' },
           en: { family: 'Meet my little helpers.' },
         },
       },

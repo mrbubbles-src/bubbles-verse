@@ -133,6 +133,48 @@ describe('project text workspace', () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
+  it('previews just the selected field, protects existing targets and never saves them automatically', async () => {
+    const user = userEvent.setup();
+    render(<ProjectTextEditor sources={['api']} />);
+    change('Stichpunkte', 'Nicht mitsenden');
+    change('Angepinnt', 'Mein langer deutscher Text.');
+    change('Weitere Projekte', 'Ein Spaziergang.');
+    await user.click(button('Englisch'));
+    change('Weitere Projekte', 'Existing English.');
+    change('Angepinnt', 'Do not change.');
+    await user.click(button('Deutsch'));
+    answer(ready);
+    answer({ kind: 'translation', fields: { shortDescription: 'A walk.' } });
+    await user.click(button('Ins Englische übersetzen'));
+    await screen.findByText('Übersetzung anfordern');
+    expect(request(0)).toEqual({ source: 'api', action: 'status' });
+    await user.click(screen.getByRole('checkbox', { name: 'Angepinnt' }));
+    await user.click(button('Übersetzung anfordern'));
+    await screen.findByRole('button', { name: 'Zieltexte ersetzen' });
+    expect(request(1)).toEqual({
+      source: 'api',
+      action: 'translate',
+      model: 'little',
+      content: {
+        from: 'de',
+        topic: 'project',
+        fields: { shortDescription: 'Ein Spaziergang.' },
+      },
+    });
+    expect(screen.getByText('Existing English.')).toBeVisible();
+    expect(input('Weitere Projekte')).toHaveValue('Ein Spaziergang.');
+    change('Weitere Projekte', 'Schreibpause.');
+    expect(
+      screen.queryByRole('button', { name: 'Zieltexte ersetzen' })
+    ).toBeNull();
+    change('Weitere Projekte', 'Ein Spaziergang.');
+    await user.click(button('Zieltexte ersetzen'));
+    expect(input('Weitere Projekte')).toHaveValue('A walk.');
+    expect(input('Angepinnt')).toHaveValue('Do not change.');
+    await user.click(button('Deutsch'));
+    expect(input('Weitere Projekte')).toHaveValue('Ein Spaziergang.');
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
   it('requests only on a click and asks before replacing either field', async () => {
     const user = userEvent.setup();
     answer(ready);

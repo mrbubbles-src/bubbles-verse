@@ -6,6 +6,8 @@ import type {
 import type { UsageReceipt, UsageSource } from '@bubbles/ai/usage';
 import type { ProjectCopy } from '@bubbles/website-content/project-copy';
 
+import type { TranslatedCopy, TranslationInput } from './translation';
+
 export type ProjectTextSource = UsageSource;
 export type { ChatGPTProfile, ModelOption as ProjectModel };
 export type ProjectLanguage = 'de' | 'en';
@@ -13,6 +15,14 @@ export type ProjectTranslation = Record<ProjectLanguage, ProjectCopy>;
 export const projectInputLimits = { title: 100, notes: 1200 } as const;
 
 export type ProjectTextRequest =
+  | {
+      action: 'translate';
+      content: TranslationInput;
+      source: ProjectTextSource;
+      profileId?: string;
+      model: string;
+      effort?: ReasoningEffort;
+    }
   | { action: 'status'; source: ProjectTextSource }
   | { action: 'connect' | 'disconnect'; source: 'chatgpt'; profileId?: string }
   | {
@@ -26,6 +36,7 @@ export type ProjectTextRequest =
     };
 
 export type ProjectTextReply =
+  | { kind: 'translation'; fields: TranslatedCopy; usage: UsageReceipt }
   | { kind: 'authorization'; url: string }
   | {
       kind: 'ready';

@@ -63,7 +63,7 @@ export function profileMarkdown(
     `# ${profileTitle}`,
     `> ${copy.description}`,
     prose(content.texts?.hero ?? copy.intro.text),
-    `${copy.intro.city}, ${copy.intro.country} · ${link(copy.navigation.back, pages.home)}`,
+    `${prose(content.texts?.city ?? copy.intro.city)}, ${prose(content.texts?.country ?? copy.intro.country)} · ${link(copy.navigation.back, pages.home)}`,
   ];
 
   if (content.projects.length) paragraphs.push(`## ${copy.projects.heading}`);

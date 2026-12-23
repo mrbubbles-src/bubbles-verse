@@ -1,4 +1,5 @@
 import type { ProjectTextReply } from '@/lib/project-texts/contract';
+import type { UsageMeasurement } from '@bubbles/ai/usage';
 
 import { saveProjectUsage } from '@/lib/ai-usage/store';
 import { checkDashboardAccess } from '@/lib/auth/session';
@@ -11,6 +12,11 @@ import {
 } from '@/lib/project-texts/access';
 import { projectInputLimits } from '@/lib/project-texts/contract';
 import { generateProjectTexts } from '@/lib/project-texts/generate';
+import { translateCopy } from '@/lib/project-texts/translate';
+import {
+  translationFeature,
+  translationInput,
+} from '@/lib/project-texts/translation';
 
 import {
   acceptsSelection,
@@ -27,7 +33,19 @@ const suggestion = {
   notes: z.string().trim().min(1).max(projectInputLimits.notes),
   model: z.string().min(1).max(128),
 };
+const translation = {
+  action: z.literal('translate'),
+  model: suggestion.model,
+  effort: suggestion.effort,
+  content: translationInput,
+};
 const requestSchema = z.union([
+  z.strictObject({ ...translation, source: z.literal('api') }),
+  z.strictObject({
+    ...translation,
+    source: z.literal('chatgpt'),
+    profileId: z.uuid(),
+  }),
   z.strictObject({
     action: z.literal('status'),
     source: z.enum(['api', 'chatgpt']),
@@ -100,7 +118,7 @@ export async function POST(request: Request) {
         });
       if (data.action === 'disconnect')
         return reply(await local.disconnect(userId, data.profileId));
-      if (data.action !== 'suggest')
+      if (data.action !== 'suggest' && data.action !== 'translate')
         return reply(await local.connectionStatus(userId));
 
       const connection = await local.getLocalModels(userId, data.profileId);
@@ -117,30 +135,44 @@ export async function POST(request: Request) {
           kind: 'ready',
           models,
         });
-      if (data.action !== 'suggest') return failure('access', 403);
+      if (data.action !== 'suggest' && data.action !== 'translate')
+        return failure('access', 403);
       if (!acceptsSelection(models, data.model, data.effort))
         return failure('model', 400);
       credential = key;
     } else {
       return failure('access', 403);
     }
+    const record = (usage: UsageMeasurement) =>
+      data.action === 'translate'
+        ? saveProjectUsage(
+            access.session,
+            request.headers,
+            usage,
+            translationFeature[data.content.topic]
+          )
+        : saveProjectUsage(access.session, request.headers, usage);
+    const failed = async (error: unknown): Promise<never> => {
+      lastUsage = await record(measureUsage(data, 'failed'));
+      throw error;
+    };
+    if (data.action === 'translate') {
+      const { result, usage } = await translateCopy(
+        data,
+        credential,
+        request.signal
+      ).catch(failed);
+      const receipt = await record(usage);
+      return result
+        ? reply({ kind: 'translation', fields: result, usage: receipt })
+        : reply({ kind: 'error', error: 'result', usage: receipt }, 422);
+    }
     const { variants, usage } = await generateProjectTexts(
       data,
       credential,
       request.signal
-    ).catch(async (error: unknown) => {
-      lastUsage = await saveProjectUsage(
-        access.session,
-        request.headers,
-        measureUsage(data, 'failed')
-      );
-      throw error;
-    });
-    const receipt = await saveProjectUsage(
-      access.session,
-      request.headers,
-      usage
-    );
+    ).catch(failed);
+    const receipt = await record(usage);
     return variants.length
       ? reply({ kind: 'suggestions', variants, usage: receipt })
       : reply({ kind: 'error', error: 'result', usage: receipt }, 422);

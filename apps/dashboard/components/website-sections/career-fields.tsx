@@ -48,6 +48,8 @@ type Props<T extends CareerDraft = CareerDraft> = {
   draft: T;
   language: ProjectLocale;
   change: (draft: T) => void;
+  selected?: string;
+  select: (id: string | undefined) => void;
 };
 
 export function newPosition(roles: PositionDraft[]): PositionDraft {
@@ -63,8 +65,13 @@ export function newPosition(roles: PositionDraft[]): PositionDraft {
   };
 }
 
-function RoleFields({ draft, language, change }: Props<Organization>) {
-  const [selected, select] = useState<string>();
+function RoleFields({
+  draft,
+  language,
+  change,
+  selected,
+  select,
+}: Props<Organization>) {
   const [deleting, ask] = useState(false);
   const items = draft.positions;
   const index = Math.max(
@@ -270,7 +277,13 @@ function RoleFields({ draft, language, change }: Props<Organization>) {
   );
 }
 
-export function CareerFields({ draft, language, change }: Props) {
+export function CareerFields({
+  draft,
+  language,
+  change,
+  selected,
+  select,
+}: Props) {
   const period = (
     <Field>
       <FieldLabel htmlFor="career-period">Zeitraum auf der Website</FieldLabel>
@@ -435,7 +448,13 @@ export function CareerFields({ draft, language, change }: Props) {
         Färbt das Symbol dieser Station auf der Website. Reihenfolge und
         Aufklappen bleiben gleich.
       </FieldDescription>
-      <RoleFields draft={draft} change={change} language={language} />
+      <RoleFields
+        selected={selected}
+        select={select}
+        draft={draft}
+        change={change}
+        language={language}
+      />
     </FieldGroup>
   );
 }

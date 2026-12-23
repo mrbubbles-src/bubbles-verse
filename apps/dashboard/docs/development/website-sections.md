@@ -1,10 +1,10 @@
 # Homepage copy, career and mascots
 
-These owner-only editors use the [same environment and publishing settings](website-projects.md#runtime-setup) as projects. All require the Dashboard connection. No AI or personal OpenAI account is involved.
+These owner-only editors use the [same environment and publishing settings](website-projects.md#runtime-setup) as projects. All require the Dashboard connection. Manual editing is always available. The [translation panel](project-texts.md) is optional and available only to the configured AI owner.
 
 ## Editing
 
-- **Website → Startseitentexte** at `/website/texts` edits the greeting, introduction and Bubbles-Verse preface. The first draft starts from [shared defaults](../../../../packages/website-content/src/home-copy.ts). **Standardtexte wiederherstellen** withdraws the published copy and retains the draft. The family preface appears with the first published mascot.
+- **Website → Startseitentexte** at `/website/texts` edits the greeting, introduction, city and country under the photo, and Bubbles-Verse preface. This never updates the legal address. The first draft starts from [shared defaults](../../../../packages/website-content/src/home-copy.ts). **Standardtexte wiederherstellen** withdraws the published copy and retains the draft. The family preface appears with the first published mascot.
 - **Website → Werdegang** at `/website/career` supports **Beruf oder Ausbildung** with up to 12 roles and **Persönliche Station** without an employer. A role can include a start, an optional end and a default expanded state. Use `YYYY` or `MM.YYYY`. The time label shown on the collapsed row is translated separately. **Aktuelle Station hervorheben** colors the icon. It does not expand or reorder a station. For separate education and job entries at the same organization, add two stations and select different markers.
 - **Website → Maskottchen** at `/website/mascots` manages the name, picture, quote and story. Choosing a picture uploads it immediately to the environment's Cloudinary folder under `website/mascots`. The delivery URL is public even for a draft. Removing a reference keeps the original file.
 - Switch between **Deutsch** and **Englisch** to edit the translated fields. Lower order numbers appear first with the stable ID breaking ties. The first public mascot is selected by default. Names can change without breaking direct links.

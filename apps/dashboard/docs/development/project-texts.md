@@ -4,6 +4,12 @@ Open **Website → Projekte** at `/website/project-texts`. Select a project or *
 
 Both apps use [the same copy rules](../../../../packages/website-content/README.md). In a managed project, select a mascot and use `{mascot}` to link its name. In the standalone tool write the full name. If the browser blocks clipboard access on the local HTTP origin, **Kopieren** selects the text for manual copying.
 
+## Translating a draft
+
+Start in the source language. Select the translation action in a project, homepage texts, mascot or career entry. For a career entry, select the organization or an individual role. Choose the populated fields to send, then press **Übersetzung anfordern**. Only this action sends the chosen source fields, direction, topic and optional mascot name length to the selected model. The [translation contract](../../lib/project-texts/translation.ts) limits the allowed fields per topic. A response must return the same fields, preserve mascot links and fit the target limits.
+
+Compare the translation with the current target text before applying it. The editor updates only the selected fields in the other language. Saving or publishing is a separate action. The private usage history counts translations separately from suggestions and contains no draft text.
+
 ## Access and billing
 
 Dashboard sign-in still uses GitHub and Supabase. A ChatGPT grant confers no Dashboard rights. The [server access policy](../../lib/project-texts/access.ts) allows only sources explicitly configured for this runtime. Each request must name one permitted source. No provider failure can trigger a request to another provider. The [POST endpoint](../../app/api/project-texts/route.ts) checks the exact configured origin, current session, Dashboard access, owner role and identity again on every action. Another owner cannot use the configured person's key. A stale tab cannot change the billing source.

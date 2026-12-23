@@ -1,5 +1,9 @@
 import { requireOwnerSession } from '@/lib/auth/session';
 import {
+  ownerUsageRuntime,
+  projectTextSources,
+} from '@/lib/project-texts/access';
+import {
   dashboardProjectStage,
   websiteOrigin,
 } from '@/lib/website-projects/access';
@@ -28,7 +32,11 @@ async function OwnerSection({ params }: Pick<Props, 'params'>) {
   const session = await requireOwnerSession();
   const target = section.safeParse((await params).section);
   if (!target.success) notFound();
-  const stage = dashboardProjectStage(await headers());
+  const requestHeaders = await headers();
+  const sources = projectTextSources(
+    ownerUsageRuntime(session, requestHeaders)
+  );
+  const stage = dashboardProjectStage(requestHeaders);
   const website = stage && websiteOrigin(stage);
   if (!stage || !website)
     return (
@@ -49,6 +57,7 @@ async function OwnerSection({ params }: Pick<Props, 'params'>) {
   return (
     <SectionWorkspace
       key={target.data}
+      sources={sources}
       section={target.data}
       initial={records}
       stage={stage}

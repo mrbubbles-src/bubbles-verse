@@ -36,9 +36,16 @@ export const formatTokens = (value: number | null) =>
   value === null ? '–' : integers.format(value);
 export const sourceName = (source: UsageSource) =>
   source === 'api' ? 'API' : 'ChatGPT';
+const featureNames = new Map([
+  ['project-texts', 'Projekttexte'],
+  ['translate-project', 'Projekte übersetzen'],
+  ['translate-home', 'Startseite übersetzen'],
+  ['translate-career', 'Werdegang übersetzen'],
+  ['translate-mascot', 'Maskottchen übersetzen'],
+]);
 export const featureName = (row: Pick<Activity, 'app' | 'feature'>) =>
-  row.app === 'dashboard' && row.feature === 'project-texts'
-    ? 'Dashboard · Projekttexte'
+  row.app === 'dashboard' && featureNames.has(row.feature)
+    ? 'Dashboard · ' + featureNames.get(row.feature)
     : row.app + ' · ' + row.feature;
 
 export const modelName = (model: string) =>

@@ -432,7 +432,15 @@ nav .moving-label,
   padding-block: 6%;
 }
 
+.portrait figcaption > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: center;
+  text-wrap: balance;
+}
+
 .portrait figcaption svg {
+  flex: none;
   width: 1.1em;
   height: 1.1em;
   margin-right: 0.45em;

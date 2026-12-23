@@ -1,19 +1,14 @@
 'use client';
 
 import type {
-  ChatGPTProfile,
   ProjectLanguage,
-  ProjectModel,
-  ProjectTextReply,
-  ProjectTextRequest,
   ProjectTextSource,
   ProjectTranslation,
 } from '@/lib/project-texts/contract';
-import type { ModelSelection } from '@bubbles/ai-ui/options';
-import type { UsageReceipt } from '@bubbles/ai/usage';
 import type { ProjectCopyField } from '@bubbles/website-content/project-copy';
+import type { ReactNode } from 'react';
 
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 
 import {
   ChatGPTUsageLink,
@@ -24,234 +19,154 @@ import { ModelPicker } from '@bubbles/ai-ui/model-picker';
 import { HugeiconsIcon, SparklesIcon } from '@bubbles/ui/lib/hugeicons';
 import { Button } from '@bubbles/ui/shadcn/button';
 
+import type { TranslationGroup } from './translation';
 import { LastRequest } from '@/components/ai-usage/last-request';
+import {
+  TranslationPicker,
+  TranslationPreview,
+  useTranslation,
+} from './translation';
+import { useOrbit } from './use-orbit';
 import { Variants } from './variants';
 
-type Props = {
-  sources: readonly ProjectTextSource[];
-  language: ProjectLanguage;
+type Suggestions = {
   copies: ProjectTranslation;
   applyBoth: (choice: ProjectTranslation) => void;
   title: string;
   notes: string;
   update: (field: ProjectCopyField, value: string) => void;
+  notesInput?: ReactNode;
+};
+
+type Props = {
+  sources: readonly ProjectTextSource[];
+  groups: TranslationGroup[];
+  language: ProjectLanguage;
+  changeLanguage: (next: ProjectLanguage) => void;
+  suggestions?: Suggestions;
   busy: boolean;
   setBusy: (busy: boolean) => void;
 };
 
-const messages = {
-  access: 'Dieser Zugang ist hier nicht verfügbar. Bitte lade die Seite neu.',
-  limit:
-    'Das Kontingent oder das Anfragelimit ist erreicht. Es wird nicht automatisch erneut angefragt.',
-  connection:
-    'Die Verbindung ist abgelaufen oder nicht freigegeben. Bitte prüfe deinen Zugang.',
-  input: 'Bitte prüfe den Projektnamen und die Stichpunkte.',
-  model:
-    'Modell oder Denkstufe nicht verfügbar. Bitte aktualisiere die Auswahl.',
-  result:
-    'Die Antwort war unvollständig oder zu lang. Deine Texte sind unverändert.',
-  request:
-    'Die Anfrage konnte nicht abgeschlossen werden. Bitte prüfe die Verbindung.',
-};
-
-function initialSelection(model?: ProjectModel): ModelSelection {
-  const effort = model?.efforts?.includes('low') ? 'low' : undefined;
-  return { model: model?.id ?? '', effort };
-}
-
-/** Nothing is fetched until the owner opens this panel. Drafts never leave the browser. */
-export function ProjectSuggestions({
+/** Status is opt-in. The second, explicitly labelled action runs the selected task once. */
+export function OrbitPanel({
   sources,
   language,
-  title,
-  notes,
-  copies,
-  applyBoth,
-  update,
+  changeLanguage,
+  suggestions,
+  groups,
   busy,
   setBusy,
 }: Props) {
-  const [source, selectSource] = useState<ProjectTextSource>(sources[0]!);
-  const [open, show] = useState(false);
-  const [profile, setProfile] = useState<ChatGPTProfile>();
-  const [profiles, setProfiles] = useState<ChatGPTProfile[]>([]);
-  const [authUrl, setAuthUrl] = useState('');
-  const [models, setModels] = useState<ProjectModel[] | null>(null);
-  const [selection, choose] = useState<ModelSelection>({ model: '' });
-  const { model, effort } = selection;
-  const [welcome, greet] = useState(false);
-  const [receipt, setReceipt] = useState<UsageReceipt>();
-  const [notice, setNotice] = useState('');
-  const [manageUsage, offerUsage] = useState(false);
-  const [result, save] = useState<{
-    key: string;
-    variants: ProjectTranslation[];
-    selected: number;
-  }>();
-  const inFlight = useRef(false);
-  const local = process.env.NODE_ENV !== 'production' && source === 'chatgpt';
-  const key = JSON.stringify([
+  const [mode, show] = useState<'suggest' | 'translate'>();
+  const translating = mode === 'translate';
+  const translation = useTranslation(groups, language);
+  const taskKey = JSON.stringify(
+    translating
+      ? [
+          translation.group.id,
+          translation.input,
+          translation.group.copy[translation.to],
+        ]
+      : [suggestions?.title, suggestions?.notes]
+  );
+  const {
     source,
-    title,
-    notes,
-    model,
-    effort,
-    profile?.id,
-  ]);
-
-  function changeSource(next: ProjectTextSource) {
-    if (busy || inFlight.current || authUrl || next === source) return;
-    selectSource(next);
-    setModels(null);
-    setProfile(undefined);
-    setProfiles([]);
-    choose({ model: '' });
-    setReceipt(undefined);
-    save(undefined);
-    greet(false);
-    void send({ source: next, action: 'status' });
+    local,
+    models,
+    authUrl,
+    profile,
+    profiles,
+    welcome,
+    greet,
+    receipt,
+    selection,
+    notice,
+    manageUsage,
+    changeSource,
+    send,
+    chooseModel,
+    chooseEffort,
+    result,
+    selectVariant,
+    clear,
+  } = useOrbit({ sources, busy, setBusy, taskKey });
+  const { model, effort } = selection;
+  function open(task: 'suggest' | 'translate') {
+    show(task);
+    void send({ source, action: 'status' });
   }
-
-  async function send(input: ProjectTextRequest, tab?: Window | null) {
-    if (inFlight.current) return;
-    inFlight.current = true;
-    setBusy(true);
-    setNotice('');
-    if (input.action === 'suggest' || input.action === 'disconnect')
-      setReceipt(undefined);
-    offerUsage(false);
-    let authorized = false;
-    try {
-      const response = await fetch('/api/project-texts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(input),
-        cache: 'no-store',
-        redirect: 'error',
+  function run() {
+    const settings = {
+      source,
+      model,
+      ...(local && { profileId: profile?.id }),
+      effort,
+    };
+    if (translating && translation.input)
+      void send({
+        ...settings,
+        action: 'translate',
+        content: translation.input,
       });
-      const reply: ProjectTextReply = await response.json();
-      switch (reply.kind) {
-        case 'ready':
-          if (profile?.id !== reply.profile?.id) save(undefined);
-          setProfile(reply.profile);
-          setModels(reply.models);
-          setAuthUrl('');
-          choose((previous) => {
-            const match = reply.models.find(
-              (item) => item.id === previous.model
-            );
-            if (
-              match &&
-              (!previous.effort || match.efforts?.includes(previous.effort))
-            )
-              return previous;
-            // Short copy can use a small model. Respect the owner's API order in production.
-            const preferred =
-              input.source === 'chatgpt'
-                ? reply.models.find((item) => item.id === 'gpt-6-luna')
-                : undefined;
-            return initialSelection(match ?? preferred ?? reply.models[0]);
-          });
-          if (reply.welcome) greet(true);
-          if (reply.catalogUnavailable)
-            setNotice(
-              'Modelle sind gerade nicht erreichbar. Du kannst die Verbindung trotzdem trennen.'
-            );
-          else if (!reply.models.length)
-            setNotice('Für dieses Konto ist gerade kein Modell verfügbar.');
-          break;
-        case 'authorization':
-          if (new URL(reply.url).origin !== 'https://auth.openai.com')
-            throw new Error('Invalid sign-in URL');
-          setAuthUrl(reply.url);
-          if (tab && !tab.closed) tab.location.replace(reply.url);
-          authorized = true;
-          break;
-        case 'disconnected':
-          setProfile(undefined);
-          setProfiles(reply.profiles);
-          setModels(null);
-          choose({ model: '' });
-          save(undefined);
-          if (input.action === 'disconnect') {
-            setAuthUrl('');
-            setNotice(
-              reply.revocationPending
-                ? 'Lokal getrennt. Bitte prüfe den Widerruf in den ChatGPT-Einstellungen.'
-                : profile
-                  ? 'Die Verbindung wurde getrennt.'
-                  : 'Anmeldung abgebrochen.'
-            );
-            offerUsage(!!reply.revocationPending);
-          } else if (authUrl && reply.pending) {
-            setNotice(
-              'Die Anmeldung ist noch nicht bestätigt. Bitte schließe sie im anderen Tab ab.'
-            );
-          } else if (authUrl) {
-            setAuthUrl('');
-            setNotice(
-              'Die Anmeldung wurde abgebrochen oder ist abgelaufen. Du kannst sie erneut starten.'
-            );
-          }
-          break;
-        case 'suggestions':
-          setReceipt(reply.usage);
-          save({ key, variants: reply.variants, selected: 0 });
-          break;
-        case 'error':
-          if (reply.usage) setReceipt(reply.usage);
-          setNotice(messages[reply.error]);
-          offerUsage(reply.error === 'limit');
-          if (reply.error === 'connection' && input.source === 'chatgpt') {
-            setModels(null);
-            setAuthUrl('');
-            choose({ model: '' });
-            save(undefined);
-          }
-          break;
-        default:
-          setNotice(messages.request);
-      }
-    } catch {
-      setNotice(messages.request);
-    } finally {
-      if (tab && !authorized) tab.close();
-      inFlight.current = false;
-      setBusy(false);
-    }
+    else if (!translating && suggestions)
+      void send({
+        ...settings,
+        action: 'suggest',
+        title: suggestions.title,
+        notes: suggestions.notes,
+      });
   }
 
-  if (!open)
+  if (!mode)
     return (
-      <Button
-        type="button"
-        variant="outline"
-        className="self-start"
-        onClick={() => {
-          show(true);
-          void send({ source, action: 'status' });
-        }}>
-        <HugeiconsIcon icon={SparklesIcon} data-icon="inline-start" />
-        KI-Vorschläge einblenden
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        {suggestions && (
+          <Button
+            type="button"
+            disabled={busy}
+            variant="outline"
+            onClick={() => open('suggest')}>
+            <HugeiconsIcon icon={SparklesIcon} data-icon="inline-start" />
+            {suggestions.notesInput
+              ? 'Textvorschläge mit Orbit'
+              : 'KI-Vorschläge einblenden'}
+          </Button>
+        )}
+        <Button
+          type="button"
+          variant="outline"
+          disabled={busy}
+          onClick={() => open('translate')}>
+          <HugeiconsIcon icon={SparklesIcon} data-icon="inline-start" />
+          {translation.name}
+        </Button>
+      </div>
     );
 
   return (
-    <section aria-label="KI-Vorschläge" className="min-w-0 space-y-4">
+    <section
+      aria-label={translating ? 'Mit Orbit übersetzen' : 'KI-Vorschläge'}
+      className="min-w-0 space-y-4 rounded-lg bg-card/60 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="flex items-center gap-2 font-semibold">
           <HugeiconsIcon icon={SparklesIcon} className="size-5 text-primary" />
-          Vorschläge
+          {translating ? translation.name : 'Vorschläge'}
         </h3>
         <Button
           type="button"
           variant="ghost"
           size="sm"
           disabled={busy}
-          onClick={() => show(false)}>
+          onClick={() => show(undefined)}>
           Ausblenden
         </Button>
       </div>
+      {translating ? (
+        <TranslationPicker selection={translation} busy={busy} />
+      ) : (
+        suggestions?.notesInput
+      )}
       {sources.length > 1 && (
         <div
           role="group"
@@ -299,8 +214,9 @@ export function ProjectSuggestions({
             <p className="text-sm wrap-anywhere">{profile.label}</p>
           )}
           <p className="text-sm text-muted-foreground">
-            Eine Anfrage liefert beide Sprachen. OpenAI erhält nur den
-            Projektnamen, deine Stichpunkte und die Textvorgaben.{' '}
+            {translating
+              ? 'OpenAI erhält nur die ausgewählten Ausgangstexte und die Übersetzungsvorgaben. Du prüfst die Vorschau vor der Übernahme.'
+              : 'Eine Anfrage liefert beide Sprachen. OpenAI erhält nur den Projektnamen, deine Stichpunkte und die Textvorgaben.'}{' '}
             {local
               ? 'Das verbraucht dein ChatGPT-Kontingent.'
               : 'Die API kann nach Verbrauch der Gutschrift kostenpflichtig sein. Dein ChatGPT-Abo bleibt unberührt.'}
@@ -320,31 +236,22 @@ export function ProjectSuggestions({
             models={models}
             selection={selection}
             disabled={busy}
-            onModelChange={(next) => choose(initialSelection(next))}
-            onEffortChange={(next) => choose({ model, effort: next })}
+            onModelChange={chooseModel}
+            onEffortChange={chooseEffort}
           />
           <div className="flex flex-wrap items-center gap-2">
             <Button
               type="button"
               disabled={
                 busy ||
-                !title.trim() ||
-                !notes.trim() ||
+                (translating
+                  ? !translation.input
+                  : !suggestions?.title.trim() || !suggestions?.notes.trim()) ||
                 !model ||
                 (local && !profile)
               }
-              onClick={() =>
-                send({
-                  source,
-                  action: 'suggest',
-                  model,
-                  ...(local && { profileId: profile?.id }),
-                  title,
-                  notes,
-                  effort,
-                })
-              }>
-              Vorschläge erstellen
+              onClick={run}>
+              {translating ? 'Übersetzung anfordern' : 'Vorschläge erstellen'}
             </Button>
             {local && (
               <Button
@@ -385,16 +292,29 @@ export function ProjectSuggestions({
         )}
       </div>
       {receipt && <LastRequest usage={receipt} />}
-      {result?.key === key && (
+      {result && 'variants' in result && suggestions && !translating && (
         <Variants
           key={JSON.stringify([language, result.variants])}
           variants={result.variants}
           index={result.selected}
-          select={(selected) => save({ ...result, selected })}
+          select={selectVariant}
           language={language}
-          copies={copies}
-          applyBoth={applyBoth}
-          update={update}
+          copies={suggestions.copies}
+          applyBoth={suggestions.applyBoth}
+          update={suggestions.update}
+        />
+      )}
+      {result && 'fields' in result && translating && (
+        <TranslationPreview
+          selection={translation}
+          values={result.fields}
+          busy={busy}
+          apply={() => {
+            translation.group.apply(translation.to, result.fields);
+            changeLanguage(translation.to);
+            clear();
+            show(undefined);
+          }}
         />
       )}
       {local && <ChatGPTWelcome open={welcome} onOpenChange={greet} />}

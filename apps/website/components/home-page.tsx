@@ -100,8 +100,12 @@ export function HomePage({
                 />
                 <figcaption>
                   <MapPin aria-hidden />
-                  {intro.city}
-                  <span className="portrait-country">, {intro.country}</span>
+                  <span>
+                    {content.texts?.city ?? intro.city}
+                    <span className="portrait-country">
+                      , {content.texts?.country ?? intro.country}
+                    </span>
+                  </span>
                 </figcaption>
               </figure>
             </div>

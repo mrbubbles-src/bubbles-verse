@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Übernimm Ort und Land unter dem Porträt sowie im Markdown aus der jeweiligen Sprachfassung. Die Anschrift im Impressum bleibt separat.
 - Zeige veröffentlichte Startseitentexte aus dem Dashboard und biete lokal unter `/{de,en}/empty-preview` eine Vorschau ohne redaktionelle Inhalte an.
 
 - Werdegang, Maskottchen und Projekte kommen gemeinsam aus dem Dashboard. Website und Markdown zeigen dieselbe Sprachfassung. Gehostete Instanzen ohne Verbindung blenden die Bereiche aus.

@@ -206,6 +206,8 @@ it('uses published home texts in HTML and escapes them in the Markdown feed', as
   const texts = {
     greeting: 'Moin!',
     hero: 'Entwicklung <Köln> #1',
+    city: 'Bern',
+    country: 'Schweiz',
     family: 'Meine *Helfer*',
   };
   const content = { ...(await getWebsiteContent(language)), texts };
@@ -218,9 +220,12 @@ it('uses published home texts in HTML and escapes them in the Markdown feed', as
   expect(html).toContain(texts.greeting);
   expect(html).toContain('Entwicklung &lt;Köln&gt; #1');
   expect(html).toContain(texts.family);
+  expect(html).toContain('Bern');
+  expect(html).toContain('Schweiz');
   expect(html).not.toContain(dictionary.intro.text);
   const md = profileMarkdown(language, dictionary, content);
   expect(md).toContain('Entwicklung \\<Köln\\> \\#1');
+  expect(md).toContain('Bern, Schweiz');
   expect(md).toContain('Meine \\*Helfer\\*');
 });
 it('exposes the empty preview only in development', () => {

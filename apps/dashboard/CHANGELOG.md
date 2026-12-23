@@ -41,6 +41,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Preview owner-requested translations between German and English before replacing selected fields in a website draft. Edit the portrait city and country in both languages.
+
 - Estimate the owner's remaining API budget by monthly renewal day, with browser-specific adjustments and a separate ChatGPT comparison.
 
 - Let the owner draft, publish or restore both languages of the homepage introduction and mascot preface independently in each Website environment.

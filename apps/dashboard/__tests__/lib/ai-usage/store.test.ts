@@ -53,6 +53,7 @@ describe('private AI usage storage', () => {
     expect(query.sql).toContain('private.ai_usage_events');
     expect(query.sql).toContain("a.user_role = 'owner'");
     expect(query.params).toEqual([
+      'project-texts',
       'api',
       'gpt-6-luna',
       'default',

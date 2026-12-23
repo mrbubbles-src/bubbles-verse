@@ -10,7 +10,7 @@ export async function GET() {
   ]);
   const text = `# ${profileTitle}
 
-> Personal website of ${profile.name} (${profile.alias}), a developer and teacher in Cologne, Germany.
+> Personal website of ${profile.name} (${profile.alias}), a developer and teacher.
 
 ## When to use
 
