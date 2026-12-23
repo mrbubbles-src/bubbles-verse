@@ -2,7 +2,12 @@ import type { Metadata } from 'next';
 
 import { metadataFor } from '@/lib/social';
 
-import './it-counts.css';
+import { LanguageProvider } from '@bubbles/ui/components/language-provider';
+import { languageParams } from '@bubbles/ui/lib/languages';
+
+import { getCopy } from '@/i18n/server';
+
+import '../it-counts.css';
 
 import { Footer } from '@bubbles/footer';
 import { ThemeProvider } from '@bubbles/theme';
@@ -23,56 +28,64 @@ const metadataBase =
     ? new URL(configuredSite.origin)
     : new URL('https://it-counts.mrbubbles-src.dev');
 
-export const metadata: Metadata = {
-  ...metadataFor(''),
-  title: {
-    default: 'It Counts',
-    template: '%s · It Counts',
-  },
-  metadataBase,
-  manifest: '/manifest.json',
-  icons: {
-    icon: '/icon1.png',
-    shortcut: '/favicon.ico',
-    apple: '/apple-icon.png',
-  },
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: 'black-translucent',
-    title: 'It Counts',
-  },
-};
+export function generateStaticParams() {
+  return [...languageParams];
+}
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    ...metadataFor('', (await getCopy()).language),
+    title: {
+      default: 'It Counts',
+      template: '%s · It Counts',
+    },
+    metadataBase,
+    manifest: '/manifest.json',
+    icons: {
+      icon: '/icon1.png',
+      shortcut: '/favicon.ico',
+      apple: '/apple-icon.png',
+    },
+    appleWebApp: {
+      capable: true,
+      statusBarStyle: 'black-translucent',
+      title: 'It Counts',
+    },
+  };
+}
 
 /**
  * Provides the shared document shell for the It Counts app.
  * Imports global and app-local styles, applies shared font variables, and wraps
  * all routes with the shared theme provider.
  */
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const { language } = await getCopy();
   return (
     <html
-      lang="en-GB"
+      lang={language}
       suppressHydrationWarning
       className={`${montserrat.variable} ${poppins.variable} ${firaCode.variable} antialiased`}>
       <head>
         <meta name="apple-mobile-web-app-title" content="It Counts" />
       </head>
       <body>
-        <ThemeProvider attribute="class" defaultTheme="dark">
-          <ServiceWorkerRegistration />
-          <StoreHydrator />
-          <div className="flex min-h-svh flex-col bg-background">
-            <Header />
-            {children}
-            <BottomNav />
-            <Footer app="it-counts" language="en" />
-            <LogEntrySheet />
-          </div>
-        </ThemeProvider>
+        <LanguageProvider language={language}>
+          <ThemeProvider attribute="class" defaultTheme="dark">
+            <ServiceWorkerRegistration />
+            <StoreHydrator />
+            <div className="flex min-h-svh flex-col bg-background">
+              <Header />
+              {children}
+              <BottomNav />
+              <Footer app="it-counts" language={language} />
+              <LogEntrySheet />
+            </div>
+          </ThemeProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

@@ -10,6 +10,7 @@ import { useMemo } from 'react';
 import MainWrapper from '@/components/global/main-wrapper';
 import { WeeklyGroup } from '@/components/history/weekly-group';
 import { useActivityStore } from '@/hooks/use-activity-store';
+import { useCopy } from '@/i18n/client';
 
 type DayGroup = [date: string, entries: ActivityEntry[]];
 type WeekData = { days: DayGroup[]; weeklyXp: number };
@@ -20,6 +21,8 @@ type WeekData = { days: DayGroup[]; weeklyXp: number };
  * Days with no entries are omitted. Empty state is shown when there are no entries at all.
  */
 export default function HistoryPage() {
+  const { t } = useCopy();
+
   const entries = useActivityStore((s) => s.entries);
 
   const groupedWeeks = useMemo(() => {
@@ -63,12 +66,12 @@ export default function HistoryPage() {
   return (
     <MainWrapper>
       <h1 className="font-heading text-2xl font-extrabold tracking-tight">
-        History
+        {t('History')}
       </h1>
 
       {groupedWeeks.length === 0 ? (
         <p className="text-muted-foreground">
-          Nothing logged yet. Your history will appear here.
+          {t('Nothing logged yet. Your history will appear here.')}
         </p>
       ) : (
         groupedWeeks.map(([weekStart, { days, weeklyXp }]) => (

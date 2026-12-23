@@ -25,6 +25,7 @@ import {
 } from '@/hooks/use-level-store';
 import { useSettingsStore } from '@/hooks/use-settings-store';
 import { useUiStore } from '@/hooks/use-ui-store';
+import { useCopy } from '@/i18n/client';
 
 /** Measure the visible bottom edge on phones with an on-screen keyboard. */
 function keyboardHeight() {
@@ -147,6 +148,8 @@ function isValidSelectedDate(value: string, maxDate: string): boolean {
  * inline confirmation before close.
  */
 export function LogEntrySheet() {
+  const { t, label, language } = useCopy();
+
   const today = getTodayString();
   const addDurationEntry = useActivityStore((s) => s.addDurationEntry);
   const currentLevel = useLevelStore((s) => s.levelState.level);
@@ -256,7 +259,7 @@ export function LogEntrySheet() {
     if (confirmation) return;
 
     if (!isValidSelectedDate(selectedDate, today)) {
-      setSelectedDateError('Choose a valid date.');
+      setSelectedDateError(t('Choose a valid date.'));
       return;
     }
 
@@ -265,7 +268,7 @@ export function LogEntrySheet() {
     if (inputMode === 'duration') {
       const parsed = Number(durationValue);
       if (!Number.isInteger(parsed) || parsed <= 0) {
-        setDurationError('Enter whole minutes greater than 0.');
+        setDurationError(t('Enter whole minutes greater than 0.'));
         return;
       }
       durationMin = parsed;
@@ -338,10 +341,10 @@ export function LogEntrySheet() {
         />
         <SheetHeader className="gap-2 pr-12">
           <SheetTitle className="text-lg/relaxed font-semibold">
-            Log Activity
+            {t('Log Activity')}
           </SheetTitle>
           <SheetDescription className="text-sm/relaxed">
-            Minutes moved today. Fast in, fast out.
+            {t('Minutes moved today. Fast in, fast out.')}
           </SheetDescription>
         </SheetHeader>
         <form
@@ -385,7 +388,7 @@ export function LogEntrySheet() {
                 disabled={confirmation !== null}
                 onClick={() => setInputMode('time-range')}
                 className="-mt-2 self-start text-xs/6 text-muted-foreground underline-offset-2 hover:underline disabled:pointer-events-none disabled:opacity-50">
-                Use start / end time instead
+                {t('Use start / end time instead')}
               </button>
             </>
           ) : (
@@ -394,8 +397,8 @@ export function LogEntrySheet() {
                 startTime={startTime}
                 endTime={endTime}
                 nonWalking={nonWalking}
-                endTimeError={endTimeError}
-                nonWalkingError={nonWalkingError}
+                endTimeError={endTimeError && label(endTimeError)}
+                nonWalkingError={nonWalkingError && label(nonWalkingError)}
                 disabled={confirmation !== null}
                 onStartTimeChange={setStartTime}
                 onEndTimeChange={setEndTime}
@@ -407,7 +410,7 @@ export function LogEntrySheet() {
                 disabled={confirmation !== null}
                 onClick={() => setInputMode('duration')}
                 className="-mt-2 self-start text-xs/6 text-muted-foreground underline-offset-2 hover:underline disabled:pointer-events-none disabled:opacity-50">
-                Use duration instead
+                {t('Use duration instead')}
               </button>
             </>
           )}
@@ -415,8 +418,10 @@ export function LogEntrySheet() {
           {confirmation ? (
             <div className="flex flex-col gap-2">
               <p className="text-sm/6 font-semibold text-foreground tabular-nums">
-                {selectedDate !== today ? `${selectedDate}: ` : 'Today total: '}
-                {confirmation.dailyXpToday} XP · That counted.
+                {selectedDate !== today
+                  ? `${language === 'de' ? selectedDate.split('-').reverse().join('.') : selectedDate}: `
+                  : t('Today total: ')}
+                {confirmation.dailyXpToday} {t('XP · That counted.')}
               </p>
               <MotivationalMessage
                 message={confirmation.message}
@@ -430,7 +435,7 @@ export function LogEntrySheet() {
             size="lg"
             disabled={submitDisabled}
             className="h-12 text-sm font-semibold">
-            Log it
+            {t('Log it')}
           </Button>
         </form>
       </SheetContent>

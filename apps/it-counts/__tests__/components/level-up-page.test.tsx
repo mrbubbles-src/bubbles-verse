@@ -6,7 +6,7 @@ import { startVt } from '@bubbles/theme';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import LevelUpPage from '@/app/level-up/page';
+import LevelUpPage from '@/app/[lang]/level-up/page';
 import { StoreHydrator } from '@/components/shared/store-hydrator';
 import { useLevelStore } from '@/hooks/use-level-store';
 import { useUiStore } from '@/hooks/use-ui-store';
@@ -83,7 +83,7 @@ describe('LevelUpPage', () => {
   it('redirects to the dashboard only after checking eligibility', () => {
     useLevelStore.setState({ isEligible: false });
     render(<LevelUpPage />);
-    expect(mockRedirect).toHaveBeenCalledWith('/');
+    expect(mockRedirect).toHaveBeenCalledWith('/en');
   });
 
   it('renders the completed level summary when eligible', () => {
@@ -133,7 +133,7 @@ describe('LevelUpPage', () => {
     fireEvent.click(btn);
     expect(mockTriggerLevelUp).toHaveBeenCalledTimes(1);
     expect(startVt).toHaveBeenCalled();
-    expect(mockPush).toHaveBeenCalledWith('/');
+    expect(mockPush).toHaveBeenCalledWith('/en');
     expect(mockRedirect).not.toHaveBeenCalled();
   });
 });

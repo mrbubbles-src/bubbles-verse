@@ -13,6 +13,8 @@
 
 ## Routes
 
+The five page paths below follow `/de` or `/en`. Unprefixed URLs negotiate the browser language. The header switches language on the current page. Both languages read the same local activity and XP records. Keep headings, messages, accessible names and [public previews](lib/social.ts) paired in [the German dictionary](i18n/de.json). User entries never pass through a translator.
+
 | Route                       | Purpose                                                                                                                                         |
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/`                         | Dashboard with hero, level state, CTA, and inline logging flow                                                                                  |

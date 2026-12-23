@@ -1,19 +1,27 @@
-'use client'
+'use client';
 
-import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from '@bubbles/ui/shadcn/field'
-import { Input } from '@bubbles/ui/shadcn/input'
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+} from '@bubbles/ui/shadcn/field';
+import { Input } from '@bubbles/ui/shadcn/input';
+
+import { useCopy } from '@/i18n/client';
 
 type TimeRangeInputProps = {
-  startTime: string
-  endTime: string
-  nonWalking: string
-  endTimeError: string | null
-  nonWalkingError: string | null
-  disabled?: boolean
-  onStartTimeChange: (v: string) => void
-  onEndTimeChange: (v: string) => void
-  onNonWalkingChange: (v: string) => void
-}
+  startTime: string;
+  endTime: string;
+  nonWalking: string;
+  endTimeError: string | null;
+  nonWalkingError: string | null;
+  disabled?: boolean;
+  onStartTimeChange: (v: string) => void;
+  onEndTimeChange: (v: string) => void;
+  onNonWalkingChange: (v: string) => void;
+};
 
 /**
  * Collects a start time, end time, and optional non-walking minutes.
@@ -31,10 +39,12 @@ export function TimeRangeInput({
   onEndTimeChange,
   onNonWalkingChange,
 }: TimeRangeInputProps) {
+  const { t } = useCopy();
+
   return (
     <FieldGroup>
       <Field>
-        <FieldLabel htmlFor="start-time">Start time</FieldLabel>
+        <FieldLabel htmlFor="start-time">{t('Start time')}</FieldLabel>
         <FieldContent>
           <Input
             id="start-time"
@@ -48,7 +58,7 @@ export function TimeRangeInput({
       </Field>
 
       <Field>
-        <FieldLabel htmlFor="end-time">End time</FieldLabel>
+        <FieldLabel htmlFor="end-time">{t('End time')}</FieldLabel>
         <FieldContent>
           <Input
             id="end-time"
@@ -69,7 +79,9 @@ export function TimeRangeInput({
       </Field>
 
       <Field>
-        <FieldLabel htmlFor="non-walking-minutes">Non-walking minutes</FieldLabel>
+        <FieldLabel htmlFor="non-walking-minutes">
+          {t('Non-walking minutes')}
+        </FieldLabel>
         <FieldContent>
           <Input
             id="non-walking-minutes"
@@ -80,8 +92,8 @@ export function TimeRangeInput({
             placeholder="0"
             value={nonWalking}
             onChange={(e) => {
-              const next = e.target.value.replace(/\D+/g, '').slice(0, 3)
-              onNonWalkingChange(next)
+              const next = e.target.value.replace(/\D+/g, '').slice(0, 3);
+              onNonWalkingChange(next);
             }}
             className="h-12 text-base tabular-nums"
           />
@@ -95,5 +107,5 @@ export function TimeRangeInput({
         </FieldContent>
       </Field>
     </FieldGroup>
-  )
+  );
 }

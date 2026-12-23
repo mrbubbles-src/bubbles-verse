@@ -2,7 +2,11 @@ import type { ReactNode } from 'react';
 
 import { metadataFor } from '@/lib/social';
 
-export const metadata = metadataFor('level-up');
+import { getCopy } from '@/i18n/server';
+
+export async function generateMetadata() {
+  return metadataFor('history', (await getCopy()).language);
+}
 
 /** The page reads local activity in the browser. Shared links always use public copy. */
 export default function Layout({ children }: { children: ReactNode }) {

@@ -98,13 +98,20 @@ export function parseLocalDate(value: string): Date {
 }
 
 // These entries arrive from browser storage only after hydration.
-const timeFormatter = new Intl.DateTimeFormat(undefined, {
-  hour: '2-digit',
-  minute: '2-digit',
-});
+const clock = { hour: '2-digit', minute: '2-digit' } as const;
+const timeFormatters = {
+  de: new Intl.DateTimeFormat('de-DE', clock),
+  en: new Intl.DateTimeFormat('en-GB', clock),
+  device: new Intl.DateTimeFormat(undefined, clock),
+};
 
 /** Format a valid local log time without constructing a formatter per entry. */
-export function formatLogTime(iso: string): string {
+export function formatLogTime(
+  iso: string,
+  language: keyof typeof timeFormatters = 'device'
+): string {
   const timestamp = Date.parse(iso);
-  return Number.isFinite(timestamp) ? timeFormatter.format(timestamp) : '—';
+  return Number.isFinite(timestamp)
+    ? timeFormatters[language].format(timestamp)
+    : '—';
 }

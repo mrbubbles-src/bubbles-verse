@@ -1,5 +1,9 @@
+'use client';
+
 import { Input } from '@bubbles/ui/shadcn/input';
 import { Label } from '@bubbles/ui/shadcn/label';
+
+import { useCopy } from '@/i18n/client';
 
 type ActivityDateInputProps = {
   value: string;
@@ -17,10 +21,12 @@ export function ActivityDateInput({
   error,
   onChange,
 }: ActivityDateInputProps) {
+  const { t } = useCopy();
+
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor="activity-date" className="text-sm font-medium">
-        Date
+        {t('Date')}
       </Label>
       <Input
         id="activity-date"
