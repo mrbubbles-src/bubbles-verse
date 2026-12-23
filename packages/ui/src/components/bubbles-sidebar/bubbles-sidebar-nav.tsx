@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 
 import { StagedConfirmDialog } from '@bubbles/ui/components/staged-confirm-dialog';
+import { OverflowTooltip } from '@bubbles/ui/components/text-hint';
 import {
   bubblesSidebarHasActiveDescendant,
   isBubblesSidebarItemActive,
@@ -236,25 +237,27 @@ function BubblesSidebarLeaf({
         tooltip={item.title}
         className="h-11 rounded-xl px-3 text-base font-medium group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0! md:h-12 group-data-[collapsible=icon]:[&>span]:hidden [&>svg]:size-5">
         {item.icon ? <HugeiconsIcon icon={item.icon} strokeWidth={2} /> : null}
-        <span>{item.title}</span>
+        <span data-overflow-text>{item.title}</span>
       </SidebarMenuButton>
     );
   }
 
   return (
-    <SidebarMenuSubButton
-      render={
-        navigateHref ? (
-          <Link href={navigateHref} />
-        ) : (
-          <button type="button" aria-disabled="true" />
-        )
-      }
-      isActive={isActive}
-      className="min-h-8 rounded-lg px-2.5 text-sm font-medium md:min-h-9 md:text-base [&>svg]:size-4">
-      {item.icon ? <HugeiconsIcon icon={item.icon} strokeWidth={2} /> : null}
-      <span>{item.title}</span>
-    </SidebarMenuSubButton>
+    <OverflowTooltip text={item.title}>
+      <SidebarMenuSubButton
+        render={
+          navigateHref ? (
+            <Link href={navigateHref} />
+          ) : (
+            <button type="button" aria-disabled="true" />
+          )
+        }
+        isActive={isActive}
+        className="min-h-8 rounded-lg px-2.5 text-sm font-medium md:min-h-9 md:text-base [&>svg]:size-4">
+        {item.icon ? <HugeiconsIcon icon={item.icon} strokeWidth={2} /> : null}
+        <span data-overflow-text>{item.title}</span>
+      </SidebarMenuSubButton>
+    </OverflowTooltip>
   );
 }
 

@@ -6,6 +6,7 @@ import type {
 
 import { useState } from 'react';
 
+import { HelpTip } from '@bubbles/ui/components/text-hint';
 import {
   Add01Icon,
   ArrowDown01Icon,
@@ -416,6 +417,7 @@ export function CareerFields({ draft, language, change }: Props) {
       <Field orientation="horizontal">
         <Checkbox
           id="current-employer"
+          aria-describedby="current-description"
           checked={draft.isCurrentEmployer ?? false}
           onCheckedChange={(checked) =>
             change({ ...draft, isCurrentEmployer: checked })
@@ -424,7 +426,15 @@ export function CareerFields({ draft, language, change }: Props) {
         <FieldLabel htmlFor="current-employer">
           Aktuelle Station hervorheben
         </FieldLabel>
+        <HelpTip label="Hervorhebung erklären">
+          Das Symbol erhält die Akzentfarbe. Du kannst mehrere aktuelle
+          Stationen markieren, etwa Arbeit und Weiterbildung.
+        </HelpTip>
       </Field>
+      <FieldDescription id="current-description" className="-mt-4">
+        Färbt das Symbol dieser Station auf der Website. Reihenfolge und
+        Aufklappen bleiben gleich.
+      </FieldDescription>
       <RoleFields draft={draft} change={change} language={language} />
     </FieldGroup>
   );

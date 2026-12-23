@@ -16,6 +16,10 @@ In `package.json`:
 
 Run `bun install` from the **monorepo root**.
 
+## Contextual help
+
+Use `HelpTip` from `@bubbles/ui/components/text-hint` beside a label for supplementary information on focus, hover or tap. Give the button a short descriptive `label`. Keep essential instructions in the form. Wrap an existing focusable element in `OverflowTooltip` and pass the full `text`. It checks actual clipping on each interaction. Use `data-overflow-text` on custom text containers or the existing `truncate` and `line-clamp-2` utilities.
+
 ## Browser state
 
 `@bubbles/ui/hooks/use-hydrated` exposes `useHydrated()` for browser-only UI after the initial server render. `useIsMobile(width)` from `@bubbles/ui/hooks/use-mobile` subscribes to the active media query and defaults to a 768px breakpoint.

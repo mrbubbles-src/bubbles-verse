@@ -8,6 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Show complete clipped labels on focus and hover and support touch-friendly contextual help. Expanded sidebar items only display a tooltip when clipped.
+
 - Use Base UI open states and measured panel height for the sidebar. Skip the height transition for reduced motion.
 - Keep confirmation steps mutually exclusive and expand the active sidebar path on entry. Announce the current breadcrumb as text, deduplicate form errors and avoid duplicate page controls in short lists.
 

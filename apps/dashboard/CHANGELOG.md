@@ -18,6 +18,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Explain published pin reservations, career highlights and withdrawals. Reveal clipped navigation, account and content labels on demand.
+
 - Stream the signed-in profile inside a loading boundary while checking access for each request.
 
 - Show the loading state during Vault navigation without caching permission checks. Use singular labels when one draft, entry or category is present.

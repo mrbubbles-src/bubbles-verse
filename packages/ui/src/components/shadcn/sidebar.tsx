@@ -22,6 +22,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@bubbles/ui/components/shadcn/tooltip';
+import { hasClippedText } from '@bubbles/ui/components/text-hint';
 import { useIsMobile } from '@bubbles/ui/hooks/use-mobile';
 import { cn } from '@bubbles/ui/lib/utils';
 import { SidebarLeftIcon } from '@hugeicons/core-free-icons';
@@ -539,12 +540,20 @@ function SidebarMenuButton({
   }
 
   return (
-    <Tooltip>
+    <Tooltip
+      onOpenChange={(open, details) => {
+        if (
+          open &&
+          (state !== 'collapsed' || isMobile) &&
+          !hasClippedText(details.trigger)
+        )
+          details.cancel();
+      }}>
       {comp}
       <TooltipContent
         side="right"
         align="center"
-        hidden={state !== 'collapsed' || isMobile}
+        className="wrap-anywhere"
         {...tooltip}
       />
     </Tooltip>

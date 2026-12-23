@@ -2,6 +2,7 @@
 
 import { useId } from 'react';
 
+import { HelpTip, OverflowTooltip } from '@bubbles/ui/components/text-hint';
 import { Field, FieldLabel } from '@bubbles/ui/shadcn/field';
 import {
   Select,
@@ -67,15 +68,21 @@ export function ModelPicker({
               const next = models.find((item) => item.id === value);
               if (next) onModelChange(next);
             }}>
-            <SelectTrigger
-              id={id + '-model'}
-              aria-label="Modell"
-              className="w-full min-w-0 data-[size=default]:h-10">
-              <SelectValue
-                className="min-w-0 truncate"
-                placeholder="Modell wählen"
-              />
-            </SelectTrigger>
+            <OverflowTooltip
+              text={
+                models.find((m) => m.id === selection.model)?.label ??
+                'Modell wählen'
+              }>
+              <SelectTrigger
+                id={id + '-model'}
+                aria-label="Modell"
+                className="w-full min-w-0 data-[size=default]:h-10">
+                <SelectValue
+                  className="min-w-0 truncate"
+                  placeholder="Modell wählen"
+                />
+              </SelectTrigger>
+            </OverflowTooltip>
             <SelectContent>
               <SelectGroup>
                 {models.map((item) => (
@@ -89,7 +96,14 @@ export function ModelPicker({
         </Field>
         {showLevels && (
           <Field className="min-w-0 gap-1.5">
-            <FieldLabel htmlFor={id + '-effort'}>Denkstufe</FieldLabel>
+            <div className="flex items-center gap-1">
+              <FieldLabel htmlFor={id + '-effort'}>Denkstufe</FieldLabel>
+              <HelpTip label="Denkstufe erklären">
+                Höhere Stufen geben dem Modell mehr Zeit zum Nachdenken und
+                können mehr Tokens verbrauchen. Bei Modellstandard entscheidet
+                das Modell.
+              </HelpTip>
+            </div>
             <Select
               items={items}
               value={selection.effort ?? 'auto'}
@@ -97,12 +111,19 @@ export function ModelPicker({
               onValueChange={(value) =>
                 onEffortChange(levels.find((level) => level === value))
               }>
-              <SelectTrigger
-                id={id + '-effort'}
-                aria-label="Denkstufe"
-                className="w-full min-w-0 data-[size=default]:h-10">
-                <SelectValue className="min-w-0 truncate" />
-              </SelectTrigger>
+              <OverflowTooltip
+                text={
+                  selection.effort
+                    ? effortLabels[selection.effort]
+                    : 'Modellstandard'
+                }>
+                <SelectTrigger
+                  id={id + '-effort'}
+                  aria-label="Denkstufe"
+                  className="w-full min-w-0 data-[size=default]:h-10">
+                  <SelectValue className="min-w-0 truncate" />
+                </SelectTrigger>
+              </OverflowTooltip>
               <SelectContent>
                 <SelectGroup>
                   {items.map((item) => (

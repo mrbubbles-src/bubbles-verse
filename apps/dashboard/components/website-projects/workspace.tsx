@@ -101,6 +101,15 @@ function ProjectRow({
                 : 'text-muted-foreground')
             }>
             {projectStatus(row)}
+            {row.publishedRevision !== null &&
+              (row.draft.pin ?? null) !== pin && (
+                <span className="block">
+                  Entwurf ·{' '}
+                  {row.draft.pin
+                    ? 'Platz ' + row.draft.pin
+                    : 'Weitere Projekte'}
+                </span>
+              )}
           </span>
         </span>
         <HugeiconsIcon

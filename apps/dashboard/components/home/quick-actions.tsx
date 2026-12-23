@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { Badge } from '@bubbles/ui/components/shadcn/badge';
+import { OverflowTooltip } from '@bubbles/ui/components/text-hint';
 import {
   ArrowRight01Icon,
   File01Icon,
@@ -89,25 +90,26 @@ export function QuickActions({ actions, variant = 'rail' }: QuickActionsProps) {
     return (
       <nav aria-label="Schnellstart" className="dashboard-action-strip">
         {actions.map((action) => (
-          <Link
+          <OverflowTooltip
             key={action.href}
-            href={action.href}
-            className="dashboard-action-tile group">
-            <span className="dashboard-action-icon">
-              <HugeiconsIcon
-                icon={getQuickActionIcon(action)}
-                strokeWidth={2}
-              />
-            </span>
-            <span className="flex min-w-0 flex-col gap-1">
-              <span className="truncate text-base font-semibold tracking-normal text-foreground">
-                {action.label}
+            text={action.label + '\n' + getQuickActionStripDescription(action)}>
+            <Link href={action.href} className="dashboard-action-tile group">
+              <span className="dashboard-action-icon">
+                <HugeiconsIcon
+                  icon={getQuickActionIcon(action)}
+                  strokeWidth={2}
+                />
               </span>
-              <span className="truncate text-sm/relaxed text-muted-foreground">
-                {getQuickActionStripDescription(action)}
+              <span className="flex min-w-0 flex-col gap-1">
+                <span className="truncate text-base font-semibold tracking-normal text-foreground">
+                  {action.label}
+                </span>
+                <span className="truncate text-sm/relaxed text-muted-foreground">
+                  {getQuickActionStripDescription(action)}
+                </span>
               </span>
-            </span>
-          </Link>
+            </Link>
+          </OverflowTooltip>
         ))}
       </nav>
     );

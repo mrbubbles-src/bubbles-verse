@@ -180,7 +180,7 @@ function AccessIdentity({
             <dt className="text-xs font-semibold tracking-[0.24em] text-muted-foreground uppercase">
               E-Mail
             </dt>
-            <dd className="truncate">{entry.email}</dd>
+            <dd className="wrap-anywhere">{entry.email}</dd>
           </div>
         </dl>
       </>

@@ -17,6 +17,7 @@ import {
   ManagementTableHeaderRow,
   ManagementTableRow,
 } from '@bubbles/ui/components/management-table';
+import { OverflowTooltip } from '@bubbles/ui/components/text-hint';
 import { Badge } from '@bubbles/ui/shadcn/badge';
 import { Button } from '@bubbles/ui/shadcn/button';
 import {
@@ -100,9 +101,13 @@ export function DashboardAccessManagement({
                     </div>
                   </ManagementTableCell>
                   <ManagementTableCell className="text-muted-foreground">
-                    <span className="block max-w-[18rem] truncate">
-                      {entry.email}
-                    </span>
+                    <OverflowTooltip text={entry.email}>
+                      <button
+                        type="button"
+                        className="block max-w-[18rem] truncate text-left">
+                        {entry.email}
+                      </button>
+                    </OverflowTooltip>
                   </ManagementTableCell>
                   <ManagementTableCell>
                     {formatDashboardAccessRoleLabel(entry.userRole)}

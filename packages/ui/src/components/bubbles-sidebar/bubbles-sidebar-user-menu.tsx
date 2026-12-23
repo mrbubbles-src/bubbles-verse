@@ -55,6 +55,7 @@ export function BubblesSidebarUserMenu({ user }: BubblesSidebarUserMenuProps) {
             render={
               <SidebarMenuButton
                 size="lg"
+                tooltip={user.name}
                 className="aria-expanded:bg-sidebar-accent aria-expanded:text-sidebar-accent-foreground"
               />
             }>
@@ -81,7 +82,9 @@ export function BubblesSidebarUserMenu({ user }: BubblesSidebarUserMenuProps) {
                     </AvatarFallback>
                   </Avatar>
                   <div className="grid min-w-0 flex-1 text-left text-sm leading-tight">
-                    <span className="truncate font-medium">{user.name}</span>
+                    <span className="font-medium wrap-anywhere">
+                      {user.name}
+                    </span>
                   </div>
                 </div>
               </DropdownMenuLabel>

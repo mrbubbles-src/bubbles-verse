@@ -4,6 +4,7 @@ import type {
   ProjectDraft,
 } from '@bubbles/website-content/projects';
 
+import { HelpTip } from '@bubbles/ui/components/text-hint';
 import { Field, FieldDescription, FieldLabel } from '@bubbles/ui/shadcn/field';
 import { Input } from '@bubbles/ui/shadcn/input';
 import {
@@ -39,7 +40,13 @@ export function ProjectDetails({ draft, rows, id, change, mascots }: Props) {
       <h2 className="font-heading text-xl font-semibold">Auf der Website</h2>
       <div className="grid gap-5 sm:grid-cols-2">
         <Field>
-          <FieldLabel htmlFor="project-pin">Platzierung</FieldLabel>
+          <div className="flex items-center gap-1">
+            <FieldLabel htmlFor="project-pin">Platzierung</FieldLabel>
+            <HelpTip label="Platzierung erklären">
+              Du kannst bis zu vier Projekte anheften. Ein freier Platz zeigt
+              den langen Text. Alle weiteren Projekte verwenden den Kurztext.
+            </HelpTip>
+          </div>
           <Select
             value={String(pin ?? 0)}
             onValueChange={(value) =>
@@ -58,7 +65,7 @@ export function ProjectDetails({ draft, rows, id, change, mascots }: Props) {
                     key={position}
                     value={String(position)}
                     disabled={Boolean(occupied)}>
-                    <span className="line-clamp-2 wrap-anywhere">
+                    <span className="wrap-anywhere whitespace-normal">
                       Platz {position}
                       {occupied ? ' · ' + occupied : ''}
                     </span>
@@ -67,6 +74,10 @@ export function ProjectDetails({ draft, rows, id, change, mascots }: Props) {
               </SelectGroup>
             </SelectContent>
           </Select>
+          <FieldDescription>
+            Ein belegter Platz wird erst frei, wenn du das bisherige Projekt
+            verschiebst und die Änderung veröffentlichst.
+          </FieldDescription>
           {blocked && (
             <FieldDescription>
               Platz {pin} ist inzwischen durch {blocked} belegt.
@@ -93,7 +104,14 @@ export function ProjectDetails({ draft, rows, id, change, mascots }: Props) {
         </Field>
       </div>
       <Field>
-        <FieldLabel htmlFor="project-mascot">Maskottchen</FieldLabel>
+        <div className="flex items-center gap-1">
+          <FieldLabel htmlFor="project-mascot">Maskottchen</FieldLabel>
+          <HelpTip label="Maskottchen verlinken">
+            {
+              'Wähle eine veröffentlichte Figur und füge {mascot} in den Text ein. Auf der Website wird daraus ein Link zur Figur.'
+            }
+          </HelpTip>
+        </div>
         <Select
           value={mascotId ?? 'none'}
           onValueChange={(value) =>
