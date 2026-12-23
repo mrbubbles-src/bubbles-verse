@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 -28 200 200" fill="none">
+  <defs>
+    <linearGradient id="bands" x2="0" y2="1">
+      <stop stop-color="#ffe4c5"/><stop offset=".18" stop-color="#ffc2a0"/>
+      <stop offset=".42" stop-color="#e3919e"/><stop offset=".57" stop-color="#bb7db7"/>
+      <stop offset=".8" stop-color="#865ca8"/><stop offset="1" stop-color="#614e95"/>
+    </linearGradient>
+    <radialGradient id="shade" cx=".28" cy=".2" r=".82">
+      <stop stop-color="#fff5c8" stop-opacity=".36"/><stop offset=".43" stop-color="#f8a6c4" stop-opacity="0"/>
+      <stop offset=".9" stop-color="#302753" stop-opacity=".9"/><stop offset=".98" stop-color="#433168" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#a595e5" stop-opacity=".75"/>
+    </radialGradient>
+    <linearGradient id="belt">
+      <stop stop-color="#cfadff"/><stop offset=".36" stop-color="#ffe6cb"/>
+      <stop offset=".72" stop-color="#e5b3fc"/><stop offset="1" stop-color="#8f79d2"/>
+    </linearGradient>
+    <clipPath id="disc"><circle cx="100" cy="72" r="52"/></clipPath>
+  </defs>
+  <g transform="rotate(-23 100 72)">
+    <ellipse cx="100" cy="72" rx="96" ry="17" stroke="url(#belt)" stroke-width="2" opacity=".8"/>
+    <ellipse cx="100" cy="72" rx="83" ry="13" stroke="url(#belt)" stroke-width="6" opacity=".58"/>
+    <g clip-path="url(#disc)">
+      <circle cx="100" cy="72" r="52" fill="url(#bands)"/>
+      <path d="M37 33Q101 47 164 30M44 56Q88 69 158 54M42 96Q90 111 164 94" stroke="#fdd1b5" opacity=".48" stroke-width="6"/>
+      <path d="M40 43Q108 59 164 39M42 68Q106 81 158 63M47 111Q96 124 152 108" stroke="#974d87" opacity=".4" stroke-width="3"/>
+      <path d="M45 42Q112 56 160 38M42 58Q80 67 95 64T158 57M48 98Q99 113 158 97" stroke="#fff1cd" opacity=".55"/>
+      <circle cx="100" cy="72" r="52" fill="url(#shade)"/>
+      <path d="M38 85Q111 106 164 85" stroke="#44265e" opacity=".42" stroke-width="7"/>
+    </g>
+    <path d="M17 72a83 13 0 0 0 166 0" stroke="url(#belt)" stroke-width="5" opacity=".92"/>
+    <path d="M4 72a96 17 0 0 0 192 0" stroke="url(#belt)" stroke-width="1.8"/>
+    <path d="M13 72a87 15 0 0 0 174 0" stroke="#fff0d9" opacity=".7"/>
+  </g>
+</svg>

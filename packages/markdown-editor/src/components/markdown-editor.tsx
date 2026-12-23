@@ -1,0 +1,152 @@
+'use client';
+
+import { useMemo } from 'react';
+
+import { useHydrated } from '@bubbles/ui/hooks/use-hydrated';
+import { cn } from '@bubbles/ui/lib/utils';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@bubbles/ui/shadcn/card';
+
+import type { MarkdownEditorProps } from '../types/editor';
+import { useEditorInstance } from '../hooks/use-editor-instance';
+import { useCopy } from '../i18n/client';
+import { loadCreateDraft, loadEditDraft } from '../lib/draft-storage';
+import {
+  normalizeInitialEditorData,
+  normalizeInitialFormData,
+} from '../lib/editor-content';
+import { EditorForm } from './editor-form';
+import { ImportMarkdownModal } from './import-markdown-modal';
+import { PreviewPane } from './preview-pane';
+
+/**
+ * Shared EditorJS wrapper for markdown authoring surfaces.
+ *
+ * Render this client component in apps that need the shared EditorJS setup with
+ * the full reference toolset or a subset chosen via `plugins`.
+ *
+ * @param props - Editor wrapper props and optional tool subset.
+ * @returns Holder element used by EditorJS.
+ */
+export function MarkdownEditor(props: MarkdownEditorProps) {
+  const identity = `${props.isEditMode ? 'edit' : 'create'}:${props.draftStorageScope ?? ''}`;
+  return <EditorSession key={identity} {...props} />;
+}
+
+/** Restore the matching draft after hydration and keep the preview, editor and metadata in one session. */
+function EditorSession({
+  autofocus = true,
+  className,
+  draftMetadata,
+  draftStorageScope,
+  imageUploader,
+  initialData,
+  isEditMode = false,
+  onChange,
+  onReady,
+  onSuccess,
+  placeholder,
+  plugins,
+  readOnly = false,
+  renderForm,
+  slugStrategy,
+  slugStrategyContext,
+}: MarkdownEditorProps) {
+  const { t } = useCopy();
+
+  const hydrated = useHydrated();
+  const draft = useMemo(() => {
+    if (!hydrated || readOnly) return null;
+    return isEditMode
+      ? loadEditDraft(draftStorageScope)
+      : loadCreateDraft(draftStorageScope);
+  }, [draftStorageScope, hydrated, isEditMode, readOnly]);
+  const source = draft ?? initialData;
+  const initial = useMemo(() => normalizeInitialEditorData(source), [source]);
+  const normalizedInitialFormData = useMemo(
+    () => normalizeInitialFormData(source),
+    [source]
+  );
+  const {
+    holderRef,
+    editorScrollRef,
+    editorOutput,
+    editorContent,
+    editorReady,
+    importMarkdown,
+  } = useEditorInstance({
+    initial,
+    hydrated,
+    autofocus,
+    imageUploader,
+    onReady,
+    onChange,
+    placeholder: placeholder ?? t('Start writing here…'),
+    plugins,
+    readOnly,
+  });
+
+  return (
+    <section className="markdown-editor-shell grid grid-cols-1 gap-4 xl:grid-cols-2">
+      <Card className="markdown-editor-pane min-h-[60dvh]">
+        <CardHeader className="markdown-editor-pane__header relative">
+          {!readOnly && (
+            <ImportMarkdownModal
+              hasExistingContent={editorContent.blocks.length > 0}
+              onImport={importMarkdown}
+            />
+          )}
+          <CardTitle>{t('Editor')}</CardTitle>
+          <CardDescription>
+            {t('Compose content with the shared EditorJS toolset.')}
+          </CardDescription>
+        </CardHeader>
+        <CardContent
+          ref={editorScrollRef}
+          className="markdown-editor-pane__content max-h-[60dvh] overflow-y-auto overscroll-contain">
+          <div
+            ref={holderRef}
+            className={cn('markdown-editor-holder', className)}
+            data-testid="markdown-editor"
+          />
+        </CardContent>
+      </Card>
+      <PreviewPane
+        editorContent={editorContent}
+        editorHolderRef={holderRef}
+        editorScrollRef={editorScrollRef}
+      />
+      {readOnly || !hydrated ? null : renderForm ? (
+        <div className="xl:col-span-2">
+          {renderForm({
+            editorOutput,
+            editorContent,
+            editorReady,
+            initialData: normalizedInitialFormData,
+            isEditMode,
+          })}
+        </div>
+      ) : (
+        <div className="xl:col-span-2">
+          <EditorForm
+            draftMetadata={draftMetadata}
+            draftStorageScope={draftStorageScope}
+            editorOutput={editorOutput}
+            editorContent={editorContent}
+            editorReady={editorReady}
+            initialData={normalizedInitialFormData}
+            isEditMode={isEditMode}
+            onSuccess={onSuccess}
+            slugStrategy={slugStrategy}
+            slugStrategyContext={slugStrategyContext}
+          />
+        </div>
+      )}
+    </section>
+  );
+}

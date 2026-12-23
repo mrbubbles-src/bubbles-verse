@@ -1,0 +1,332 @@
+import type {
+  EditorBlock,
+  EditorJsListItem,
+  SerializeOptions,
+  SerializeToMdxInput,
+} from '../types/serializer';
+import { tryParseInlineComponent } from '../serializer/security';
+import {
+  normalizeAlertMessage,
+  renderListItems,
+  serializeInlineText,
+} from './serializer-utils';
+
+/**
+ * Serialize a string prop as an MDX expression so embedded quotes stay valid.
+ *
+ * @param name - Prop name written into the MDX tag.
+ * @param value - Raw string value.
+ * @returns MDX prop fragment.
+ */
+function serializeMdxStringProp(name: string, value: string): string {
+  return `${name}={${JSON.stringify(value)}}`;
+}
+
+/**
+ * Extract optional code block metadata typed into the first code line.
+ *
+ * @param code - Raw EditorJS code block content.
+ * @returns Code without the meta line plus the extracted filename.
+ */
+function extractCodeBlockMeta(code: string): {
+  code: string;
+  filename?: string;
+} {
+  const [firstLine, ...remainingLines] = code.split(/\r?\n/);
+
+  if (!firstLine) {
+    return { code };
+  }
+
+  const metaMatch = firstLine.match(
+    /^\s*(?:(?:\/\/|#|--|;)\s*|<!--\s*)@filename\s+(.+?)(?:\s*-->)?\s*$/
+  );
+
+  if (!metaMatch?.[1]) {
+    return { code };
+  }
+
+  return {
+    code: remainingLines.join('\n'),
+    filename: metaMatch[1].trim(),
+  };
+}
+
+/**
+ * Serialize a numeric prop when the value is finite.
+ *
+ * @param name - Prop name written into the MDX tag.
+ * @param value - Candidate numeric value.
+ * @returns MDX prop fragment or `null` when the value is invalid.
+ */
+function serializeMdxNumberProp(
+  name: string,
+  value: number | undefined
+): string | null {
+  return typeof value === 'number' && Number.isFinite(value)
+    ? `${name}={${String(value)}}`
+    : null;
+}
+
+/**
+ * Normalize a table cell so GFM row construction cannot be broken by content.
+ *
+ * @param cell - Raw table cell text.
+ * @returns Normalized cell text safe for row concatenation.
+ */
+function normalizeTableCell(cell: string, literalText: boolean): string {
+  return serializeInlineText(
+    cell.trim().replace(/\r?\n/g, '<br />'),
+    literalText
+  ).replace(/\|/g, '\\|');
+}
+
+/**
+ * Wrap serialized block output with its original EditorJS block id.
+ *
+ * @param blockId - EditorJS block id used for preview scroll targeting.
+ * @param content - Serialized MDX content for the block.
+ * @param literalText - Marks imported rich text for the stored renderer.
+ * @param headingAnchorId - Optional hash target id taken from the caller map.
+ * @returns Wrapped block markup.
+ */
+function wrapWithBlockId(
+  blockId: string,
+  content: string,
+  literalText: boolean,
+  headingAnchorId?: string
+): string {
+  const anchorIdAttribute = headingAnchorId
+    ? ` id="${headingAnchorId}" className="topic-anchor-target"`
+    : '';
+
+  const importAttribute = literalText ? ' data-markdown-import' : '';
+  return `<div data-block-id="${blockId}"${anchorIdAttribute}${importAttribute}>\n\n${content}\n\n</div>`;
+}
+
+/**
+ * Serialize EditorJS output into MDX strings consumed by `MdxRenderer`.
+ *
+ * Use this standalone utility to persist editor content without importing any
+ * React components or EditorJS runtime code.
+ *
+ * @param editorData - EditorJS output data with a `blocks` array.
+ * @param options - Optional serializer behavior such as heading anchor IDs.
+ * @returns Serialized MDX string for storage or preview rendering.
+ */
+export function serializeToMdx(
+  editorData: SerializeToMdxInput,
+  options?: SerializeOptions
+): string {
+  if (!editorData?.blocks || !Array.isArray(editorData.blocks)) {
+    return '';
+  }
+
+  if (editorData.blocks.length === 0) {
+    return '';
+  }
+
+  const blocks = editorData.blocks as EditorBlock[];
+  const result: string[] = [];
+
+  for (let index = 0; index < blocks.length; index += 1) {
+    const block = blocks[index];
+
+    if (!block) {
+      continue;
+    }
+
+    const blockId = block.id ?? '';
+    const literalText = block.tunes?.markdownImport?.literalText === true;
+    let content = '';
+
+    switch (block.type) {
+      case 'paragraph': {
+        const data = block.data as { text: string };
+        const text = serializeInlineText(data.text, literalText);
+        content = literalText
+          ? `<p>${text}</p>`
+          : (tryParseInlineComponent(data.text) ?? text);
+        break;
+      }
+
+      case 'header': {
+        const data = block.data as { level: number; text: string };
+        content = `${'#'.repeat(data.level)} ${serializeInlineText(data.text, literalText)}`;
+        break;
+      }
+
+      case 'list': {
+        const data = block.data as {
+          items: EditorJsListItem[];
+          style: 'checklist' | 'ordered' | 'unordered';
+        };
+
+        if (data.style === 'checklist') {
+          const checklistItems = data.items as EditorJsListItem[];
+          content = `<MarkdownChecklist items={${JSON.stringify(checklistItems)}} />`;
+        } else {
+          content = renderListItems(data.items, data.style, literalText);
+        }
+        break;
+      }
+
+      case 'code':
+      case 'codeBox': {
+        const data = block.data as {
+          code: string;
+          filename?: string;
+          language?: string;
+        };
+        const meta = extractCodeBlockMeta(data.code);
+        const filename = data.filename ?? meta.filename;
+        const safeCode = JSON.stringify(meta.code);
+        content = `<MarkdownCodeBlock
+      code={${safeCode}}
+      ${serializeMdxStringProp('language', data.language || 'plaintext')}
+      ${filename ? serializeMdxStringProp('filename', filename) : ''}
+    />`;
+        break;
+      }
+
+      case 'quote': {
+        const data = block.data as {
+          caption?: string;
+          text: string;
+        };
+        content = `> ${serializeInlineText(data.text, literalText)}\n>\n> — ${serializeInlineText(data.caption || '', literalText)}`;
+        break;
+      }
+
+      case 'alert': {
+        const data = block.data as {
+          message: string;
+          type?: 'danger' | 'info' | 'success' | 'warning';
+        };
+        const normalized = normalizeAlertMessage(data.message || '');
+        const message = serializeInlineText(normalized, literalText);
+        const type = data.type || 'info';
+
+        content = `<MarkdownAlerts ${serializeMdxStringProp('type', type)}>
+
+${message}
+
+</MarkdownAlerts>`;
+        break;
+      }
+
+      case 'delimiter': {
+        content = '---';
+        break;
+      }
+
+      case 'toggle': {
+        const data = block.data as {
+          items?: number;
+          text?: string;
+        };
+        const text = data.text?.trim() || 'Details';
+        const itemsCount = Math.max(0, data.items ?? 0);
+        const toggleBlocks = blocks.slice(index + 1, index + 1 + itemsCount);
+        const inner = serializeToMdx({ blocks: toggleBlocks }, options);
+
+        content = `<MarkdownToggle ${serializeMdxStringProp('text', text)}>
+
+${inner}
+
+</MarkdownToggle>`;
+        index += toggleBlocks.length;
+        break;
+      }
+
+      case 'table': {
+        const data = block.data as {
+          content: string[][];
+          withHeadings?: boolean;
+        };
+        const cells = data.content.map((row) =>
+          row.map((cell) => normalizeTableCell(cell, literalText))
+        );
+        const columnWidths: number[] = [];
+        for (const row of cells) {
+          row.forEach((cell, index) => {
+            columnWidths[index] = Math.max(
+              columnWidths[index] ?? 0,
+              cell.length
+            );
+          });
+        }
+        const rows = cells.map(
+          (row) =>
+            `| ${row.map((cell, index) => cell.padEnd(columnWidths[index] ?? 0)).join(' | ')} |`
+        );
+
+        if ((data.withHeadings ?? true) && rows.length > 1) {
+          const headerRow = rows[0] ?? '';
+          const divider =
+            '| ' +
+            columnWidths.map((width) => '-'.repeat(width)).join(' | ') +
+            ' |';
+
+          content = [headerRow, divider, ...rows.slice(1)].join('\n');
+        } else {
+          content = rows.join('\n');
+        }
+
+        break;
+      }
+
+      case 'embed': {
+        const data = block.data as {
+          caption?: string;
+          embed?: string;
+        };
+        content = `<MarkdownEmbed ${serializeMdxStringProp('embed', data.embed || '')} ${serializeMdxStringProp('caption', data.caption || '')} />`;
+        break;
+      }
+
+      case 'image': {
+        const data = block.data as {
+          caption?: string;
+          file?: {
+            height?: number;
+            original_filename?: string;
+            public_id?: string;
+            url?: string;
+            width?: number;
+          };
+        };
+        const file = data.file ?? {};
+        const imageProps = [
+          serializeMdxStringProp('url', file.url || ''),
+          serializeMdxStringProp('caption', data.caption || ''),
+          serializeMdxStringProp(
+            'original_filename',
+            file.original_filename || ''
+          ),
+          serializeMdxStringProp('public_id', file.public_id || ''),
+          serializeMdxNumberProp('width', file.width),
+          serializeMdxNumberProp('height', file.height),
+        ]
+          .filter((value): value is string => value !== null)
+          .join('\n            ');
+        content = `<MarkdownImage
+            ${imageProps}
+          />`;
+        break;
+      }
+
+      default: {
+        break;
+      }
+    }
+
+    const headingAnchorId = options?.headingAnchorIdsByBlockId?.[blockId];
+
+    result.push(
+      wrapWithBlockId(blockId, content, literalText, headingAnchorId)
+    );
+  }
+
+  return result.join('\n\n');
+}

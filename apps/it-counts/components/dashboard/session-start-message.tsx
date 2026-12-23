@@ -1,12 +1,13 @@
-'use client'
+'use client';
 
-import { useEffect, useState } from 'react'
+import { getTodayString, getWeekStart } from '@/lib/dates';
+import { getRandomMessage } from '@/lib/messages';
 
-import { MotivationalMessage } from '@/components/shared/motivational-message'
-import { useSettingsStore } from '@/hooks/use-settings-store'
-import { useUiStore } from '@/hooks/use-ui-store'
-import { getTodayString, getWeekStart } from '@/lib/dates'
-import { getRandomMessage } from '@/lib/messages'
+import { useEffect, useId } from 'react';
+
+import { MotivationalMessage } from '@/components/shared/motivational-message';
+import { useSettingsStore } from '@/hooks/use-settings-store';
+import { useUiStore } from '@/hooks/use-ui-store';
 
 /**
  * Shows one contextual message per in-memory session:
@@ -17,36 +18,29 @@ import { getRandomMessage } from '@/lib/messages'
  * navigations even after the weekly-reset message has been shown.
  */
 export function SessionStartMessage() {
-  const sessionMessageShown = useUiStore((s) => s.sessionMessageShown)
-  const setSessionMessageShown = useUiStore((s) => s.setSessionMessageShown)
-  const getSetting = useSettingsStore((s) => s.getSetting)
-  const setSetting = useSettingsStore((s) => s.setSetting)
-  const [message, setMessage] = useState('')
+  const owner = useId();
+  const ready = useUiStore((s) => s.hydration === 'ready');
+  const message = useUiStore((s) =>
+    s.sessionMessage?.owner === owner ? s.sessionMessage.text : null
+  );
 
   useEffect(() => {
-    if (sessionMessageShown) {
-      return
-    }
-
-    // Defer setState so it is not synchronous in the effect body (react-hooks/set-state-in-effect).
-    queueMicrotask(() => {
-      const currentWeekStart = getWeekStart(getTodayString())
-      const weeklyResetShownForWeek = getSetting('weeklyResetShownForWeek')
-
-      if (weeklyResetShownForWeek !== currentWeekStart) {
-        setMessage(getRandomMessage('weekly-reset'))
-        setSetting('weeklyResetShownForWeek', currentWeekStart)
-      } else {
-        setMessage(getRandomMessage('session-start'))
-      }
-
-      setSessionMessageShown()
-    })
-  }, [sessionMessageShown, setSessionMessageShown, getSetting, setSetting])
+    // Only the first mounted welcome in this session may consume the weekly message.
+    const ui = useUiStore.getState();
+    if (!ready || ui.sessionMessageShown) return;
+    const settings = useSettingsStore.getState();
+    const week = getWeekStart(getTodayString());
+    const newWeek = settings.getSetting('weeklyResetShownForWeek') !== week;
+    ui.setSessionMessageShown({
+      owner,
+      text: getRandomMessage(newWeek ? 'weekly-reset' : 'session-start'),
+    });
+    if (newWeek) settings.setSetting('weeklyResetShownForWeek', week);
+  }, [owner, ready]);
 
   if (!message) {
-    return null
+    return null;
   }
 
-  return <MotivationalMessage message={message} className="mb-8" />
+  return <MotivationalMessage message={message} className="mb-8" />;
 }

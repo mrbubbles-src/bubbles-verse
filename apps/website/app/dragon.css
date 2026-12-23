@@ -1,0 +1,163 @@
+/* This track uses the same masked horizon as the planets. Each joint's pivot
+   is in the 360 × 224 coordinate space of the drawing. */
+.dragon-flight {
+  display: none;
+  position: absolute;
+  /* Keep the entire planet and its 3D moon orbits behind the dragon. */
+  z-index: 1;
+  inset-inline-start: 0;
+  inset-block-end: calc(var(--sky-height) * 0.53);
+  width: clamp(5.5rem, min(16vw, var(--sky-height) * 0.45), 16rem);
+  translate: 0 50%;
+  --beat: 2.65s;
+}
+
+.dragon-flight svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 2px 6px #130e2f80);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dragon-flight {
+    display: block;
+    animation-name: fly-over-cologne, glide-over-river;
+    animation-duration: 13s;
+    animation-timing-function: linear, ease-in-out;
+    animation-delay: -0.5s;
+    animation-fill-mode: both;
+  }
+
+  .dragon-flight .drake {
+    transform-origin: 141px 124px;
+    animation: soar var(--beat) ease-in-out infinite;
+  }
+
+  .dragon-flight .near-wing {
+    transform-origin: 133px 121px;
+    animation: downstroke var(--beat) ease-in-out infinite;
+  }
+
+  .dragon-flight .wing-tips {
+    transform-origin: 174px 52px;
+    animation: feather var(--beat) ease-in-out infinite;
+  }
+
+  .dragon-flight .far-wing {
+    transform-origin: 128px 116px;
+    animation: far-stroke var(--beat) ease-in-out infinite;
+  }
+
+  .dragon-flight .dragon-tail {
+    transform-origin: 181px 121px;
+    animation: steer-tail var(--beat) ease-in-out -2.25s infinite;
+  }
+
+  .dragon-flight .dragon-head {
+    transform-origin: 115px 129px;
+    animation: steady-head var(--beat) ease-in-out infinite;
+  }
+
+  /* Keep horizontal speed constant through the descent and the climb. */
+  @keyframes fly-over-cologne {
+    from {
+      transform: translateX(100cqw);
+    }
+    to {
+      transform: translateX(-100%);
+    }
+  }
+
+  @keyframes glide-over-river {
+    from {
+      translate: 0 calc(50% - clamp(0px, 55cqw - 35rem, 26cqh));
+    }
+    60% {
+      translate: 0 59%;
+    }
+    to {
+      translate: 0 calc(50% - clamp(1rem, 35cqw - 28rem, 23cqh));
+    }
+  }
+
+  @keyframes downstroke {
+    0%,
+    78%,
+    100% {
+      transform: rotateX(27deg) rotateY(-7deg);
+    }
+    16% {
+      transform: rotateX(-8deg) rotateY(4deg);
+    }
+    44% {
+      transform: rotateX(133deg) rotateY(14deg);
+    }
+  }
+
+  @keyframes far-stroke {
+    0%,
+    78%,
+    100% {
+      transform: rotateX(-34deg) rotateY(16deg);
+    }
+    16% {
+      transform: rotateX(-14deg) rotateY(19deg);
+    }
+    44% {
+      transform: rotateX(-119deg) rotateY(34deg);
+    }
+  }
+
+  @keyframes feather {
+    0%,
+    70%,
+    100% {
+      transform: rotate(4deg);
+    }
+    31% {
+      transform: rotate(-8deg);
+    }
+    52% {
+      transform: rotate(13deg);
+    }
+  }
+
+  @keyframes soar {
+    0%,
+    100% {
+      transform: translateY(3px) rotate(-1deg);
+    }
+    24% {
+      transform: translateY(9px) rotate(2deg);
+    }
+    58% {
+      transform: translateY(-9px) rotate(-2deg);
+    }
+  }
+
+  @keyframes steady-head {
+    24% {
+      transform: rotate(-4deg);
+    }
+    65% {
+      transform: rotate(3deg);
+    }
+  }
+
+  @keyframes steer-tail {
+    0%,
+    100% {
+      transform: rotate(4deg);
+    }
+    44% {
+      transform: rotate(-7deg);
+    }
+  }
+}
+
+@media (max-width: 40rem) and (prefers-reduced-motion: no-preference) {
+  .dragon-flight {
+    animation-duration: 9s;
+  }
+}

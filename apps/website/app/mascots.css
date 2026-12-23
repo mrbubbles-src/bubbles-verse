@@ -1,0 +1,172 @@
+.mascots {
+  margin-top: clamp(3rem, 5.5vw, 5rem);
+  background:
+    radial-gradient(
+      ellipse at 68% 32%,
+      color-mix(in srgb, var(--primary) 8%, transparent),
+      transparent 60%
+    ),
+    var(--paper);
+  padding-block: clamp(3rem, 5.2vw, 4.5rem);
+}
+
+.mascots .wrap {
+  display: grid;
+  align-items: center;
+  gap: 2rem;
+}
+
+.mascots h2 {
+  font-size: clamp(1.75rem, 3.2vw, 2.8rem);
+  text-wrap: balance;
+}
+
+.mascots p {
+  line-height: 1.65;
+  font-size: var(--reading-size);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.mascots h2 + p {
+  margin-top: 1.1rem;
+  color: var(--muted-foreground);
+  max-width: 34rem;
+}
+
+.siblings {
+  min-width: 0;
+  gap: 1.5rem;
+}
+
+.siblings [role='tablist'] {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(6.75rem, 21%), 1fr));
+  padding: 0;
+  width: 100%;
+  height: auto;
+  background: transparent;
+  gap: clamp(0.35rem, 1.3vw, 1.25rem);
+}
+
+.siblings [role='tablist']:not(:has(:nth-child(5)))::before {
+  content: '';
+  position: absolute;
+  inset: 12% 1% 28%;
+  border: 1.5px dashed color-mix(in srgb, var(--primary) 38%, transparent);
+  border-radius: 50%;
+  rotate: -5deg;
+  pointer-events: none;
+}
+
+.siblings [role='tab'] {
+  scroll-margin-block-start: min(22svh, 11rem);
+  --link-ink: var(--muted-foreground);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.25rem 0;
+  height: auto;
+  min-width: 0;
+  color: var(--muted-foreground);
+  font-weight: 600;
+  font-size: clamp(0.8rem, 3.4vw, 1rem);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  background: none;
+  cursor: pointer;
+  border: none;
+  box-shadow: none;
+}
+
+.siblings [role='tab']::after {
+  display: none;
+}
+
+.siblings [role='tab'][aria-selected='true'] {
+  color: var(--primary);
+  --link-ink: var(--primary);
+}
+
+.siblings .moving-line {
+  height: 3px;
+}
+
+/* Hide the default story only while resolving a deep link. After a selection,
+   replaceState updates the URL but the browser can retain the old :target. */
+.siblings[data-default]:has([role='tab']:target[aria-selected='false'])
+  :is([role='tabpanel'], .moving-line) {
+  visibility: hidden;
+}
+
+.siblings img {
+  width: 100%;
+  height: clamp(3.75rem, 17vw, 7.5rem);
+  object-fit: contain;
+}
+
+.siblings [role='tabpanel'] {
+  min-height: 11em;
+  font-size: 1rem;
+}
+
+.siblings [role='tabpanel'] strong {
+  display: block;
+  margin-bottom: 0.45rem;
+  font-size: clamp(1.12rem, 1.65vw, 1.3rem);
+  letter-spacing: -0.02em;
+  color: var(--accent);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+/* During a tab change Base UI mounts both panels for one frame. */
+.siblings [role='tabpanel'][data-ending-style] {
+  display: none;
+}
+
+@media (min-width: 32rem) {
+  .siblings [role='tabpanel'] {
+    min-height: 9.5em;
+  }
+}
+
+@media (min-width: 58rem) {
+  .mascots .wrap {
+    grid-template-columns: 39% minmax(0, 1fr);
+    gap: 7%;
+  }
+}
+
+@media (min-width: 68rem) {
+  .siblings [role='tabpanel'] {
+    min-height: 8em;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .siblings img {
+    transition:
+      translate 360ms cubic-bezier(0.22, 1, 0.36, 1),
+      rotate 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .siblings
+    [role='tab']:is(:hover, :focus-visible, [aria-selected='true'])
+    img {
+    translate: 0 -7%;
+    rotate: -4deg;
+  }
+
+  .siblings [role='tabpanel'] {
+    animation: introduce 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes introduce {
+    from {
+      opacity: 0;
+      translate: 0 0.4rem;
+    }
+  }
+}

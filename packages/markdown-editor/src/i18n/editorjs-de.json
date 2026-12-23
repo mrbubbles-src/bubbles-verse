@@ -1,0 +1,98 @@
+{
+  "ui": {
+    "blockTunes": {
+      "toggler": {
+        "Click to tune": "Block bearbeiten",
+        "or drag to move": "oder zum Verschieben ziehen"
+      }
+    },
+    "inlineToolbar": {
+      "converter": {
+        "Convert to": "Umwandeln in"
+      }
+    },
+    "toolbar": {
+      "toolbox": {
+        "Add": "Hinzufügen"
+      }
+    },
+    "popover": {
+      "Filter": "Filtern",
+      "Nothing found": "Nichts gefunden",
+      "Convert to": "Umwandeln in"
+    }
+  },
+  "toolNames": {
+    "Text": "Text",
+    "Heading": "Überschrift",
+    "List": "Liste",
+    "Ordered List": "Nummerierte Liste",
+    "Unordered List": "Aufzählung",
+    "Checklist": "Checkliste",
+    "Quote": "Zitat",
+    "Table": "Tabelle",
+    "Image": "Bild",
+    "Delimiter": "Trennlinie",
+    "Alert": "Hinweis",
+    "Toggle": "Klapptext",
+    "Annotation": "Anmerkung",
+    "Strikethrough": "Durchgestrichen",
+    "Link": "Link",
+    "Bold": "Fett",
+    "Italic": "Kursiv",
+    "Inline Code": "Inline-Code",
+    "Embed": "Einbettung"
+  },
+  "tools": {
+    "link": {
+      "Add a link": "Link hinzufügen"
+    },
+    "stub": {
+      "The block can not be displayed correctly.": "Dieser Block kann nicht richtig angezeigt werden."
+    },
+    "header": {
+      "Heading 1": "Überschrift 1",
+      "Heading 2": "Überschrift 2",
+      "Heading 3": "Überschrift 3"
+    },
+    "list": {
+      "Ordered": "Nummeriert",
+      "Unordered": "Aufzählung",
+      "Checklist": "Checkliste",
+      "Start with": "Beginnen bei",
+      "Counter type": "Nummerierung"
+    },
+    "quote": {
+      "Align Left": "Linksbündig",
+      "Align Center": "Zentriert"
+    },
+    "table": {
+      "Add row above": "Zeile darüber einfügen",
+      "Add row below": "Zeile darunter einfügen",
+      "Delete row": "Zeile löschen",
+      "Add column to left": "Spalte links einfügen",
+      "Add column to right": "Spalte rechts einfügen",
+      "Delete column": "Spalte löschen",
+      "With headings": "Mit Kopfzeile",
+      "Without headings": "Ohne Kopfzeile",
+      "Stretch": "Strecken"
+    },
+    "image": {
+      "Select an Image": "Bild auswählen",
+      "Caption": "Bildunterschrift",
+      "Couldn’t upload image. Please try another.": "Bild konnte nicht hochgeladen werden. Versuche ein anderes Bild."
+    }
+  },
+  "blockTunes": {
+    "delete": {
+      "Delete": "Löschen",
+      "Click to delete": "Zum Löschen klicken"
+    },
+    "moveUp": {
+      "Move up": "Nach oben"
+    },
+    "moveDown": {
+      "Move down": "Nach unten"
+    }
+  }
+}

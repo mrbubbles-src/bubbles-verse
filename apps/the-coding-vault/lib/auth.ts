@@ -1,7 +1,14 @@
-import { JWTPayload, SignJWT, jwtVerify } from 'jose';
-import { getCookie } from './cookies';
-import { IJWT, TRole, TUserResult } from '@/types/types';
+import type { Language } from '@bubbles/ui/lib/languages';
+
+import { cache } from 'react';
+
 import { redirect } from 'next/navigation';
+
+import { localPath } from '@bubbles/ui/lib/languages';
+import { JWTPayload, jwtVerify, SignJWT } from 'jose';
+
+import { IJWT, TRole, TUserResult } from '@/types/types';
+import { getCookie } from './cookies';
 import { isAuthFallbackEnabled, logFallback } from './runtime-fallbacks';
 
 function getJwtSecret() {
@@ -52,7 +59,8 @@ const verifyRole = async (requiredRole: TRole): Promise<boolean> => {
   }
 };
 
-const getCurrentUser = async (): Promise<TUserResult> => {
+/** Share the verified session across server components for this request only. */
+const getCurrentUser = cache(async (): Promise<TUserResult> => {
   try {
     const token = await getCookie('token');
     if (!token) return { error: 'no-token' };
@@ -68,40 +76,32 @@ const getCurrentUser = async (): Promise<TUserResult> => {
     console.error('getCurrentUser failed:', err);
     return { error: 'server-error' };
   }
-};
+});
 
-const authGuard = async (): Promise<IJWT & JWTPayload> => {
+const authGuard = async (
+  language: Language = 'de'
+): Promise<IJWT & JWTPayload> => {
   const result = await getCurrentUser();
   if ('error' in result) {
-    redirect('/admin/login');
+    redirect(localPath(language, '/admin/login'));
   }
   return result.user;
 };
 
 const multiRoleGuard = async (
   allowedRoles: TRole[],
+  language: Language
 ): Promise<IJWT & JWTPayload> => {
   const result = await getCurrentUser();
   if ('error' in result) {
-    redirect('/admin/login');
+    redirect(localPath(language, '/admin/login'));
   }
 
   if (!allowedRoles.includes(result.user.role)) {
-    redirect('/admin/login');
+    redirect(localPath(language, '/admin/login'));
   }
 
   return result.user;
-};
-
-const logoutUser = async () => {
-  try {
-    const res = await fetch('/api/auth/logout', {
-      method: 'POST',
-    });
-    return res;
-  } catch (error) {
-    console.error(error);
-  }
 };
 
 export {
@@ -111,5 +111,4 @@ export {
   getCurrentUser,
   authGuard,
   multiRoleGuard,
-  logoutUser,
 };

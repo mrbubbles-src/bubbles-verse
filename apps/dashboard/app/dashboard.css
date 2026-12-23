@@ -1,0 +1,164 @@
+@import '@bubbles/markdown-renderer/styles/renderer';
+@reference '@bubbles/ui/globals.css';
+
+@layer components {
+  .dashboard-shell-root {
+    @apply bg-background text-foreground;
+  }
+
+  .dashboard-shell-inset {
+    @apply bg-background;
+  }
+
+  .dashboard-shell-content {
+    background: linear-gradient(
+      180deg,
+      color-mix(in oklch, var(--muted) 52%, transparent),
+      transparent 24rem
+    );
+  }
+
+  .dashboard-main {
+    @apply mx-auto flex w-full max-w-448 flex-1 flex-col px-4 py-5 sm:px-5 sm:py-6 lg:px-7 xl:px-9 2xl:px-10;
+  }
+
+  .dashboard-console {
+    @apply flex flex-col gap-8 py-4 lg:gap-10 lg:py-8;
+  }
+
+  .dashboard-console-header {
+    @apply flex flex-col gap-4;
+  }
+
+  .dashboard-console-grid {
+    @apply grid items-start gap-8 lg:gap-10 xl:grid-cols-[minmax(0,1fr)_minmax(18rem,24rem)];
+  }
+
+  .dashboard-workbench-grid {
+    @apply grid items-start gap-4 lg:gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(20rem,26rem)];
+  }
+
+  .dashboard-studio-panel {
+    @apply rounded-lg bg-card/45 shadow-sm shadow-black/5 backdrop-blur-sm dark:bg-card/35 dark:shadow-black/20;
+  }
+
+  .dashboard-studio-panel-flat {
+    @apply rounded-lg bg-card/35 shadow-sm shadow-black/5 backdrop-blur-sm dark:bg-card/30 dark:shadow-black/20;
+  }
+
+  .dashboard-command-bar {
+    @apply mx-auto min-h-12 w-full max-w-xl rounded-lg border-border/45 bg-background/70 text-base shadow-sm shadow-black/5 dark:bg-background/40 dark:shadow-black/20;
+  }
+
+  .dashboard-action-strip {
+    @apply grid gap-4 sm:grid-cols-2;
+  }
+
+  @media (min-width: 112rem) {
+    .dashboard-action-strip {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .dashboard-action-tile {
+    @apply flex min-w-0 items-center gap-4 rounded-lg px-1 py-1 transition-colors hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none;
+  }
+
+  .dashboard-action-icon {
+    @apply flex size-14 shrink-0 items-center justify-center rounded-lg bg-muted/60 text-primary shadow-sm shadow-black/5 dark:bg-muted/35 dark:shadow-black/20 [&>svg]:size-6;
+  }
+
+  .dashboard-content-icon {
+    @apply flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted/45 text-primary shadow-sm shadow-black/5 dark:bg-muted/30 dark:shadow-black/20 [&>svg]:size-4;
+  }
+
+  .dashboard-kicker {
+    @apply text-xs font-semibold tracking-[0.18em] text-muted-foreground uppercase;
+  }
+
+  .dashboard-title {
+    @apply font-heading text-3xl leading-tight font-semibold tracking-normal text-balance sm:text-4xl lg:text-5xl;
+  }
+
+  .dashboard-section-title {
+    @apply font-heading text-xl leading-tight font-semibold tracking-normal text-balance sm:text-2xl;
+  }
+
+  .dashboard-body {
+    @apply text-base/relaxed text-muted-foreground;
+  }
+
+  .dashboard-meta {
+    @apply text-sm/relaxed text-muted-foreground;
+  }
+
+  .dashboard-soft-row {
+    @apply rounded-lg px-3 py-4 transition-colors hover:bg-muted/35 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none sm:px-4;
+  }
+
+  .dashboard-work-row {
+    @apply grid items-center gap-x-3 gap-y-1 sm:grid-cols-[auto_minmax(0,1fr)];
+  }
+
+  .dashboard-work-date {
+    @apply whitespace-nowrap;
+  }
+
+  @media (min-width: 92rem) {
+    .dashboard-work-row {
+      @apply grid-cols-[auto_minmax(0,1fr)_minmax(8rem,auto)_max-content];
+    }
+
+    .dashboard-work-content,
+    .dashboard-work-meta {
+      display: contents !important;
+    }
+
+    .dashboard-work-app {
+      @apply whitespace-nowrap;
+    }
+
+    .dashboard-work-date {
+      @apply justify-self-end text-right;
+    }
+  }
+
+  .dashboard-content-table-row {
+    @apply grid gap-2 rounded-lg px-3 py-3 transition-colors hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none sm:px-4;
+  }
+
+  .dashboard-table-desktop-cell,
+  .dashboard-table-desktop-badge {
+    display: none !important;
+  }
+
+  .dashboard-table-compact-meta {
+    display: flex !important;
+  }
+
+  @media (min-width: 112rem) {
+    .dashboard-content-table-row {
+      @apply grid-cols-[minmax(14rem,1fr)_9rem_7rem_8rem_8.75rem] items-center gap-3;
+    }
+
+    .dashboard-table-desktop-cell {
+      display: block !important;
+    }
+
+    .dashboard-table-desktop-badge {
+      display: inline-flex !important;
+    }
+
+    .dashboard-table-compact-meta {
+      display: none !important;
+    }
+  }
+
+  .dashboard-preview-strip {
+    @apply grid gap-3 sm:grid-cols-3;
+  }
+
+  .dashboard-preview-tile {
+    @apply rounded-xl bg-muted/30 px-4 py-4 dark:bg-muted/20;
+  }
+}

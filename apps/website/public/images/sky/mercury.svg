@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="stone" cx=".23" cy=".21" r=".85">
+      <stop stop-color="#f8e3cc"/>
+      <stop offset=".37" stop-color="#c5b6b9"/>
+      <stop offset=".68" stop-color="#9589a5"/>
+      <stop offset="1" stop-color="#635786"/>
+    </radialGradient>
+    <radialGradient id="night" cx=".28" cy=".19" r=".92">
+      <stop offset=".43" stop-color="#382d5e" stop-opacity="0"/>
+      <stop offset=".84" stop-color="#322956" stop-opacity=".87"/>
+      <stop offset=".98" stop-color="#8777ae" stop-opacity=".67"/>
+      <stop offset="1" stop-color="#d5bde6" stop-opacity=".8"/>
+    </radialGradient>
+    <linearGradient id="rock" x2=".8" y2="1">
+      <stop stop-color="#574768"/>
+      <stop offset=".7" stop-color="#a991a4"/>
+      <stop offset="1" stop-color="#f4d7c3"/>
+    </linearGradient>
+    <g id="crater">
+      <circle r="10" cy="1" fill="#ffe5c4" opacity=".8"/>
+      <circle r="10" fill="url(#rock)"/>
+      <path d="M-9 0A9 9 0 0 1 4-8Q-4-7-9 0" fill="#4a3e65"/>
+    </g>
+    <clipPath id="disc"><circle cx="100" cy="100" r="99"/></clipPath>
+  </defs>
+  <g clip-path="url(#disc)">
+    <circle cx="100" cy="100" r="99" fill="url(#stone)"/>
+    <path d="M8 80Q24 78 25 64L40 58 47 68 67 66 77 81 96 87 85 107 61 113 46 109 45 131 26 139 8 123ZM105 12Q93 30 112 46L145 50 152 77 185 63 152 21Z" fill="#695980" opacity=".22"/>
+    <path d="M98 129 65 159 39 166 53 187 101 183 118 159 131 164 160 148 156 112 123 119Z" fill="#dec4c3" opacity=".35"/>
+    <g fill="#fff3db" opacity=".6">
+      <path d="M89 62 47 37 85 65 54 68 85 70 40 112 90 75 84 111 94 76 112 99 97 71 129 67 97 65 120 31 94 62 90 43Z"/>
+      <path d="M52 136 31 125 48 137 27 147 51 142 47 158 56 142 79 150 59 138 78 118 57 133 55 113Z"/>
+    </g>
+    <g opacity=".76">
+      <use href="#crater" transform="translate(48 40) rotate(-44) scale(1.6 .94)"/>
+      <use href="#crater" transform="translate(62 23) rotate(-29) scale(.5 .3)"/>
+      <use href="#crater" transform="translate(80 39) scale(.4)"/>
+      <use href="#crater" transform="translate(91 68) scale(.9)"/>
+      <use href="#crater" transform="translate(24 84) rotate(-12) scale(.55 .9)"/>
+      <use href="#crater" transform="translate(34 98) scale(.38)"/>
+      <use href="#crater" transform="translate(20 118) scale(.24 .4)"/>
+      <use href="#crater" transform="translate(55 138) scale(.72 .68)"/>
+      <use href="#crater" transform="translate(83 121) scale(1.35)"/>
+      <use href="#crater" transform="translate(94 109) scale(.52)"/>
+      <use href="#crater" transform="translate(146 76) scale(1.68 1.94)"/>
+      <use href="#crater" transform="translate(141 35) rotate(29) scale(.92 .63)"/>
+      <use href="#crater" transform="translate(127 130) scale(.87)"/>
+      <use href="#crater" transform="translate(106 159) scale(.48 .37)"/>
+    </g>
+    <circle cx="100" cy="100" r="99" fill="url(#night)"/>
+  </g>
+</svg>

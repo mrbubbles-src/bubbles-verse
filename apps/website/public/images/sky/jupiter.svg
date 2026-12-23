@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <defs>
+    <clipPath id="disc"><circle cx="100" cy="100" r="99"/></clipPath>
+    <linearGradient id="clouds" x2="0" y2="1">
+      <stop stop-color="#b77d81"/><stop offset=".23" stop-color="#ffd49d"/>
+      <stop offset=".5" stop-color="#ffe4c1"/><stop offset=".8" stop-color="#eca590"/>
+      <stop offset="1" stop-color="#885876"/>
+    </linearGradient>
+    <radialGradient id="light" cx=".28" cy=".2" r=".87">
+      <stop stop-color="#fff5ce" stop-opacity=".58"/>
+      <stop offset=".46" stop-color="#ffd8b4" stop-opacity="0"/>
+      <stop offset=".76" stop-color="#693966" stop-opacity=".3"/>
+      <stop offset=".96" stop-color="#312850" stop-opacity=".93"/>
+    </radialGradient>
+    <radialGradient id="limb">
+      <stop offset=".9" stop-color="#f8c5ff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#e0baff" stop-opacity=".54"/>
+    </radialGradient>
+  </defs>
+  <g clip-path="url(#disc)">
+    <circle cx="100" cy="100" r="99" fill="url(#clouds)"/>
+    <g transform="rotate(6 100 100)">
+      <path d="M12 16Q85 41 185 18L189 35Q97 55 15 36Z" fill="#cb876a"/>
+      <path d="M-5 58Q18 61 48 64T90 66C105 66 103 72 115 70S142 66 154 68Q178 69 205 60V83Q122 94 82 88T-5 85Z" fill="#cd715f"/>
+      <path d="M-5 110Q29 115 46 112C73 107 85 107 97 113Q131 119 206 108L203 131Q126 143 99 127C86 117 78 114 60 118S37 134-4 126Z" fill="#bd6457"/>
+      <path d="M-5 142C45 138 67 156 93 147S147 146 199 134L183 151Q145 166 4 153Z" fill="#a85a52"/>
+      <g fill="none" stroke-linecap="round">
+        <path d="M18 18Q93 39 166 23M4 43Q93 60 194 43M8 96Q57 102 73 98T125 100T199 92M7 162Q96 173 190 156" stroke="#fff4cf" stroke-width="4" opacity=".8"/>
+        <path d="M7 55Q54 64 126 60T196 52M0 81Q40 82 56 85T109 86T202 79M15 169Q95 185 182 164" stroke="#974458" stroke-width="3" opacity=".63"/>
+        <path d="M0 69Q46 77 63 72C88 66 103 83 90 81S81 76 89 78M115 76Q123 70 157 74T206 69M98 116Q120 129 148 121T202 116M94 144Q112 137 147 139T199 130" stroke="#ffc694" stroke-width="2.5"/>
+        <path d="M12 30Q95 50 176 29M14 106Q45 111 68 105T119 109T199 102M31 176Q73 187 150 178" stroke="#b26255" stroke-width="2" opacity=".62"/>
+      </g>
+      <g transform="rotate(-5 67 130)">
+        <ellipse cx="67" cy="130" rx="31" ry="15" fill="#ffe2b4"/>
+        <ellipse cx="67" cy="130" rx="24" ry="12" fill="#ef8668"/>
+        <path d="M47 132C51 119 83 118 85 129S56 142 54 133C64 140 85 132 73 128S61 133 66 131C63 134 57 130 62 127Q53 127 47 132Z" fill="#b63f44"/>
+      </g>
+    </g>
+    <circle cx="100" cy="100" r="99" fill="url(#light)"/>
+    <circle cx="100" cy="100" r="99" fill="url(#limb)"/>
+  </g>
+</svg>

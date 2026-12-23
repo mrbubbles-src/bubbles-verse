@@ -1,35 +1,51 @@
 {
-  "$schema": "https://turbo.build/schema.json",
+  "$schema": "https://v2-9-6.turborepo.dev/schema.json",
   "ui": "tui",
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
       "env": [
         "CLOUDINARY_API_SECRET",
+        "CONTEXT",
         "DATABASE_URL",
         "DIRECT_URL",
         "DISCORD_WEBHOOK_URL",
         "JWT_SECRET",
         "NEXT_DISABLE_REACT_COMPILER",
         "NEXT_PUBLIC_APP_URL",
+        "NEXT_PUBLIC_AUTH_COOKIE_DOMAIN",
         "NEXT_PUBLIC_CLOUDINARY_API_KEY",
         "NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME",
+        "NEXT_PUBLIC_CLOUDINARY_PRIVATE_CDN",
         "NEXT_PUBLIC_SITE_URL",
+        "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+        "NEXT_PUBLIC_SUPABASE_URL",
         "NEXT_PUBLIC_TURNSTILE_SITE_KEY",
         "NODE_ENV",
         "RESEND_API_KEY",
+        "SUPABASE_SERVICE_ROLE_KEY",
         "SUPABASE_ACCESS_TOKEN",
+        "GITHUB_OWNER_ALLOWLIST",
         "SUPABASE_PROJECT_REF",
         "THE_CODING_VAULT_ENABLE_NO_DB_FALLBACK",
         "TURNSTILE_SECRET_KEY",
         "VERCEL_PROJECT_PRODUCTION_URL",
-        "VERCEL_URL"
+        "VERCEL_ENV",
+        "VERCEL_URL",
+        "WEBSITE_INDEXING_ENABLED"
       ],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "outputs": [".next/**", "!.next/cache/**"]
+      "outputs": [".next/**", "!.next/cache/**", "build/social/**"]
     },
     "lint": {
       "dependsOn": ["^lint"]
+    },
+    "test": {
+      "dependsOn": ["^test"]
+    },
+    "website#test:public": {
+      "cache": false,
+      "env": ["WEBSITE_TEST_ORIGIN", "WEBSITE_INDEXING_ENABLED"]
     },
     "format": {
       "dependsOn": ["^format"]
@@ -41,24 +57,33 @@
       "cache": false,
       "env": [
         "CLOUDINARY_API_SECRET",
+        "CONTEXT",
         "DATABASE_URL",
         "DIRECT_URL",
         "DISCORD_WEBHOOK_URL",
         "JWT_SECRET",
         "NEXT_DISABLE_REACT_COMPILER",
         "NEXT_PUBLIC_APP_URL",
+        "NEXT_PUBLIC_AUTH_COOKIE_DOMAIN",
         "NEXT_PUBLIC_CLOUDINARY_API_KEY",
         "NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME",
+        "NEXT_PUBLIC_CLOUDINARY_PRIVATE_CDN",
         "NEXT_PUBLIC_SITE_URL",
+        "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+        "NEXT_PUBLIC_SUPABASE_URL",
         "NEXT_PUBLIC_TURNSTILE_SITE_KEY",
         "NODE_ENV",
         "RESEND_API_KEY",
+        "SUPABASE_SERVICE_ROLE_KEY",
         "SUPABASE_ACCESS_TOKEN",
+        "GITHUB_OWNER_ALLOWLIST",
         "SUPABASE_PROJECT_REF",
         "THE_CODING_VAULT_ENABLE_NO_DB_FALLBACK",
         "TURNSTILE_SECRET_KEY",
         "VERCEL_PROJECT_PRODUCTION_URL",
-        "VERCEL_URL"
+        "VERCEL_ENV",
+        "VERCEL_URL",
+        "WEBSITE_INDEXING_ENABLED"
       ],
       "persistent": true
     }

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <defs>
+    <clipPath id="disc"><circle cx="100" cy="100" r="99"/></clipPath>
+    <linearGradient id="ocean" x2="0" y2="1">
+      <stop stop-color="#3d59ac"/><stop offset=".24" stop-color="#638ff0"/>
+      <stop offset=".56" stop-color="#4265d5"/><stop offset=".89" stop-color="#525bb5"/>
+      <stop offset="1" stop-color="#728ee8"/>
+    </linearGradient>
+    <radialGradient id="light" cx=".26" cy=".2" r=".84">
+      <stop stop-color="#94e0ff" stop-opacity=".92"/>
+      <stop offset=".46" stop-color="#89baff" stop-opacity=".05"/>
+      <stop offset=".75" stop-color="#323284" stop-opacity=".55"/>
+      <stop offset=".96" stop-color="#27244f" stop-opacity=".95"/>
+    </radialGradient>
+    <radialGradient id="limb">
+      <stop offset=".9" stop-color="#6587f7" stop-opacity="0"/>
+      <stop offset="1" stop-color="#afa9ff" stop-opacity=".74"/>
+    </radialGradient>
+  </defs>
+  <g clip-path="url(#disc)">
+    <circle cx="100" cy="100" r="99" fill="url(#ocean)"/>
+    <g transform="rotate(-24 100 100)">
+      <g fill="none">
+        <path d="M8 16Q96 39 192 16M-6 69Q120 97 202 63M-5 128Q100 159 205 125" stroke="#82baff" stroke-width="9" opacity=".31"/>
+        <path d="M-2 41Q95 66 180 43M-4 79Q78 100 140 86M98 140Q177 136 203 112M50 172Q105 180 156 169" stroke="#293e9c" stroke-width="4" opacity=".39"/>
+      </g>
+      <path d="M30 46Q137 72 196 42Q143 78 30 46ZM21 164Q59 177 112 173Q63 182 21 164Z" fill="#99caff" opacity=".6"/>
+      <path d="M17 114C44 111 45 100 75 104S106 120 148 111Q118 132 17 114Z" fill="#304796"/>
+      <ellipse cx="70" cy="114" rx="23" ry="10" fill="#293678"/>
+      <path d="M-4 96C39 115 59 84 96 106C58 95 56 119-4 96ZM26 110Q65 87 108 110Q68 97 26 110ZM74 125Q97 124 105 129Q116 135 151 120C135 136 118 139 103 133Q96 129 74 125ZM92 63Q150 68 180 54Q150 73 92 63Z" fill="#c6e8ff" opacity=".92"/>
+      <path d="M34 140Q63 150 117 148Q64 158 34 140ZM117 81Q144 75 163 75Q156 80 117 81Z" fill="#bddeff" opacity=".85"/>
+    </g>
+    <circle cx="100" cy="100" r="99" fill="url(#light)"/>
+    <circle cx="100" cy="100" r="99" fill="url(#limb)"/>
+  </g>
+</svg>

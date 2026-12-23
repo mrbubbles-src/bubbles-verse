@@ -1,33 +1,36 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+
+import editorjsCodecup from '@calumk/editorjs-codecup';
+import Delimiter from '@coolbytes/editorjs-delimiter';
 import EditorJS, { ToolConstructable } from '@editorjs/editorjs';
-import Header from '@editorjs/header';
-import EditorjsList from '@editorjs/list';
 import Embed from '@editorjs/embed';
+import Header from '@editorjs/header';
+import ImageTool from '@editorjs/image';
+import InlineCode from '@editorjs/inline-code';
+import EditorjsList from '@editorjs/list';
 import Quote from '@editorjs/quote';
 import Table from '@editorjs/table';
-import InlineCode from '@editorjs/inline-code';
-import Delimiter from '@coolbytes/editorjs-delimiter';
-import ToggleBlock from 'editorjs-toggle-block';
-import Alert from 'editorjs-alert';
 import Strikethrough from '@sotaproject/strikethrough';
+import Alert from 'editorjs-alert';
 import Annotation from 'editorjs-annotation';
 import EditorJSInlineHotkey from 'editorjs-inline-hotkey';
-import ImageTool from '@editorjs/image';
-import editorjsCodecup from '@calumk/editorjs-codecup';
+import ToggleBlock from 'editorjs-toggle-block';
+
 import EditorForm from '@/components/layout/admin/editor/editor-form';
+import { useCopy } from '@/i18n/client';
 import { ICategories } from '@/types/types';
 
 const Editor = ({
-  authorId,
   maxOrder,
   categories,
 }: {
-  authorId: string;
   maxOrder: number;
   categories: ICategories[];
 }) => {
+  const { t } = useCopy();
+
   const editorRef = useRef<EditorJS | null>(null);
 
   useEffect(() => {
@@ -38,7 +41,7 @@ const Editor = ({
           class: Header as unknown as ToolConstructable,
           inlineToolbar: true,
           config: {
-            placeholder: 'Enter a heading',
+            placeholder: t('Überschrift eingeben'),
             levels: [1, 2, 3],
             defaultLevel: 2,
           },
@@ -76,7 +79,7 @@ const Editor = ({
               python: 'Python',
               regex: 'RegEx',
               lua: 'Lua',
-              none: 'Plain Text',
+              none: t('Klartext'),
             },
           },
         },
@@ -92,7 +95,7 @@ const Editor = ({
             alertTypes: ['info', 'success', 'warning', 'danger'],
             defaultType: 'info',
             defaultAlign: 'left',
-            messagePlaceholder: 'Enter something',
+            messagePlaceholder: t('Text eingeben'),
           },
         },
         quote: {
@@ -100,8 +103,8 @@ const Editor = ({
           inlineToolbar: true,
           shortcut: 'CMD+SHIFT+O',
           config: {
-            quotePlaceholder: 'Enter a quote',
-            captionPlaceholder: "Quote's author",
+            quotePlaceholder: t('Zitat eingeben'),
+            captionPlaceholder: t('Quelle des Zitats'),
           },
         },
         table: {
@@ -171,7 +174,7 @@ const Editor = ({
         })
         .catch((e) => console.error('EditorJS cleanup failed:', e));
     };
-  }, []);
+  }, [t]);
 
   const editorOutput = async () => {
     if (!editorRef.current) return;
@@ -184,11 +187,10 @@ const Editor = ({
   };
 
   return (
-    <section className="border-border bg-background mb-4 flex w-full flex-col items-center justify-center rounded-md border-2 p-4 text-base shadow-sm">
+    <section className="mb-4 flex w-full flex-col items-center justify-center rounded-md border-2 border-border bg-background p-4 text-base shadow-sm">
       <div id="editorjs" className="w-[60%]" />
       <EditorForm
         editorOutput={editorOutput}
-        authorId={authorId}
         maxOrder={maxOrder}
         categories={categories}
       />

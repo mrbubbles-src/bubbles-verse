@@ -4,7 +4,11 @@
 const noDbFallbackSetting =
   process.env.THE_CODING_VAULT_ENABLE_NO_DB_FALLBACK ?? 'true';
 
-export const isDatabaseFallbackEnabled = noDbFallbackSetting !== 'false';
+// Dashboard-managed publications are read-only. Keep the legacy account,
+// registration and write endpoints closed even if an old flag was left in place.
+export const dashboardVaultEnabled = process.env.VAULT_CONTENT_ENABLED === '1';
+export const isDatabaseFallbackEnabled =
+  dashboardVaultEnabled || noDbFallbackSetting !== 'false';
 export const isAuthFallbackEnabled =
   isDatabaseFallbackEnabled || !process.env.JWT_SECRET;
 

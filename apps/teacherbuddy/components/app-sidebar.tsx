@@ -1,5 +1,13 @@
 'use client';
 
+import { ThemeToggle } from '@bubbles/theme';
+import {
+  BookOpen02Icon,
+  CheckListIcon,
+  HugeiconsIcon,
+  ShuffleIcon,
+  UserAdd01Icon,
+} from '@bubbles/ui/lib/hugeicons';
 import {
   Sidebar,
   SidebarContent,
@@ -14,15 +22,6 @@ import {
   SidebarRail,
   SidebarSeparator,
 } from '@bubbles/ui/shadcn/sidebar';
-import {
-  BookOpen02Icon,
-  CheckListIcon,
-  HugeiconsIcon,
-  ShuffleIcon,
-  UserAdd01Icon,
-} from '@bubbles/ui/lib/hugeicons';
-
-import { ThemeToggle } from '@bubbles/theme';
 
 const navigationItems = [
   {
@@ -60,7 +59,7 @@ export default function AppSidebar() {
             TB
           </div>
           <div className="flex flex-col">
-            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+            <span className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
               Teacherbuddy
             </span>
             <span className="text-sm font-semibold text-foreground">
@@ -78,11 +77,14 @@ export default function AppSidebar() {
               {navigationItems.map((item) => (
                 <SidebarMenuItem key={item.href}>
                   <SidebarMenuButton
-                    render={<a href={item.href} />}
-                    tooltip={item.label}>
-                    <HugeiconsIcon icon={item.icon} strokeWidth={2} />
-                    <span>{item.label}</span>
-                  </SidebarMenuButton>
+                    tooltip={item.label}
+                    render={
+                      <a href={item.href}>
+                        <HugeiconsIcon icon={item.icon} strokeWidth={2} />
+                        <span>{item.label}</span>
+                      </a>
+                    }
+                  />
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>

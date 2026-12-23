@@ -1,34 +1,36 @@
 'use client';
 
-import { ICategories } from '@/types/types';
 import dynamic from 'next/dynamic';
 
+import { useCopy } from '@/i18n/client';
+import { ICategories } from '@/types/types';
+
+function EditorLoading() {
+  const { t } = useCopy();
+  return <p>{t('Lade Editor...')}</p>;
+}
+
 const Editor = dynamic<{
-  authorId: string;
   maxOrder: number;
   categories: ICategories[];
 }>(() => import('@/components/layout/admin/editor/editor'), {
   ssr: false,
-  loading: () => <p>Lade Editor...</p>,
+  loading: EditorLoading,
 });
 
 export default function SubmitEntryClient({
-  authorId,
   maxOrder,
   categories,
 }: {
-  authorId: string;
   maxOrder: number;
   categories: ICategories[];
 }) {
+  const { t } = useCopy();
+
   return (
     <div>
-      <h1>SubmitEntryPage</h1>
-      <Editor
-        authorId={authorId || 'unknown'}
-        maxOrder={maxOrder}
-        categories={categories}
-      />
+      <h1>{t('Beitrag einreichen')}</h1>
+      <Editor maxOrder={maxOrder} categories={categories} />
     </div>
   );
 }

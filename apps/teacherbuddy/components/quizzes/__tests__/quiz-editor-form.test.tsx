@@ -1,7 +1,7 @@
-import userEvent from '@testing-library/user-event';
-import { screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { toast } from '@bubbles/ui/lib/sonner';
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProvider } from '@/__tests__/test-utils';
 import QuizEditorForm from '@/components/quizzes/quiz-editor-form';
@@ -38,6 +38,18 @@ describe('QuizEditorForm', () => {
     expect(container.querySelector('.overflow-y-auto')).not.toBeInTheDocument();
   });
 
+  it('clears the file control before validation so the same invalid file can be retried', async () => {
+    const user = userEvent.setup();
+    renderForm();
+    const input = screen.getByLabelText(/import quiz from json/i);
+    const file = new File(['{'], 'retry.json', { type: 'application/json' });
+    for (const count of [1, 2]) {
+      await user.upload(input, file);
+      await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(count));
+      expect(input).toHaveValue('');
+    }
+  });
+
   it('imports a valid json file into the current draft', async () => {
     const user = userEvent.setup();
     const { container } = renderForm();
@@ -55,7 +67,7 @@ describe('QuizEditorForm', () => {
         }),
       ],
       'quiz.json',
-      { type: 'application/json' },
+      { type: 'application/json' }
     );
 
     await user.upload(fileInput, file);
@@ -65,8 +77,8 @@ describe('QuizEditorForm', () => {
       expect(screen.getByDisplayValue('optional')).toBeInTheDocument();
       expect(
         screen.getByText(
-          'Loaded 2 questions into the draft. Click "Save Quiz" to keep it.',
-        ),
+          'Loaded 2 questions into the draft. Click "Save Quiz" to keep it.'
+        )
       ).toBeInTheDocument();
       expect(screen.getAllByText('What is 2 + 2?').length).toBeGreaterThan(0);
       expect(container.querySelector('.overflow-y-auto')).toBeInTheDocument();
@@ -86,7 +98,9 @@ describe('QuizEditorForm', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText('Invalid JSON file. Please check the format and try again.'),
+        screen.getByText(
+          'Invalid JSON file. Please check the format and try again.'
+        )
       ).toBeInTheDocument();
     });
   });
@@ -96,17 +110,21 @@ describe('QuizEditorForm', () => {
     renderForm();
 
     const fileInput = screen.getByLabelText(/import quiz from json/i);
-    const file = new File([JSON.stringify({ title: 'Missing questions' })], 'invalid-schema.json', {
-      type: 'application/json',
-    });
+    const file = new File(
+      [JSON.stringify({ title: 'Missing questions' })],
+      'invalid-schema.json',
+      {
+        type: 'application/json',
+      }
+    );
 
     await user.upload(fileInput, file);
 
     await waitFor(() => {
       expect(
         screen.getByText(
-          'Import must match quiz objects with title and questions[{prompt,answer}].',
-        ),
+          'Import must match quiz objects with title and questions[{prompt,answer}].'
+        )
       ).toBeInTheDocument();
     });
   });
@@ -132,18 +150,20 @@ describe('QuizEditorForm', () => {
         ]),
       ],
       'bulk.json',
-      { type: 'application/json' },
+      { type: 'application/json' }
     );
 
     await user.upload(fileInput, file);
 
     await waitFor(() => {
       expect(
-        vi.mocked(toast.success).mock.calls.some(
-          ([message]) =>
-            message ===
-            'Saved 2 quizzes from file. The last imported quiz is selected.',
-        ),
+        vi
+          .mocked(toast.success)
+          .mock.calls.some(
+            ([message]) =>
+              message ===
+              'Saved 2 quizzes from file. The last imported quiz is selected.'
+          )
       ).toBe(true);
     });
   });

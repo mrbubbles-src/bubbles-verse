@@ -1,0 +1,25 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "dev": {
+      "env": [
+        "$TURBO_EXTENDS$",
+        "VERCEL",
+        "VERCEL_TARGET_ENV",
+        "WEBSITE_PROJECTS_ENABLED",
+        "DASHBOARD_ORIGIN"
+      ],
+      "passThroughEnv": ["WEBSITE_SYNC_SECRET"]
+    },
+    "build": {
+      "env": [
+        "$TURBO_EXTENDS$",
+        "VERCEL",
+        "VERCEL_TARGET_ENV",
+        "WEBSITE_PROJECTS_ENABLED",
+        "DASHBOARD_ORIGIN"
+      ],
+      "passThroughEnv": ["WEBSITE_SYNC_SECRET"]
+    }
+  }
+}

@@ -13,14 +13,16 @@
 
 ## Routes
 
-| Route | Purpose |
-| ----- | ------- |
-| `/` | Dashboard with hero, level state, CTA, and inline logging flow |
-| `/history` | Logged entries grouped by week and day |
-| `/about` | Product explanation, XP tiers, level rules |
-| `/level-up` | Celebration and next-level handoff |
-| `/log` | Legacy fallback that points back to dashboard logging |
-| `/api/og` | Dynamic Open Graph image |
+The five page paths below follow `/de` or `/en`. Unprefixed URLs negotiate the browser language. The header switches language on the current page. Both languages read the same local activity and XP records. Keep headings, messages, accessible names and [public previews](lib/social.ts) paired in [the German dictionary](i18n/de.json). User entries never pass through a translator.
+
+| Route                       | Purpose                                                                                                                                         |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                         | Dashboard with hero, level state, CTA, and inline logging flow                                                                                  |
+| `/history`                  | Logged entries grouped by week and day                                                                                                          |
+| `/about`                    | Product explanation, XP tiers, level rules                                                                                                      |
+| `/level-up`                 | Celebration and next-level handoff                                                                                                              |
+| `/log`                      | Legacy fallback that points back to dashboard logging                                                                                           |
+| `/api/og`, `/api/og/<page>` | [Link previews](../../packages/social-cards/README.md) with Dotty and public copy from `lib/social.ts`. Local activity and levels stay private. |
 
 ## Run locally
 
@@ -76,10 +78,10 @@ No required server secrets. `NEXT_PUBLIC_SITE_URL` is optional and only affects 
 
 ## Documentation
 
-- [documentation/README.md](documentation/README.md)
-- [documentation/structure.md](documentation/structure.md)
-- [documentation/routes.md](documentation/routes.md)
-- [documentation/state-and-storage.md](documentation/state-and-storage.md)
-- [documentation/testing.md](documentation/testing.md)
-- [documentation/pwa.md](documentation/pwa.md)
-- [documentation/level-design.md](documentation/level-design.md)
+- [docs/README.md](docs/README.md)
+- [docs/architecture/structure.md](docs/architecture/structure.md)
+- [docs/architecture/routes.md](docs/architecture/routes.md)
+- [docs/architecture/state-and-storage.md](docs/architecture/state-and-storage.md)
+- [docs/development/testing.md](docs/development/testing.md)
+- [docs/operations/pwa.md](docs/operations/pwa.md)
+- [docs/design/level-design.md](docs/design/level-design.md)

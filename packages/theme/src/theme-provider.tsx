@@ -1,30 +1,30 @@
 'use client';
 
-import type { Theme, ThemeProviderValue } from './use-theme';
-
 import * as React from 'react';
 
+import { useHydrated } from '@bubbles/ui/hooks/use-hydrated';
 import {
   ThemeProviderProps as NextThemeProviderProps,
   ThemeProvider as NextThemesProvider,
   useTheme as useNextTheme,
 } from 'next-themes';
 
+import type { ThemeProviderValue } from './use-theme';
 import { ThemeProviderContext } from './use-theme';
 
-// Bridges next-themes into our custom ThemeProviderContext expected by useTheme()
+/** Publish the selected preference and effective palette without notifying consumers on unrelated renders. */
 function ThemeBridge({ children }: { children: React.ReactNode }) {
-  const next = useNextTheme(); // { theme, setTheme, resolvedTheme, systemTheme, themes }
-  const [isHydrated, setIsHydrated] = React.useState(false);
-  React.useEffect(() => setIsHydrated(true), []);
-
-  // Build a typed value; default `theme` to "system" to satisfy Theme (no undefined)
-  const value: ThemeProviderValue = {
-    theme: (next.theme ?? 'system') as Theme,
-    setTheme: next.setTheme,
-    resolvedTheme: (next.resolvedTheme ?? next.theme ?? 'dark') as Theme,
-    isHydrated,
-  };
+  const { theme, resolvedTheme, setTheme } = useNextTheme();
+  const isHydrated = useHydrated();
+  const value = React.useMemo<ThemeProviderValue>(
+    () => ({
+      theme: theme === 'light' || theme === 'dark' ? theme : 'system',
+      setTheme,
+      resolvedTheme: (resolvedTheme ?? theme) === 'light' ? 'light' : 'dark',
+      isHydrated,
+    }),
+    [theme, resolvedTheme, setTheme, isHydrated]
+  );
 
   return (
     <ThemeProviderContext.Provider value={value}>

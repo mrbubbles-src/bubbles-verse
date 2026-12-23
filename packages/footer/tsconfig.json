@@ -1,9 +1,9 @@
 {
   "extends": "@bubbles/typescript-config/react-library.json",
   "compilerOptions": {
-    "baseUrl": ".",
     "module": "ESNext",
     "moduleResolution": "Bundler",
+    "types": ["node", "react"],
     "jsx": "react-jsx",
     "noEmit": true
   },

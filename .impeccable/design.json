@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-23T17:34:37Z",
+  "title": "Bubbles-Verse design",
+  "extensions": {
+    "colorMeta": {
+      "latte-base": {
+        "role": "neutral",
+        "displayName": "Latte base",
+        "canonical": "oklch(0.9578 0.0058 264.53)",
+        "tonalRamp": [
+          "oklch(0.9578 0.0058 264.53)",
+          "oklch(0.9335 0.0087 264.52)",
+          "oklch(0.906 0.0117 264.51)"
+        ]
+      },
+      "mocha-base": {
+        "role": "neutral",
+        "displayName": "Mocha base",
+        "canonical": "oklch(0.2429 0.0304 283.91)",
+        "tonalRamp": [
+          "oklch(0.2429 0.0304 283.91)",
+          "oklch(0.2155 0.0254 284.06)",
+          "oklch(0.1828 0.0204 284.2)"
+        ]
+      },
+      "mauve": {
+        "role": "primary",
+        "displayName": "Mauve",
+        "canonical": "oklch(0.7871 0.1187 304.77)",
+        "tonalRamp": [
+          "oklch(0.5547 0.2503 297.02)",
+          "oklch(0.7871 0.1187 304.77)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The homepage greeting and occasional high-emphasis app states."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles and major sections."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Shared app copy and forms. The personal website uses Montserrat for both headings and body."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Metadata, table headers, status context, and compact UI labels."
+      }
+    },
+    "elevationMeta": {
+      "philosophy": "Flexible mix of tonal layering, quiet rings, and tactile shadows based on app need.",
+      "shadows": {
+        "bubbles": "0 1px 2px 0 var(--shadow-color), 0 0 0 1px var(--border)",
+        "bubblesInset": "inset 0 1px 2px 0 var(--shadow-color), inset 0 0 0 1px var(--border)"
+      }
+    },
+    "motionMeta": {
+      "themeTransition": "The shared circular reveal starts at the theme control. The website has a separate language page turn. Honor prefers-reduced-motion.",
+      "defaultDuration": "Shared theme reveal 1000ms. Website theme reveal 1250ms and language transition 1000ms.",
+      "principle": "Keep motion off the reading path. Respect the website pause control and suspend decorative work off screen."
+    },
+    "componentMeta": {
+      "button": {
+        "base": "Base UI button plus cva variants, touch-hitbox, rounded-md, compact heights, focus ring.",
+        "variants": [
+          "default",
+          "outline",
+          "secondary",
+          "ghost",
+          "destructive",
+          "link"
+        ],
+        "sizes": [
+          "xs",
+          "sm",
+          "default",
+          "lg",
+          "icon",
+          "icon-xs",
+          "icon-sm",
+          "icon-lg"
+        ]
+      },
+      "card": {
+        "base": "Rounded-lg bg-card surface with ring separation and default 1rem vertical rhythm.",
+        "rule": "Group related tools and items. Use headings and spacing for page structure."
+      },
+      "input": {
+        "base": "Compact rounded-md field with border-input, subtle fill, focus ring, disabled and invalid states."
+      },
+      "sidebar": {
+        "base": "Inset shadcn sidebar with collapsible icon mode, mobile sheet behavior, and app-provided brand/header composition."
+      },
+      "managementTable": {
+        "base": "Responsive overflow table with editorial labels and generous row spacing."
+      },
+      "footer": {
+        "base": "Use @bubbles/footer on all active apps with the correct language and app ID. Keep sticky controls clear of the common legal notice and app privacy links."
+      },
+      "tooltip": {
+        "base": "Use HelpTip for short explanations and OverflowTooltip for clipped text. Keep essential information visible."
+      }
+    },
+    "rules": {
+      "do": [
+        "Reuse @bubbles/ui and its shadcn primitives. Follow app-specific layout and typography in DESIGN.md.",
+        "Keep the Catppuccin-inspired palette and recognizable sibling characters. Refer to the repository mascot skill for artwork and voice.",
+        "Check keyboard access, small and large screens, both themes, reduced motion and readable contrast.",
+        "Review privacy information before releasing a new app."
+      ],
+      "dont": [
+        "Avoid wrapping every section in an identical card.",
+        "Avoid rewriting unrelated shared primitives for one app.",
+        "Keep personal activity, classroom data and drafts out of link previews.",
+        "Avoid decorative motion in dense editing workflows."
+      ]
+    }
+  }
+}

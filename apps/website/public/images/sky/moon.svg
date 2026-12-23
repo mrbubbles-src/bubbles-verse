@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="dusk" cx=".23" cy=".23" r=".85">
+      <stop stop-color="#fff9d8"/><stop offset=".56" stop-color="#f8d7bf"/><stop offset="1" stop-color="#c59fba"/>
+    </radialGradient>
+    <radialGradient id="shadow" cx=".88" cy=".76" r=".7">
+      <stop stop-color="#363255"/><stop offset=".68" stop-color="#3b325e" stop-opacity=".93"/>
+      <stop offset=".86" stop-color="#614569" stop-opacity=".78"/>
+      <stop offset="1" stop-color="#a5779c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="limb">
+      <stop offset=".92" stop-color="#ffe8dc" stop-opacity="0"/>
+      <stop offset="1" stop-color="#ffefe0" stop-opacity=".48"/>
+    </radialGradient>
+    <g id="crater">
+      <circle r="10" fill="#ab7387"/>
+      <path d="M-9-3Q-3-14 8-5Q-4-10-9 4Z" fill="#674f78"/>
+      <path d="M-9 4Q1 14 9 2Q2 16-9 4Z" fill="#fffdf3"/>
+    </g>
+  </defs>
+  <circle cx="100" cy="100" r="99" fill="url(#dusk)"/>
+  <g fill="#b88091" opacity=".26">
+    <path d="M17 86C18 67 34 71 38 57S53 33 66 40S92 37 100 59S74 73 70 88S55 86 43 103S13 109 17 86Z"/>
+    <path d="M117 25C127 18 153 38 149 49S135 46 132 64S101 68 111 53S102 35 117 25ZM33 134Q62 113 68 134T96 148Q120 152 116 171T71 176Q50 171 33 134Z"/>
+    <ellipse cx="149" cy="91" rx="18" ry="14"/>
+  </g>
+  <g opacity=".42">
+    <use href="#crater" transform="translate(52 61) scale(1.47)"/>
+    <use href="#crater" transform="translate(30 94) scale(.8)"/>
+    <use href="#crater" transform="translate(70 104) scale(.93)"/>
+    <use href="#crater" transform="translate(85 29) scale(.6 .46)"/>
+    <use href="#crater" transform="translate(84 80) scale(.42)"/>
+    <use href="#crater" transform="translate(105 69) scale(.6)"/>
+    <use href="#crater" transform="translate(62 145) scale(1.2)"/>
+    <use href="#crater" transform="translate(120 37) scale(.95 .75)"/>
+    <use href="#crater" transform="translate(39 125) scale(.42)"/>
+    <use href="#crater" transform="translate(160 111) scale(.75)"/>
+  </g>
+  <circle cx="100" cy="100" r="99" fill="url(#shadow)"/>
+  <circle cx="100" cy="100" r="99" fill="url(#limb)"/>
+</svg>

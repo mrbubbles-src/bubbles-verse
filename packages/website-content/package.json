@@ -1,0 +1,31 @@
+{
+  "name": "@bubbles/website-content",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./home-copy": "./src/home-copy.ts",
+    "./project-copy": "./src/project-copy.ts",
+    "./projects": "./src/projects.ts",
+    "./sections": "./src/sections.ts",
+    "./sync": "./src/sync.ts"
+  },
+  "scripts": {
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest"
+  },
+  "dependencies": {
+    "@bubbles/database-access": "workspace:*",
+    "server-only": "^0.0.1",
+    "zod": "catalog:forms-validation"
+  },
+  "devDependencies": {
+    "@bubbles/eslint-config": "workspace:*",
+    "@bubbles/typescript-config": "workspace:*",
+    "@types/node": "catalog:node-types",
+    "eslint": "catalog:tooling",
+    "typescript": "catalog:tooling",
+    "vitest": "catalog:testing"
+  }
+}

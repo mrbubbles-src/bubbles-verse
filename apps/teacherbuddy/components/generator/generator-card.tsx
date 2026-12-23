@@ -4,18 +4,12 @@ import { formatStudentName } from '@/lib/students';
 
 import { useMemo } from 'react';
 
-import { Badge } from '@bubbles/ui/shadcn/badge';
 import { Button } from '@bubbles/ui/shadcn/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@bubbles/ui/shadcn/card';
+import { Card, CardContent } from '@bubbles/ui/shadcn/card';
 
-import ClassSelector from '@/components/classes/class-selector';
+import { ClassToolHeader } from '@/components/classes/class-tool-header';
 import { useAppStore } from '@/context/app-store';
+import { useCopy } from '@/i18n/client';
 
 /**
  * Generator card scoped to the selected class. Shows server-rendered skeleton until hydrated.
@@ -25,6 +19,8 @@ export default function GeneratorCard({
 }: {
   skeleton: React.ReactNode;
 }) {
+  const { t } = useCopy();
+
   const { state, actions } = useAppStore();
   const activeClassId = state.persisted.activeClassId;
 
@@ -37,13 +33,10 @@ export default function GeneratorCard({
     [activeClassId, state.persisted.students]
   );
 
-  const remainingStudents = useMemo(
-    () =>
-      activeStudents.filter(
-        (student) => !state.domain.generator.usedStudentIds.includes(student.id)
-      ),
-    [activeStudents, state.domain.generator.usedStudentIds]
-  );
+  const remainingStudents = useMemo(() => {
+    const used = new Set(state.domain.generator.usedStudentIds);
+    return activeStudents.filter((student) => !used.has(student.id));
+  }, [activeStudents, state.domain.generator.usedStudentIds]);
 
   const currentStudent = state.domain.generator.currentStudentId
     ? state.persisted.students.find(
@@ -58,49 +51,34 @@ export default function GeneratorCard({
   }
 
   return (
-    <Card className="relative overflow-hidden rounded-xl border-border/50 shadow-md py-6 xl:py-8 lg:gap-6 xl:gap-8">
+    <Card className="relative overflow-hidden rounded-xl border-border/50 py-6 shadow-md lg:gap-6 xl:gap-8 xl:py-8">
       <div
-        className="absolute left-0 top-0 h-full w-1 rounded-l-xl"
+        className="absolute top-0 left-0 h-full w-1 rounded-l-xl"
         style={{ backgroundColor: 'var(--chart-2)', opacity: 0.6 }}
       />
-      <CardHeader className="flex flex-col gap-3 px-6 xl:px-8">
-        <div className="flex flex-row items-start justify-between gap-2">
-          <div className="flex flex-col gap-1">
-            <CardTitle className="text-xl font-bold tracking-tight">
-              Random Student Pick
-            </CardTitle>
-            <CardDescription className="text-base/relaxed">
-              Generate a random student without repeats until you reset.
-            </CardDescription>
-          </div>
-          <Badge
-            variant="outline"
-            className="rounded-full px-2 py-0.5 text-xs font-medium shrink-0"
-            style={{
-              backgroundColor:
-                'color-mix(in oklch, var(--chart-2) 10%, transparent)',
-              color: 'var(--chart-2)',
-            }}>
-            {remainingStudents.length} remaining
-          </Badge>
-        </div>
-        <ClassSelector compact />
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4 px-6 xl:px-8 lg:gap-5 xl:gap-6 text-base/relaxed text-muted-foreground">
-        <div className="rounded-lg border border-dashed border-border/60 bg-background/60 px-4 py-6 text-center h-[160px] flex flex-col justify-center">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground lg:text-base">
-            Selected Student
+      <ClassToolHeader
+        title={t('Random Student Pick')}
+        description={t(
+          'Generate a random student without repeats until you reset.'
+        )}
+        countLabel={t('{0} remaining', remainingStudents.length)}
+        accent="var(--chart-2)"
+      />
+      <CardContent className="flex flex-col gap-4 px-6 text-base/relaxed text-muted-foreground lg:gap-5 xl:gap-6 xl:px-8">
+        <div className="flex h-[160px] flex-col justify-center rounded-lg border border-dashed border-border/60 bg-background/60 px-4 py-6 text-center">
+          <p className="text-sm font-semibold tracking-[0.2em] text-muted-foreground uppercase lg:text-base">
+            {t('Selected Student')}
           </p>
-          <p className="mt-3 text-xl font-semibold sm:text-2xl lg:text-3xl line-clamp-3">
+          <p className="mt-3 line-clamp-3 text-xl font-semibold sm:text-2xl lg:text-3xl">
             {currentStudent ? formatStudentName(currentStudent.name) : '—'}
           </p>
           {!activeClassId ? (
             <p className="mt-2 text-sm text-muted-foreground lg:text-base">
-              Add and select a class to begin.
+              {t('Add and select a class to begin.')}
             </p>
           ) : !activeStudents.length ? (
             <p className="mt-2 text-sm text-muted-foreground lg:text-base">
-              Add or re-enable students to begin.
+              {t('Add or re-enable students to begin.')}
             </p>
           ) : null}
         </div>
@@ -108,15 +86,15 @@ export default function GeneratorCard({
           <Button
             onClick={actions.drawStudent}
             disabled={!canGenerate}
-            className="h-9 font-semibold text-base sm:min-w-32">
-            Generate Student
+            className="h-9 text-base font-semibold sm:min-w-32">
+            {t('Generate Student')}
           </Button>
           <Button
             variant="secondary"
             onClick={actions.resetGenerator}
             disabled={!state.domain.generator.usedStudentIds.length}
-            className="h-9 font-semibold text-base sm:min-w-32">
-            Reset Generator
+            className="h-9 text-base font-semibold sm:min-w-32">
+            {t('Reset Generator')}
           </Button>
         </div>
       </CardContent>

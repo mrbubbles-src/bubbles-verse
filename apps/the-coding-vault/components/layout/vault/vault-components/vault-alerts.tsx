@@ -1,10 +1,5 @@
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@bubbles/ui/shadcn/card';
+import Image from 'next/image';
+
 import {
   AlertCircleIcon,
   HugeiconsIcon,
@@ -12,10 +7,18 @@ import {
   SmileIcon,
   TriangleIcon,
 } from '@bubbles/ui/lib/hugeicons';
-import Vaulty from '@/public/images/icon.svg';
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@bubbles/ui/shadcn/card';
 
-import Image from 'next/image';
-const VaultAlerts = ({
+import { getCopy } from '@/i18n/server';
+import Vaulty from '@/public/images/icon.png';
+
+const VaultAlerts = async ({
   type = 'info',
   children,
 }: {
@@ -23,6 +26,8 @@ const VaultAlerts = ({
 
   children: React.ReactNode;
 }) => {
+  const { t } = await getCopy();
+
   const alertStyles = {
     info: 'bg-blue-100 shadow-md border-blue-300 border-2 text-blue-600',
     success: 'bg-green-100 shadow-md border-green-300 border-2 text-green-600',
@@ -33,26 +38,30 @@ const VaultAlerts = ({
   const alertTitles = {
     info: (
       <>
-        <HugeiconsIcon icon={AlertCircleIcon} strokeWidth={2} className="size-6" />
-        <span>Wusstest Du schon?</span>
+        <HugeiconsIcon
+          icon={AlertCircleIcon}
+          strokeWidth={2}
+          className="size-6"
+        />
+        <span>{t('Wusstest Du schon?')}</span>
       </>
     ),
     success: (
       <>
         <HugeiconsIcon icon={SmileIcon} strokeWidth={2} className="size-6" />
-        <span>Ah, der Klassiker!</span>
+        <span>{t('Ah, der Klassiker!')}</span>
       </>
     ),
     warning: (
       <>
         <HugeiconsIcon icon={TriangleIcon} strokeWidth={2} className="size-6" />
-        <span>Vorsicht ist besser als Nachsicht!</span>
+        <span>{t('Vorsicht ist besser als Nachsicht!')}</span>
       </>
     ),
     danger: (
       <>
         <HugeiconsIcon icon={SkullIcon} strokeWidth={2} className="size-6" />
-        <span>Welcome, to the DANGER ZONE!</span>
+        <span>{t('Willkommen in der Gefahrenzone!')}</span>
       </>
     ),
   };

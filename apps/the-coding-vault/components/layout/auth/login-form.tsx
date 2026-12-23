@@ -1,7 +1,5 @@
 'use client';
 
-import { useEffect } from 'react';
-
 import { Button } from '@bubbles/ui/shadcn/button';
 import {
   Form,
@@ -15,81 +13,81 @@ import { Input } from '@bubbles/ui/shadcn/input';
 import { SubmitHandler, useForm } from 'react-hook-form';
 
 import Spinner from '@/components/ui/loading/spinner';
+import { useCopy } from '@/i18n/client';
 import { IInputs } from '@/types/types';
 
-type LoginFormProviderProps = Parameters<typeof Form>[0];
+/** Show a local login error without printing sensitive responses in the browser. */
 
 const LoginForm = () => {
+  const { t, href, language } = useCopy();
+
   const form = useForm<IInputs>({
     defaultValues: { username: '', password: '' },
   });
   const {
     control,
     handleSubmit,
-    reset,
-    formState: { isSubmitting, isSubmitSuccessful },
+    setError,
+    formState: { isSubmitting, errors },
   } = form;
 
   const onSubmit: SubmitHandler<IInputs> = async (data) => {
     try {
-      console.log(
-        'login-form starting logn fetch at ',
-        new Date().toISOString()
-      );
       const res = await fetch('/api/auth/login', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Vault-Language': language,
+        },
         body: JSON.stringify(data),
       });
-      if (res.redirected) {
-        window.location.href = res.url;
-      } else {
-        const error = await res.json();
-        console.error('Login fehlgeschlagen:', error.msg);
+      if (res.ok && res.redirected) {
+        window.location.assign(href('/admin/dashboard'));
+        return;
       }
-    } catch (error) {
-      console.error('Fehler beim Login:', error);
+      setError('root', {
+        message:
+          res.status === 401
+            ? t('Benutzername oder Passwort ist falsch.')
+            : t('Anmeldung zurzeit nicht möglich.'),
+      });
+    } catch {
+      setError('root', { message: t('Anmeldung zurzeit nicht möglich.') });
     }
   };
-  useEffect(() => {
-    reset({
-      username: '',
-      password: '',
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isSubmitSuccessful]);
 
   return (
-    <Form {...(form as unknown as LoginFormProviderProps)}>
+    <Form {...form}>
       <form
         onSubmit={handleSubmit(onSubmit)}
         className="flex w-full flex-col gap-4 md:max-w-sm">
         <FormField
-          control={control as never}
+          control={control}
           name="username"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-lg">Username</FormLabel>
+              <FormLabel className="text-lg">{t('Benutzername')}</FormLabel>
               <FormControl>
-                <Input placeholder="Username" {...field} />
+                <Input placeholder={t('Benutzername')} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
         <FormField
-          control={control as never}
+          control={control}
           name="password"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-lg">Passwort</FormLabel>
+              <FormLabel className="text-lg">{t('Passwort')}</FormLabel>
               <FormControl>
-                <Input type="password" placeholder="Passwort" {...field} />
+                <Input type="password" placeholder={t('Passwort')} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
+        {errors.root?.message && <p role="alert">{errors.root.message}</p>}
         <Button
           type="submit"
           disabled={isSubmitting}
@@ -97,10 +95,10 @@ const LoginForm = () => {
           {isSubmitting ? (
             <span className="flex items-center gap-2">
               <Spinner />
-              <span>Logging in...</span>
+              <span>{t('Anmeldung läuft…')}</span>
             </span>
           ) : (
-            'Login'
+            t('Anmelden')
           )}
         </Button>
       </form>

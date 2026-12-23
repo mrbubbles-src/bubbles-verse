@@ -6,6 +6,41 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Show the animated loading messages in the selected language.
+- Translate the public and legacy admin interface, redirects, dates and previews into German and English.
+
+- Use the shared footer with the Vault privacy notice on the public and legacy admin layouts.
+
+### Added
+
+- Show Vaulty in link previews and check publication before sharing a specific article title and description.
+
+- Read published Dashboard articles through environment-specific, read-only roles. Support nested article paths and keep drafts and withdrawn articles out of the navigation.
+
+### Fixed
+
+- Wrap long entry headings and sidebar links on narrow screens. Scroll wide tables independently and close the mobile drawer on navigation.
+
+- Reuse shared images and checklists in older articles, make author profiles keyboard accessible and refresh sidebar account details after tab changes. Validate the public metadata origin.
+- Make error reports optional, share both retry screens and omit free-form details from Discord notifications. Show success only after confirmed delivery.
+- Use the verified session when saving Vault entries. Validate EditorJS data, omit debug queries and limit public navigation to published entries.
+- Use the shared Cloudinary CDN unless a dedicated distribution is explicitly enabled at build time.
+- Keep server authentication out of the browser bundle. Both menus now return home only after a successful logout. Removed an unrelated database identity query from public category reads.
+
+- Removed login debug output, raw authentication errors and unused cookie actions. Public registration uses the guest role defined by the database.
+
+### Changed
+
+- Reuse the shared browser breakpoint hook.
+- Updated Vaulty's artwork across the home page, navigation, loading and error states, app icons and social previews. Collapsed sidebars use a small face icon instead of the full wordmark.
+- Keep nested toggle children inside their own disclosure on public article pages.
+- Render published article content through the data-only Markdown renderer. Legacy code samples retain literal braces and quotes, and nested checklist links use the same URL validation as ordinary links.
+
+- Restricted article embeds to the configured external players and retained links to existing GitHub Gists.
+
+- Switched public Vault entry pages from `next-mdx-remote-client` to `@bubbles/markdown-renderer` `<MdxRenderer>`, imported the shared `renderer.css`, and removed local Shiki token duplication from `app/globals.css`.
+- Refreshed the Next.js toolchain with the official `@next/codemod` upgrade flow and reinstalled `next`, `@next/mdx`, and `eslint-config-next` on the current 16.2.3 line.
+
 ### Documentation
 
-- README and `documentation/overview.md` expanded (Drizzle workflow, env, content/auth troubleshooting).
+- README and `docs/overview.md` expanded (Drizzle workflow, env, content/auth troubleshooting, renderer-package migration notes).

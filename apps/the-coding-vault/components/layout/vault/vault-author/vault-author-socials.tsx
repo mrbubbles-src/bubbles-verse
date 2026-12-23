@@ -1,11 +1,13 @@
+import { socialIcons } from '@/lib/icon-map';
+
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@bubbles/ui/shadcn/tooltip';
-import { socialIcons } from '@/lib/icon-map';
-import { TSocialIcons } from '@/types/types';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+
+import { TSocialIcons } from '@/types/types';
 
 interface VaultAuthorSocialsProps {
   authorSocials: {
@@ -57,7 +59,7 @@ const VaultAuthorSocials = ({ authorSocials }: VaultAuthorSocialsProps) => {
                     href={value}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:text-primary/80 cursor-pointer text-xl transition-all duration-300 ease-in-out"
+                    className="cursor-pointer text-xl transition-colors duration-300 ease-in-out hover:text-primary/80 motion-reduce:transition-none"
                     aria-label={key}>
                     <FontAwesomeIcon icon={icon} className="p-2" />
                   </a>

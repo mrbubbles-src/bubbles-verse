@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Bubbles-Verse Maskottchen'
+  short_description: 'Maskottchen, Logos und App-Icons einheitlich gestalten'
+  default_prompt: 'Nutze $bubbles-verse-mascots, um eine neue Figur mit eigenem Charakter und einem passenden Logo für meine App zu entwerfen.'

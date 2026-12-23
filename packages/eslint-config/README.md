@@ -1,13 +1,15 @@
 # `@bubbles/eslint-config`
 
-**ESLint 9 flat configs** shared by every TypeScript workspace. Each preset composes `@eslint/js`, `typescript-eslint`, React rules where relevant, **`eslint-config-prettier`** (formatting stays in Prettier), and **`eslint-plugin-turbo`** for env hygiene.
+**ESLint 10 flat configs** shared by every TypeScript workspace. Each preset composes `@eslint/js`, `typescript-eslint`, React rules where relevant, **`eslint-config-prettier`** (formatting stays in Prettier), and **`eslint-plugin-turbo`** for env hygiene.
+
+The shared preset supplies the TypeScript 6 compiler API required by `typescript-eslint`. App builds and workspace type checks run TypeScript 7. The React presets use `@eslint/compat` for the legacy rule API in `eslint-plugin-react`.
 
 ## Package exports
 
-| Import path | Intended for |
-| ----------- | ------------- |
-| `@bubbles/eslint-config/base` | Non-React or generic TS; extend with your framework. |
-| `@bubbles/eslint-config/next-js` | Next.js **App Router** applications (`apps/*` Next projects). |
+| Import path                             | Intended for                                                               |
+| --------------------------------------- | -------------------------------------------------------------------------- |
+| `@bubbles/eslint-config/base`           | Non-React or generic TS; extend with your framework.                       |
+| `@bubbles/eslint-config/next-js`        | Next.js **App Router** applications (`apps/*` Next projects).              |
 | `@bubbles/eslint-config/react-internal` | React **libraries** (e.g. `@bubbles/ui`) without Next runtime assumptions. |
 
 ## Wire-up
@@ -30,7 +32,7 @@ Match the **named export shape** from each config file under this package (`next
 
 ## Docs
 
-- [documentation/consuming.md](documentation/consuming.md)
+- [docs/development/consuming.md](docs/development/consuming.md)
 - [CHANGELOG.md](CHANGELOG.md)
 
 This package has no `lint` script; it is exercised when consumers run ESLint.
