@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Give all five apps German and English page URLs, language controls and localized link previews. Keep local data and authored posts when switching. Add a [release checklist](docs/operations/app-release.md) for the separate deployments.
+
 - Refresh the [product](PRODUCT.md) and [design](DESIGN.md) guidance. Add a [repository mascot skill](.agents/skills/bubbles-verse-mascots/SKILL.md) for consistent figures, wordmarks and icons.
 
 - Generate local [link previews](packages/social-cards/README.md) for all five apps. Cache prepared artwork with each Next build.

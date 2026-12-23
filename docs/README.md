@@ -16,6 +16,7 @@ The [generated repository knowledge index](archive/repository-scan-2026-04/index
 
 - [Product context](../PRODUCT.md) and [design guidance](../DESIGN.md) describe who uses the apps and how the interfaces fit together. The [Impeccable metadata](../.impeccable/design.json) accompanies these documents. App styles live in the source files.
 - [Mascot and logo skill](../.agents/skills/bubbles-verse-mascots/SKILL.md) with reference artwork and examples for new threads
+- [Release checklist for the five apps](operations/app-release.md)
 - [Legal and privacy notices before releasing an app](contracts/app-notices.md)
 - [Supabase schemas by app and environment](contracts/application-data.md)
 - [Markdown package reference review](contracts/markdown-packages-reference-review-2026-04-13.md)
