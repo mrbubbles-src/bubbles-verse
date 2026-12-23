@@ -4,11 +4,11 @@ Story 1.6 centralizes the MVP level rules in [`lib/levels.ts`](../../lib/levels.
 
 ## Levels 1-3
 
-| Level | Weekly XP Target | Requirements | Unlocked Abilities |
-| --- | --- | --- | --- |
-| 1 | None | Flexible pace during the opening month | Core XP tracking |
-| 2 | None | One intentional 10-20 minute walk per week | Intentional weekly walk focus |
-| 3 | 12 XP/week | Same activities, but with a higher weekly target | Higher weekly target for steady consistency |
+| Level | Weekly XP Target | Requirements                                     | Unlocked Abilities                          |
+| ----- | ---------------- | ------------------------------------------------ | ------------------------------------------- |
+| 1     | None             | Flexible pace during the opening month           | Core XP tracking                            |
+| 2     | None             | One intentional 10-20 minute walk per week       | Intentional weekly walk focus               |
+| 3     | 12 XP/week       | Same activities, but with a higher weekly target | Higher weekly target for steady consistency |
 
 ## Progression Rules
 

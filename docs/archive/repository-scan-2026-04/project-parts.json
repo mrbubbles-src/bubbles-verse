@@ -13,7 +13,11 @@
       "framework": "Next.js 16.2.2",
       "language": "TypeScript 5.x",
       "description": "Walking XP tracker with Zustand stores, localStorage persistence, and PWA support",
-      "external_services": ["Browser localStorage", "PWA install surface", "Vercel"],
+      "external_services": [
+        "Browser localStorage",
+        "PWA install surface",
+        "Vercel"
+      ],
       "has_tests": true,
       "test_framework": "Vitest 4 + React Testing Library",
       "has_database": false,

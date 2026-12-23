@@ -5,16 +5,14 @@ Status: abgestimmte Designrichtung für die Dashboard-Überarbeitung
 
 ## Ziel
 
-Dieses Dokument bündelt die gemeinsam festgezogene Designrichtung für das
-Dashboard, damit die Umsetzung über alle Seiten konsistent bleibt.
+Dieses Dokument bündelt die gemeinsam festgezogene Designrichtung für das Dashboard, damit die Umsetzung über alle Seiten konsistent bleibt.
 
 Die Überarbeitung ist primär ein UI/UX-Redesign.
 Die bestehende Funktionalität soll weitgehend erhalten bleiben.
 
 ## Binding Rules
 
-- Die Regeln aus [AGENTS.md](../../../../AGENTS.md)
-  bleiben bindend und müssen bei der Umsetzung mit befolgt werden.
+- Die Regeln aus [AGENTS.md](../../../../AGENTS.md) bleiben bindend und müssen bei der Umsetzung mit befolgt werden.
 - Besonders wichtig für diese Arbeit:
   - mobile first
   - bestehende Repo-Regeln und vorhandene Pakete respektieren
@@ -28,13 +26,10 @@ Für die spätere Umsetzung gilt zusätzlich dieser Arbeitsmodus:
 
 - Es dürfen und sollen unterschiedliche Subagents genutzt werden.
 - Jeder Subagent bekommt eine feste, klar abgegrenzte Aufgabe.
-- Wenn ein Agent auf die Ergebnisse eines anderen warten muss, wartet er und
-  startet seine eigene Aufgabe danach sauber.
+- Wenn ein Agent auf die Ergebnisse eines anderen warten muss, wartet er und startet seine eigene Aufgabe danach sauber.
 - Die Umsetzung läuft am Stück weiter, bis alles fertig ist.
-- Danach wird das Ergebnis noch einmal geprüft, geglättet und konsistent
-  gemacht.
-- Es soll nicht nötig sein, die Umsetzung ständig mit `weiter` oder ähnlichen
-  Nachrichten manuell anzuschieben.
+- Danach wird das Ergebnis noch einmal geprüft, geglättet und konsistent gemacht.
+- Es soll nicht nötig sein, die Umsetzung ständig mit `weiter` oder ähnlichen Nachrichten manuell anzuschieben.
 
 ## Grundhaltung
 
@@ -64,8 +59,7 @@ Leitbild:
 
 - Deutlich größere und besser lesbare Schriftgrade.
 - Weniger zentrierte Inseln, mehr klare linke Ausrichtung.
-- Seiteninhalte brauchen keine zweite Überschrift, wenn Breadcrumbs den Kontext
-  schon liefern.
+- Seiteninhalte brauchen keine zweite Überschrift, wenn Breadcrumbs den Kontext schon liefern.
 
 ### Copy
 
@@ -78,8 +72,7 @@ Leitbild:
 
 - Primäre Sidebar-Punkte nur für echte Hauptbereiche.
 - Profil gehört perspektivisch eher in den Nutzerbereich im Sidebar-Footer.
-- Temporäre Draft-Navigation für Editor-Seiten darf unter `Einträge`
-  eingerückt erscheinen.
+- Temporäre Draft-Navigation für Editor-Seiten darf unter `Einträge` eingerückt erscheinen.
 
 ### Data Surfaces
 
@@ -97,8 +90,7 @@ Leitbild:
 ### Tokens and Styling
 
 - Mockup-Farben sind nur Platzhalter.
-- Für die Umsetzung müssen die bestehenden Farben, Tokens und Stilentscheidungen
-  aus dem Repo verwendet werden.
+- Für die Umsetzung müssen die bestehenden Farben, Tokens und Stilentscheidungen aus dem Repo verwendet werden.
 
 ## Reusable UI Candidates
 
@@ -161,8 +153,7 @@ Mehrere Patterns eignen sich für wiederverwendbare Bausteine in `@bubbles/ui`:
   - Bearbeiten
   - Zugang entziehen
 - Notiz gekürzt, vollständig on hover.
-- Eigener Owner-Account normal sichtbar, aber mit kleiner Kennzeichnung und
-  deaktivierten Aktionen.
+- Eigener Owner-Account normal sichtbar, aber mit kleiner Kennzeichnung und deaktivierten Aktionen.
 
 ### `/vault`
 
@@ -263,8 +254,8 @@ Mehrere Patterns eignen sich für wiederverwendbare Bausteine in `@bubbles/ui`:
 
 Für Editor-Arbeit unter `Einträge`:
 
-- temporärer Punkt `Neuer Eintrag (Draft)`
-- temporärer Punkt `Eintrag bearbeiten (Draft)`
+- temporärer Punkt `Neuer Eintrag (Entwurf)`
+- temporärer Punkt `Eintrag bearbeiten (Entwurf)`
 - beide eingerückt unter `Einträge`
 - beide mit kleinem Schließen-/Löschen-Icon
 
@@ -279,8 +270,7 @@ Diese Aktion bedeutet:
 - Das Dashboard nutzt bereits lokale Editor-Drafts.
 - Bestehende Einträge haben getrennte Draft-Speicherung pro Eintrag-ID.
 - `Neuer Eintrag` nutzt aktuell einen gemeinsamen Create-Draft-Scope.
-- Für echte Frontend-Vorschau kann das vorhandene Markdown-Renderer-Paket im
-  Dashboard integriert werden.
+- Für echte Frontend-Vorschau kann das vorhandene Markdown-Renderer-Paket im Dashboard integriert werden.
 
 ## Companion Notes
 

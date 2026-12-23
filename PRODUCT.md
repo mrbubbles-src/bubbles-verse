@@ -6,32 +6,37 @@ product
 
 ## Users
 
-The monorepo is primarily for Manuel's own projects, with the expectation that some apps, packages, and patterns may also help other people. Users include Manuel as the main builder and maintainer, occasional collaborators, future employers or clients reviewing the work, and project-specific end users who should be able to understand each interface without studying it first.
+Manuel builds Bubbles-Verse for himself, friends and acquaintances. Visitors to [mrbubbles-src.dev](https://mrbubbles-src.dev) can get to know Manuel as MrBubbles, explore his projects and contact him. Teachers use classroom tools. People logging movement need a quick and encouraging way to record it. Readers of the Vault look for a specific solution.
 
 ## Product Purpose
 
-bubbles-verse is a personal product ecosystem for reusable frontend apps, shared packages, and project-specific experiences. It exists to make genuinely reusable pieces, such as UI primitives, themes, layouts, editor tools, and app patterns, available across projects while keeping each project distinct enough to fit its purpose. Success means the projects clearly feel connected to Manuel, stay easy to navigate, and avoid rebuilding the same foundations again and again.
+Bubbles-Verse is a personal, non-commercial collection of independent apps. Commercial work belongs outside this collection. The apps share design patterns, engineering tools and a family of illustrated helpers. Each app has its own purpose, permissions and data boundaries.
+
+| App                                                 | Main task                                                      | Boundary                                                                                                                  |
+| --------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| [Website](apps/website/README.md)                   | Introduce Manuel and show his work in German and English.      | The public site reads published content. Empty project, mascot and career sections disappear with their navigation links. |
+| [Dashboard](apps/dashboard/README.md)               | Draft, review and publish website content and Vault articles.  | Website editing and optional AI assistance are owner-only. A draft can change without altering the published version.     |
+| [TeacherBuddy](apps/teacherbuddy/README.md)         | Help teachers manage classroom activities, groups and quizzes. | Classroom data stays in the browser. Shared links show the tool.                                                          |
+| [It Counts](apps/it-counts/README.md)               | Record everyday movement and see progress.                     | Activity history and levels stay local. Keep the basic workflow available offline.                                        |
+| [The Coding Vault](apps/the-coding-vault/README.md) | Find and read technical notes.                                 | Only published material from the selected environment belongs in the public reader.                                       |
+
+The old portfolio is an inactive reference. A planned app, an invitation flow or a possible integration belongs in its own brief until implemented. Access to one app does not grant access to another.
 
 ## Brand Personality
 
-Simple, modern, cool, approachable, and pragmatic. The work should feel personal without becoming overly playful, technical without becoming cold, and polished without losing clarity. The shared identity should be recognizable through calm structure, Catppuccin-based theming, tasteful details, and consistent component behavior rather than loud branding.
+Friendly, practical and occasionally playful. Write about real situations in plain language. The website can sound like Manuel talking to a visitor. Use natural German with umlauts and idiomatic English. Keep editing and error messages direct. Dotty can say “Doch. Das zählt.” when a short walk feels too small to log.
 
 ## Anti-references
 
-Avoid card-heavy layouts where every piece of content becomes the same rounded box. Avoid generic SaaS dashboards, corporate blue defaults, overdesigned marketing gloss, decorative complexity, and interfaces that require too much study before the next action is clear. Do not treat shadcn components as files to freely rewrite; they are the base layer for building own reusable components unless there is a specific, discussed reason to change the primitive itself.
+Avoid generic sales copy, inflated promises, repeated prompts to enable AI and interfaces built entirely from identical cards. Avoid using the public website’s sky and animations as decoration in every workspace.
 
 ## Design Principles
 
-Build reusable foundations first: shared components, hooks, packages, and tokens should make cross-project reuse practical, not theoretical.
-
-Keep one recognizable system with project-level expression: every app should feel like it belongs to bubbles-verse while still adapting layout, emphasis, and mood to the project.
-
-Prefer clarity over cleverness: navigation, copy, hierarchy, and flows should be understandable without needing expert context.
-
-Use cards with intent: cards are useful for grouped objects, repeated items, and framed tools, but page structure should not collapse into endless card grids.
-
-Base UI work on shadcn: use the shadcn primitives in `@bubbles/ui` as the default foundation, then compose app-specific and reusable components around them.
+- Make the core task work without AI. For writing assistance, show the proposal and let the person choose what to keep.
+- Keep unpublished work, personal data and development examples out of public pages and link previews. Follow the [app data contract](docs/contracts/application-data.md).
+- Reuse the shared UI, footer, theme and link previews. Keep each app’s layout appropriate for its task. See [DESIGN.md](DESIGN.md) and the [mascot skill](.agents/skills/bubbles-verse-mascots/SKILL.md).
+- Review the [app’s privacy information](docs/contracts/app-notices.md) before first publication and whenever data handling changes.
 
 ## Accessibility & Inclusion
 
-Use WCAG AA as the baseline. Interfaces should be responsive, keyboard usable, readable in light and dark mode, and respectful of reduced motion preferences. Color choices should keep enough contrast within the Catppuccin Latte and Mocha themes, and project-specific additions should preserve that accessibility standard.
+Aim for WCAG AA. Make primary actions usable with keyboard, touch and assistive technology. Respect reduced motion, keep both themes legible, and allow space for longer translations.

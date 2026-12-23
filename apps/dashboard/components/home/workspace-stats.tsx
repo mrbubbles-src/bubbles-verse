@@ -1,4 +1,8 @@
+'use client';
+
 import type { DashboardHomeStat } from '@/lib/dashboard/home';
+
+import { useCopy } from '@/i18n/client';
 
 type WorkspaceStatsProps = {
   stats: DashboardHomeStat[];
@@ -11,6 +15,7 @@ type WorkspaceStatsProps = {
  * metrics dashboard.
  */
 export function WorkspaceStats({ stats }: WorkspaceStatsProps) {
+  const { label } = useCopy();
   return (
     <section className="dashboard-studio-panel-flat grid gap-0 px-4 py-2 sm:grid-cols-3 sm:px-5 xl:grid-cols-1">
       {stats.map((stat) => (
@@ -20,7 +25,9 @@ export function WorkspaceStats({ stats }: WorkspaceStatsProps) {
           <p className="font-heading text-3xl leading-none font-semibold tracking-normal sm:text-4xl">
             {stat.value}
           </p>
-          <p className="mt-1.5 text-base text-muted-foreground">{stat.label}</p>
+          <p className="mt-1.5 text-base text-muted-foreground">
+            {label(stat.label)}
+          </p>
         </article>
       ))}
     </section>

@@ -4,6 +4,7 @@ import type {
   DashboardAccessEntry,
   DashboardAccessRole,
 } from '@/lib/account/dashboard-access.shared';
+import type { DashboardPrincipal } from '@/lib/auth/allowed-identities';
 
 import {
   DASHBOARD_CACHE_PROFILE,
@@ -12,7 +13,7 @@ import {
 
 import { cacheLife, cacheTag } from 'next/cache';
 
-import { and, asc, count, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, sql } from 'drizzle-orm';
 
 import { db } from '@/drizzle/db';
 import { dashboardGithubAllowlist } from '@/drizzle/db/schema';
@@ -104,17 +105,25 @@ function logDashboardAccessReadTiming(
  * @param identity The normalized username and email to look up.
  * @returns The matching access row or `null`.
  */
-async function readDashboardAccessEntryByIdentity(identity: {
-  githubUsername: string;
-  email: string;
-}): Promise<DashboardAccessEntry | null> {
+async function readDashboardAccessEntryByIdentity(
+  identity: AccessLookup
+): Promise<DashboardAccessEntry | null> {
   const [entry] = await db
     .select()
     .from(dashboardGithubAllowlist)
     .where(
       and(
         eq(dashboardGithubAllowlist.githubUsername, identity.githubUsername),
-        eq(dashboardGithubAllowlist.email, identity.email)
+        eq(dashboardGithubAllowlist.email, identity.email),
+        identity.mode === 'session'
+          ? sql`exists (
+          select 1 from private.dashboard_bound_login(${identity.userId}::uuid, ${identity.sessionId}::uuid) l
+          where l.github_provider_id = ${identity.githubProviderId}
+            and l.github_username = ${dashboardGithubAllowlist.githubUsername}
+            and l.email = ${dashboardGithubAllowlist.email}
+            and l.user_role = ${dashboardGithubAllowlist.userRole}
+        )`
+          : undefined
       )
     )
     .limit(1);
@@ -160,19 +169,32 @@ export async function listDashboardAccessEntries(): Promise<
   });
 }
 
-/**
- * Loads one dashboard access row by its composite GitHub identity key.
- *
- * Access rows are keyed by lowercase GitHub username plus email so Supabase
- * hook decisions and dashboard-side checks rely on the same identity pair.
- *
- * @param identity The normalized username and email to look up.
- * @returns The matching access row or `null`.
- */
-export async function getDashboardAccessEntryByIdentity(identity: {
-  githubUsername: string;
-  email: string;
-}): Promise<DashboardAccessEntry | null> {
+type InvitationKey = Pick<DashboardPrincipal, 'githubUsername' | 'email'>;
+type AccessLookup =
+  | (InvitationKey & { mode: 'management' })
+  | (DashboardPrincipal & { mode: 'session' });
+
+/** Owner management also needs disabled and pending invitations. */
+export function getDashboardAccessEntryByIdentity(identity: InvitationKey) {
+  return lookupAccessEntry({ ...identity, mode: 'management' });
+}
+
+/** Every authenticated request requires a live OAuth session and a bound GitHub ID. */
+export function getDashboardAccessForSession(identity: DashboardPrincipal) {
+  return lookupAccessEntry({ ...identity, mode: 'session' });
+}
+
+/** Bind only after a successful PKCE exchange. Existing links are immutable. */
+export async function bindDashboardLogin(identity: DashboardPrincipal) {
+  const [row] = await db.execute<{ created: boolean }>(
+    sql`select private.bind_dashboard_github(${identity.userId}::uuid, ${identity.sessionId}::uuid) as created`
+  );
+  return row?.created === true;
+}
+
+async function lookupAccessEntry(
+  identity: AccessLookup
+): Promise<DashboardAccessEntry | null> {
   const startedAt = Date.now();
 
   try {
@@ -206,24 +228,17 @@ export async function getDashboardAccessEntryByIdentity(identity: {
   }
 }
 
-/**
- * Counts active Owner rows that still have dashboard access enabled.
- *
- * Mutations use this guard to prevent locking everyone out of the dashboard by
- * downgrading or deleting the final Owner entry.
- *
- * @returns Number of active Owner rows.
- */
-export async function countActiveDashboardOwners() {
-  const [result] = await db
-    .select({ total: count() })
-    .from(dashboardGithubAllowlist)
-    .where(
-      and(
-        eq(dashboardGithubAllowlist.userRole, 'owner'),
-        eq(dashboardGithubAllowlist.dashboardAccess, true)
-      )
-    );
-
-  return result?.total ?? 0;
+/** A pending invitation is not a recovery path for the last bound owner. */
+export async function hasOtherDashboardOwner(current: InvitationKey) {
+  const [other] = await db.execute<{ present: boolean }>(sql`
+    select exists (
+      select 1 from private.dashboard_github_bindings b
+      join lateral private.dashboard_verified_github(b.auth_user_id, null) v
+        on v.github_provider_id = b.github_provider_id
+        and v.github_username = b.github_username and v.email = b.email
+      where v.user_role = 'owner'
+        and (v.github_username, v.email) <> (${current.githubUsername}, ${current.email})
+    ) as present
+  `);
+  return other?.present === true;
 }

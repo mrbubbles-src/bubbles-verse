@@ -2,7 +2,7 @@ import { Buffer } from 'node:buffer';
 
 import { getCldImageUrl } from 'next-cloudinary';
 
-import { MarkdownCldImage } from './markdown-cld-image';
+import { MarkdownPreviewImage } from './markdown-preview-image';
 
 export type MarkdownImageProps = {
   url?: string;
@@ -13,99 +13,51 @@ export type MarkdownImageProps = {
   height?: number;
 };
 
-/**
- * Build a blur placeholder data URL for Cloudinary-backed images.
- *
- * @param publicId - Cloudinary public id used to resolve the preview asset.
- * @returns Blur data URL or `undefined` when unavailable.
- */
-async function buildCloudinaryBlurDataUrl(
-  publicId: string,
-): Promise<string | undefined> {
-  const imageUrl = getCldImageUrl({
-    src: publicId,
-  });
-  const response = await fetch(imageUrl);
-  const arrayBuffer = await response.arrayBuffer();
-  const base64 = Buffer.from(arrayBuffer).toString('base64');
-  const mimeType =
-    response.headers.get('content-type') || 'image/png';
+const maxBlurBytes = 16 * 1024;
 
-  return `data:${mimeType};base64,${base64}`;
+/** Fetch only a tiny, bounded raster preview. The full article remains usable if it fails. */
+async function buildCloudinaryBlurDataUrl(
+  publicId: string
+): Promise<string | undefined> {
+  try {
+    const preview = getCldImageUrl({
+      src: publicId,
+      crop: 'fit',
+      width: 24,
+      height: 24,
+      quality: 25,
+      format: 'jpg',
+    });
+    const response = await fetch(preview, {
+      signal: AbortSignal.timeout(2500),
+      redirect: 'error',
+    });
+    const bytes = Number(response.headers.get('content-length'));
+    const mime = response.headers.get('content-type')?.split(';')[0]?.trim();
+    if (
+      !response.ok ||
+      mime !== 'image/jpeg' ||
+      !Number.isSafeInteger(bytes) ||
+      bytes < 1 ||
+      bytes > maxBlurBytes
+    ) {
+      await response.body?.cancel();
+      return;
+    }
+    const image = await response.arrayBuffer();
+    if (image.byteLength !== bytes) return;
+    return `data:image/jpeg;base64,${Buffer.from(image).toString('base64')}`;
+  } catch {
+    // The preview is optional even when Cloudinary is temporarily unavailable.
+    return;
+  }
 }
 
-/**
- * Render the reference markdown image with Cloudinary and direct-url support.
- *
- * @param props - Image metadata emitted by the serializer.
- * @returns Async figure element with linked image and caption text.
- */
-export async function MarkdownImage({
-  url,
-  caption,
-  original_filename,
-  public_id,
-  width,
-  height,
-}: MarkdownImageProps) {
-  if (!url && !public_id) {
-    return null;
-  }
-
-  const dataUrl = public_id
-    ? await buildCloudinaryBlurDataUrl(public_id)
+/** Render a stored image on the server, adding a Cloudinary placeholder when available. */
+export async function MarkdownImage(props: MarkdownImageProps) {
+  if (!props.url && !props.public_id) return null;
+  const blur = props.public_id
+    ? await buildCloudinaryBlurDataUrl(props.public_id)
     : undefined;
-  const alt =
-    caption && caption !== ''
-      ? caption
-      : original_filename && original_filename !== ''
-        ? original_filename
-        : 'Ein beispielhaftes Bild passend zum Thema';
-  const imageHref = url || (public_id ? getCldImageUrl({ src: public_id }) : '');
-
-  return (
-    <figure className="mx-auto my-8 w-fit">
-      <a
-        href={imageHref}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="transition-all duration-300 ease-in-out hover:grayscale-25 hover:brightness-90">
-        {public_id ? (
-          <MarkdownCldImage
-            src={url || public_id}
-            alt={alt}
-            width={width}
-            height={height}
-            sizes="100vw"
-            placeholder={dataUrl ? 'blur' : undefined}
-            blurDataURL={dataUrl}
-            className="rounded-md shadow-md active:shadow-none"
-          />
-        ) : (
-          <img
-            src={url}
-            alt={alt}
-            width={width}
-            height={height}
-            className="rounded-md shadow-md active:shadow-none"
-          />
-        )}
-        <span className="sr-only">
-          Klicken auf das Bild um es in voller Groesse zu sehen
-        </span>
-      </a>
-
-      <figcaption className="mt-2 text-center text-sm text-muted-foreground/50">
-        {caption || original_filename ? (
-          <>
-            {caption || original_filename}
-            <br />
-            Klicken auf das Bild um es in voller Groesse zu sehen
-          </>
-        ) : (
-          <>Klicken auf das Bild um es in voller Groesse zu sehen</>
-        )}
-      </figcaption>
-    </figure>
-  );
+  return <MarkdownPreviewImage {...props} blurDataURL={blur} />;
 }

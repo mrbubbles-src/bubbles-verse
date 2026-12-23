@@ -6,6 +6,24 @@ import { Pagination } from '../src/components/pagination';
 import { getPaginationItems } from '../src/lib/pagination';
 
 describe('getPaginationItems', () => {
+  it('keeps pages unique for short lists and overlapping boundaries', () => {
+    for (let totalPages = 1; totalPages <= 12; totalPages++) {
+      for (let boundaryCount = 0; boundaryCount <= 6; boundaryCount++) {
+        for (let page = 1; page <= totalPages; page++) {
+          const items = getPaginationItems({ page, totalPages, boundaryCount });
+          const pages = items.flatMap((item) =>
+            item.type === 'page' ? [item.page] : []
+          );
+          expect(pages).toEqual([...new Set(pages)].sort((a, b) => a - b));
+          expect(
+            items.filter((item) => item.type === 'page' && item.isCurrent)
+          ).toHaveLength(1);
+          expect(pages.every((n) => n > 0 && n <= totalPages)).toBe(true);
+        }
+      }
+    }
+  });
+
   it('builds condensed page chips with boundary pages and ellipsis markers', () => {
     expect(
       getPaginationItems({

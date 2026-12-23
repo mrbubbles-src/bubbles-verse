@@ -1,6 +1,5 @@
-import type { User } from '@supabase/supabase-js';
-
 import {
+  checkDashboardAccess,
   requireDashboardManagerSession,
   requireDashboardSession,
   requireOwnerSession,
@@ -8,64 +7,34 @@ import {
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import {
+  createGithubUser,
+  githubClaims,
+} from '@/__tests__/mocks/github-session';
+
 const redirectMock = vi.fn<(href: string) => never>();
 const getUserMock = vi.fn();
-const getDashboardAccessEntryByIdentityMock = vi.fn();
+const getDashboardAccessForSessionMock = vi.fn();
 
 vi.mock('next/navigation', () => ({
   redirect: (href: string) => redirectMock(href),
 }));
 
 vi.mock('@/lib/account/dashboard-access', () => ({
-  getDashboardAccessEntryByIdentity: (identity: {
+  getDashboardAccessForSession: (identity: {
     githubUsername: string;
     email: string;
-  }) => getDashboardAccessEntryByIdentityMock(identity),
-  normalizeDashboardEmail: (value: string | null | undefined) =>
-    value ? value.trim().toLowerCase() : null,
-  normalizeGithubUsername: (value: string | null | undefined) =>
-    value ? value.trim().toLowerCase() : null,
+  }) => getDashboardAccessForSessionMock(identity),
 }));
 
 vi.mock('@/lib/supabase/server', () => ({
   createDashboardServerSupabaseClient: async () => ({
     auth: {
       getUser: getUserMock,
+      getClaims: async () => ({ data: { claims: githubClaims } }),
     },
   }),
 }));
-
-function createGithubUser(username: string): User {
-  return {
-    id: 'user-id',
-    app_metadata: {
-      provider: 'github',
-      providers: ['github'],
-    },
-    user_metadata: {},
-    aud: 'authenticated',
-    created_at: '2026-04-18T00:00:00.000Z',
-    email: `${username}@example.test`,
-    identities: [
-      {
-        provider: 'github',
-        identity_data: {
-          user_name: username,
-        },
-        id: 'identity-id',
-        user_id: 'user-id',
-        identity_id: 'identity-id',
-        created_at: '2026-04-18T00:00:00.000Z',
-        updated_at: '2026-04-18T00:00:00.000Z',
-        last_sign_in_at: '2026-04-18T00:00:00.000Z',
-      },
-    ],
-    is_anonymous: false,
-    phone: '',
-    role: 'authenticated',
-    updated_at: '2026-04-18T00:00:00.000Z',
-  };
-}
 
 describe('dashboard session helpers', () => {
   beforeEach(() => {
@@ -74,7 +43,7 @@ describe('dashboard session helpers', () => {
       throw new Error(`NEXT_REDIRECT:${href}`);
     });
     getUserMock.mockReset();
-    getDashboardAccessEntryByIdentityMock.mockReset();
+    getDashboardAccessForSessionMock.mockReset();
   });
 
   it('redirects anonymous visitors to the login page', async () => {
@@ -89,16 +58,25 @@ describe('dashboard session helpers', () => {
     );
   });
 
+  it('denies a matching editable profile without a provider identity before querying access', async () => {
+    const user = createGithubUser('owner');
+    user.identities = [];
+    user.user_metadata.user_name = 'owner';
+    getUserMock.mockResolvedValue({ data: { user } });
+    await expect(checkDashboardAccess()).resolves.toEqual({ status: 403 });
+    expect(getDashboardAccessForSessionMock).not.toHaveBeenCalled();
+  });
+
   it('logs out GitHub users that do not have an access row', async () => {
     getUserMock.mockResolvedValue({
       data: {
         user: createGithubUser('stranger'),
       },
     });
-    getDashboardAccessEntryByIdentityMock.mockResolvedValue(null);
+    getDashboardAccessForSessionMock.mockResolvedValue(null);
 
     await expect(requireDashboardSession()).rejects.toThrow(
-      'NEXT_REDIRECT:/auth/logout?next=/login'
+      'NEXT_REDIRECT:/auth/logout'
     );
   });
 
@@ -108,7 +86,7 @@ describe('dashboard session helpers', () => {
         user: createGithubUser('editor'),
       },
     });
-    getDashboardAccessEntryByIdentityMock.mockResolvedValue({
+    getDashboardAccessForSessionMock.mockResolvedValue({
       githubUsername: 'editor',
       email: 'editor@example.test',
       note: null,
@@ -118,7 +96,7 @@ describe('dashboard session helpers', () => {
     });
 
     await expect(requireDashboardSession()).rejects.toThrow(
-      'NEXT_REDIRECT:/auth/logout?next=/login'
+      'NEXT_REDIRECT:/auth/logout'
     );
   });
 
@@ -138,12 +116,19 @@ describe('dashboard session helpers', () => {
         user,
       },
     });
-    getDashboardAccessEntryByIdentityMock.mockResolvedValue(accessEntry);
+    getDashboardAccessForSessionMock.mockResolvedValue(accessEntry);
 
     await expect(requireDashboardSession()).resolves.toEqual({
       user,
       accessEntry,
       githubUsername: 'mrbubbles-src',
+    });
+    expect(getDashboardAccessForSessionMock).toHaveBeenCalledWith({
+      githubUsername: 'mrbubbles-src',
+      email: 'mrbubbles-src@example.test',
+      githubProviderId: '12345',
+      userId: githubClaims.sub,
+      sessionId: githubClaims.session_id,
     });
   });
 
@@ -153,7 +138,7 @@ describe('dashboard session helpers', () => {
         user: createGithubUser('editor'),
       },
     });
-    getDashboardAccessEntryByIdentityMock.mockResolvedValue({
+    getDashboardAccessForSessionMock.mockResolvedValue({
       githubUsername: 'editor',
       email: 'editor@example.test',
       note: null,
@@ -181,7 +166,7 @@ describe('dashboard session helpers', () => {
         user,
       },
     });
-    getDashboardAccessEntryByIdentityMock.mockResolvedValue(accessEntry);
+    getDashboardAccessForSessionMock.mockResolvedValue(accessEntry);
 
     await expect(requireDashboardManagerSession()).resolves.toEqual({
       user,

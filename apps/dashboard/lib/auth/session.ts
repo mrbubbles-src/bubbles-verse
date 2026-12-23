@@ -1,18 +1,16 @@
 import type { DashboardAccessEntry } from '@/lib/account/dashboard-access';
 import type { User } from '@supabase/supabase-js';
 
-import {
-  getDashboardAccessEntryByIdentity,
-  normalizeDashboardEmail,
-  normalizeGithubUsername,
-} from '@/lib/account/dashboard-access';
+import { getDashboardAccessForSession } from '@/lib/account/dashboard-access';
 import { canManageDashboardVault } from '@/lib/account/dashboard-access.shared';
-import { getGithubIdentityUsername } from '@/lib/auth/allowed-identities';
+import { dashboardPrincipal } from '@/lib/auth/allowed-identities';
 import { createDashboardServerSupabaseClient } from '@/lib/supabase/server';
 
 import { cache } from 'react';
 
 import { redirect } from 'next/navigation';
+
+import { dashboardDestination } from '@/i18n/destination';
 
 export type DashboardSession = {
   user: User;
@@ -23,8 +21,7 @@ export type DashboardSession = {
 export type DashboardManagerSession = DashboardSession;
 
 type DashboardAccessResult =
-  | { session: DashboardSession; status: 200 }
-  | { status: 401 | 403 };
+  { session: DashboardSession; status: 200 } | { status: 401 | 403 };
 
 /**
  * Checks the signed-in user and current allowlist row for pages and API routes.
@@ -34,32 +31,18 @@ export async function checkDashboardAccess(): Promise<DashboardAccessResult> {
   const supabase = await createDashboardServerSupabaseClient();
   const {
     data: { user },
+    error,
   } = await supabase.auth.getUser();
 
-  if (!user) {
-    return { status: 401 };
-  }
+  if (error || !user) return { status: 401 };
 
-  const githubUsername = normalizeGithubUsername(
-    getGithubIdentityUsername({
-      identities: user.identities,
-      userMetadata:
-        user.user_metadata && typeof user.user_metadata === 'object'
-          ? user.user_metadata
-          : null,
-    })
-  );
-  const email = normalizeDashboardEmail(user.email);
+  const claims = await supabase.auth.getClaims();
+  if (claims.error) return { status: 401 };
+  const principal = dashboardPrincipal(user, claims.data?.claims);
+  if (!principal) return { status: 403 };
 
-  if (!githubUsername || !email) {
-    return { status: 403 };
-  }
-
-  const accessEntry = await getDashboardAccessEntryByIdentity({
-    githubUsername,
-    email,
-  });
-
+  const { githubUsername } = principal;
+  const accessEntry = await getDashboardAccessForSession(principal);
   if (!accessEntry?.dashboardAccess) {
     return { status: 403 };
   }
@@ -72,7 +55,11 @@ const getDashboardSession = cache(async () => {
   const result = await checkDashboardAccess();
 
   if (result.status !== 200) {
-    redirect(result.status === 401 ? '/login' : '/auth/logout?next=/login');
+    redirect(
+      await dashboardDestination(
+        result.status === 401 ? '/login' : '/auth/logout'
+      )
+    );
   }
 
   return result.session;
@@ -99,7 +86,7 @@ export async function requireDashboardManagerSession() {
   const session = await getDashboardSession();
 
   if (!canManageDashboardVault(session.accessEntry.userRole)) {
-    redirect('/');
+    redirect(await dashboardDestination('/'));
     throw new Error('Dashboard manager access required.');
   }
 
@@ -116,7 +103,7 @@ export async function requireOwnerSession() {
   const session = await getDashboardSession();
 
   if (session.accessEntry.userRole !== 'owner') {
-    redirect('/');
+    redirect(await dashboardDestination('/'));
     throw new Error('Owner access required.');
   }
 

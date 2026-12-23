@@ -12,11 +12,14 @@
     ".": "./src/index.ts",
     "./preview": "./src/preview.ts",
     "./urls": "./src/lib/markdown-url.ts",
-    "./styles/renderer": "./src/styles/renderer.css"
+    "./styles/renderer": {
+      "types": "./src/styles/stylesheet.d.ts",
+      "default": "./src/styles/renderer.css"
+    }
   },
   "dependencies": {
     "@bubbles/ui": "workspace:*",
-    "entities": "6.0.1",
+    "entities": "9.0.0",
     "next": "catalog:",
     "next-cloudinary": "catalog:cloudinary",
     "react": "catalog:",
@@ -41,6 +44,6 @@
     "react-dom": "catalog:",
     "typescript": "catalog:tooling",
     "vitest": "catalog:testing",
-    "@types/hast": "^3.0.4"
+    "@types/hast": "^3.0.5"
   }
 }

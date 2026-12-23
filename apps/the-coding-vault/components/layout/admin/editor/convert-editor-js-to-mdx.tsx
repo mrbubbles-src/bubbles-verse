@@ -1,6 +1,6 @@
-import { TEditorJsListItem } from '@/types/types';
 import { renderListItems, replaceLinksWithVaultLinks } from '@/lib/utils';
-import { TEditorBlock } from '@/types/types';
+
+import { TEditorBlock, TEditorJsListItem } from '@/types/types';
 
 const ConvertEditorJsToMDX = (editorData: {
   blocks: TEditorBlock[];
@@ -24,7 +24,7 @@ const ConvertEditorJsToMDX = (editorData: {
       case 'header': {
         const data = block.data as { text: string; level: number };
         resultArray.push(
-          `${'#'.repeat(data.level)} ${replaceLinksWithVaultLinks(data.text)}`,
+          `${'#'.repeat(data.level)} ${replaceLinksWithVaultLinks(data.text)}`
         );
         break;
       }
@@ -36,7 +36,7 @@ const ConvertEditorJsToMDX = (editorData: {
 
         if (data.style === 'checklist') {
           resultArray.push(
-            `<VaultChecklist items={${JSON.stringify(data.items)}} />`,
+            `<VaultChecklist items={${JSON.stringify(data.items)}} />`
           );
         } else {
           resultArray.push(renderListItems(data.items, data.style));
@@ -53,14 +53,14 @@ const ConvertEditorJsToMDX = (editorData: {
           `<VaultCodeBlock
             code={${JSON.stringify(data.code)}}
             language="${data.language || 'plaintext'}"
-          />`,
+          />`
         );
         break;
       }
       case 'quote': {
         const data = block.data as { text: string; caption?: string };
         resultArray.push(
-          `> ${replaceLinksWithVaultLinks(data.text)}\n>\n> — ${replaceLinksWithVaultLinks(data.caption || '')}`,
+          `> ${replaceLinksWithVaultLinks(data.text)}\n>\n> — ${replaceLinksWithVaultLinks(data.caption || '')}`
         );
         break;
       }
@@ -72,7 +72,7 @@ const ConvertEditorJsToMDX = (editorData: {
         const type = data.type || 'info';
 
         resultArray.push(
-          `<VaultAlerts type="${type}">${replaceLinksWithVaultLinks(data.message)}</VaultAlerts>`,
+          `<VaultAlerts type="${type}">${replaceLinksWithVaultLinks(data.message)}</VaultAlerts>`
         );
         break;
       }
@@ -87,7 +87,7 @@ const ConvertEditorJsToMDX = (editorData: {
         const toggleBlocks = editorData.blocks.slice(i + 1, i + 1 + itemsCount);
         const inner = ConvertEditorJsToMDX({ blocks: toggleBlocks });
         resultArray.push(
-          `<VaultDetailsToggle text="${text}">\n\n${replaceLinksWithVaultLinks(inner)}\n\n</VaultDetailsToggle>`,
+          `<VaultDetailsToggle text="${text}">\n\n${replaceLinksWithVaultLinks(inner)}\n\n</VaultDetailsToggle>`
         );
         i += toggleBlocks.length;
         break;
@@ -107,7 +107,7 @@ const ConvertEditorJsToMDX = (editorData: {
         const padCell = (cell: string, idx: number) =>
           cell.trim().padEnd(colWidths[idx] ?? 0, ' ');
         const rows = data.content.map(
-          (row) => `| ${row.map(padCell).join(' | ')} |`,
+          (row) => `| ${row.map(padCell).join(' | ')} |`
         );
         if (data.withHeadings && rows.length > 1) {
           const header = rows[0] ?? '';
@@ -119,7 +119,7 @@ const ConvertEditorJsToMDX = (editorData: {
               replaceLinksWithVaultLinks(header),
               divider,
               ...bodyRows.map(replaceLinksWithVaultLinks),
-            ].join('\n'),
+            ].join('\n')
           );
         } else {
           resultArray.push(replaceLinksWithVaultLinks(rows.join('\n')));
@@ -132,7 +132,7 @@ const ConvertEditorJsToMDX = (editorData: {
           caption?: string;
         };
         resultArray.push(
-          `<VaultEmbed embed="${data.embed ?? ''}" caption="${data.caption ?? ''}"  />`,
+          `<VaultEmbed embed="${data.embed ?? ''}" caption="${data.caption ?? ''}"  />`
         );
         break;
       }
@@ -155,7 +155,7 @@ const ConvertEditorJsToMDX = (editorData: {
             public_id="${data.file?.public_id ?? ''}"
             width="${data.file?.width || 0}"
             height="${data.file?.height || 0}"
-          />`,
+          />`
         );
         break;
       }

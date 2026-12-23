@@ -1,8 +1,6 @@
 # Dashboard documentation
 
-The [app README](../README.md) covers setup and the current product surface.
-This folder contains Dashboard-specific design direction, implementation notes,
-and maintenance work.
+The [app README](../README.md) covers setup and the current product surface. This folder contains Dashboard-specific design direction, implementation notes, and maintenance work.
 
 ## Design direction
 
@@ -18,6 +16,14 @@ and maintenance work.
 
 ## Delivery notes
 
+- [Migration history, permissions and recovery](development/database-migrations.md)
+- [GitHub identity binding and role checks](development/github-access.md)
+- [Website projects and publishing](development/website-projects.md)
+- [Career and mascots](development/website-sections.md)
+- [Project texts, local ChatGPT and API setup](development/project-texts.md)
+- [Public author cards and access checks](development/author-cards.md)
+- [Vault and Blog schemas, publishing and recovery](development/vault-environments.md)
+- [Private AI usage and estimates](development/ai-usage.md)
 - [Redesign implementation plan](development/dashboard-redesign-implementation-plan.md)
 - [Dashboard todo](development/dashboard-todo.md)
 - [Reference images](design/assets/calm-creative-dashboard/)

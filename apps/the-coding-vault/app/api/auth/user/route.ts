@@ -1,6 +1,7 @@
 import { verifyJWT } from '@/lib/auth';
 import { getCookie } from '@/lib/cookies';
 import { isAuthFallbackEnabled } from '@/lib/runtime-fallbacks';
+
 import { NextResponse } from 'next/server';
 
 export async function GET() {
@@ -14,12 +15,7 @@ export async function GET() {
     return NextResponse.json(null);
   }
 
-  let user = null;
-  try {
-    user = await verifyJWT(token);
-  } catch {
-    return NextResponse.json(null);
-  }
+  const user = await verifyJWT(token).catch(() => null);
 
   if (!user) {
     return NextResponse.json(null);

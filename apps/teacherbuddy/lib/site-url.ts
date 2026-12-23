@@ -6,16 +6,24 @@ const PRODUCTION_URL = 'https://teacherbuddy.mrbubbles-src.dev';
  * to the production URL.
  */
 export function resolveSiteUrl(): URL {
-  const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (explicit) {
-    return new URL(explicit);
-  }
-
   const vercel = (
     process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL
   )?.trim();
-  if (vercel) {
-    return new URL(`https://${vercel}`);
+  const candidates = [
+    process.env.NEXT_PUBLIC_SITE_URL?.trim(),
+    vercel ? `https://${vercel}` : undefined,
+  ];
+  for (const candidate of candidates) {
+    if (!candidate) continue;
+    const url = URL.parse(candidate);
+    if (
+      url &&
+      (url.protocol === 'https:' || url.protocol === 'http:') &&
+      !url.username &&
+      !url.password
+    ) {
+      return new URL(url.origin);
+    }
   }
 
   return new URL(PRODUCTION_URL);

@@ -22,7 +22,9 @@ import { peekCreateDraft, peekEditDraft } from '@bubbles/markdown-editor';
 import { ThemeToggle } from '@bubbles/theme';
 import { BubblesAppHeader } from '@bubbles/ui/components/bubbles-app-header';
 import { BubblesSidebarLayout } from '@bubbles/ui/components/bubbles-sidebar-layout';
+import { LanguageSwitch } from '@bubbles/ui/components/language';
 import { HugeiconsIcon, SparklesIcon } from '@bubbles/ui/lib/hugeicons';
+import { withoutLanguage } from '@bubbles/ui/lib/languages';
 import {
   InputGroup,
   InputGroupAddon,
@@ -30,6 +32,8 @@ import {
 } from '@bubbles/ui/shadcn/input-group';
 import { Separator } from '@bubbles/ui/shadcn/separator';
 import { SidebarTrigger } from '@bubbles/ui/shadcn/sidebar';
+
+import { useCopy } from '@/i18n/client';
 
 const DASHBOARD_CREATE_DRAFT_SCOPE = 'vault-entry:create';
 const DASHBOARD_EDIT_DRAFT_SCOPE_PREFIX = 'vault-entry:';
@@ -43,6 +47,8 @@ const DASHBOARD_EDIT_DRAFT_UPDATED_EVENT = 'edit-draft-updated';
  * deeper routes keep breadcrumbs and contextual subtitles.
  */
 function DashboardHomeHeader() {
+  const { t, href } = useCopy();
+
   const router = useRouter();
   const [query, setQuery] = useState('');
 
@@ -60,7 +66,7 @@ function DashboardHomeHeader() {
       ? `/vault/entries?${params.toString()}`
       : '/vault/entries';
 
-    router.push(nextHref);
+    router.push(href(nextHref));
   };
 
   return (
@@ -80,15 +86,18 @@ function DashboardHomeHeader() {
             </InputGroupAddon>
             <InputGroupInput
               type="search"
-              aria-label="Dashboard suchen oder erstellen"
-              placeholder="Suchen oder erstellen"
+              aria-label={t('Dashboard suchen oder erstellen')}
+              placeholder={t('Suchen oder erstellen')}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               className="text-base"
             />
           </InputGroup>
         </form>
-        <ThemeToggle />
+        <div className="flex items-center gap-1 md:gap-3">
+          <LanguageSwitch />
+          <ThemeToggle />
+        </div>
       </div>
     </header>
   );
@@ -165,22 +174,33 @@ function getDashboardDraftNavigationItems(
 export default function AppShell({
   children,
   role,
+  showUsage = false,
   user,
 }: {
+  showUsage?: boolean;
   role: DashboardAccessRole;
   children: React.ReactNode;
   user: BubblesSidebarUser;
 }) {
-  const pathname = usePathname();
+  const { language, label, href } = useCopy();
+
+  const pathname = withoutLanguage(usePathname());
   const [draftItems, setDraftItems] = useState<DashboardDraftNavigationItem[]>(
     []
   );
   const pageInfo = getDashboardPageInfoByPath(pathname);
-  const breadcrumbs = getDashboardBreadcrumbs(pathname);
+  const breadcrumbs = getDashboardBreadcrumbs(pathname).map((item) => ({
+    ...item,
+    label: label(item.label),
+    ...(item.href ? { href: href(item.href) } : {}),
+  }));
   const isDashboardHome = pathname === '/';
+  // This is the same editor in another language, not a request for a fresh draft.
+  const languageQuery =
+    pathname === '/vault/entries/new' ? { draft: 'resume' } : undefined;
   const sidebarData = useMemo(
-    () => getDashboardSidebarData(role, draftItems),
-    [role, draftItems]
+    () => getDashboardSidebarData(role, draftItems, showUsage, language),
+    [role, draftItems, showUsage, language]
   );
 
   const canManageVault = canManageDashboardVault(role);
@@ -236,19 +256,27 @@ export default function AppShell({
         ) : (
           <BubblesAppHeader
             breadcrumbs={breadcrumbs}
-            subtitle={pageInfo.description}
+            subtitle={
+              pageInfo.description ? label(pageInfo.description) : undefined
+            }
             classNames={{
               root: 'border-b border-border/35 bg-background/80 shadow-sm shadow-black/5 dark:shadow-black/20',
               inner: 'px-4 py-3 sm:px-5 lg:px-7 xl:px-9 2xl:px-10',
               subtitle: 'dashboard-meta',
             }}
-            mobileTopActions={<ThemeToggle />}
+            mobileTopActions={
+              <>
+                <LanguageSwitch query={languageQuery} />
+                <ThemeToggle />
+              </>
+            }
             actions={
               <div className="hidden items-center gap-4 md:flex">
                 <Separator
                   orientation="vertical"
                   className="data-vertical:h-8"
                 />
+                <LanguageSwitch query={languageQuery} />
                 <ThemeToggle />
               </div>
             }
@@ -257,12 +285,7 @@ export default function AppShell({
       }>
       <div className="flex min-h-dvh flex-1 flex-col">
         <main className="dashboard-main">{children}</main>
-        <Footer
-          author="mrbubbles-src"
-          authorHref="https://mrbubbles-src.dev"
-          hideCatppuccinCredit
-          className="mx-auto w-full max-w-[112rem] px-4 sm:px-5 lg:px-7 xl:px-9 2xl:px-10"
-        />
+        <Footer app="dashboard" language={language} />
       </div>
     </BubblesSidebarLayout>
   );

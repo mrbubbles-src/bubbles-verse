@@ -5,6 +5,14 @@ import type { PageInfo } from '@/lib/page-info';
 import { useMemo, useState } from 'react';
 
 import { useIsMobile } from '@bubbles/ui/hooks/use-mobile';
+import {
+  BookOpen01Icon,
+  BulbIcon,
+  CheckListIcon,
+  HelpCircleIcon,
+  HugeiconsIcon,
+  SparklesIcon,
+} from '@bubbles/ui/lib/hugeicons';
 import { Button } from '@bubbles/ui/shadcn/button';
 import {
   Select,
@@ -27,14 +35,8 @@ import {
   TabsList,
   TabsTrigger,
 } from '@bubbles/ui/shadcn/tabs';
-import {
-  BookOpen01Icon,
-  BulbIcon,
-  CheckListIcon,
-  HugeiconsIcon,
-  HelpCircleIcon,
-  SparklesIcon,
-} from '@bubbles/ui/lib/hugeicons';
+
+import { useCopy } from '@/i18n/client';
 
 type PageInfoDialogProps = {
   currentPath: string;
@@ -46,6 +48,8 @@ type PageInfoDialogProps = {
  * Three sections: purpose (what it does), how-to (steps), and outcome (what you get).
  */
 const HelpGuide = ({ help, id }: { help: PageInfo['help']; id: string }) => {
+  const { t } = useCopy();
+
   return (
     <div className="space-y-5">
       <section className="space-y-1.5">
@@ -55,9 +59,11 @@ const HelpGuide = ({ help, id }: { help: PageInfo['help']; id: string }) => {
             strokeWidth={2}
             className="size-4 shrink-0"
           />
-          <h3 className="text-lg/relaxed font-semibold">In a nutshell</h3>
+          <h3 className="text-lg/relaxed font-semibold">
+            {t('In a nutshell')}
+          </h3>
         </div>
-        <p className="text-base/relaxed text-pretty text-foreground/85 pl-6">
+        <p className="pl-6 text-base/relaxed text-pretty text-foreground/85">
           {help.purpose}
         </p>
       </section>
@@ -68,11 +74,13 @@ const HelpGuide = ({ help, id }: { help: PageInfo['help']; id: string }) => {
             strokeWidth={2}
             className="size-4 shrink-0"
           />
-          <h3 className="text-lg/relaxed font-semibold">How to use it</h3>
+          <h3 className="text-lg/relaxed font-semibold">
+            {t('How to use it')}
+          </h3>
         </div>
-        <ol className="list-decimal space-y-1.5 pl-10 text-base/relaxed text-pretty text-foreground/85 marker:text-primary/60 marker:font-semibold">
-          {help.howTo.map((step, index) => (
-            <li key={`${id}-step-${index + 1}`}>{step}</li>
+        <ol className="list-decimal space-y-1.5 pl-10 text-base/relaxed text-pretty text-foreground/85 marker:font-semibold marker:text-primary/60">
+          {Object.entries(help.howTo).map(([stepId, step]) => (
+            <li key={`${id}-${stepId}`}>{step}</li>
           ))}
         </ol>
       </section>
@@ -83,9 +91,11 @@ const HelpGuide = ({ help, id }: { help: PageInfo['help']; id: string }) => {
             strokeWidth={2}
             className="size-4 shrink-0"
           />
-          <h3 className="text-lg/relaxed font-semibold">What you will get</h3>
+          <h3 className="text-lg/relaxed font-semibold">
+            {t('What you will get')}
+          </h3>
         </div>
-        <p className="text-base/relaxed text-pretty text-foreground/85 pl-6">
+        <p className="pl-6 text-base/relaxed text-pretty text-foreground/85">
           {help.outcome}
         </p>
       </section>
@@ -99,6 +109,8 @@ const HelpGuide = ({ help, id }: { help: PageInfo['help']; id: string }) => {
  * On the dashboard, shows all workflows with tab/select switching.
  */
 const PageInfoDialog = ({ currentPath, pages }: PageInfoDialogProps) => {
+  const { t } = useCopy();
+
   const dashboardPages = useMemo(() => pages, [pages]);
   const dashboardPage = dashboardPages.find((page) => page.path === '/');
   const defaultTab = dashboardPage?.id ?? dashboardPages[0]?.id ?? 'dashboard';
@@ -111,7 +123,7 @@ const PageInfoDialog = ({ currentPath, pages }: PageInfoDialogProps) => {
 
   const isDashboard = currentPage.path === '/';
   const hasActiveGuide = dashboardPages.some(
-    (page) => page.id === activeGuideId,
+    (page) => page.id === activeGuideId
   );
   const effectiveGuideId = hasActiveGuide ? activeGuideId : defaultTab;
   const activeGuide =
@@ -127,10 +139,14 @@ const PageInfoDialog = ({ currentPath, pages }: PageInfoDialogProps) => {
             variant="ghost"
             size="icon"
             className="shrink-0"
-            aria-label="Open page info"
+            aria-label={t('Open page info')}
           />
         }>
-        <HugeiconsIcon icon={HelpCircleIcon} strokeWidth={2} className="size-4" />
+        <HugeiconsIcon
+          icon={HelpCircleIcon}
+          strokeWidth={2}
+          className="size-4"
+        />
       </SheetTrigger>
       <SheetContent
         side={useBottomSheet ? 'bottom' : 'right'}
@@ -147,12 +163,12 @@ const PageInfoDialog = ({ currentPath, pages }: PageInfoDialogProps) => {
               className="size-4 shrink-0 text-primary"
             />
             <SheetTitle className="text-xl/relaxed font-bold">
-              {isDashboard ? 'How TeacherBuddy Works' : currentPage.title}
+              {isDashboard ? t('How TeacherBuddy Works') : currentPage.title}
             </SheetTitle>
           </div>
           <SheetDescription className="text-sm/relaxed">
             {isDashboard
-              ? 'Pick a tool below to see what it does and how to use it.'
+              ? t('Pick a tool below to see what it does and how to use it.')
               : currentPage.description}
           </SheetDescription>
         </SheetHeader>
@@ -168,7 +184,7 @@ const PageInfoDialog = ({ currentPath, pages }: PageInfoDialogProps) => {
                     setActiveGuideId(value);
                   }}>
                   <SelectTrigger className="h-9 w-full text-base/relaxed">
-                    <SelectValue placeholder="Select a tool">
+                    <SelectValue placeholder={t('Select a tool')}>
                       {activeGuide.title}
                     </SelectValue>
                   </SelectTrigger>

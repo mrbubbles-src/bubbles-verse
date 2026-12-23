@@ -1,8 +1,13 @@
 // @vitest-environment node
+
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { POST } from '@/app/api/editor-image-upload/route';
 
+const stage = vi.hoisted(() => vi.fn());
+vi.mock('@bubbles/database-access/environment', () => ({
+  applicationStage: stage,
+}));
 const { checkAccess, upload } = vi.hoisted(() => ({
   checkAccess: vi.fn(),
   upload: vi.fn(),
@@ -46,9 +51,29 @@ describe('dashboard image uploads', () => {
     }
   );
 
-  it.each(['editor', 'owner'])(
-    'uses the dashboard folder for an active %s',
-    async (userRole) => {
+  it('rejects preview uploads without reading any image', async () => {
+    checkAccess.mockResolvedValue({
+      status: 200,
+      session: { accessEntry: { userRole: 'owner' } },
+    });
+    stage.mockReturnValue(null);
+    const req = new Request('http://localhost/api/editor-image-upload', {
+      method: 'POST',
+    });
+    const read = vi.spyOn(req, 'formData');
+    expect((await POST(req)).status).toBe(403);
+    expect(read).not.toHaveBeenCalled();
+    expect(upload).not.toHaveBeenCalled();
+  });
+  it.each([
+    ['editor', 'development'],
+    ['owner', 'development'],
+    ['editor', 'production'],
+    ['owner', 'production'],
+  ])(
+    'uses the scoped Vault folder for an active %s in %s',
+    async (userRole, environment) => {
+      stage.mockReturnValue(environment);
       checkAccess.mockResolvedValue({
         status: 200,
         session: { accessEntry: { userRole } },
@@ -75,7 +100,7 @@ describe('dashboard image uploads', () => {
       expect(upload).toHaveBeenCalledWith(
         expect.objectContaining({ name: 'image.png' }),
         {
-          folder: 'dashboard/editor',
+          folder: `bubbles-verse/${environment}/coding-vault/entries`,
         }
       );
     }

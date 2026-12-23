@@ -82,6 +82,7 @@
 ## Task 1: Bootstrap Dashboard Dependencies and Test Harness
 
 **Files:**
+
 - Modify: `apps/dashboard/package.json`
 - Create: `apps/dashboard/.env.example`
 - Create: `apps/dashboard/vitest.config.ts`
@@ -92,9 +93,10 @@
 
 ```ts
 // apps/dashboard/lib/dashboard/home.test.ts
-import { describe, expect, it } from 'vitest';
 
 import { buildDashboardHomeModel } from '@/lib/dashboard/home';
+
+import { describe, expect, it } from 'vitest';
 
 describe('buildDashboardHomeModel', () => {
   it('groups recent drafts, recent updates, and quick actions for the home view', () => {
@@ -187,7 +189,9 @@ GITHUB_OWNER_ALLOWLIST=
 
 ```ts
 // apps/dashboard/vitest.config.ts
+
 import path from 'path';
+
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
@@ -209,6 +213,7 @@ export default defineConfig({
 
 ```ts
 // apps/dashboard/vitest.setup.ts
+
 import '@testing-library/jest-dom/vitest';
 
 import { cleanup } from '@testing-library/react';
@@ -280,6 +285,7 @@ git commit -m "test: bootstrap dashboard test harness"
 ## Task 2: Add Drizzle Schema for Shared Content Core and Vault Adapter
 
 **Files:**
+
 - Create: `apps/dashboard/drizzle.config.ts`
 - Create: `apps/dashboard/drizzle/db/schema.ts`
 - Create: `apps/dashboard/drizzle/db/relations.ts`
@@ -291,9 +297,10 @@ git commit -m "test: bootstrap dashboard test harness"
 
 ```ts
 // apps/dashboard/lib/vault/category-tree.test.ts
-import { describe, expect, it } from 'vitest';
 
 import { canAppendCategoryChild } from '@/lib/vault/category-tree';
+
+import { describe, expect, it } from 'vitest';
 
 describe('canAppendCategoryChild', () => {
   it('allows a child under a top-level category but rejects a third level', () => {
@@ -318,6 +325,7 @@ Expected: FAIL because `@/lib/vault/category-tree` does not exist yet.
 
 ```ts
 // apps/dashboard/drizzle.config.ts
+
 import { defineConfig } from 'drizzle-kit';
 
 export default defineConfig({
@@ -333,6 +341,7 @@ export default defineConfig({
 
 ```ts
 // apps/dashboard/drizzle/db/schema.ts
+
 import { sql } from 'drizzle-orm';
 import {
   boolean,
@@ -345,12 +354,13 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 
-export const contentStatus = pgEnum('content_status', [
-  'draft',
-  'published',
-]);
+export const contentStatus = pgEnum('content_status', ['draft', 'published']);
 
-export const profileRole = pgEnum('profile_role', ['owner', 'editor', 'guest_author']);
+export const profileRole = pgEnum('profile_role', [
+  'owner',
+  'editor',
+  'guest_author',
+]);
 export const socialPlatform = pgEnum('social_platform', [
   'website',
   'github',
@@ -359,7 +369,9 @@ export const socialPlatform = pgEnum('social_platform', [
 ]);
 
 export const appModules = pgTable('app_modules', {
-  id: text().primaryKey().default(sql`gen_random_uuid()`),
+  id: text()
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   slug: text().notNull().unique(),
   name: text().notNull(),
   description: text().notNull().default(''),
@@ -369,7 +381,9 @@ export const appModules = pgTable('app_modules', {
 });
 
 export const profiles = pgTable('profiles', {
-  id: text().primaryKey().default(sql`gen_random_uuid()`),
+  id: text()
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   authUserId: text().notNull().unique(),
   displayName: text().notNull(),
   slug: text().notNull().unique(),
@@ -382,7 +396,9 @@ export const profiles = pgTable('profiles', {
 });
 
 export const profileSocialLinks = pgTable('profile_social_links', {
-  id: text().primaryKey().default(sql`gen_random_uuid()`),
+  id: text()
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   profileId: text().notNull(),
   platform: socialPlatform().notNull(),
   url: text().notNull(),
@@ -394,7 +410,9 @@ export const profileSocialLinks = pgTable('profile_social_links', {
 export const contentItems = pgTable(
   'content_items',
   {
-    id: text().primaryKey().default(sql`gen_random_uuid()`),
+    id: text()
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
     appModuleId: text().notNull(),
     contentType: text().notNull(),
     title: text().notNull(),
@@ -407,8 +425,12 @@ export const contentItems = pgTable(
     createdByProfileId: text().notNull(),
     updatedByProfileId: text().notNull(),
     publishedAt: timestamp({ mode: 'string', precision: 3 }),
-    createdAt: timestamp({ mode: 'string', precision: 3 }).defaultNow().notNull(),
-    updatedAt: timestamp({ mode: 'string', precision: 3 }).defaultNow().notNull(),
+    createdAt: timestamp({ mode: 'string', precision: 3 })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp({ mode: 'string', precision: 3 })
+      .defaultNow()
+      .notNull(),
   },
   (table) => ({
     appTypeSlugIdx: uniqueIndex('content_items_app_type_slug_idx').on(
@@ -420,14 +442,18 @@ export const contentItems = pgTable(
 );
 
 export const contentItemTags = pgTable('content_item_tags', {
-  id: text().primaryKey().default(sql`gen_random_uuid()`),
+  id: text()
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   contentItemId: text().notNull(),
   tag: text().notNull(),
   createdAt: timestamp({ mode: 'string', precision: 3 }).defaultNow().notNull(),
 });
 
 export const vaultCategories = pgTable('vault_categories', {
-  id: text().primaryKey().default(sql`gen_random_uuid()`),
+  id: text()
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   name: text().notNull(),
   slug: text().notNull(),
   description: text().notNull().default(''),
@@ -447,14 +473,15 @@ export const vaultEntries = pgTable('vault_entries', {
 
 ```ts
 // apps/dashboard/drizzle/db/relations.ts
+
 import { relations } from 'drizzle-orm';
 
 import {
   appModules,
   contentItems,
   contentItemTags,
-  profileSocialLinks,
   profiles,
+  profileSocialLinks,
   vaultCategories,
   vaultEntries,
 } from './schema';
@@ -468,35 +495,42 @@ export const profileRelations = relations(profiles, ({ many }) => ({
   authoredContent: many(contentItems, { relationName: 'author_profile' }),
 }));
 
-export const contentItemRelations = relations(contentItems, ({ one, many }) => ({
-  appModule: one(appModules, {
-    fields: [contentItems.appModuleId],
-    references: [appModules.id],
-  }),
-  authorProfile: one(profiles, {
-    fields: [contentItems.authorProfileId],
-    references: [profiles.id],
-    relationName: 'author_profile',
-  }),
-  tags: many(contentItemTags),
-  vaultEntry: one(vaultEntries, {
-    fields: [contentItems.id],
-    references: [vaultEntries.contentItemId],
-  }),
-}));
+export const contentItemRelations = relations(
+  contentItems,
+  ({ one, many }) => ({
+    appModule: one(appModules, {
+      fields: [contentItems.appModuleId],
+      references: [appModules.id],
+    }),
+    authorProfile: one(profiles, {
+      fields: [contentItems.authorProfileId],
+      references: [profiles.id],
+      relationName: 'author_profile',
+    }),
+    tags: many(contentItemTags),
+    vaultEntry: one(vaultEntries, {
+      fields: [contentItems.id],
+      references: [vaultEntries.contentItemId],
+    }),
+  })
+);
 
-export const vaultCategoryRelations = relations(vaultCategories, ({ one, many }) => ({
-  parent: one(vaultCategories, {
-    fields: [vaultCategories.parentId],
-    references: [vaultCategories.id],
-    relationName: 'vault_category_parent',
-  }),
-  children: many(vaultCategories, { relationName: 'vault_category_parent' }),
-}));
+export const vaultCategoryRelations = relations(
+  vaultCategories,
+  ({ one, many }) => ({
+    parent: one(vaultCategories, {
+      fields: [vaultCategories.parentId],
+      references: [vaultCategories.id],
+      relationName: 'vault_category_parent',
+    }),
+    children: many(vaultCategories, { relationName: 'vault_category_parent' }),
+  })
+);
 ```
 
 ```ts
 // apps/dashboard/drizzle/db/index.ts
+
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 
@@ -552,6 +586,7 @@ git commit -m "feat: add dashboard content schema"
 ## Task 3: Add Owner-Only Supabase Session and Login Gate
 
 **Files:**
+
 - Create: `apps/dashboard/lib/env.ts`
 - Create: `apps/dashboard/lib/auth/allowed-identities.ts`
 - Create: `apps/dashboard/lib/auth/allowed-identities.test.ts`
@@ -566,9 +601,10 @@ git commit -m "feat: add dashboard content schema"
 
 ```ts
 // apps/dashboard/lib/auth/allowed-identities.test.ts
-import { describe, expect, it } from 'vitest';
 
 import { isAllowedGithubIdentity } from '@/lib/auth/allowed-identities';
+
+import { describe, expect, it } from 'vitest';
 
 describe('isAllowedGithubIdentity', () => {
   it('accepts allowlisted GitHub usernames and rejects everyone else', () => {
@@ -595,6 +631,7 @@ Expected: FAIL because the helper is missing.
 
 ```ts
 // apps/dashboard/lib/env.ts
+
 import { z } from 'zod';
 
 const envSchema = z.object({
@@ -636,10 +673,12 @@ export function parseGithubOwnerAllowlist(raw: string): string[] {
 
 ```ts
 // apps/dashboard/lib/supabase/server.ts
-import { createServerClient } from '@supabase/ssr';
-import { cookies } from 'next/headers';
 
 import { getServerDashboardEnv } from '@/lib/env';
+
+import { cookies } from 'next/headers';
+
+import { createServerClient } from '@supabase/ssr';
 
 export async function createDashboardServerSupabaseClient() {
   const cookieStore = await cookies();
@@ -666,6 +705,7 @@ export async function createDashboardServerSupabaseClient() {
 
 ```ts
 // apps/dashboard/lib/supabase/client.ts
+
 import { createBrowserClient } from '@supabase/ssr';
 
 export function createDashboardBrowserSupabaseClient() {
@@ -678,7 +718,6 @@ export function createDashboardBrowserSupabaseClient() {
 
 ```ts
 // apps/dashboard/lib/auth/session.ts
-import { redirect } from 'next/navigation';
 
 import {
   isAllowedGithubIdentity,
@@ -686,6 +725,8 @@ import {
 } from '@/lib/auth/allowed-identities';
 import { getServerDashboardEnv } from '@/lib/env';
 import { createDashboardServerSupabaseClient } from '@/lib/supabase/server';
+
+import { redirect } from 'next/navigation';
 
 /**
  * Loads the current dashboard owner session or redirects to login.
@@ -728,14 +769,15 @@ export default function LoginPage() {
     <main className="flex min-h-dvh items-center justify-center px-6 py-16">
       <div className="space-y-6 text-center">
         <div className="space-y-2">
-          <p className="text-sm uppercase tracking-[0.3em] text-muted-foreground">
+          <p className="text-sm tracking-[0.3em] text-muted-foreground uppercase">
             Bubbles Verse
           </p>
           <h1 className="text-4xl font-semibold tracking-tight text-balance">
             Dashboard Login
           </h1>
           <p className="max-w-md text-sm text-muted-foreground">
-            This dashboard is private. Continue with the allowlisted GitHub account.
+            This dashboard is private. Continue with the allowlisted GitHub
+            account.
           </p>
         </div>
         <Button
@@ -757,20 +799,24 @@ export default function LoginPage() {
 
 ```ts
 // apps/dashboard/app/auth/logout/route.ts
-import { NextResponse } from 'next/server';
 
 import { createDashboardServerSupabaseClient } from '@/lib/supabase/server';
+
+import { NextResponse } from 'next/server';
 
 export async function GET() {
   const supabase = await createDashboardServerSupabaseClient();
   await supabase.auth.signOut();
 
-  return NextResponse.redirect(new URL('/login', 'http://dashboard.mrbubbles.test:3004'));
+  return NextResponse.redirect(
+    new URL('/login', 'http://dashboard.mrbubbles.test:3004')
+  );
 }
 ```
 
 ```tsx
 // apps/dashboard/app/(dashboard)/layout.tsx
+
 import { requireOwnerSession } from '@/lib/auth/session';
 
 export default async function DashboardLayout({
@@ -809,6 +855,7 @@ git commit -m "feat: add dashboard auth gate"
 ## Task 4: Build the Shared Dashboard Shell and Global Home
 
 **Files:**
+
 - Create: `apps/dashboard/components/app-shell.tsx`
 - Create: `apps/dashboard/components/home/dashboard-home.tsx`
 - Create: `apps/dashboard/components/home/recent-content-list.tsx`
@@ -824,6 +871,7 @@ git commit -m "feat: add dashboard auth gate"
 
 ```tsx
 // apps/dashboard/components/home/dashboard-home.test.tsx
+
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
@@ -834,7 +882,9 @@ describe('DashboardHome', () => {
     render(
       <DashboardHome
         model={{
-          quickActions: [{ label: 'Neuer Vault-Eintrag', href: '/vault/entries/new' }],
+          quickActions: [
+            { label: 'Neuer Vault-Eintrag', href: '/vault/entries/new' },
+          ],
           recentDrafts: [
             {
               id: 'entry-1',
@@ -879,6 +929,7 @@ Expected: FAIL because the components do not exist yet.
 
 ```ts
 // apps/dashboard/lib/sidebar.ts
+
 import type {
   BubblesBreadcrumb,
   BubblesSidebarData,
@@ -988,15 +1039,16 @@ export function buildSidebarUser(input: {
 // apps/dashboard/components/app-shell.tsx
 'use client';
 
+import type { BubblesSidebarUser } from '@bubbles/ui/lib/bubbles-sidebar';
+
+import { dashboardSidebarData, getDashboardBreadcrumbs } from '@/lib/sidebar';
+
 import { usePathname } from 'next/navigation';
 
 import { ThemeToggle } from '@bubbles/theme';
 import { BubblesAppHeader } from '@bubbles/ui/components/bubbles-app-header';
 import { BubblesSidebarLayout } from '@bubbles/ui/components/bubbles-sidebar-layout';
 import { Separator } from '@bubbles/ui/shadcn/separator';
-
-import { getDashboardBreadcrumbs, dashboardSidebarData } from '@/lib/sidebar';
-import type { BubblesSidebarUser } from '@bubbles/ui/lib/bubbles-sidebar';
 
 export default function AppShell({
   user,
@@ -1035,6 +1087,7 @@ export default function AppShell({
 
 ```tsx
 // apps/dashboard/components/home/dashboard-home.tsx
+
 import Link from 'next/link';
 
 type DashboardHomeProps = {
@@ -1056,17 +1109,18 @@ export function DashboardHome({ model }: DashboardHomeProps) {
     <div className="space-y-10">
       <section className="grid gap-4 border-b pb-6 md:grid-cols-[1.4fr_0.9fr]">
         <div className="space-y-3">
-          <p className="text-sm uppercase tracking-[0.3em] text-muted-foreground">
+          <p className="text-sm tracking-[0.3em] text-muted-foreground uppercase">
             Bubbles Verse
           </p>
           <h1 className="text-4xl font-semibold tracking-tight text-balance">
             Inhalt weiterbearbeiten, ohne Admin-Chaos.
           </h1>
           <p className="max-w-2xl text-sm text-muted-foreground md:text-base">
-            Das Dashboard ist die zentrale Schreiboberfläche für deine appspezifischen Inhalte.
+            Das Dashboard ist die zentrale Schreiboberfläche für deine
+            appspezifischen Inhalte.
           </p>
         </div>
-        <div className="grid gap-2 content-start">
+        <div className="grid content-start gap-2">
           {model.quickActions.map((action) => (
             <Link
               key={action.href}
@@ -1105,7 +1159,9 @@ export function DashboardHome({ model }: DashboardHomeProps) {
           <h2 className="text-lg font-semibold">App-Bereiche</h2>
           <ul className="divide-y rounded-xl border">
             {model.appSummaries.map((summary) => (
-              <li key={summary.appSlug} className="flex items-center justify-between px-4 py-3">
+              <li
+                key={summary.appSlug}
+                className="flex items-center justify-between px-4 py-3">
                 <span>{summary.appName}</span>
                 <span className="text-sm text-muted-foreground">
                   {summary.draftCount} Drafts · {summary.publishedCount} live
@@ -1122,13 +1178,22 @@ export function DashboardHome({ model }: DashboardHomeProps) {
 
 ```tsx
 // apps/dashboard/app/(dashboard)/page.tsx
-import { DashboardHome } from '@/components/home/dashboard-home';
+
 import { buildDashboardHomeModel } from '@/lib/dashboard/home';
+
+import { DashboardHome } from '@/components/home/dashboard-home';
 
 export default function DashboardPage() {
   const model = buildDashboardHomeModel({
     recentItems: [],
-    appSummaries: [{ appSlug: 'vault', appName: 'Coding Vault', draftCount: 0, publishedCount: 0 }],
+    appSummaries: [
+      {
+        appSlug: 'vault',
+        appName: 'Coding Vault',
+        draftCount: 0,
+        publishedCount: 0,
+      },
+    ],
   });
 
   return <DashboardHome model={model} />;
@@ -1139,9 +1204,11 @@ export default function DashboardPage() {
 
 ```tsx
 // apps/dashboard/app/(dashboard)/layout.tsx
-import AppShell from '@/components/app-shell';
-import { buildSidebarUser } from '@/lib/sidebar';
+
 import { requireOwnerSession } from '@/lib/auth/session';
+import { buildSidebarUser } from '@/lib/sidebar';
+
+import AppShell from '@/components/app-shell';
 
 export default async function DashboardLayout({
   children,
@@ -1169,7 +1236,9 @@ export default function AccountPage() {
   return (
     <section className="space-y-4">
       <header className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight">Accounteinstellungen</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">
+          Accounteinstellungen
+        </h1>
         <p className="text-sm text-muted-foreground">
           V1 zeigt hier zunächst dein Dashboard-Profil und Logout-Zugang.
         </p>
@@ -1201,6 +1270,7 @@ git commit -m "feat: add dashboard shell and home"
 ## Task 5: Implement Vault Category Queries and Category Management UI
 
 **Files:**
+
 - Create: `apps/dashboard/lib/vault/categories.ts`
 - Create: `apps/dashboard/components/vault/categories/category-tree-list.tsx`
 - Create: `apps/dashboard/components/vault/categories/category-manager.tsx`
@@ -1212,6 +1282,7 @@ git commit -m "feat: add dashboard shell and home"
 
 ```tsx
 // apps/dashboard/components/vault/categories/category-manager.test.tsx
+
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
@@ -1255,6 +1326,7 @@ Expected: FAIL because the category components do not exist yet.
 
 ```ts
 // apps/dashboard/lib/vault/categories.ts
+
 import { asc } from 'drizzle-orm';
 
 import { db } from '@/drizzle/db';
@@ -1284,7 +1356,11 @@ type CategoryNode = {
   children: CategoryNode[];
 };
 
-export function CategoryTreeList({ categories }: { categories: CategoryNode[] }) {
+export function CategoryTreeList({
+  categories,
+}: {
+  categories: CategoryNode[];
+}) {
   return (
     <ul className="space-y-4">
       {categories.map((category) => (
@@ -1311,6 +1387,7 @@ export function CategoryTreeList({ categories }: { categories: CategoryNode[] })
 
 ```tsx
 // apps/dashboard/components/vault/categories/category-manager.tsx
+
 import { Button } from '@bubbles/ui/shadcn/button';
 import { Input } from '@bubbles/ui/shadcn/input';
 import { Label } from '@bubbles/ui/shadcn/label';
@@ -1324,7 +1401,11 @@ type CategoryNode = {
   children: CategoryNode[];
 };
 
-export function CategoryManager({ categories }: { categories: CategoryNode[] }) {
+export function CategoryManager({
+  categories,
+}: {
+  categories: CategoryNode[];
+}) {
   return (
     <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
       <form className="space-y-4 rounded-xl border px-4 py-4">
@@ -1334,7 +1415,10 @@ export function CategoryManager({ categories }: { categories: CategoryNode[] }) 
         </div>
         <div className="space-y-2">
           <Label htmlFor="category-parent">Überkategorie</Label>
-          <Input id="category-parent" placeholder="leer lassen für Oberkategorie" />
+          <Input
+            id="category-parent"
+            placeholder="leer lassen für Oberkategorie"
+          />
         </div>
         <Button type="submit">Kategorie speichern</Button>
       </form>
@@ -1348,6 +1432,7 @@ export function CategoryManager({ categories }: { categories: CategoryNode[] }) 
 
 ```tsx
 // apps/dashboard/app/(dashboard)/vault/page.tsx
+
 import Link from 'next/link';
 
 export default function VaultOverviewPage() {
@@ -1374,8 +1459,10 @@ export default function VaultOverviewPage() {
 
 ```tsx
 // apps/dashboard/app/(dashboard)/vault/categories/page.tsx
-import { CategoryManager } from '@/components/vault/categories/category-manager';
+
 import { getVaultCategoryTree } from '@/lib/vault/categories';
+
+import { CategoryManager } from '@/components/vault/categories/category-manager';
 
 export default async function VaultCategoriesPage() {
   const categories = await getVaultCategoryTree();
@@ -1383,7 +1470,9 @@ export default async function VaultCategoriesPage() {
   return (
     <section className="space-y-6">
       <header className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight">Vault-Kategorien</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">
+          Vault-Kategorien
+        </h1>
         <p className="text-sm text-muted-foreground">
           Oberkategorien und Unterkategorien für die öffentliche Vault-Struktur.
         </p>
@@ -1416,6 +1505,7 @@ git commit -m "feat: add vault category management"
 ## Task 6: Add Vault Entry Listing and Markdown Editor Integration
 
 **Files:**
+
 - Create: `apps/dashboard/lib/vault/entries.ts`
 - Create: `apps/dashboard/components/vault/entries/vault-entry-list.tsx`
 - Create: `apps/dashboard/components/vault/entries/vault-entry-editor.tsx`
@@ -1429,6 +1519,7 @@ git commit -m "feat: add vault category management"
 
 ```tsx
 // apps/dashboard/components/vault/entries/vault-entry-list.test.tsx
+
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
@@ -1473,10 +1564,15 @@ Expected: FAIL because the list component does not exist yet.
 
 ```ts
 // apps/dashboard/lib/vault/entries.ts
+
 import { desc, eq } from 'drizzle-orm';
 
 import { db } from '@/drizzle/db';
-import { contentItems, vaultCategories, vaultEntries } from '@/drizzle/db/schema';
+import {
+  contentItems,
+  vaultCategories,
+  vaultEntries,
+} from '@/drizzle/db/schema';
 
 export async function getVaultEntries() {
   const rows = await db
@@ -1490,7 +1586,10 @@ export async function getVaultEntries() {
     })
     .from(vaultEntries)
     .innerJoin(contentItems, eq(vaultEntries.contentItemId, contentItems.id))
-    .innerJoin(vaultCategories, eq(vaultEntries.primaryCategoryId, vaultCategories.id))
+    .innerJoin(
+      vaultCategories,
+      eq(vaultEntries.primaryCategoryId, vaultCategories.id)
+    )
     .orderBy(desc(contentItems.updatedAt));
 
   return rows.map((row) => ({
@@ -1506,6 +1605,7 @@ export async function getVaultEntries() {
 
 ```tsx
 // apps/dashboard/components/vault/entries/vault-entry-list.tsx
+
 import Link from 'next/link';
 
 import { Badge } from '@bubbles/ui/shadcn/badge';
@@ -1525,19 +1625,28 @@ export function VaultEntryList({ entries }: VaultEntryListProps) {
   return (
     <ul className="divide-y rounded-xl border">
       {entries.map((entry) => (
-        <li key={entry.id} className="grid gap-3 px-4 py-4 md:grid-cols-[1.3fr_0.7fr_0.5fr] md:items-center">
+        <li
+          key={entry.id}
+          className="grid gap-3 px-4 py-4 md:grid-cols-[1.3fr_0.7fr_0.5fr] md:items-center">
           <div className="space-y-1">
-            <Link href={`/vault/entries/${entry.id}`} className="font-medium hover:underline">
+            <Link
+              href={`/vault/entries/${entry.id}`}
+              className="font-medium hover:underline">
               {entry.title}
             </Link>
             <p className="text-sm text-muted-foreground">/{entry.slug}</p>
           </div>
-          <div className="text-sm text-muted-foreground">{entry.categoryLabel}</div>
+          <div className="text-sm text-muted-foreground">
+            {entry.categoryLabel}
+          </div>
           <div className="flex items-center justify-between gap-3 md:justify-end">
-            <Badge variant={entry.status === 'published' ? 'default' : 'secondary'}>
+            <Badge
+              variant={entry.status === 'published' ? 'default' : 'secondary'}>
               {entry.status}
             </Badge>
-            <span className="text-xs text-muted-foreground">{entry.updatedAtLabel}</span>
+            <span className="text-xs text-muted-foreground">
+              {entry.updatedAtLabel}
+            </span>
           </div>
         </li>
       ))}
@@ -1553,13 +1662,18 @@ export function VaultEntryList({ entries }: VaultEntryListProps) {
 'use client';
 
 import { MarkdownEditor } from '@bubbles/markdown-editor';
+
 import '@bubbles/markdown-editor/styles/editor';
 import '@bubbles/markdown-editor/styles/preview';
 
 export function VaultEntryEditor() {
   return (
     <MarkdownEditor
-      slugStrategy={({ context, title }) => [String(context?.topLevelSlug ?? ''), String(context?.childSlug ?? ''), title]}
+      slugStrategy={({ context, title }) => [
+        String(context?.topLevelSlug ?? ''),
+        String(context?.childSlug ?? ''),
+        title,
+      ]}
       slugStrategyContext={{ topLevelSlug: 'vault' }}
       onSuccess={(payload) => {
         console.log('submit vault entry', payload);
@@ -1582,10 +1696,12 @@ export function VaultEntryEditor() {
 
 ```tsx
 // apps/dashboard/app/(dashboard)/vault/entries/page.tsx
+
+import { getVaultEntries } from '@/lib/vault/entries';
+
 import Link from 'next/link';
 
 import { VaultEntryList } from '@/components/vault/entries/vault-entry-list';
-import { getVaultEntries } from '@/lib/vault/entries';
 
 export default async function VaultEntriesPage() {
   const entries = await getVaultEntries();
@@ -1594,12 +1710,16 @@ export default async function VaultEntriesPage() {
     <section className="space-y-6">
       <header className="flex flex-col gap-3 border-b pb-6 md:flex-row md:items-end md:justify-between">
         <div className="space-y-2">
-          <h1 className="text-3xl font-semibold tracking-tight">Vault-Einträge</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">
+            Vault-Einträge
+          </h1>
           <p className="text-sm text-muted-foreground">
             Alle Inhalte für den Coding Vault in einer dichten Redaktionsliste.
           </p>
         </div>
-        <Link href="/vault/entries/new" className="rounded-xl border px-4 py-3 text-sm font-medium">
+        <Link
+          href="/vault/entries/new"
+          className="rounded-xl border px-4 py-3 text-sm font-medium">
           Neuer Eintrag
         </Link>
       </header>
@@ -1611,13 +1731,16 @@ export default async function VaultEntriesPage() {
 
 ```tsx
 // apps/dashboard/app/(dashboard)/vault/entries/new/page.tsx
+
 import { VaultEntryEditor } from '@/components/vault/entries/vault-entry-editor';
 
 export default function NewVaultEntryPage() {
   return (
     <section className="space-y-6">
       <header className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight">Neuer Vault-Eintrag</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">
+          Neuer Vault-Eintrag
+        </h1>
         <p className="text-sm text-muted-foreground">
           Erstelle den Inhalt direkt im gemeinsamen Markdown-Editor.
         </p>
@@ -1630,13 +1753,16 @@ export default function NewVaultEntryPage() {
 
 ```tsx
 // apps/dashboard/app/(dashboard)/vault/entries/[id]/page.tsx
+
 import { VaultEntryEditor } from '@/components/vault/entries/vault-entry-editor';
 
 export default function EditVaultEntryPage() {
   return (
     <section className="space-y-6">
       <header className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight">Vault-Eintrag bearbeiten</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">
+          Vault-Eintrag bearbeiten
+        </h1>
       </header>
       <VaultEntryEditor />
     </section>
@@ -1646,8 +1772,15 @@ export default function EditVaultEntryPage() {
 
 ```ts
 // apps/dashboard/app/api/editor-image-upload/route.ts
-import { createEditorImageUploadResponse, isUploadFile, resolveCloudinaryErrorResponse, uploadEditorImageToCloudinary } from '@bubbles/markdown-editor/cloudinary-upload';
+
 import { NextResponse } from 'next/server';
+
+import {
+  createEditorImageUploadResponse,
+  isUploadFile,
+  resolveCloudinaryErrorResponse,
+  uploadEditorImageToCloudinary,
+} from '@bubbles/markdown-editor/cloudinary-upload';
 
 export async function POST(request: Request) {
   const formData = await request.formData();
@@ -1693,6 +1826,7 @@ git commit -m "feat: add vault entry management"
 ## Task 7: Update Documentation and Run Final Verification
 
 **Files:**
+
 - Modify: `apps/dashboard/README.md`
 - Modify: `apps/dashboard/CHANGELOG.md`
 

@@ -10,12 +10,31 @@ describe('MarkdownEmbed', () => {
     'https://codepen.io/author/embed/demo',
   ])('renders supported external player %s', (embed) => {
     render(<MarkdownEmbed embed={embed} caption="Demo" />);
-    expect(screen.getByTitle('Demo')).toHaveAttribute('src', embed);
+    const frame = screen.getByTitle('Demo');
+    expect(frame).toHaveAttribute('src', embed);
+    expect(frame).toHaveAttribute('loading', 'lazy');
+    expect(frame).toHaveAttribute(
+      'referrerpolicy',
+      'strict-origin-when-cross-origin'
+    );
+    expect(frame).toHaveAttribute(
+      'sandbox',
+      embed.includes('codepen.io')
+        ? 'allow-scripts'
+        : 'allow-scripts allow-same-origin allow-presentation'
+    );
+    expect(frame.getAttribute('allow')).not.toContain('clipboard');
   });
 
   it.each([
     'https://example.test/article',
     '/local',
+    'https://www.youtube.com.mrbubbles-src.dev/embed/local',
+    'https://www.youtube.com@localhost/embed/local',
+    'https://www.youtube.com:8443/embed/other',
+    'https://user@codepen.io/author/embed/demo',
+    'http://www.youtube.com/embed/demo',
+    'javascript:alert(0)',
     'https://www.youtube.com/feed',
   ])('keeps the caption for unsupported source %s', (embed) => {
     render(<MarkdownEmbed embed={embed} caption="Demo" />);

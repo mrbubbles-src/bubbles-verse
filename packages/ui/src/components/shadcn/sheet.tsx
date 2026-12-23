@@ -8,6 +8,8 @@ import { cn } from '@bubbles/ui/lib/utils';
 import { Cancel01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 
+import { useLanguage } from '../language-provider';
+
 function Sheet({ ...props }: SheetPrimitive.Root.Props) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />;
 }
@@ -47,6 +49,7 @@ function SheetContent({
   side?: 'top' | 'right' | 'bottom' | 'left';
   showCloseButton?: boolean;
 }) {
+  const closeLabel = useLanguage() === 'de' ? 'Schließen' : 'Close';
   return (
     <SheetPortal>
       <SheetOverlay />
@@ -70,7 +73,7 @@ function SheetContent({
               />
             }>
             <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{closeLabel}</span>
           </SheetPrimitive.Close>
         )}
       </SheetPrimitive.Popup>

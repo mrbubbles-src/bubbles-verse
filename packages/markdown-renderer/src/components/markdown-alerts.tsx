@@ -1,7 +1,10 @@
+'use client';
+
 import type { ReactNode } from 'react';
 
 import Image from 'next/image';
 
+import { useLanguage } from '@bubbles/ui/components/language-provider';
 import { Separator } from '@bubbles/ui/components/shadcn/separator';
 import {
   Alert02Icon,
@@ -35,6 +38,7 @@ export function MarkdownAlerts({
   type = 'info',
   children,
 }: MarkdownAlertsProps) {
+  const en = useLanguage('de') === 'en';
   const alertStyles = {
     info: 'dark:bg-ctp-mocha-blue/15 dark:border-ctp-mocha-blue/30 dark:text-ctp-mocha-blue bg-ctp-latte-blue/15 border-ctp-latte-blue/30 border-2 text-ctp-latte-blue shadow-md shadow-ctp-latte-blue/40 dark:shadow-ctp-mocha-blue/40',
     success:
@@ -56,7 +60,7 @@ export function MarkdownAlerts({
           orientation="vertical"
           className="bg-ctp-latte-blue/35 dark:bg-ctp-mocha-blue/35"
         />
-        <span>Wusstest Du schon?</span>
+        <span>{en ? 'Did you know?' : 'Wusstest Du schon?'}</span>
       </>
     ),
     success: (
@@ -66,7 +70,7 @@ export function MarkdownAlerts({
           orientation="vertical"
           className="bg-ctp-latte-green/35 dark:bg-ctp-mocha-green/35"
         />
-        <span>Ah, der Klassiker!</span>
+        <span>{en ? 'An old favourite!' : 'Ah, der Klassiker!'}</span>
       </>
     ),
     warning: (
@@ -76,7 +80,11 @@ export function MarkdownAlerts({
           orientation="vertical"
           className="bg-ctp-latte-yellow/35 dark:bg-ctp-mocha-yellow/35"
         />
-        <span>Vorsicht ist besser als Nachsicht!</span>
+        <span>
+          {en
+            ? 'Better safe than sorry!'
+            : 'Vorsicht ist besser als Nachsicht!'}
+        </span>
       </>
     ),
     danger: (
@@ -86,7 +94,11 @@ export function MarkdownAlerts({
           orientation="vertical"
           className="bg-ctp-latte-red/35 dark:bg-ctp-mocha-red/35"
         />
-        <span>Welcome, to the DANGER ZONE!</span>
+        <span>
+          {en
+            ? 'Welcome to the danger zone!'
+            : 'Willkommen in der Gefahrenzone!'}
+        </span>
       </>
     ),
   };
@@ -107,7 +119,7 @@ export function MarkdownAlerts({
           - Nova{' '}
           <Image
             src={RocketIcon}
-            alt="Rocket Icon"
+            alt=""
             width={40}
             height={40}
             className="w-auto transition-transform duration-300 ease-in-out hover:scale-110"

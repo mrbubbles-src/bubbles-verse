@@ -1,11 +1,12 @@
-import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { expect, test } from 'bun:test';
+
 const appRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
-  '..',
+  '..'
 );
 
 /**
@@ -21,17 +22,18 @@ function readAppFile(...segments) {
 test('vault entry page uses the shared markdown renderer package', () => {
   const pageSource = readAppFile(
     'app',
+    '[lang]',
     '(vault)',
     'vault',
-    '[slug]',
-    'page.tsx',
+    '[...slug]',
+    'page.tsx'
   );
 
   expect(pageSource).toContain(
-    "import { MdxRenderer } from '@bubbles/markdown-renderer';",
+    "import { MdxRenderer } from '@bubbles/markdown-renderer';"
   );
   expect(pageSource).toContain(
-    '<MdxRenderer content={mdx} components={components} />',
+    '<MdxRenderer content={mdx} components={components} />'
   );
   expect(pageSource).not.toContain('next-mdx-remote-client');
 
@@ -42,16 +44,16 @@ test('vault entry page uses the shared markdown renderer package', () => {
     'packages',
     'markdown-renderer',
     'src',
-    'mdx-renderer.tsx',
+    'mdx-renderer.tsx'
   );
   expect(renderer).not.toMatch(/^\s*['"]use client['"]/m);
 });
 
 test('vault layout imports renderer.css before app globals consume its vars', () => {
-  const layoutSource = readAppFile('app', '(vault)', 'layout.tsx');
+  const layoutSource = readAppFile('app', '[lang]', '(vault)', 'layout.tsx');
 
   expect(layoutSource).toContain(
-    "import '@bubbles/markdown-renderer/styles/renderer';",
+    "import '@bubbles/markdown-renderer/styles/renderer';"
   );
 });
 
@@ -66,7 +68,15 @@ test('vault package declares the shared renderer workspace dependency', () => {
   const packageJson = JSON.parse(readAppFile('package.json'));
 
   expect(packageJson.dependencies['@bubbles/markdown-renderer']).toBe(
-    'workspace:*',
+    'workspace:*'
   );
   expect(packageJson.dependencies['next-mdx-remote-client']).toBeUndefined();
+});
+
+test('legacy image and checklist tags reuse the shared renderer contracts', () => {
+  const registry = readAppFile('mdx-components.tsx');
+  expect(registry).toContain('VaultImage: defaultComponents.MarkdownImage');
+  expect(registry).toContain(
+    'VaultChecklist: defaultComponents.MarkdownChecklist'
+  );
 });

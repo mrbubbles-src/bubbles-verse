@@ -1,3 +1,5 @@
+'use client';
+
 import type { DashboardProfilePageModel } from '@/lib/profile/profile';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@bubbles/ui/shadcn/avatar';
@@ -13,7 +15,8 @@ import { Input } from '@bubbles/ui/shadcn/input';
 import { Textarea } from '@bubbles/ui/shadcn/textarea';
 import { useFormStatus } from 'react-dom';
 
-import { updateDashboardProfileAction } from '@/app/(dashboard)/profile/actions';
+import { updateDashboardProfileAction } from '@/app/[lang]/(dashboard)/profile/actions';
+import { useCopy } from '@/i18n/client';
 
 type ProfileEditFormProps = {
   model: DashboardProfilePageModel;
@@ -42,11 +45,13 @@ function getProfileInitials(displayName: string) {
  * @returns A disabled save button while the Server Action is running.
  */
 function ProfileSaveButton() {
+  const { t } = useCopy();
+
   const { pending } = useFormStatus();
 
   return (
     <Button type="submit" disabled={pending}>
-      {pending ? 'Speichern …' : 'Speichern'}
+      {pending ? t('Speichern …') : t('Speichern')}
     </Button>
   );
 }
@@ -58,16 +63,18 @@ function ProfileSaveButton() {
  * @returns A server-action form for the editable profile fields.
  */
 export function ProfileEditForm({ model, onCancel }: ProfileEditFormProps) {
+  const { t } = useCopy();
+
   return (
     <form action={updateDashboardProfileAction} className="flex flex-col gap-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <h1 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
-          Autorenprofil bearbeiten
+          {t('Autorenprofil bearbeiten')}
         </h1>
 
         <div className="flex items-center gap-2">
           <Button type="button" variant="outline" onClick={onCancel}>
-            Abbrechen
+            {t('Abbrechen')}
           </Button>
           <ProfileSaveButton />
         </div>
@@ -87,7 +94,9 @@ export function ProfileEditForm({ model, onCancel }: ProfileEditFormProps) {
             </Avatar>
 
             <Field>
-              <FieldLabel htmlFor="profile-avatar-url">Avatar-URL</FieldLabel>
+              <FieldLabel htmlFor="profile-avatar-url">
+                {t('Avatar-URL')}
+              </FieldLabel>
               <FieldContent>
                 <Input
                   id="profile-avatar-url"
@@ -96,7 +105,7 @@ export function ProfileEditForm({ model, onCancel }: ProfileEditFormProps) {
                   placeholder="https://…"
                 />
                 <FieldDescription>
-                  Die Vorschau nutzt weiter die hinterlegte Bild-URL.
+                  {t('Die Vorschau nutzt weiter die hinterlegte Bild-URL.')}
                 </FieldDescription>
               </FieldContent>
             </Field>
@@ -106,7 +115,7 @@ export function ProfileEditForm({ model, onCancel }: ProfileEditFormProps) {
             <FieldGroup className="grid gap-4 sm:grid-cols-2">
               <Field className="sm:col-span-2">
                 <FieldLabel htmlFor="profile-display-name">
-                  Anzeigename
+                  {t('Anzeigename')}
                 </FieldLabel>
                 <FieldContent>
                   <Input
@@ -126,7 +135,9 @@ export function ProfileEditForm({ model, onCancel }: ProfileEditFormProps) {
                     defaultValue={model.profile.bio}
                     rows={6}
                     className="min-h-36"
-                    placeholder="Kurzer Kontext zu dir, deiner Arbeit und deinem Fokus."
+                    placeholder={t(
+                      'Kurzer Kontext zu dir, deiner Arbeit und deinem Fokus.'
+                    )}
                   />
                 </FieldContent>
               </Field>

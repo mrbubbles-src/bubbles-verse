@@ -1,0 +1,64 @@
+{
+  "name": "website",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "bun --bun next dev --port 3000",
+    "build": "bun --bun next build",
+    "start": "bun --bun next start",
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "test:public": "node --test tests/public-http.mjs"
+  },
+  "dependencies": {
+    "@bubbles/footer": "workspace:*",
+    "@bubbles/social-cards": "workspace:*",
+    "@bubbles/theme": "workspace:*",
+    "@bubbles/ui": "workspace:*",
+    "@bubbles/website-content": "workspace:*",
+    "@fontsource-variable/montserrat": "^5.3.1",
+    "@fortawesome/fontawesome-svg-core": "catalog:icons",
+    "@fortawesome/free-brands-svg-icons": "catalog:icons",
+    "@fortawesome/react-fontawesome": "catalog:icons",
+    "date-fns": "^4.4.0",
+    "lucide-react": "^1.88.0",
+    "motion": "^15.0.1",
+    "negotiator": "^1.1.0",
+    "next": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-markdown": "^10.1.0",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@bubbles/eslint-config": "workspace:*",
+    "@bubbles/typescript-config": "workspace:*",
+    "@tailwindcss/postcss": "catalog:tooling",
+    "@testing-library/jest-dom": "catalog:testing",
+    "@testing-library/react": "catalog:testing",
+    "@testing-library/user-event": "catalog:testing",
+    "@types/negotiator": "^0.6.5",
+    "@types/node": "catalog:node-types",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:testing",
+    "babel-plugin-react-compiler": "catalog:",
+    "eslint": "catalog:tooling",
+    "eslint-config-next": "catalog:",
+    "jsdom": "catalog:testing",
+    "tailwindcss": "catalog:tooling",
+    "typescript": "catalog:tooling",
+    "vitest": "catalog:testing"
+  },
+  "packageManager": "bun@1.4.5",
+  "ignoreScripts": [
+    "sharp",
+    "unrs-resolver"
+  ],
+  "trustedDependencies": [
+    "sharp",
+    "unrs-resolver"
+  ]
+}

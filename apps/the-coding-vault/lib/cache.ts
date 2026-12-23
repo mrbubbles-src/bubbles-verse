@@ -1,24 +1,11 @@
-import { ICategories } from '@/types/types';
-import { isDatabaseFallbackEnabled, logFallback } from './runtime-fallbacks';
+import { cache } from 'react';
 
-let cachedCategories: ICategories[] | null = null;
-
-export const getCachedCategories = async () => {
-  if (cachedCategories) return cachedCategories;
-
-  if (isDatabaseFallbackEnabled) {
-    // FALLBACK(no-db): Return an empty category list until the shared database
-    // is available inside the monorepo environment.
-    logFallback(
-      'getCachedCategories',
-      'DATABASE_URL is missing, returning an empty category list.'
-    );
-    cachedCategories = [];
-    return cachedCategories;
-  }
-
+/** Request-local caching avoids retaining a withdrawn article across visitors. */
+export const getCachedCategories = cache(async () => {
   const { getCategories } = await import('./db');
   const categories = await getCategories();
-  cachedCategories = categories;
-  return categories;
-};
+  return categories.map((category) => ({
+    ...category,
+    vaultEntries: category.vaultEntries?.filter((entry) => entry.published),
+  }));
+});

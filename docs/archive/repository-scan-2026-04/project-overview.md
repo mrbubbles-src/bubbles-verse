@@ -12,14 +12,14 @@ Monorepo managed with Bun workspaces and Turborepo.
 
 ## Technology Summary
 
-| Category | Technology |
-| -------- | ---------- |
-| Runtime | Node.js `>=22 <25`, Bun `1.3.11` |
-| Framework | Next.js `16.x` |
-| UI | React `19`, Tailwind CSS `v4`, shadcn/Base UI |
-| State | Zustand, reducer/context, server state depending on app |
-| Testing | Vitest in `it-counts` and `teacherbuddy` |
-| Deployment | Vercel-friendly workspace apps |
+| Category   | Technology                                              |
+| ---------- | ------------------------------------------------------- |
+| Runtime    | Node.js `>=22 <25`, Bun `1.3.11`                        |
+| Framework  | Next.js `16.x`                                          |
+| UI         | React `19`, Tailwind CSS `v4`, shadcn/Base UI           |
+| State      | Zustand, reducer/context, server state depending on app |
+| Testing    | Vitest in `it-counts` and `teacherbuddy`                |
+| Deployment | Vercel-friendly workspace apps                          |
 
 ## Applications
 
@@ -70,10 +70,10 @@ Repo-wide TypeScript baselines.
 
 ## Current Metrics
 
-| Metric | Value |
-| ------ | ----- |
-| Workspaces | 9 |
-| Apps | 4 |
-| Packages | 5 |
-| TypeScript source files (`apps/` + `packages/`) | ~303 |
-| Test files in app suites | 42 |
+| Metric                                          | Value |
+| ----------------------------------------------- | ----- |
+| Workspaces                                      | 9     |
+| Apps                                            | 4     |
+| Packages                                        | 5     |
+| TypeScript source files (`apps/` + `packages/`) | ~303  |
+| Test files in app suites                        | 42    |

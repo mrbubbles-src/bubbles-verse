@@ -1,7 +1,7 @@
 import { DASHBOARD_LOGIN_ATTEMPT_STORAGE_KEY } from '@/lib/auth/login-feedback';
 
 import { render, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { LoginSuccessToast } from '@/components/auth/login-success-toast';
 
@@ -31,6 +31,18 @@ describe('LoginSuccessToast', () => {
     expect(
       window.localStorage.getItem(DASHBOARD_LOGIN_ATTEMPT_STORAGE_KEY)
     ).toBeNull();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('keeps the dashboard usable when browser storage is blocked', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    render(<LoginSuccessToast />);
+    expect(toastSuccessMock).not.toHaveBeenCalled();
   });
 
   it('stays silent without a prior login attempt flag', () => {

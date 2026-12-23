@@ -2,10 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+- Offer all five routes in German and English. Keep the same browser data, localized Dotty messages and matching link previews.
+
+### Changed
+
+- Build a Dotty link preview for each named page using only public copy and a local image.
+
+### Fixed
+
+- Link to the English privacy notice for local activity storage and offline access from the shared footer.
+
+- Wait for local XP before deciding whether to show the level-up page. Show one session message even if React replays the first mount.
+- Follow the mobile keyboard only while logging, share timestamp formatting, and tolerate invalid public URL settings.
 
 ## [1.0.2] - 2026-04-09
 

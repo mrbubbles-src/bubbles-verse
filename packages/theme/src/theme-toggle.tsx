@@ -1,7 +1,6 @@
 'use client';
 
-import { startVt } from './view-transition';
-
+import { useLanguage } from '@bubbles/ui/components/language-provider';
 import { HugeiconsIcon, Moon02Icon, SunIcon } from '@bubbles/ui/lib/hugeicons';
 import { cn } from '@bubbles/ui/lib/utils';
 import { Button } from '@bubbles/ui/shadcn/button';
@@ -12,6 +11,7 @@ import {
 } from '@bubbles/ui/shadcn/tooltip';
 
 import { useTheme } from './use-theme';
+import { startVt } from './view-transition';
 
 /**
  * Renders a theme toggle button with view-transition animation support.
@@ -20,11 +20,18 @@ import { useTheme } from './use-theme';
 const ThemeToggle = () => {
   const { resolvedTheme, theme, setTheme, isHydrated } = useTheme();
   const isDark = resolvedTheme === 'dark';
+  const de = useLanguage() === 'de';
   const buttonLabel = isHydrated
     ? isDark
-      ? 'Switch to light theme'
-      : 'Switch to dark theme'
-    : 'Toggle theme';
+      ? de
+        ? 'Helle Ansicht einschalten'
+        : 'Switch to light theme'
+      : de
+        ? 'Dunkle Ansicht einschalten'
+        : 'Switch to dark theme'
+    : de
+      ? 'Darstellung wechseln'
+      : 'Toggle theme';
 
   return (
     <>
@@ -47,10 +54,10 @@ const ThemeToggle = () => {
                 size={24}
                 strokeWidth={2}
                 className={cn(
-                  'absolute size-6 text-primary drop-shadow-secondary drop-shadow-xs transition-all duration-300 ease-in-out',
+                  'absolute size-6 text-primary drop-shadow-xs drop-shadow-secondary transition-[scale,rotate,opacity] duration-300 ease-in-out motion-reduce:transition-none',
                   isHydrated && isDark
                     ? 'scale-100 rotate-0 opacity-100'
-                    : 'scale-0 -rotate-90 opacity-0',
+                    : 'scale-0 -rotate-90 opacity-0'
                 )}
                 aria-hidden="true"
               />
@@ -59,10 +66,10 @@ const ThemeToggle = () => {
                 size={24}
                 strokeWidth={2}
                 className={cn(
-                  'absolute size-6 text-secondary drop-shadow-primary drop-shadow-xs transition-all duration-300 ease-in-out',
+                  'absolute size-6 text-secondary drop-shadow-xs drop-shadow-primary transition-[scale,rotate,opacity] duration-300 ease-in-out motion-reduce:transition-none',
                   isHydrated && !isDark
                     ? 'scale-100 rotate-0 opacity-100'
-                    : 'scale-0 rotate-90 opacity-0',
+                    : 'scale-0 rotate-90 opacity-0'
                 )}
                 aria-hidden="true"
               />
@@ -71,7 +78,7 @@ const ThemeToggle = () => {
           }
         />
         <TooltipContent side="right">
-          <span className="font-bold text-lg">{buttonLabel}</span>
+          <span className="text-lg font-bold">{buttonLabel}</span>
         </TooltipContent>
       </Tooltip>
     </>

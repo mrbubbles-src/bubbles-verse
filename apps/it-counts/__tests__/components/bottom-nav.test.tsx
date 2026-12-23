@@ -22,20 +22,21 @@ describe('BottomNav', () => {
       expect(link.className).toMatch(/touch-hitbox/);
     });
     expect(
-      screen.getByRole('button', { name: /log activity/i }).getAttribute('class')
+      screen
+        .getByRole('button', { name: /log activity/i })
+        .getAttribute('class')
     ).toMatch(/touch-hitbox/);
   });
 
-  it('has Dashboard link pointing to /', () => {
+  it('has Dashboard link pointing to /en', () => {
     render(<BottomNav />);
     const dashboardLink = screen.getByText('Dashboard').closest('a');
-    expect(dashboardLink?.getAttribute('href')).toBe('/');
+    expect(dashboardLink?.getAttribute('href')).toBe('/en');
   });
 
-  it('has History link pointing to /history', () => {
+  it('has History link pointing to /en/history', () => {
     render(<BottomNav />);
     const historyLink = screen.getByText('History').closest('a');
-    expect(historyLink?.getAttribute('href')).toBe('/history');
+    expect(historyLink?.getAttribute('href')).toBe('/en/history');
   });
-
 });

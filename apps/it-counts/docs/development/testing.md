@@ -20,13 +20,13 @@ Current setup:
 
 ## Test areas
 
-| Area | Examples |
-| ---- | -------- |
-| `lib/` | dates, XP tiers, level rules, messages, storage validation, level-window XP sum |
-| `hooks/` | activity, level, settings, and UI stores |
-| `components/` | dashboard, log sheet, session-start messaging, bottom nav, level-up flow |
-| `pwa/` | manifest, service worker registration, service worker caching logic |
-| `accessibility/` | app-level a11y audit |
+| Area             | Examples                                                                        |
+| ---------------- | ------------------------------------------------------------------------------- |
+| `lib/`           | dates, XP tiers, level rules, messages, storage validation, level-window XP sum |
+| `hooks/`         | activity, level, settings, and UI stores                                        |
+| `components/`    | dashboard, log sheet, session-start messaging, bottom nav, level-up flow        |
+| `pwa/`           | manifest, service worker registration, service worker caching logic             |
+| `accessibility/` | app-level a11y audit                                                            |
 
 Current app test file count: **21**
 

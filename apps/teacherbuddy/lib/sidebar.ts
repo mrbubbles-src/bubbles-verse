@@ -3,6 +3,7 @@ import type {
   BubblesBreadcrumb,
   BubblesSidebarData,
 } from '@bubbles/ui/lib/bubbles-sidebar';
+import type { Language } from '@bubbles/ui/lib/languages';
 
 import { ROUTE_PAGE_META_BY_PATH } from '@/lib/page-meta';
 
@@ -15,6 +16,7 @@ import {
   UserGroupIcon,
 } from '@bubbles/ui/lib/hugeicons';
 
+import { copy } from '@/i18n/copy';
 import Icon from '@/public/images/teacherbuddy-icon-transparent.png';
 import Logo from '@/public/images/teacherbuddy-logo.png';
 
@@ -107,6 +109,31 @@ export const teacherBuddySidebarData: BubblesSidebarData = {
       ],
     },
   ],
+};
+
+function forLanguage(language: Language): BubblesSidebarData {
+  const { label, href } = copy[language];
+  const { brand, sections } = teacherBuddySidebarData;
+  return {
+    brand: {
+      href: href(),
+      compactLogo: { ...brand.compactLogo, alt: label(brand.compactLogo.alt) },
+      fullLogo: { ...brand.fullLogo, alt: label(brand.fullLogo.alt) },
+    },
+    sections: sections.map((section) => ({
+      ...section,
+      title: label(section.title),
+      items: section.items.map((item) => ({
+        ...item,
+        title: label(item.title),
+        href: href(item.href),
+      })),
+    })),
+  };
+}
+export const localizedSidebar = {
+  de: forLanguage('de'),
+  en: forLanguage('en'),
 };
 
 /**

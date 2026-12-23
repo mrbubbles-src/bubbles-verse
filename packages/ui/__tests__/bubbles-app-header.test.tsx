@@ -1,7 +1,8 @@
 import type { ComponentProps, ReactNode } from 'react';
 
-import { render, screen, within } from '@testing-library/react';
 import { useEffect } from 'react';
+
+import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { BubblesAppHeader } from '../src/components/bubbles-sidebar/bubbles-app-header';
@@ -65,9 +66,11 @@ describe('BubblesAppHeader', () => {
     expect(within(trail).getByText('Workspace')).toBeVisible();
     expect(within(trail).getByText('Reports')).toBeVisible();
     expect(trail.querySelectorAll('[aria-current]')).toHaveLength(1);
-    expect(within(trail).getAllByRole('link')).toEqual([
-      within(trail).getByRole('link', { name: 'Weekly', current: 'page' }),
-    ]);
+    expect(within(trail).getByText('Weekly')).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+    expect(within(trail).queryByRole('link')).toBeNull();
   });
 
   it('mounts shared actions once alongside mobile top actions', () => {

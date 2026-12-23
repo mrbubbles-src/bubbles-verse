@@ -1,0 +1,166 @@
+'use client';
+
+import type { Dictionary } from '@/i18n/dictionaries';
+
+import { useEffect, useRef, useState } from 'react';
+
+import { Button } from '@bubbles/ui/shadcn/button';
+import { Pause, Play } from 'lucide-react';
+
+import { FlyingDragon } from '@/components/flying-dragon';
+import { PassingPlanet } from '@/components/passing-planet';
+import { useSkyScene } from '@/components/sky-motion';
+
+import '@/app/sky.css';
+import '@/app/rhine-bubbles.css';
+
+// Positions in the sky, period and phase. Spread the highlights around
+// the reading column and stagger their peaks even on the first frame.
+const stars = [
+  [3, 38, 3.1, 0.6],
+  [7, 68, 4.7, 3.2],
+  [9, 17, 3.7, 1.4],
+  [14, 86, 2.9, 1.2],
+  [18, 54, 4.3, 0.5],
+  [24, 6, 2.8, 1.8],
+  [28, 79, 3.4, 0.8],
+  [35, 91, 4.2, 2.4],
+  [41, 5, 3.7, 1.3],
+  [47, 72, 2.7, 0.1],
+  [51, 35, 4.5, 2.7],
+  [55, 14, 3.1, 0.4],
+  [57, 57, 2.8, 1.6],
+  [65, 81, 3.3, 1.2],
+  [70, 8, 3.9, 2.2],
+  [77, 89, 3.6, 0.4],
+  [82, 30, 2.9, 1.3],
+  [87, 67, 4.4, 2.8],
+  [91, 22, 3.4, 0.1],
+  [94, 49, 3.8, 2],
+  [97, 81, 2.7, 1.8],
+] as const;
+
+const marginStars = [
+  [2, 34, 4.7, 2],
+  [5, 83, 3.8, 1.4],
+  [11, 15, 4.2, 0.3],
+  [21, 70, 3.9, 1.7],
+  [32, 8, 4.8, 3.6],
+  [62, 11, 4.5, 2.4],
+  [79, 83, 5.1, 1.9],
+  [87, 41, 3.7, 0.6],
+  [94, 65, 4.9, 2.2],
+  [98, 18, 4, 0.9],
+] as const;
+
+/** Scatters small, individually phased highlights over the fixed star pattern. */
+function Starlight({ margin = false }: { margin?: boolean }) {
+  const highlights = margin ? marginStars : stars;
+  return (
+    <div className="starlight">
+      {highlights.map(([x, y, period, phase]) => (
+        <span
+          key={x}
+          style={{
+            left: `${x}%`,
+            top: `${y}%`,
+            animationDuration: `${(period * 1.18).toFixed(2)}s`,
+            animationDelay: `-${phase}s`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** Keeps a small patch of sky at the edge of a visible section. Only mount a
+ * visitor after a quiet interval, and cancel the wait if the reader moves on.
+ */
+export function SectionSky() {
+  const { ref, still } = useSkyScene<HTMLDivElement>();
+  const [passing, setPassing] = useState(false);
+  const hasVisited = useRef(false);
+
+  useEffect(() => {
+    if (still || passing) return;
+    const seconds = hasVisited.current
+      ? 48 + Math.random() * 42
+      : 5 + Math.random() * 7;
+    const timer = window.setTimeout(() => setPassing(true), seconds * 1000);
+    return () => window.clearTimeout(timer);
+  }, [still, passing]);
+
+  return (
+    <div className="section-sky" ref={ref} data-still={still} aria-hidden>
+      <Starlight margin />
+      {passing && (
+        <div className="flight-path">
+          <PassingPlanet
+            onComplete={() => {
+              hasVisited.current = true;
+              setPassing(false);
+            }}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Adds ambient motion over Cologne. Leaving the intro suspends the sky without
+ * changing the visitor's pause choice. CSS handles daylight and reduced motion.
+ */
+export function Sky({ labels }: { labels: Dictionary['sky'] }) {
+  const { ref, paused, still, toggle } = useSkyScene<HTMLDivElement>({
+    initiallyVisible: true,
+  });
+  const [flying, setFlying] = useState(false);
+  const label = paused ? labels.resume : labels.pause;
+
+  return (
+    <>
+      <div ref={ref} className="city-sky" aria-hidden data-still={still}>
+        {/* The constellation belongs to the distant sky. Its transparent
+            trigger stays outside the masked, decorative layers. */}
+        <div className="draco" data-flying={flying} />
+        <div className="night-sky">
+          <Starlight />
+          <div className="flight-path">
+            <PassingPlanet onDragon={() => setFlying(true)} />
+            {flying && <FlyingDragon onLand={() => setFlying(false)} />}
+          </div>
+        </div>
+        <div className="morning-sky">
+          <svg className="swifts" viewBox="0 0 124 64" fill="currentColor">
+            <path d="M3 19Q15 16 24 24Q30 11 47 10Q29 15 25 30Q17 22 3 19Z" />
+            <path d="M65 9Q73 8 79 14Q86 7 96 8Q86 10 79 18Q73 12 65 9Z" />
+            <path d="M47 48Q57 44 66 51Q68 42 79 38Q69 45 67 55Q59 48 47 48Z" />
+          </svg>
+        </div>
+        <div className="rhine-bubbles">
+          <span />
+          <span />
+          <span />
+        </div>
+      </div>
+      <Button
+        className="summon-dragon"
+        size="icon"
+        variant="ghost"
+        aria-label={labels.summon}
+        aria-disabled={paused || flying}
+        onClick={() => {
+          if (!paused && !flying) setFlying(true);
+        }}
+      />
+      <Button
+        className="sky-control"
+        size="icon"
+        variant="ghost"
+        aria-label={label}
+        onClick={toggle}>
+        {paused ? <Play aria-hidden /> : <Pause aria-hidden />}
+      </Button>
+    </>
+  );
+}

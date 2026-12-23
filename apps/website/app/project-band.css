@@ -1,0 +1,69 @@
+.project-band > .wrap:first-child {
+  margin-bottom: 1.5rem;
+}
+
+.project-band button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  color: var(--primary);
+}
+
+.project-band > .wrap:first-child button span,
+.project-band .band-playback,
+.project-track > [aria-hidden] {
+  display: none;
+}
+
+/* Manual scrolling is the default for small screens, touch and reduced motion. */
+.project-track {
+  --gap: clamp(1.25rem, 5vw, 2.5rem);
+  --duration: calc(var(--count) * 17s);
+  padding: 0.5rem var(--gutter);
+  overflow-x: auto;
+  scroll-padding-inline: var(--gutter);
+  scroll-snap-type: x proximity;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.project-track > div {
+  animation-name: none;
+}
+
+.project-track article {
+  width: min(25rem, 100vw - 2 * var(--gutter) - 0.5rem);
+  scroll-snap-align: start;
+}
+
+@media (min-width: 24rem) {
+  .project-band > .wrap:first-child button span {
+    display: inline;
+  }
+}
+
+@media (min-width: 48rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (not (any-pointer: coarse)) {
+  .project-band .band-playback {
+    display: inline-flex;
+  }
+
+  /* Three projects must still fill a wide viewport before the second run begins. */
+  .project-track article {
+    width: max(25rem, 100vw / var(--count) - var(--gap));
+  }
+
+  /* Keyboard focus restores a native scroller with a single set of links. */
+  .project-track:not(:has(:focus-visible)) {
+    overflow: clip;
+    padding-inline: 0;
+  }
+
+  .project-track:not(:has(:focus-visible)) > div {
+    display: flex;
+    animation-name: marquee;
+  }
+
+  .project-track:is([data-paused='true'], :hover, :focus-within) > div {
+    animation-play-state: paused;
+  }
+}

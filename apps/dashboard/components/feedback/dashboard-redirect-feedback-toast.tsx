@@ -15,7 +15,10 @@ import { useEffect } from 'react';
 
 import { usePathname, useSearchParams } from 'next/navigation';
 
+import { withoutLanguage } from '@bubbles/ui/lib/languages';
 import { toast } from '@bubbles/ui/lib/sonner';
+
+import { useCopy } from '@/i18n/client';
 
 const DASHBOARD_REDIRECT_FEEDBACK_CONFIGS: ReadonlyArray<
   RedirectFeedbackConfig<string>
@@ -45,7 +48,9 @@ function getRedirectFeedbackConfig(pathname: string) {
  * @returns `null` because the component only coordinates a client effect.
  */
 export function DashboardRedirectFeedbackToast() {
-  const pathname = usePathname();
+  const { label } = useCopy();
+
+  const pathname = withoutLanguage(usePathname());
   const searchParams = useSearchParams();
 
   useEffect(() => {
@@ -64,7 +69,7 @@ export function DashboardRedirectFeedbackToast() {
       return;
     }
 
-    toast(feedbackMessage);
+    toast(label(feedbackMessage));
 
     const nextSearch = stripRedirectFeedbackParam(
       window.location.search,
@@ -75,7 +80,7 @@ export function DashboardRedirectFeedbackToast() {
       : window.location.pathname;
 
     window.history.replaceState(null, '', nextHref);
-  }, [pathname, searchParams]);
+  }, [pathname, searchParams, label]);
 
   return null;
 }

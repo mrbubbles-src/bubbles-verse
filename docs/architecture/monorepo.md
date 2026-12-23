@@ -4,20 +4,21 @@
 
 The root [`package.json`](../../package.json) defines two workspace groups:
 
-- `apps/*`
+- The five active app paths under `apps/` (listed explicitly)
 - `packages/*`
 
-Current workspace count: **15**
+There are **14 active workspaces**. The previous website in `apps/portfolio_old` is kept as a source archive outside the workspace graph.
 
 ```text
 bubbles-verse
 ├── apps/
 │   ├── dashboard
 │   ├── it-counts
-│   ├── portfolio
+│   ├── website
 │   ├── teacherbuddy
 │   └── the-coding-vault
 └── packages/
+    ├── @bubbles/ai-ui
     ├── @bubbles/database-access
     ├── @bubbles/markdown-editor
     ├── @bubbles/markdown-renderer
@@ -40,6 +41,10 @@ bubbles-verse
 The repo treats packages as the reusable surface and apps as deployment units.
 
 ## Shared packages
+
+### `@bubbles/ai-ui`
+
+Reusable model and reasoning controls plus local ChatGPT sign-in UI. Each app owns its provider requests, authorization and billing.
 
 ### `@bubbles/ui`
 
@@ -70,13 +75,13 @@ Shared TypeScript baselines for apps and internal packages.
 
 ## App persistence model
 
-| App                | Primary state                            | Persistence                                |
-| ------------------ | ---------------------------------------- | ------------------------------------------ |
-| `dashboard`        | DB-backed editorial and access state     | PostgreSQL + Supabase Auth                 |
-| `it-counts`        | Zustand stores                           | `localStorage` + custom PWA service worker |
-| `portfolio`        | Server-rendered content + server actions | env-backed integrations                    |
-| `teacherbuddy`     | reducer + React context                  | `localStorage`                             |
-| `the-coding-vault` | DB-backed server state                   | PostgreSQL + JWT cookies                   |
+| App                | Primary state                         | Persistence                                |
+| ------------------ | ------------------------------------- | ------------------------------------------ |
+| `dashboard`        | DB-backed editorial and access state  | PostgreSQL + Supabase Auth                 |
+| `it-counts`        | Zustand stores                        | `localStorage` + custom PWA service worker |
+| `website`          | Static personal website + disclosures | Local project and career data              |
+| `teacherbuddy`     | reducer + React context               | `localStorage`                             |
+| `the-coding-vault` | DB-backed server state                | PostgreSQL + JWT cookies                   |
 
 ## Build graph
 

@@ -73,7 +73,8 @@
   border-radius: var(--radius-lg);
   background: var(--card);
   color: var(--card-foreground);
-  box-shadow: 0 1.25rem 3rem color-mix(in srgb, var(--foreground) 16%, transparent);
+  box-shadow: 0 1.25rem 3rem
+    color-mix(in srgb, var(--foreground) 16%, transparent);
 }
 
 .markdown-editor-import-file-input {
@@ -120,7 +121,11 @@
 }
 
 .markdown-editor-import-stat--warning {
-  background: color-mix(in srgb, var(--markdown-editor-warning) 12%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--markdown-editor-warning) 12%,
+    transparent
+  );
   color: var(--markdown-editor-warning);
 }
 
@@ -208,7 +213,8 @@
 .tc-popover {
   background-color: var(--editorjs-popover) !important;
   border: 1px solid var(--editorjs-border) !important;
-  box-shadow: 0 0.75rem 1.5rem color-mix(in srgb, var(--foreground) 12%, transparent) !important;
+  box-shadow: 0 0.75rem 1.5rem
+    color-mix(in srgb, var(--foreground) 12%, transparent) !important;
   color: var(--editorjs-foreground) !important;
 }
 
@@ -358,7 +364,11 @@
 }
 
 .codecup__lines {
-  background-color: color-mix(in srgb, var(--code-bg) 95%, transparent) !important;
+  background-color: color-mix(
+    in srgb,
+    var(--code-bg) 95%,
+    transparent
+  ) !important;
   padding-right: 1rem !important;
 }
 

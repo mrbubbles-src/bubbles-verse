@@ -1,0 +1,503 @@
+@import '@bubbles/ui/globals.css';
+@import '@fortawesome/fontawesome-svg-core/styles.css';
+
+@font-face {
+  font-family: Montserrat;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2')
+    format('woff2');
+}
+
+html {
+  scrollbar-gutter: auto;
+  --font-heading: Montserrat, sans-serif;
+  --font-body: Montserrat, sans-serif;
+  --radius: 0.2rem;
+  --page-width: 70rem;
+  --reading-size: clamp(1.025rem, 0.96rem + 0.16vw, 1.1rem);
+  --gutter: clamp(1.25rem, 6vw, 5rem);
+}
+
+html.dark {
+  --background: #201b30;
+  --foreground: #faf6f4;
+  --muted: #39314e;
+  --muted-foreground: #c9c4d8;
+  --primary: #d3b9ff;
+  --primary-foreground: #211830;
+  --accent: #ffac98;
+  --border: #635978;
+  --ring: #ffbfad;
+  --paper: #2a243d;
+  --skyline: url('/images/koeln-abend.webp');
+  color-scheme: dark;
+}
+
+html.light {
+  --background: #f4f3fc;
+  --foreground: #28223b;
+  --muted: #e4dff3;
+  --muted-foreground: #554f68;
+  --primary: #573d87;
+  --primary-foreground: #fff;
+  --accent: #b94536;
+  --border: #aaa1ba;
+  --ring: #6f46a7;
+  --paper: #ebe7f7;
+  --skyline: url('/images/koeln-morgen.webp');
+  color-scheme: light;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  color: var(--primary-foreground);
+  background: var(--primary);
+}
+
+.wrap {
+  width: min(calc(100% - 2 * var(--gutter)), var(--page-width));
+  margin-inline: auto;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+
+.skip-link {
+  position: absolute;
+  transform: translateY(-140%);
+  background: var(--foreground);
+  color: var(--background);
+  padding: 0.75rem;
+  z-index: 30;
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* Anchor destinations receive focus for navigation without outlining the full section. */
+:is(body, section)[tabindex='-1']:focus {
+  outline: none;
+}
+
+.text-link,
+.intro-actions,
+.footer-links,
+.mail-link {
+  display: flex;
+  align-items: center;
+}
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 1rem;
+  font-weight: 550;
+  gap: 0.35em;
+}
+
+.text-link svg,
+.mail-link svg {
+  width: 1.16em;
+  height: 1.16em;
+}
+
+.text-link .svg-inline--fa {
+  margin-right: 0.12em;
+  width: 1.3em;
+  height: 1.3em;
+}
+
+.moving-label {
+  position: relative;
+  line-height: 1.5;
+}
+
+.moving-line {
+  position: absolute;
+  height: 2px;
+  bottom: -0.22em;
+  inset-inline: 0;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+:is(nav a, .siblings [role='tab']):is(:hover, :focus-visible) .moving-label {
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .arrow-out,
+  .arrow-down,
+  .arrow-back,
+  .page-start-link svg {
+    transition: translate 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  a:is(:hover, :focus-visible) .arrow-out {
+    translate: 0.16em -0.16em;
+  }
+
+  a:is(:hover, :focus-visible) .arrow-down {
+    translate: 0 0.2em;
+  }
+
+  a:is(:hover, :focus-visible) .arrow-back {
+    translate: -0.2em 0;
+  }
+
+  .page-start-link:is(:hover, :focus-visible) svg {
+    translate: 0 -0.2em;
+  }
+}
+
+/* Text and underline travel together. Ordinary link colors remain in forced-colors mode. */
+:is(.text-link, .mail-link, .compact .project-links a, .moving-label) {
+  position: relative;
+  text-decoration: none;
+
+  &:not(.moving-label)::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: calc(50% + 0.78em);
+    height: 2px;
+    background: var(--accent);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+
+  &:is(:hover, :focus-visible) {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  &:is(:hover, :focus-visible)::after {
+    transform: scaleX(1);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    --reveal: 380ms cubic-bezier(0.3, 0.1, 0.25, 1);
+    transition:
+      color var(--reveal),
+      background-position var(--reveal);
+
+    &::after {
+      transition: transform var(--reveal);
+    }
+
+    @media screen and (forced-colors: none) {
+      @supports (background-clip: text) {
+        background-image: linear-gradient(
+          90deg,
+          var(--accent) 50%,
+          var(--link-ink, var(--primary)) 50%
+        );
+        background-size: 200% 100%;
+        background-position: right;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+
+        &:is(:hover, :focus-visible),
+        :is(a, [role='tab']):is(:hover, :focus-visible) > & {
+          background-position: left;
+        }
+      }
+    }
+  }
+}
+
+nav .moving-label,
+:is(.intro-actions, .footer-links) .text-link {
+  --link-ink: var(--foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Override Motion's inline transform even if the preference changes mid-flight. */
+  .moving-line {
+    transform: none !important;
+  }
+
+  html:root,
+  [data-slot='button'],
+  .project-band button,
+  .siblings [role='tab'],
+  .project-links a,
+  .intro-actions a {
+    transition: none;
+  }
+}
+
+/* Let the skyline meet the content at the spires, independently of text wrapping. */
+.intro {
+  /* Both landscapes and the occlusion mask are 2172 × 724. Crop the sides
+     on phones and scale all three uniformly, even on ultrawide displays. */
+  --sky-height: max(14rem, 100vw / 3);
+  --panorama: 33% bottom / auto var(--sky-height) no-repeat;
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(2.5rem, min(4.7vw, 7svh), 5rem)
+    calc(var(--sky-height) * 0.68 + 1.25rem);
+}
+
+.intro::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: var(--sky-height);
+  background: var(--skyline) var(--panorama);
+  mask-image: linear-gradient(transparent, black 28%, black 91%, transparent);
+}
+
+.intro-content {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) 34%;
+  gap: 1.9rem 0.6rem;
+}
+
+.intro-copy {
+  overflow-wrap: anywhere;
+  display: contents;
+}
+
+.intro h1 {
+  font-size: clamp(1.8rem, 9.1vw, 4rem);
+  font-weight: 730;
+  line-height: 1.02;
+  letter-spacing: -0.055em;
+}
+
+.intro h1 span {
+  position: relative;
+  display: inline-block;
+  font-size: 1.19em;
+}
+
+.intro h1 span::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -0.13em 0;
+  height: 0.135em;
+  background: var(--accent);
+  transform: rotate(-1.3deg);
+  clip-path: polygon(
+    0 61%,
+    6% 40%,
+    23% 17%,
+    46% 5%,
+    68% 7%,
+    88% 25%,
+    99% 54%,
+    100% 67%,
+    88% 55%,
+    62% 44%,
+    45% 45%,
+    20% 66%,
+    2% 93%
+  );
+}
+
+.intro-copy p,
+.intro-actions {
+  grid-column: 1 / -1;
+}
+
+.intro-copy p {
+  max-width: 30rem;
+  font-size: clamp(1rem, 1.42vw, 1.19rem);
+  letter-spacing: -0.015em;
+  line-height: 1.65;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+
+/* Let the German copy reserve the same responsive grid cell in shorter translations.
+   The invisible reference is absent from the accessibility tree and cannot be selected. */
+.intro-copy [data-measure] {
+  display: grid;
+  align-items: start;
+}
+
+.intro-copy [data-measure]::before,
+.intro-copy [data-measure] > span {
+  grid-area: 1 / 1;
+}
+
+.intro-copy [data-measure]::before {
+  content: attr(data-measure);
+  visibility: hidden;
+  user-select: none;
+}
+
+.intro-actions {
+  flex-wrap: wrap;
+  gap: 0.5rem clamp(0.9rem, 6vw, 1.75rem);
+}
+
+.intro-actions [data-slot='button'] {
+  min-height: 3rem;
+  padding-inline: clamp(0.75rem, 5vw, 1.25rem);
+  gap: 0.8rem;
+  font-weight: 650;
+  font-size: 0.93rem;
+}
+
+.intro-actions [data-slot='button'] svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.portrait {
+  grid-area: 1 / 2;
+  position: relative;
+  background: #fffaf1;
+  padding: 4% 4% 0;
+  width: 100%;
+  max-width: 21rem;
+  justify-self: center;
+  rotate: 5deg;
+  box-shadow:
+    0 1.4rem 2.4rem -0.6rem #10091f52,
+    0 3px 8px #10091f25;
+}
+
+.portrait::before {
+  content: '';
+  position: absolute;
+  top: -4%;
+  left: 28%;
+  width: 44%;
+  aspect-ratio: 4.2;
+  background:
+    repeating-linear-gradient(105deg, #f8f2ff35 0 1px, transparent 1px 5px),
+    #bea1dece;
+  clip-path: polygon(
+    0 0,
+    99% 0,
+    98% 12%,
+    100% 22%,
+    98% 38%,
+    99% 48%,
+    98% 62%,
+    100% 80%,
+    98% 100%,
+    0 100%,
+    1% 88%,
+    0 75%,
+    2% 60%,
+    0 47%,
+    1% 32%,
+    0 21%,
+    2% 14%
+  );
+  rotate: -10deg;
+  z-index: 1;
+}
+
+.portrait img {
+  width: 100%;
+  aspect-ratio: 1 / 1.07;
+  object-fit: cover;
+  object-position: 50% 27%;
+}
+
+.portrait figcaption {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #423749;
+  font-weight: 550;
+  font-size: clamp(0.52rem, 2.12vw, 0.95rem);
+  letter-spacing: -0.015em;
+  padding-block: 6%;
+}
+
+.portrait figcaption > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.portrait figcaption svg {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: 0.45em;
+}
+
+@media (max-width: 22rem) {
+  .portrait-country {
+    display: none;
+  }
+
+  .portrait figcaption {
+    font-size: 0.68rem;
+  }
+}
+
+@media (min-width: 40rem) {
+  .intro-content {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 6%;
+  }
+
+  .intro-copy {
+    display: grid;
+    gap: clamp(1.4rem, min(2.3vw, 3.5svh), 2rem);
+  }
+
+  .intro h1 {
+    font-size: clamp(3rem, min(7.1vw, 10.8svh), 6rem);
+  }
+
+  .intro-copy p {
+    margin-top: 0.45rem;
+  }
+
+  .portrait {
+    width: 75%;
+    max-width: clamp(15rem, 38svh, 21rem);
+    padding: 3% 3% 0;
+  }
+
+  .portrait figcaption {
+    font-size: clamp(0.75rem, 1.2vw, 0.95rem);
+  }
+}
+
+@media (min-width: 40rem) and (max-height: 48rem) {
+  .intro {
+    padding-top: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Land on the target before a language transition takes its first picture.
+     Only in-document navigation after hydration should glide to an anchor. */
+  html:where(:has(.site-header[data-hydrated])) {
+    scroll-behavior: smooth;
+  }
+
+  .portrait {
+    transition: rotate 250ms ease-out;
+  }
+
+  .portrait:hover {
+    rotate: 2deg;
+  }
+}

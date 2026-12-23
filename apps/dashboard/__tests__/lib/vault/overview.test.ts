@@ -3,6 +3,28 @@ import { buildVaultOverviewModel } from '@/lib/vault/overview';
 import { describe, expect, it } from 'vitest';
 
 describe('buildVaultOverviewModel', () => {
+  it.each([
+    [0, 'Entwürfe', 'Kategorien'],
+    [1, 'Entwurf', 'Kategorie'],
+    [2, 'Entwürfe', 'Kategorien'],
+  ] as const)(
+    'uses the correct labels for %i items',
+    (count, drafts, categories) => {
+      const { statusItems } = buildVaultOverviewModel({
+        draftEntries: count,
+        publishedEntries: 0,
+        totalCategories: count,
+        recentDrafts: [],
+        recentUpdates: [],
+      });
+      expect(statusItems.map((item) => item.label)).toEqual([
+        drafts,
+        'Veröffentlicht',
+        categories,
+      ]);
+    }
+  );
+
   it('returns capped work queues, top actions, and a compact status line', () => {
     const draft = {
       id: 'entry-1',

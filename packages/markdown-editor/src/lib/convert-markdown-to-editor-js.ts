@@ -1,3 +1,4 @@
+import type { Language } from '@bubbles/ui/lib/languages';
 import type { OutputData } from '@editorjs/editorjs';
 import type { List, PhrasingContent } from 'mdast';
 
@@ -7,6 +8,7 @@ import remarkParse from 'remark-parse';
 import { unified } from 'unified';
 
 import type { EditorBlock, EditorJsListItem } from '../types/serializer';
+import { editorCopy } from '../i18n/copy';
 
 type ReportSkipped = (type: string, context?: string) => void;
 
@@ -201,21 +203,26 @@ function convertListItems(
  * @param markdown - Raw Markdown or MDX-like text selected by the author.
  * @returns Converted EditorJS payload plus preview stats and warnings.
  */
-export function convertMarkdownToEditorJs(markdown: string): ConversionResult {
+export function convertMarkdownToEditorJs(
+  markdown: string,
+  language: Language = 'en'
+): ConversionResult {
+  const { t, label } = editorCopy[language];
   const warnings: string[] = [];
   const unsupportedElements = new Set<string>();
   let imagePlaceholders = 0;
 
   /** Show a repeated limitation once in the import preview. */
   const warn = (message: string): void => {
-    if (!warnings.includes(message)) warnings.push(message);
+    const text = label(message);
+    if (!warnings.includes(text)) warnings.push(text);
   };
 
   /** Record skipped elements in both the import statistics and the preview. */
   const reportSkipped: ReportSkipped = (type, context) => {
     unsupportedElements.add(type);
-    const location = context ? ` in ${context}` : '';
-    warn(`Unsupported element type "${type}"${location} was skipped.`);
+    const location = context ? ` in ${label(context)}` : '';
+    warn(t('Unsupported element type "{0}"{1} was skipped.', type, location));
   };
 
   const processor = unified().use(remarkParse).use(remarkGfm);
@@ -248,7 +255,10 @@ export function convertMarkdownToEditorJs(markdown: string): ConversionResult {
           const image = significantChildren[0];
           imagePlaceholders += 1;
           warnings.push(
-            `Image "${image.alt || image.url}" will be a placeholder. Please upload the actual image.`
+            t(
+              'Image "{0}" will be a placeholder. Please upload the actual image.',
+              image.alt || image.url
+            )
           );
           blocks.push({
             id: generateBlockId(),
@@ -359,7 +369,10 @@ export function convertMarkdownToEditorJs(markdown: string): ConversionResult {
       case 'image': {
         imagePlaceholders += 1;
         warnings.push(
-          `Image "${node.alt || node.url}" will be a placeholder. Please upload the actual image.`
+          t(
+            'Image "{0}" will be a placeholder. Please upload the actual image.',
+            node.alt || node.url
+          )
         );
         blocks.push({
           id: generateBlockId(),

@@ -1,9 +1,15 @@
+import type { Route } from 'next';
 import type { StaticImageData } from 'next/image';
 
 import Image from 'next/image';
 import Link from 'next/link';
 
 import { cn } from '@bubbles/ui/lib/utils';
+
+import type { FooterLanguage, LegalApp } from './legal';
+import { footerLabels, legalLinks } from './legal';
+
+import './footer.css';
 
 export type FooterLink = {
   label: string;
@@ -12,6 +18,9 @@ export type FooterLink = {
 };
 
 export type FooterProps = {
+  /** Select a shared legal notice and the app-specific privacy destination. */
+  app?: LegalApp | 'website';
+  language?: FooterLanguage;
   /** Optional logo or app image displayed above the credits. */
   image?: {
     src: string | StaticImageData;
@@ -33,76 +42,71 @@ export type FooterProps = {
   children?: React.ReactNode;
 };
 
-/**
- * Shared footer for all bubbles-verse apps.
- * Renders an optional image, copyright line, children, and legal links.
- */
+/** The same two-part signature on every app, including the public website. */
 export function Footer({
+  app,
+  language = 'de',
   image,
-  author = 'mrbubbles-src',
-  authorHref = 'https://mrbubbles-src.dev',
+  author = 'Manuel Fahrenholz',
+  authorHref = 'https://github.com/mrbubbles-src',
   links = [],
   hideCatppuccinCredit = false,
   className,
   children,
 }: FooterProps) {
-  const currentYear = new Date().getFullYear();
+  const destinations = app ? [...legalLinks(app, language), ...links] : links;
 
   return (
-    <footer className={cn(className)}>
-      <div className="mx-auto flex w-full max-w-2xl flex-col items-center gap-3 px-4 py-6 text-center text-sm text-muted-foreground/70">
-        {image && (
-          <Image
-            src={image.src}
-            alt={image.alt}
-            width={image.width ?? 240}
-            height={image.height ?? 96}
-            className="h-auto w-auto max-w-[14rem] opacity-60 md:max-w-[16rem]"
-          />
-        )}
-
+    <footer className={cn('bubbles-footer', className)} lang={language}>
+      {image && (
+        <Image
+          src={image.src}
+          alt={image.alt}
+          width={image.width ?? 240}
+          height={image.height ?? 96}
+          className="mx-auto h-auto w-auto max-w-[14rem] pt-6"
+        />
+      )}
+      <div className="footer-row">
         <p>
-          &copy; {currentYear}{' '}
-          <Link
-            href={authorHref}
-            target="_blank"
-            rel="noreferrer"
-            className="touch-hitbox font-medium text-primary hover:text-primary/70">
+          © {new Date().getFullYear()}{' '}
+          <a href={authorHref} target="_blank" rel="noopener noreferrer">
             {author}
-          </Link>
-          {links.length > 0 && (
-            <>
-              {' · '}
-              {links.map((link, i) => (
+          </a>
+          {destinations.length > 0 && (
+            <span className="footer-notices">
+              {destinations.map((link, index) => (
                 <span key={link.href}>
-                  {i > 0 && ' · '}
-                  <Link
-                    href={link.href}
-                    target={link.external !== false ? '_blank' : undefined}
-                    rel={link.external !== false ? 'noreferrer' : undefined}
-                    className="touch-hitbox font-medium text-primary hover:text-primary/70">
-                    {link.label}
-                  </Link>
+                  {index > 0 && ' · '}
+                  {link.external === false ? (
+                    <Link href={link.href as Route} prefetch={false}>
+                      {link.label}
+                    </Link>
+                  ) : (
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer">
+                      {link.label}
+                    </a>
+                  )}
                 </span>
               ))}
-            </>
+            </span>
           )}
         </p>
-
         {!hideCatppuccinCredit && (
-          <p>
-            Color theme based on{' '}
-            <Link
+          <p className="footer-credit">
+            {footerLabels[language].credit}{' '}
+            <a
               href="https://github.com/catppuccin/catppuccin"
               target="_blank"
-              rel="noreferrer"
-              className="touch-hitbox font-medium text-primary hover:text-primary/70">
+              rel="noopener noreferrer">
               Catppuccin
-            </Link>
+            </a>
           </p>
         )}
-
-        {children ? <div className="text-center">{children}</div> : null}
+        {children}
       </div>
     </footer>
   );

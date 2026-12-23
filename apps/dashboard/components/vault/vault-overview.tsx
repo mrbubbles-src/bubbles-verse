@@ -1,7 +1,11 @@
+'use client';
+
 import type {
   VaultOverviewModel,
   VaultOverviewRecentEntry,
 } from '@/lib/vault/overview';
+
+import { formatDashboardDate } from '@/lib/dashboard/dates';
 
 import Link from 'next/link';
 
@@ -14,6 +18,8 @@ import {
   TabsList,
   TabsTrigger,
 } from '@bubbles/ui/shadcn/tabs';
+
+import { useCopy } from '@/i18n/client';
 
 type VaultOverviewEntryListProps = {
   entries: VaultOverviewRecentEntry[];
@@ -35,6 +41,8 @@ function VaultOverviewEntryList({
   emptyState,
   showStatus = false,
 }: VaultOverviewEntryListProps) {
+  const { t, href, language } = useCopy();
+
   if (entries.length === 0) {
     return (
       <p className="py-12 text-base text-muted-foreground">{emptyState}</p>
@@ -47,7 +55,7 @@ function VaultOverviewEntryList({
         <div key={entry.id}>
           {index > 0 ? <Separator /> : null}
           <Link
-            href={`/vault/entries/${entry.id}`}
+            href={href(`/vault/entries/${entry.id}`)}
             className="dashboard-soft-row group flex flex-col gap-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0 space-y-1.5">
@@ -64,8 +72,8 @@ function VaultOverviewEntryList({
                           entry.status === 'published' ? 'published' : 'draft'
                         }>
                         {entry.status === 'draft'
-                          ? 'Entwurf'
-                          : 'Veröffentlicht'}
+                          ? t('Entwurf')
+                          : t('Veröffentlicht')}
                       </Badge>
                     </>
                   ) : null}
@@ -73,7 +81,9 @@ function VaultOverviewEntryList({
               </div>
 
               <p className="text-base text-muted-foreground sm:text-right">
-                {entry.updatedAtLabel}
+                {language === 'de'
+                  ? entry.updatedAtLabel
+                  : formatDashboardDate(entry.updatedAt, 'timestamp', language)}
               </p>
             </div>
           </Link>
@@ -93,18 +103,24 @@ function VaultOverviewEntryList({
  * @returns Flat Vault work overview inside the shared dashboard shell.
  */
 export function VaultOverview({ model }: { model: VaultOverviewModel }) {
+  const { t, href, label } = useCopy();
+
   return (
     <div className="dashboard-console">
       <header className="dashboard-console-header">
         <div className="space-y-3">
           <p className="dashboard-kicker">Coding Vault</p>
-          <h1 className="dashboard-title">Editor-Werkbank</h1>
+          <h1 className="dashboard-title">{t('Editor-Werkbank')}</h1>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base text-muted-foreground">
             {model.statusItems.map((item, index) => (
               <span key={item.label} className="flex items-center gap-2">
                 {index > 0 ? <span aria-hidden="true">•</span> : null}
                 <span>{item.value}</span>
-                <span>{item.label.toLowerCase()}</span>
+                <span>
+                  {item.label === 'Veröffentlicht'
+                    ? t('veröffentlicht')
+                    : label(item.label)}
+                </span>
               </span>
             ))}
           </div>
@@ -114,13 +130,13 @@ export function VaultOverview({ model }: { model: VaultOverviewModel }) {
           {model.quickActions.map((action) => (
             <Button
               key={action.href}
-              render={<Link href={action.href} />}
+              render={<Link href={href(action.href)} />}
               nativeButton={false}
               variant={
                 action.href === '/vault/entries/new' ? 'default' : 'secondary'
               }
               className="rounded-full px-4">
-              {action.label}
+              {label(action.label)}
             </Button>
           ))}
         </div>
@@ -131,21 +147,21 @@ export function VaultOverview({ model }: { model: VaultOverviewModel }) {
           <Tabs defaultValue="drafts" className="gap-5">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="dashboard-kicker">Arbeitsliste</p>
+                <p className="dashboard-kicker">{t('Arbeitsliste')}</p>
                 <h2 className="dashboard-section-title mt-2">
-                  Weiterschreiben
+                  {t('Weiterschreiben')}
                 </h2>
               </div>
 
               <TabsList
                 variant="line"
-                aria-label="Vault Arbeitslisten"
+                aria-label={t('Vault Arbeitslisten')}
                 className="h-auto w-full justify-start gap-5 p-0 sm:w-auto">
                 <TabsTrigger value="drafts" className="px-0 py-2 text-base">
-                  Offene Entwürfe
+                  {t('Offene Entwürfe')}
                 </TabsTrigger>
                 <TabsTrigger value="updates" className="px-0 py-2 text-base">
-                  Zuletzt bearbeitet
+                  {t('Zuletzt bearbeitet')}
                 </TabsTrigger>
               </TabsList>
             </div>
@@ -153,14 +169,18 @@ export function VaultOverview({ model }: { model: VaultOverviewModel }) {
             <TabsContent value="drafts" className="mt-0">
               <VaultOverviewEntryList
                 entries={model.recentDrafts}
-                emptyState="Gerade liegen keine offenen Entwürfe im Coding Vault."
+                emptyState={t(
+                  'Gerade liegen keine offenen Entwürfe im Coding Vault.'
+                )}
               />
             </TabsContent>
 
             <TabsContent value="updates" className="mt-0">
               <VaultOverviewEntryList
                 entries={model.recentUpdates}
-                emptyState="Sobald du Einträge bearbeitest, tauchen sie hier auf."
+                emptyState={t(
+                  'Sobald du Einträge bearbeitest, tauchen sie hier auf.'
+                )}
                 showStatus
               />
             </TabsContent>
@@ -171,13 +191,13 @@ export function VaultOverview({ model }: { model: VaultOverviewModel }) {
           <div>
             <p className="dashboard-kicker">Status</p>
             <h2 className="dashboard-section-title mt-2 text-lg sm:text-xl">
-              Veröffentlichungen
+              {t('Veröffentlichungen')}
             </h2>
           </div>
           <div className="flex flex-col">
             {model.statusItems.map((item, index) => (
               <div
-                key={item.label}
+                key={label(item.label)}
                 className="border-t border-border/50 py-4 first:border-t-0">
                 <p className="font-heading text-3xl leading-none font-semibold tracking-normal">
                   {item.value}
@@ -187,7 +207,7 @@ export function VaultOverview({ model }: { model: VaultOverviewModel }) {
                 </p>
                 {index === 0 ? (
                   <p className="dashboard-meta mt-2">
-                    Vorrangig weiterführen, bevor neue Inhalte entstehen.
+                    {t('Vorrangig weiterführen, bevor neue Inhalte entstehen.')}
                   </p>
                 ) : null}
               </div>

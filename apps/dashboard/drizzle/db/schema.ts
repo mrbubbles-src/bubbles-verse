@@ -1,11 +1,7 @@
-import type { AnyPgColumn } from 'drizzle-orm/pg-core';
-
-import { and, eq, exists, sql } from 'drizzle-orm';
+import { sql } from 'drizzle-orm';
 import {
   boolean,
-  index,
   integer,
-  jsonb,
   pgEnum,
   pgSchema,
   pgTable,
@@ -17,12 +13,7 @@ import {
 } from 'drizzle-orm/pg-core';
 
 export type JsonValue =
-  | string
-  | number
-  | boolean
-  | null
-  | JsonObject
-  | JsonValue[];
+  string | number | boolean | null | JsonObject | JsonValue[];
 
 export interface JsonObject {
   [key: string]: JsonValue;
@@ -119,138 +110,18 @@ export const profileSocialLinks = pgTable(
   })
 );
 
-export const contentItems = pgTable(
-  'content_items',
-  {
-    id: text()
-      .primaryKey()
-      .default(sql`gen_random_uuid()`),
-    appModuleId: text()
-      .notNull()
-      .references(() => appModules.id, { onDelete: 'restrict' }),
-    contentType: text().notNull(),
-    title: text().notNull(),
-    slug: text().notNull(),
-    description: text().notNull().default(''),
-    status: contentStatus().notNull().default('draft'),
-    editorContent: jsonb().$type<JsonValue>().notNull(),
-    serializedContent: text().notNull().default(''),
-    authorProfileId: text()
-      .notNull()
-      .references(() => profiles.id, { onDelete: 'restrict' }),
-    createdByProfileId: text()
-      .notNull()
-      .references(() => profiles.id, { onDelete: 'restrict' }),
-    updatedByProfileId: text()
-      .notNull()
-      .references(() => profiles.id, { onDelete: 'restrict' }),
-    publishedAt: timestamp({ mode: 'string', precision: 3 }),
-    createdAt: timestamp({ mode: 'string', precision: 3 })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp({ mode: 'string', precision: 3 })
-      .defaultNow()
-      .notNull(),
-  },
-  (table) => ({
-    appTypeSlugIdx: uniqueIndex('content_items_app_type_slug_idx').on(
-      table.appModuleId,
-      table.contentType,
-      table.slug
-    ),
-    updatedAtIdx: index('content_items_updated_at_idx').on(table.updatedAt),
-    statusUpdatedAtIdx: index('content_items_status_updated_at_idx').on(
-      table.status,
-      table.updatedAt
-    ),
-  })
-);
-
 /** Public author cards for profiles with at least one published content item. */
-export const publishedAuthorProfiles = pgView('published_author_profiles')
-  .with({ securityBarrier: true })
-  .as((qb) =>
-    qb
-      .select({
-        id: profiles.id,
-        displayName: profiles.displayName,
-        slug: profiles.slug,
-        avatarUrl: profiles.avatarUrl,
-        bio: profiles.bio,
-      })
-      .from(profiles)
-      .where(
-        exists(
-          qb
-            .select({ id: contentItems.id })
-            .from(contentItems)
-            .where(
-              and(
-                eq(contentItems.authorProfileId, profiles.id),
-                eq(contentItems.status, 'published')
-              )
-            )
-        )
-      )
+export const publishedAuthorProfiles = pgView('published_author_profiles', {
+  id: text().notNull(),
+  displayName: text().notNull(),
+  slug: text().notNull(),
+  avatarUrl: text(),
+  bio: text().notNull(),
+})
+  .with({ securityBarrier: true, securityInvoker: true })
+  .as(
+    sql`select id, "displayName", slug, "avatarUrl", bio from private.published_author_cards`
   );
-
-export const contentItemTags = pgTable(
-  'content_item_tags',
-  {
-    id: text()
-      .primaryKey()
-      .default(sql`gen_random_uuid()`),
-    contentItemId: text()
-      .notNull()
-      .references(() => contentItems.id, { onDelete: 'cascade' }),
-    tag: text().notNull(),
-    createdAt: timestamp({ mode: 'string', precision: 3 })
-      .defaultNow()
-      .notNull(),
-  },
-  (table) => ({
-    contentItemTagIdx: uniqueIndex('content_item_tags_content_item_tag_idx').on(
-      table.contentItemId,
-      table.tag
-    ),
-  })
-);
-
-export const vaultCategories = pgTable(
-  'vault_categories',
-  {
-    id: text()
-      .primaryKey()
-      .default(sql`gen_random_uuid()`),
-    name: text().notNull(),
-    slug: text().notNull(),
-    description: text().notNull().default(''),
-    parentId: text().references((): AnyPgColumn => vaultCategories.id, {
-      onDelete: 'restrict',
-    }),
-    sortOrder: integer().notNull().default(0),
-    createdAt: timestamp({ mode: 'string', precision: 3 })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp({ mode: 'string', precision: 3 })
-      .defaultNow()
-      .notNull(),
-  },
-  (table) => ({
-    slugIdx: uniqueIndex('vault_categories_slug_idx').on(table.slug),
-  })
-);
-
-export const vaultEntries = pgTable('vault_entries', {
-  contentItemId: text()
-    .primaryKey()
-    .references(() => contentItems.id, { onDelete: 'cascade' }),
-  primaryCategoryId: text()
-    .notNull()
-    .references(() => vaultCategories.id, { onDelete: 'restrict' }),
-  createdAt: timestamp({ mode: 'string', precision: 3 }).defaultNow().notNull(),
-  updatedAt: timestamp({ mode: 'string', precision: 3 }).defaultNow().notNull(),
-});
 
 export const dashboardGithubAllowlist = privateSchema.table(
   'dashboard_github_allowlist',
@@ -260,7 +131,7 @@ export const dashboardGithubAllowlist = privateSchema.table(
     note: text(),
     userRole: text('user_role').notNull().default('owner'),
     dashboardAccess: boolean('dashboard_access').notNull().default(true),
-    createdAt: timestamp('created_at', { mode: 'string', precision: 3 })
+    createdAt: timestamp('created_at', { mode: 'string', withTimezone: true })
       .defaultNow()
       .notNull(),
   },

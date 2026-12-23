@@ -138,13 +138,9 @@
         "content_item_tags_contentItemId_content_items_id_fk": {
           "name": "content_item_tags_contentItemId_content_items_id_fk",
           "tableFrom": "content_item_tags",
-          "columnsFrom": [
-            "contentItemId"
-          ],
+          "columnsFrom": ["contentItemId"],
           "tableTo": "content_items",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         }
@@ -326,52 +322,36 @@
         "content_items_appModuleId_app_modules_id_fk": {
           "name": "content_items_appModuleId_app_modules_id_fk",
           "tableFrom": "content_items",
-          "columnsFrom": [
-            "appModuleId"
-          ],
+          "columnsFrom": ["appModuleId"],
           "tableTo": "app_modules",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         },
         "content_items_authorProfileId_profiles_id_fk": {
           "name": "content_items_authorProfileId_profiles_id_fk",
           "tableFrom": "content_items",
-          "columnsFrom": [
-            "authorProfileId"
-          ],
+          "columnsFrom": ["authorProfileId"],
           "tableTo": "profiles",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         },
         "content_items_createdByProfileId_profiles_id_fk": {
           "name": "content_items_createdByProfileId_profiles_id_fk",
           "tableFrom": "content_items",
-          "columnsFrom": [
-            "createdByProfileId"
-          ],
+          "columnsFrom": ["createdByProfileId"],
           "tableTo": "profiles",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         },
         "content_items_updatedByProfileId_profiles_id_fk": {
           "name": "content_items_updatedByProfileId_profiles_id_fk",
           "tableFrom": "content_items",
-          "columnsFrom": [
-            "updatedByProfileId"
-          ],
+          "columnsFrom": ["updatedByProfileId"],
           "tableTo": "profiles",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         }
@@ -431,10 +411,7 @@
       "compositePrimaryKeys": {
         "dashboard_github_allowlist_pkey": {
           "name": "dashboard_github_allowlist_pkey",
-          "columns": [
-            "github_username",
-            "email"
-          ]
+          "columns": ["github_username", "email"]
         }
       },
       "uniqueConstraints": {},
@@ -521,13 +498,9 @@
         "profile_social_links_profileId_profiles_id_fk": {
           "name": "profile_social_links_profileId_profiles_id_fk",
           "tableFrom": "profile_social_links",
-          "columnsFrom": [
-            "profileId"
-          ],
+          "columnsFrom": ["profileId"],
           "tableTo": "profiles",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         }
@@ -727,13 +700,9 @@
         "vault_categories_parentId_vault_categories_id_fk": {
           "name": "vault_categories_parentId_vault_categories_id_fk",
           "tableFrom": "vault_categories",
-          "columnsFrom": [
-            "parentId"
-          ],
+          "columnsFrom": ["parentId"],
           "tableTo": "vault_categories",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         }
@@ -780,26 +749,18 @@
         "vault_entries_contentItemId_content_items_id_fk": {
           "name": "vault_entries_contentItemId_content_items_id_fk",
           "tableFrom": "vault_entries",
-          "columnsFrom": [
-            "contentItemId"
-          ],
+          "columnsFrom": ["contentItemId"],
           "tableTo": "content_items",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         },
         "vault_entries_primaryCategoryId_vault_categories_id_fk": {
           "name": "vault_entries_primaryCategoryId_vault_categories_id_fk",
           "tableFrom": "vault_entries",
-          "columnsFrom": [
-            "primaryCategoryId"
-          ],
+          "columnsFrom": ["primaryCategoryId"],
           "tableTo": "vault_categories",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         }
@@ -815,29 +776,17 @@
     "public.content_status": {
       "name": "content_status",
       "schema": "public",
-      "values": [
-        "draft",
-        "published"
-      ]
+      "values": ["draft", "published"]
     },
     "public.profile_role": {
       "name": "profile_role",
       "schema": "public",
-      "values": [
-        "owner",
-        "editor",
-        "guest_author"
-      ]
+      "values": ["owner", "editor", "guest_author"]
     },
     "public.social_platform": {
       "name": "social_platform",
       "schema": "public",
-      "values": [
-        "website",
-        "github",
-        "linkedin",
-        "twitter"
-      ]
+      "values": ["website", "github", "linkedin", "twitter"]
     }
   },
   "schemas": {},

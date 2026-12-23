@@ -7,25 +7,17 @@
 
 ## Summary
 
-`dashboard` becomes the private, bubbles-verse-wide admin surface for creating
-and managing content. V1 focuses on `the-coding-vault`, but the architecture
-must already support additional content-receiving apps such as `portfolio` and
-future `blog` features without a data model rewrite.
+`dashboard` becomes the private, bubbles-verse-wide admin surface for creating and managing content. V1 focuses on `the-coding-vault`, but the architecture must already support additional content-receiving apps such as `portfolio` and future `blog` features without a data model rewrite.
 
-The dashboard is not a generic schema builder. It is an app-centered editorial
-back office with a shared content core, shared authentication, and app-specific
-content adapters.
+The dashboard is not a generic schema builder. It is an app-centered editorial back office with a shared content core, shared authentication, and app-specific content adapters.
 
 ## Goals
 
-- Replace Vault's existing admin logic with `dashboard` as the only write
-  surface for editorial content.
+- Replace Vault's existing admin logic with `dashboard` as the only write surface for editorial content.
 - Use Supabase Auth and Supabase Postgres as the shared auth/database layer.
 - Keep the dashboard private and owner-only in V1.
-- Model a reusable content core so future apps can consume the same content
-  infrastructure.
-- Reuse existing monorepo packages and shared UI primitives instead of creating
-  parallel component systems.
+- Model a reusable content core so future apps can consume the same content infrastructure.
+- Reuse existing monorepo packages and shared UI primitives instead of creating parallel component systems.
 
 ## Non-Goals
 
@@ -34,13 +26,11 @@ content adapters.
 - No arbitrary custom field system.
 - No deeper category tree than two levels for Vault in V1.
 - No second admin interface inside `the-coding-vault`.
-- No attempt to force product-app user data such as `it-counts` into the same
-  editorial schema as content.
+- No attempt to force product-app user data such as `it-counts` into the same editorial schema as content.
 
 ## Product Shape
 
-The platform has two distinct data families that must stay separate even if
-they share a Supabase project.
+The platform has two distinct data families that must stay separate even if they share a Supabase project.
 
 ### 1. Content domain
 
@@ -63,9 +53,7 @@ Examples:
 - `it-counts` settings
 - future `it-counts` AI integration preferences or BYO-key configuration
 
-These app-domain tables may live in the same Supabase project, but they must be
-governed by their own RLS policies and app-specific logic. They are not part of
-the editorial content core.
+These app-domain tables may live in the same Supabase project, but they must be governed by their own RLS policies and app-specific logic. They are not part of the editorial content core.
 
 ## Information Architecture
 
@@ -80,8 +68,7 @@ the editorial content core.
 
 ### Sidebar structure
 
-The dashboard uses the shared `BubblesSidebar` shell and groups navigation by
-app area instead of by abstract CMS concepts.
+The dashboard uses the shared `BubblesSidebar` shell and groups navigation by app area instead of by abstract CMS concepts.
 
 Primary sections:
 
@@ -92,8 +79,7 @@ Primary sections:
 
 ### Dashboard home
 
-The home route is a hybrid global overview. It should feel work-oriented rather
-than metric-heavy.
+The home route is a hybrid global overview. It should feel work-oriented rather than metric-heavy.
 
 Primary content:
 
@@ -104,8 +90,7 @@ Primary content:
 - app entry points
 - light status summaries per app
 
-The home should not degenerate into a grid of cards. Use a mixture of list,
-section, table, split layout, inline action rows, and selected accent panels.
+The home should not degenerate into a grid of cards. Use a mixture of list, section, table, split layout, inline action rows, and selected accent panels.
 
 ### Vault routes
 
@@ -167,9 +152,7 @@ Suggested fields:
 - `created_at`
 - `updated_at`
 
-`editor_content` is the source document coming from
-`@bubbles/markdown-editor`. `serialized_content` stores the output needed for
-reading/rendering consumers.
+`editor_content` is the source document coming from `@bubbles/markdown-editor`. `serialized_content` stores the output needed for reading/rendering consumers.
 
 #### `content_item_tags`
 
@@ -182,8 +165,7 @@ Suggested fields:
 - `tag`
 - `created_at`
 
-V1 can fall back to a `text[]` tags field if we need to keep implementation
-smaller, but the preferred shape is normalized.
+V1 can fall back to a `text[]` tags field if we need to keep implementation smaller, but the preferred shape is normalized.
 
 ### Vault-specific tables
 
@@ -219,13 +201,11 @@ Suggested fields:
 - `created_at`
 - `updated_at`
 
-If Vault-specific metadata grows later, it belongs here or in adjacent
-Vault-specific tables, not in `content_items`.
+If Vault-specific metadata grows later, it belongs here or in adjacent Vault-specific tables, not in `content_items`.
 
 ## Author and Profile Model
 
-V1 is owner-only for login, but the data model must already support richer
-author profiles for future guest writers.
+V1 is owner-only for login, but the data model must already support richer author profiles for future guest writers.
 
 ### `profiles`
 
@@ -265,15 +245,13 @@ Supported V1 platforms:
 - `linkedin`
 - `twitter`
 
-This replaces the looser JSON-style author social payload from the current Vault
-setup with a more queryable and extensible model.
+This replaces the looser JSON-style author social payload from the current Vault setup with a more queryable and extensible model.
 
 ## Authentication and Access
 
 ### Supabase shape
 
-Use Supabase Auth as the authentication layer and Supabase Postgres as the
-database. Dashboard login is private and applies to all dashboard routes.
+Use Supabase Auth as the authentication layer and Supabase Postgres as the database. Dashboard login is private and applies to all dashboard routes.
 
 ### V1 access model
 
@@ -287,14 +265,12 @@ Recommended direction:
 
 - disable general dashboard signup
 - allow only GitHub login
-- reject unknown users during creation/admission with an allowlist-backed auth
-  gate
+- reject unknown users during creation/admission with an allowlist-backed auth gate
 - create or link a `profiles` row for the admitted owner
 
 ### Route protection
 
-All dashboard routes except `/login` require a valid authenticated owner
-session.
+All dashboard routes except `/login` require a valid authenticated owner session.
 
 ### Sidebar user menu
 
@@ -304,13 +280,11 @@ The shared sidebar footer should show the current user identity and expose:
 - `Account`
 - `Logout`
 
-This same pattern can later be reused in other sidebar-based apps, but it must
-not create a second admin system outside `dashboard`.
+This same pattern can later be reused in other sidebar-based apps, but it must not create a second admin system outside `dashboard`.
 
 ## Future Extension for End-User Apps
 
-The same Supabase project may later serve apps such as `it-counts`, but those
-must be treated as a different domain.
+The same Supabase project may later serve apps such as `it-counts`, but those must be treated as a different domain.
 
 ### Important distinction
 
@@ -332,14 +306,11 @@ Examples only, not part of V1:
 - `it_counts_settings`
 - `it_counts_ai_integrations`
 
-Potential `it-counts` AI settings may include user-supplied provider keys. Those
-must stay app-specific, server-mediated, and outside the editorial content
-domain.
+Potential `it-counts` AI settings may include user-supplied provider keys. Those must stay app-specific, server-mediated, and outside the editorial content domain.
 
 ## UI and Component Rules
 
-The dashboard must follow the monorepo's existing package boundaries and shared
-UI conventions.
+The dashboard must follow the monorepo's existing package boundaries and shared UI conventions.
 
 ### Required shared packages
 
@@ -353,16 +324,13 @@ Prefer existing packages before creating app-local equivalents:
 
 ### shadcn usage rule
 
-The repo's shadcn components in `@bubbles/ui` are base primitives. They are not
-the place for app-specific customization unless the change is clearly global and
-reusable across the monorepo.
+The repo's shadcn components in `@bubbles/ui` are base primitives. They are not the place for app-specific customization unless the change is clearly global and reusable across the monorepo.
 
 Rule order:
 
 1. Check whether the repo already has a suitable shared component or shadcn base.
 2. If yes, build an app-specific composed component on top of it.
-3. If no, check whether the official shadcn registry already provides the needed
-   component.
+3. If no, check whether the official shadcn registry already provides the needed component.
 4. If yes, install it via the official shadcn CLI.
 5. If the CLI wants to overwrite existing files, choose the non-overwrite path.
 6. Do not hand-copy or reimplement shadcn components from docs.
@@ -373,10 +341,8 @@ Rule order:
 - use the shared sidebar shell
 - avoid wrapper-heavy layouts
 - avoid card-on-card-on-card design
-- favor lists, tables, inline action bars, sections, split panels, and sparse
-  card usage
-- preserve the monorepo's shared look and theming rather than inventing a new
-  design system inside `dashboard`
+- favor lists, tables, inline action bars, sections, split panels, and sparse card usage
+- preserve the monorepo's shared look and theming rather than inventing a new design system inside `dashboard`
 
 ## Vault Editorial Workflows
 
@@ -398,20 +364,16 @@ Rule order:
 
 ### Read-side behavior
 
-`the-coding-vault` becomes a read-only consumer of shared content tables for
-published content and public author data.
+`the-coding-vault` becomes a read-only consumer of shared content tables for published content and public author data.
 
 ## Query and Read Model
 
-The dashboard writes editorial data. Receiving apps read from the same tables
-through their app-specific queries.
+The dashboard writes editorial data. Receiving apps read from the same tables through their app-specific queries.
 
 Examples:
 
-- `vault` queries published `content_items` joined with `vault_entries`,
-  `vault_categories`, and `profiles`
-- future `portfolio` reads content items filtered by its own module and content
-  type
+- `vault` queries published `content_items` joined with `vault_entries`, `vault_categories`, and `profiles`
+- future `portfolio` reads content items filtered by its own module and content type
 - future `blog` does the same with its own adapter data
 
 This keeps a single source of truth for editorial content.
@@ -452,8 +414,7 @@ Guardrail:
 
 Guardrail:
 
-- separate content-domain tables from app-domain tables even when sharing
-  Supabase
+- separate content-domain tables from app-domain tables even when sharing Supabase
 
 ### Risk: recreating a second design system
 
@@ -478,4 +439,3 @@ V1 is complete when:
 - Vault public reading uses the shared DB instead of Vault-local admin writes
 - author profiles and social links are stored in the new shared model
 - the implementation relies on shared monorepo packages and shared UI bases
-

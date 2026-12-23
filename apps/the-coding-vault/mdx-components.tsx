@@ -2,12 +2,11 @@ import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 
 import { defaultComponents } from '@bubbles/markdown-renderer';
 
+import { getCopy } from '@/i18n/server';
 import VaultAlerts from './components/layout/vault/vault-components/vault-alerts';
-import { VaultChecklist } from './components/layout/vault/vault-components/vault-checklist';
 import VaultCodeBlock from './components/layout/vault/vault-components/vault-code/vault-codeblock';
 import VaultDetailsToggle from './components/layout/vault/vault-components/vault-details-toggle';
 import VaultEmbed from './components/layout/vault/vault-components/vault-embed';
-import VaultImage from './components/layout/vault/vault-components/vault-image/vault-image';
 import VaultLink from './components/layout/vault/vault-components/vault-link';
 
 type AnchorProps = ComponentPropsWithoutRef<'a'>;
@@ -18,6 +17,18 @@ type AnchorProps = ComponentPropsWithoutRef<'a'>;
  */
 const components = {
   ...defaultComponents,
+  table: async (props: ComponentPropsWithoutRef<'table'>) => {
+    const { t } = await getCopy();
+    return (
+      <div
+        role="region"
+        aria-label={t('Tabelle')}
+        tabIndex={0}
+        className="w-full max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring">
+        <defaultComponents.table {...props} />
+      </div>
+    );
+  },
   a: ({ href, children, ...props }: AnchorProps) =>
     href ? (
       <VaultLink href={href} {...props}>
@@ -33,7 +44,7 @@ const components = {
     type?: 'info' | 'success' | 'warning' | 'danger';
     children: ReactNode;
   }) => <VaultAlerts type={type}>{children}</VaultAlerts>,
-  VaultChecklist,
+  VaultChecklist: defaultComponents.MarkdownChecklist,
   VaultCodeBlock,
   VaultDetailsToggle: ({
     text,
@@ -43,7 +54,7 @@ const components = {
     children: ReactNode;
   }) => <VaultDetailsToggle text={text}>{children}</VaultDetailsToggle>,
   VaultEmbed,
-  VaultImage,
+  VaultImage: defaultComponents.MarkdownImage,
   VaultLink,
 };
 

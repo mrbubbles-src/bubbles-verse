@@ -2,6 +2,14 @@
 
 Shared **React 19** UI layer for bubbles-verse: Tailwind v4, **Base UI**, **Hugeicons**, **CVA**, **next-themes**, **Sonner**, and **shadcn**-style building blocks. Apps should import **stable subpath exports** so bundlers tree-shake and API surface stays explicit.
 
+## App languages
+
+Use `@bubbles/ui/lib/language-routing` in the proxy for legacy page URLs and validate `[lang]` in the server layout. Keep API routes, assets and auth callbacks outside the matcher. Pass the language to `LanguageProvider` from `@bubbles/ui/components/language-provider` and place `LanguageSwitch` from `@bubbles/ui/components/language` near the theme control. The address identifies the language without a cookie.
+
+`createCopy` in `@bubbles/ui/lib/languages` pairs one source language with a translated dictionary. Use `t` for literals with numbered placeholders and `label` for existing lists of interface text. Never translate user data or persisted identifiers through a UI dictionary. Use `href` to keep internal page links in the selected language. See [It Counts](../../apps/it-counts/i18n).
+
+The sidebar user menu localizes profile and sign-out actions. For POST logout, pass a same-app `afterLogoutHref` such as `/en/login` for the hidden `next` field. The receiving endpoint must validate the destination.
+
 ## Add to a workspace
 
 In `package.json`:
@@ -15,6 +23,14 @@ In `package.json`:
 ```
 
 Run `bun install` from the **monorepo root**.
+
+## Contextual help
+
+Use `HelpTip` from `@bubbles/ui/components/text-hint` beside a label for supplementary information on focus, hover or tap. Give the button a short descriptive `label`. Keep essential instructions in the form. Wrap an existing focusable element in `OverflowTooltip` and pass the full `text`. It checks actual clipping on each interaction. Use `data-overflow-text` on custom text containers or the existing `truncate` and `line-clamp-2` utilities.
+
+## Browser state
+
+`@bubbles/ui/hooks/use-hydrated` exposes `useHydrated()` for browser-only UI after the initial server render. `useIsMobile(width)` from `@bubbles/ui/hooks/use-mobile` subscribes to the active media query and defaults to a 768px breakpoint.
 
 ## Public exports
 
@@ -34,6 +50,10 @@ The global stylesheet also exposes runtime CSS tokens such as
 `--shadow-color`, `--bubbles-shadow`, and `--bubbles-inset-shadow` for package
 CSS that cannot use Tailwind utilities directly. Tailwind consumers can use the
 matching `shadow-bubbles` and `inset-shadow-bubbles` utilities.
+
+Use [Scroll Area](https://ui.shadcn.com/docs/components/base/scroll-area) from `@bubbles/ui/shadcn/scroll-area` for native scrolling with a draggable vertical thumb. Pass an accessible name and role through `viewportProps`. Constrain the viewport height in the consuming app. The content element tracks size changes when nested disclosures open and close.
+
+The [Magic UI marquee](https://magicui.design/docs/components/marquee) is available at `@bubbles/ui/shadcn/marquee`. Repeated groups are hidden from assistive technology and inert by default. For clickable repeats, supply `copies` with no IDs or tab stops. The consuming app supplies a pause control and a static or scrollable alternative for keyboard, touch and reduced motion.
 
 ### Example
 
@@ -87,13 +107,9 @@ Via Turbo: `bunx turbo run lint typecheck --filter=@bubbles/ui`.
 `globals.css` ships heading, body, and code defaults that read `--font-heading`, `--font-body`, and `--font-code`.
 Those variables stay inert until a consuming app applies the classes from `@bubbles/ui/fonts` on `<html>`.
 
-Shared control primitives now default to a `text-sm`-first baseline for forms,
-menus, dialogs, cards, and sidebar navigation so app shells do not need to
-fight tiny desktop typography case by case.
+Shared control primitives now default to a `text-sm`-first baseline for forms, menus, dialogs, cards, and sidebar navigation so app shells do not need to fight tiny desktop typography case by case.
 
-`Badge` now sits one step below body copy at `text-xs` with `font-semibold`, so
-inline status and category labels stay readable without overpowering adjacent
-text.
+`Badge` now sits one step below body copy at `text-xs` with `font-semibold`, so inline status and category labels stay readable without overpowering adjacent text.
 
 More detail: [docs/architecture/overview.md](docs/architecture/overview.md) · [CHANGELOG.md](CHANGELOG.md)
 
@@ -125,42 +141,28 @@ Shared shell entrypoints:
 - optional page-size selector
 - support for either `href` builders, callbacks, or both
 
-`ManagementTable` ships a shared editorial table shell built on top of the
-shadcn CLI-installed `table` primitive:
+`ManagementTable` ships a shared editorial table shell built on top of the shadcn CLI-installed `table` primitive:
 
 - responsive overflow wrapper from the shared shadcn base
 - consistent header-label styling for management screens
 - shared row and cell spacing so app tables stop repeating raw `<table>` setup
 
-`ManagementActionButton` ships the standard icon affordance for management
-table action columns. Use `tone="edit"`, `tone="create"`, `tone="preview"`, or
-`tone="delete"` so row actions stay color-coded through shared Catppuccin
-tokens.
+`ManagementActionButton` ships the standard icon affordance for management table action columns. Use `tone="edit"`, `tone="create"`, `tone="preview"`, or `tone="delete"` so row actions stay color-coded through shared Catppuccin tokens.
 
 `Badge` includes status variants for editorial states:
 
 - `variant="draft"` uses the shared yellow token family.
 - `variant="published"` uses the shared green token family.
 
-Sidebar trailing actions can optionally define a shared confirmation dialog via
-`action.confirm`, including staged two-step confirms, so apps do not need to
-fall back to `window.confirm` for destructive draft-discard flows.
+The active sidebar branch opens on entry. A manual toggle stays in effect while the group remains active. Breadcrumbs with a destination expose a link for navigation. The last item always uses `aria-current="page"` and remains plain text.
 
-Sidebar trailing actions now also render with a clear pointer cursor and a
-shared hover-state background when their parent item is hovered, so small
-destructive affordances like draft-dismiss icons stay readable in both themes.
-Nested sidebar items now also stretch to the full available subnav width while
-reserving trailing-action space, so indented child links do not collapse into
-narrow pills when apps attach actions like draft-dismiss buttons.
+Sidebar trailing actions can optionally define a shared confirmation dialog via `action.confirm`, including staged two-step confirms, so apps do not need to fall back to `window.confirm` for destructive draft-discard flows. Each step may use a dialog or alert surface. Closing either step resets the confirmation flow.
 
-Sidebar items may optionally expose a separate `navigateHref` when the visible
-link target should differ from the active-route matching href, for example when
-an app wants one draft item to reopen a route with query-state while still
-matching the clean pathname in the sidebar.
+Sidebar trailing actions now also render with a clear pointer cursor and a shared hover-state background when their parent item is hovered, so small destructive affordances like draft-dismiss icons stay readable in both themes. Nested sidebar items now also stretch to the full available subnav width while reserving trailing-action space, so indented child links do not collapse into narrow pills when apps attach actions like draft-dismiss buttons.
 
-Shared `SelectContent` now uses a more opaque popover surface and stronger
-highlight contrast, so hovered select options stay readable instead of fading
-into translucent backgrounds.
+Sidebar items may optionally expose a separate `navigateHref` when the visible link target should differ from the active-route matching href, for example when an app wants one draft item to reopen a route with query-state while still matching the clean pathname in the sidebar.
+
+Shared `SelectContent` now uses a more opaque popover surface and stronger highlight contrast, so hovered select options stay readable instead of fading into translucent backgrounds.
 
 `BubblesSidebarLayout` now stays focused on the shell itself:
 
@@ -169,26 +171,13 @@ into translucent backgrounds.
 - recursive navigation
 - optional authenticated footer menu
 - icon-collapse mode without top-level text bleed
-- `min-w-0` on the inset shell so wide inner content cannot force horizontal
-  page scrolling beside the desktop sidebar
-- no browser-default `title` tooltip on the sidebar rail; shell interactions
-  should rely on the shared tooltip primitives instead
+- `min-w-0` on the inset shell so wide inner content cannot force horizontal page scrolling beside the desktop sidebar
+- no browser-default `title` tooltip on the sidebar rail; shell interactions should rely on the shared tooltip primitives instead
 
-Destructive dropdown items now keep their own destructive text treatment even
-when they render nested links or other child content, so footer actions like
-sidebar logout remain visibly dangerous.
+Destructive dropdown items now keep their own destructive text treatment even when they render nested links or other child content, so footer actions like sidebar logout remain visibly dangerous.
 
-Normal dropdown hover and focus states now keep `foreground` text instead of
-switching to `accent-foreground`, which avoids low-contrast menu labels on the
-shared translucent hover background.
+Normal dropdown hover and focus states now keep `foreground` text instead of switching to `accent-foreground`, which avoids low-contrast menu labels on the shared translucent hover background.
 
-App-specific top bars now belong in `BubblesAppHeader`, which apps inject into
-the layout through the `header` prop. That keeps package-level sidebar
-behavior opinionated while route metadata, timers, help affordances, theme
-controls, and similar extras stay app-owned. Both shared components expose
-focused `classNames` hook points so small per-app alignment tweaks no longer
-require package edits.
+App-specific top bars now belong in `BubblesAppHeader`, which apps inject into the layout through the `header` prop. That keeps package-level sidebar behavior opinionated while route metadata, timers, help affordances, theme controls, and similar extras stay app-owned. Both shared components expose focused `classNames` hook points so small per-app alignment tweaks no longer require package edits.
 
-Use `mobileTopActions` for mobile-only utilities. The shared `actions` slot
-appears below the title on small screens and beside it from the `md` breakpoint.
-Its controls stay mounted as the layout changes, preserving state and focus.
+Use `mobileTopActions` for mobile-only utilities. The shared `actions` slot appears below the title on small screens and beside it from the `md` breakpoint. Its controls stay mounted as the layout changes, preserving state and focus.

@@ -1,0 +1,27 @@
+name: Code quality
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches-ignore: [main, dev]
+    paths:
+      - .github/workflows/code-quality.yml
+      - .filelengthignore
+      - .prettierignore
+      - .prettierrc
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: code-quality-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    uses: mrbubbles-src/ci-checks/.github/workflows/code-quality.yml@8cf5da533f59a00c72f401b7846a62aec61368a1
+    with:
+      bun-version: '1.4.5'
+      base: origin/dev

@@ -1,5 +1,7 @@
 'use client';
 
+import { toast } from '@bubbles/ui/lib/sonner';
+import { Button } from '@bubbles/ui/shadcn/button';
 import {
   Form,
   FormControl,
@@ -9,53 +11,46 @@ import {
   FormLabel,
   FormMessage,
 } from '@bubbles/ui/shadcn/form';
-import { Button } from '@bubbles/ui/shadcn/button';
 import { Input } from '@bubbles/ui/shadcn/input';
-import { useForm } from 'react-hook-form';
 import {
   Select,
-  SelectTrigger,
-  SelectValue,
   SelectContent,
   SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from '@bubbles/ui/shadcn/select';
-import { ICategories } from '@/types/types';
-import { OutputData } from '@editorjs/editorjs';
-import { toast } from '@bubbles/ui/lib/sonner';
 import { Textarea } from '@bubbles/ui/shadcn/textarea';
+import { OutputData } from '@editorjs/editorjs';
+import { useForm } from 'react-hook-form';
+
 import Spinner from '@/components/ui/loading/spinner';
+import { useCopy } from '@/i18n/client';
+import { ICategories } from '@/types/types';
 
 interface IEditorFormValues {
   title: string;
   slug: string;
   categoryId: string;
-  content: string;
-  authorId: string;
   order: number;
   description: string;
-  categories: ICategories[];
 }
-
-type EditorFormProviderProps = Parameters<typeof Form>[0];
 
 const EditorForm = ({
   editorOutput,
-  authorId,
   maxOrder,
-  categories = [] as ICategories[],
+  categories = [],
 }: {
   editorOutput: () => Promise<OutputData | undefined>;
-  authorId: string;
   maxOrder: number;
   categories: ICategories[];
 }) => {
+  const { t, label } = useCopy();
+
   const form = useForm<IEditorFormValues>({
     defaultValues: {
       title: '',
       slug: '',
       categoryId: '',
-      content: '',
-      authorId: authorId || 'unknown',
       order: maxOrder + 1 || 0,
       description: '',
     },
@@ -68,80 +63,77 @@ const EditorForm = ({
   const onSubmit = async (values: IEditorFormValues) => {
     try {
       const content = await editorOutput();
-      if (content && content.blocks && content.blocks.length === 0) {
-        toast.error('It is required to have at least one block in the editor.');
+      if (!content?.blocks.length) {
+        toast.error(t('Füge mindestens einen Block im Editor ein.'));
         return;
       }
-      const formData = new FormData();
-      formData.append('content', JSON.stringify(content));
-      formData.append('title', values.title);
-      formData.append('slug', values.slug);
-      formData.append('categoryId', values.categoryId);
-      formData.append('authorId', values.authorId);
-      formData.append('order', values.order.toString());
-      formData.append('description', values.description);
-
       const response = await fetch('/api/vault/save-entry', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(Object.fromEntries(formData)),
+        body: JSON.stringify({ ...values, content: JSON.stringify(content) }),
       });
       if (!response.ok) {
         const errorText = await response.json();
-        console.error(
-          'Error saving entry:',
-          errorText.message || 'Unknown error',
+        toast.error(
+          errorText.message
+            ? label(errorText.message)
+            : t('Eintrag konnte nicht gespeichert werden.')
         );
-        toast.error(`${errorText.message || 'Failed to save entry.'}`);
         return;
       }
       const data = await response.json();
-      toast.success(`${data.message || 'Entry saved successfully!'}`);
-    } catch (error) {
-      console.error('Error saving editor content:', error);
-      toast.error('An error occurred while saving the entry.');
+      toast.success(
+        data.message
+          ? label(data.message)
+          : t('Eintrag erfolgreich gespeichert!')
+      );
+    } catch {
+      toast.error(t('Beim Speichern ist ein Fehler aufgetreten.'));
     }
   };
 
   return (
     <>
-      <Form {...(form as unknown as EditorFormProviderProps)}>
+      <Form {...form}>
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
           <FormField
-            control={form.control as never}
+            control={form.control}
             name="title"
-            rules={{ required: 'Titel ist erforderlich' }}
+            rules={{ required: t('Titel ist erforderlich') }}
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-lg font-bold">Titel</FormLabel>
+                <FormLabel className="text-lg font-bold">
+                  {t('Titel')}
+                </FormLabel>
                 <FormControl>
                   <Input
                     className="text-lg"
-                    placeholder="Titel eingeben"
+                    placeholder={t('Titel eingeben')}
                     {...field}
                   />
                 </FormControl>
                 <FormDescription className="min-h-[3rem] text-base font-semibold">
-                  Dies ist der Titel deines Eintrags. Er sollte beschreibend und
-                  prägnant sein.
+                  {t(
+                    'Dies ist der Titel deines Eintrags. Er sollte beschreibend und prägnant sein.'
+                  )}
                 </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
           />
           <FormField
-            control={form.control as never}
+            control={form.control}
             name="slug"
-            rules={{ required: 'Slug ist erforderlich' }}
+            rules={{ required: t('Slug ist erforderlich') }}
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-lg font-bold">Slug</FormLabel>
+                <FormLabel className="text-lg font-bold">{t('Slug')}</FormLabel>
                 <FormControl>
                   <Input
                     className="text-lg"
-                    placeholder="Eintrags-Slug eingeben"
+                    placeholder={t('Eintrags-Slug eingeben')}
                     {...field}
                     onBlur={(e) => {
                       const value = e.target.value;
@@ -157,8 +149,9 @@ const EditorForm = ({
                   />
                 </FormControl>
                 <FormDescription className="min-h-[3rem] text-base font-semibold">
-                  Der Slug ist eine URL-freundliche Version des Titels. Zum
-                  Beispiel &quot;mein-erster-eintrag&quot;.
+                  {t(
+                    'Der Slug ist eine URL-freundliche Version des Titels. Zum Beispiel "mein-erster-eintrag".'
+                  )}
                 </FormDescription>
                 <FormMessage />
               </FormItem>
@@ -166,30 +159,27 @@ const EditorForm = ({
           />
 
           <FormField
-            control={form.control as never}
+            control={form.control}
             name="order"
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="text-lg font-bold">
-                  Sortierreihenfolge
+                  {t('Sortierreihenfolge')}
                 </FormLabel>
                 <FormControl>
                   <Input
                     className="text-lg"
-                    placeholder="Sortierreihenfolge eingeben"
+                    placeholder={t('Sortierreihenfolge eingeben')}
                     type="number"
                     {...field}
                   />
                 </FormControl>
                 <FormDescription className="min-h-[3rem] text-base font-semibold">
-                  Aktuell ist{' '}
-                  <span className="text-primary font-bold">{maxOrder}</span> der
-                  höchste{' '}
-                  <span className="text-primary font-bold">Ordnungswert</span>{' '}
-                  für die Sortierung von Vault-Einträgen. Wenn du es unverändert
-                  lässt, wird es standardmäßig auf{' '}
-                  <span className="text-primary font-bold">{maxOrder + 1}</span>{' '}
-                  gesetzt.
+                  {t(
+                    'Aktuell ist {0} der höchste Ordnungswert. Ohne Änderung bekommt dieser Beitrag die Nummer {1}.',
+                    maxOrder,
+                    maxOrder + 1
+                  )}
                 </FormDescription>
                 <FormMessage />
               </FormItem>
@@ -197,12 +187,14 @@ const EditorForm = ({
           />
 
           <FormField
-            control={form.control as never}
+            control={form.control}
             name="categoryId"
-            rules={{ required: 'Kategorie ist erforderlich' }}
+            rules={{ required: t('Kategorie ist erforderlich') }}
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-lg font-bold">Kategorie</FormLabel>
+                <FormLabel className="text-lg font-bold">
+                  {t('Kategorie')}
+                </FormLabel>
                 <Select
                   onValueChange={field.onChange}
                   defaultValue={field.value}>
@@ -210,7 +202,7 @@ const EditorForm = ({
                     <SelectTrigger className="cursor-pointer text-lg">
                       <SelectValue
                         className=""
-                        placeholder="Wähle eine Kategorie"
+                        placeholder={t('Wähle eine Kategorie')}
                       />
                     </SelectTrigger>
                   </FormControl>
@@ -226,34 +218,34 @@ const EditorForm = ({
                   </SelectContent>
                 </Select>
                 <FormDescription className="min-h-[3rem] text-base font-semibold">
-                  Wähle eine Kategorie für deinen Eintrag. Dies hilft bei der
-                  Organisation deiner Inhalte.
+                  {t(
+                    'Wähle eine Kategorie für deinen Eintrag. Dies hilft bei der Organisation deiner Inhalte.'
+                  )}
                 </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
           />
           <FormField
-            control={form.control as never}
+            control={form.control}
             name="description"
-            rules={{ required: 'Beschreibung ist erforderlich' }}
+            rules={{ required: t('Beschreibung ist erforderlich') }}
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="text-lg font-bold">
-                  Beschreibung
+                  {t('Beschreibung')}
                 </FormLabel>
                 <FormControl>
                   <Textarea
                     className="text-lg"
-                    placeholder="Beschreibung eingeben"
+                    placeholder={t('Beschreibung eingeben')}
                     {...field}
                   />
                 </FormControl>
                 <FormDescription className="min-h-[3rem] text-base font-semibold">
-                  Dies ist die Beschreibung deines Eintrags. Sie sollte mehr
-                  Kontext und Details liefern, jedoch auch prägnant sein. Sie
-                  wird in den Open Graph Metadaten für Social Media Sharing
-                  verwendet.
+                  {t(
+                    'Dies ist die Beschreibung deines Eintrags. Sie sollte mehr Kontext und Details liefern, jedoch auch prägnant sein. Sie wird in den Open Graph Metadaten für Social Media Sharing verwendet.'
+                  )}
                 </FormDescription>
                 <FormMessage />
               </FormItem>
@@ -267,10 +259,10 @@ const EditorForm = ({
             {isSubmitting ? (
               <span className="flex items-center gap-2">
                 <Spinner />
-                <span>Speichern...</span>
+                <span>{t('Speichern...')}</span>
               </span>
             ) : (
-              'Eintrag speichern'
+              t('Eintrag speichern')
             )}
           </Button>
         </form>

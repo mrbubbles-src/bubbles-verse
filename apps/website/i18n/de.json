@@ -1,0 +1,63 @@
+{
+  "description": "Manuel Fahrenholz, online MrBubbles. Hier zeige ich meine Projekte, die kleinen Helfer im Bubbles-Verse und meinen Weg in die Webentwicklung.",
+  "navigation": {
+    "skip": "Zum Inhalt",
+    "home": "zur Startseite",
+    "back": "Zur Startseite",
+    "main": "Hauptnavigation",
+    "menu": "Menü",
+    "open": "Menü öffnen",
+    "close": "Menü schließen",
+    "projects": "Projekte",
+    "mascots": "Bubbles-Verse",
+    "career": "Werdegang",
+    "contact": "Kontakt",
+    "switchLanguage": "Switch to English",
+    "light": "Helle Ansicht einschalten",
+    "dark": "Dunkle Ansicht einschalten",
+    "theme": "Farbmodus wechseln"
+  },
+  "intro": {
+    "projects": "Meine Projekte",
+    "portrait": "Porträt von Manuel Fahrenholz"
+  },
+  "sky": {
+    "summon": "Drachen fliegen lassen",
+    "resume": "Animation am Himmel fortsetzen",
+    "pause": "Animation am Himmel pausieren"
+  },
+  "projects": {
+    "heading": "Projekte",
+    "more": "Weitere Projekte",
+    "live": "Live-Seite",
+    "visit": "Live-Seite von {project}",
+    "github": "{project} auf GitHub",
+    "missingImage": "Bild nicht verfügbar",
+    "pause": "Laufband anhalten",
+    "resume": "Laufband fortsetzen",
+    "strip": "Als Band",
+    "showStrip": "Als Band anzeigen",
+    "all": "Alle ({count})",
+    "showList": "Alle ({count}) als Liste anzeigen"
+  },
+  "mascots": {
+    "heading": "Das Bubbles-Verse",
+    "tabs": "Die Maskottchen"
+  },
+  "career": {
+    "heading": "Werdegang",
+    "stations": "Stationen im Werdegang",
+    "website": "Website von {company}",
+    "type": "Art der Tätigkeit",
+    "dates": "Zeitraum",
+    "since": "heute",
+    "current": "Aktuell",
+    "duration": "Dauer",
+    "year": "J.",
+    "month": "Mon."
+  },
+  "contact": "Schreib mir.",
+  "footer": {
+    "top": "Nach oben"
+  }
+}

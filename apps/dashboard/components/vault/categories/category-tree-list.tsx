@@ -37,8 +37,9 @@ import {
   createVaultCategoryAction,
   deleteVaultCategoryAction,
   updateVaultCategoryAction,
-} from '@/app/(dashboard)/vault/categories/actions';
+} from '@/app/[lang]/(dashboard)/vault/categories/actions';
 import { CategoryDialog } from '@/components/vault/categories/category-dialog';
+import { useCopy } from '@/i18n/client';
 
 type CategoryTreeListProps = {
   categories: VaultCategoryTreeNode[];
@@ -52,8 +53,15 @@ type CategoryTreeListProps = {
 export function CategoryTreeList({
   categories,
   parentOptions,
-  emptyState = 'Noch keine Kategorien. Lege deine erste Kategorie an, dann taucht sie hier direkt in der Verwaltung auf.',
+  emptyState: suppliedEmptyState,
 }: CategoryTreeListProps) {
+  const { t } = useCopy();
+  const emptyState =
+    suppliedEmptyState ??
+    t(
+      'Noch keine Kategorien. Lege deine erste Kategorie an, dann taucht sie hier direkt in der Verwaltung auf.'
+    );
+
   if (categories.length === 0) {
     return (
       <div className="py-12 text-base text-muted-foreground">{emptyState}</div>
@@ -91,12 +99,14 @@ function CategoryTreeListItem({
   parentName: string | null;
   parentOptions: Array<{ id: string; name: string }>;
 }) {
+  const { t } = useCopy();
+
   const [isOpen, setIsOpen] = useState(true);
   const hasChildren = category.children.length > 0;
   const levelLabel =
     category.depth === 0
-      ? 'Oberkategorie'
-      : `Unterkategorie${parentName ? ` in ${parentName}` : ''}`;
+      ? t('Oberkategorie')
+      : t('Unterkategorie{0}', parentName ? ` in ${parentName}` : '');
 
   return (
     <Collapsible open={isOpen} onOpenChange={setIsOpen}>
@@ -117,8 +127,8 @@ function CategoryTreeListItem({
                 }
                 aria-label={
                   isOpen
-                    ? `${category.name} einklappen`
-                    : `${category.name} ausklappen`
+                    ? t('{0} einklappen', category.name)
+                    : t('{0} ausklappen', category.name)
                 }>
                 <HugeiconsIcon
                   icon={isOpen ? ArrowDown01Icon : ArrowRight01Icon}
@@ -141,15 +151,25 @@ function CategoryTreeListItem({
             </div>
 
             <p className="text-base text-muted-foreground">
-              {category.description || 'Keine Beschreibung hinterlegt.'}
+              {category.description || t('Keine Beschreibung hinterlegt.')}
             </p>
 
             <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-              <span>{category.entryCount} Einträge</span>
+              <span>
+                {category.entryCount}{' '}
+                {category.entryCount === 1 ? t('Eintrag') : t('Einträge')}
+              </span>
               {hasChildren ? (
-                <span>{category.children.length} Unterkategorien</span>
+                <span>
+                  {category.children.length}{' '}
+                  {category.children.length === 1
+                    ? t('Unterkategorie')
+                    : t('Unterkategorien')}
+                </span>
               ) : null}
-              <span>Sortierung {category.sortOrder}</span>
+              <span>
+                {t('Sortierung')} {category.sortOrder}
+              </span>
             </div>
           </div>
 
@@ -157,9 +177,11 @@ function CategoryTreeListItem({
             <CategoryDialog
               action={updateVaultCategoryAction}
               dialogId={`vault-category-edit-${category.id}`}
-              title="Kategorie bearbeiten"
-              description="Passe Name, Beschreibung, Hierarchie und Sortierung gezielt an."
-              submitLabel="Speichern"
+              title={t('Kategorie bearbeiten')}
+              description={t(
+                'Passe Name, Beschreibung, Hierarchie und Sortierung gezielt an.'
+              )}
+              submitLabel={t('Speichern')}
               parentOptions={parentOptions.filter(
                 (option) => option.id !== category.id
               )}
@@ -178,12 +200,12 @@ function CategoryTreeListItem({
                       <ManagementActionButton
                         type="button"
                         tone="edit"
-                        aria-label="Kategorie bearbeiten"
+                        aria-label={t('Kategorie bearbeiten')}
                       />
                     }>
                     <HugeiconsIcon icon={PencilEdit01Icon} strokeWidth={2} />
                   </TooltipTrigger>
-                  <TooltipContent>Bearbeiten</TooltipContent>
+                  <TooltipContent>{t('Bearbeiten')}</TooltipContent>
                 </Tooltip>
               }
             />
@@ -191,9 +213,12 @@ function CategoryTreeListItem({
             <CategoryDialog
               action={createVaultCategoryAction}
               dialogId={`vault-category-child-${category.id}`}
-              title="Unterkategorie anlegen"
-              description={`Lege direkt unter ${category.name} eine neue Unterkategorie an.`}
-              submitLabel="Unterkategorie anlegen"
+              title={t('Unterkategorie anlegen')}
+              description={t(
+                'Lege direkt unter {0} eine neue Unterkategorie an.',
+                category.name
+              )}
+              submitLabel={t('Unterkategorie anlegen')}
               parentOptions={parentOptions}
               fixedParent={{
                 id: category.id,
@@ -206,12 +231,12 @@ function CategoryTreeListItem({
                       <ManagementActionButton
                         type="button"
                         tone="create"
-                        aria-label="Unterkategorie anlegen"
+                        aria-label={t('Unterkategorie anlegen')}
                       />
                     }>
                     <HugeiconsIcon icon={Add01Icon} strokeWidth={2} />
                   </TooltipTrigger>
-                  <TooltipContent>Unterkategorie anlegen</TooltipContent>
+                  <TooltipContent>{t('Unterkategorie anlegen')}</TooltipContent>
                 </Tooltip>
               }
             />
@@ -224,41 +249,42 @@ function CategoryTreeListItem({
                       <ManagementActionButton
                         type="button"
                         tone="delete"
-                        aria-label="Kategorie löschen"
+                        aria-label={t('Kategorie löschen')}
                       />
                     }>
                     <HugeiconsIcon icon={Delete02Icon} strokeWidth={2} />
                   </TooltipTrigger>
-                  <TooltipContent>Löschen</TooltipContent>
+                  <TooltipContent>{t('Löschen')}</TooltipContent>
                 </Tooltip>
               }
               firstStep={{
-                title: 'Kategorie löschen?',
+                title: t('Kategorie löschen?'),
                 description: (
                   <>
-                    Möchtest du{' '}
+                    {t('Möchtest du')}{' '}
                     <span className="font-medium text-foreground">
                       {category.name}
                     </span>{' '}
-                    wirklich aus der Kategorienverwaltung entfernen?
+                    {t('wirklich aus der Kategorienverwaltung entfernen?')}
                   </>
                 ),
-                confirmLabel: 'Löschen',
+                confirmLabel: t('Löschen'),
               }}
               secondStep={{
                 alertSize: 'sm',
-                title: 'Wirklich endgültig löschen?',
-                description:
-                  'Kategorien mit Unterkategorien oder verknüpften Einträgen lassen sich weiterhin nicht entfernen.',
+                title: t('Wirklich endgültig löschen?'),
+                description: t(
+                  'Kategorien mit Unterkategorien oder verknüpften Einträgen lassen sich weiterhin nicht entfernen.'
+                ),
                 children: (
                   <form
                     action={deleteVaultCategoryAction}
                     className="flex flex-col gap-4">
                     <input type="hidden" name="id" value={category.id} />
                     <AlertDialogFooter>
-                      <AlertDialogCancel>Zurück</AlertDialogCancel>
+                      <AlertDialogCancel>{t('Zurück')}</AlertDialogCancel>
                       <AlertDialogAction type="submit" variant="destructive">
-                        Ja, löschen
+                        {t('Ja, löschen')}
                       </AlertDialogAction>
                     </AlertDialogFooter>
                   </form>

@@ -13,6 +13,7 @@ export { default as BookOpen01Icon } from '@hugeicons/core-free-icons/BookOpen01
 export { default as BookOpen02Icon } from '@hugeicons/core-free-icons/BookOpen02Icon';
 export { default as BulbIcon } from '@hugeicons/core-free-icons/BulbIcon';
 export { default as Cancel01Icon } from '@hugeicons/core-free-icons/Cancel01Icon';
+export { default as ChatGptIcon } from '@hugeicons/core-free-icons/ChatGptIcon';
 export { default as CheckListIcon } from '@hugeicons/core-free-icons/CheckListIcon';
 export { default as CircleIcon } from '@hugeicons/core-free-icons/CircleIcon';
 export { default as Copy01Icon } from '@hugeicons/core-free-icons/Copy01Icon';

@@ -13,10 +13,17 @@
     "./serialize-to-mdx": "./src/lib/serialize-to-mdx.ts",
     "./cloudinary-upload": "./src/server/cloudinary-upload.ts",
     "./cloudinary-upload-route": "./src/server/cloudinary-upload-route.ts",
-    "./styles/editor": "./src/styles/editor.css",
-    "./styles/preview": "./src/styles/preview.css"
+    "./styles/editor": {
+      "types": "./src/styles/stylesheet.d.ts",
+      "default": "./src/styles/editor.css"
+    },
+    "./styles/preview": {
+      "types": "./src/styles/stylesheet.d.ts",
+      "default": "./src/styles/preview.css"
+    }
   },
   "dependencies": {
+    "@bubbles/cloudinary": "workspace:*",
     "@bubbles/markdown-renderer": "workspace:*",
     "@bubbles/ui": "workspace:*",
     "@calumk/editorjs-codecup": "^1.3.0",
@@ -28,14 +35,14 @@
     "@editorjs/inline-code": "^1.5.2",
     "@editorjs/list": "^2.0.9",
     "@editorjs/quote": "^2.7.6",
-    "@editorjs/table": "^2.4.5",
+    "@editorjs/table": "^2.4.6",
     "@sotaproject/strikethrough": "^1.0.1",
     "cloudinary": "catalog:cloudinary",
     "editorjs-alert": "^1.1.4",
     "editorjs-annotation": "^1.1.0",
     "editorjs-inline-hotkey": "^1.0.5",
     "editorjs-toggle-block": "^0.3.16",
-    "entities": "6.0.1",
+    "entities": "9.0.0",
     "mdast": "^3.0.0",
     "react": "catalog:",
     "react-hook-form": "catalog:forms-validation",

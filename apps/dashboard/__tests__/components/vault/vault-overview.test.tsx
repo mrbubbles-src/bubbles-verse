@@ -33,15 +33,17 @@ describe('VaultOverview', () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Neuer Eintrag' })
-    ).toHaveAttribute('href', '/vault/entries/new');
+    ).toHaveAttribute('href', '/de/vault/entries/new');
     expect(
       screen.getByRole('button', { name: 'Neue Kategorie' })
-    ).toHaveAttribute('href', '/vault/categories');
+    ).toHaveAttribute('href', '/de/vault/categories');
     expect(
       screen.getByRole('tab', { name: 'Offene Entwürfe' })
     ).toBeInTheDocument();
     expect(screen.getAllByText('1').length).toBeGreaterThan(1);
-    expect(screen.getByText('entwürfe')).toBeInTheDocument();
+    expect(screen.getAllByText('Entwurf')).toHaveLength(2);
+    expect(screen.getAllByText('Kategorien')).toHaveLength(2);
+    expect(screen.getByText('veröffentlicht')).toBeInTheDocument();
     expect(screen.getByText('Editor hints')).toBeInTheDocument();
     expect(screen.getByText('Guides')).toBeInTheDocument();
   });

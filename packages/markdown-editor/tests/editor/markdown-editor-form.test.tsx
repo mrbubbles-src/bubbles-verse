@@ -2,7 +2,14 @@ import type { OutputData } from '@editorjs/editorjs';
 
 import { useState } from 'react';
 
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { LanguageProvider } from '@bubbles/ui/components/language-provider';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type {
@@ -51,6 +58,9 @@ class MockEditorJs {
   static destroyConnectedStates: boolean[] = [];
 
   public isReady: Promise<void>;
+  public readonly change?: (api: {
+    saver: { save: () => Promise<OutputData> };
+  }) => Promise<void>;
   private currentOutput: OutputData;
   private readonly destroyMock: () => void;
   private readonly holder: HTMLElement | null;
@@ -63,7 +73,9 @@ class MockEditorJs {
     data?: OutputData;
     holder?: Element | string;
     onReady?: () => void;
+    onChange?: MockEditorJs['change'];
   }) {
+    this.change = config.onChange;
     MockEditorJs.instances.push(this);
     this.currentOutput = config.data ?? latestOutput;
     this.destroyMock = vi.fn();
@@ -269,7 +281,85 @@ describe('MarkdownEditor form surface', () => {
 
     await waitFor(() => {
       expect(instance?.renderMock).toHaveBeenCalledTimes(1);
+      expect(screen.getByText('Fresh body copy')).toBeInTheDocument();
     });
+  });
+
+  it('discards late output when the active edit scope changes', async () => {
+    const onChange = vi.fn();
+    const { rerender } = render(
+      <MarkdownEditor
+        isEditMode
+        draftStorageScope="a"
+        initialData={INITIAL_DATA}
+        onChange={onChange}
+      />
+    );
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled()
+    );
+    let finish!: (value: OutputData) => void;
+    const pending = new Promise<OutputData>((resolve) => {
+      finish = resolve;
+    });
+    const oldChange = MockEditorJs.instances[0]?.change?.({
+      saver: { save: () => pending },
+    });
+    expect(oldChange).toBeDefined();
+    rerender(
+      <MarkdownEditor isEditMode draftStorageScope="b" onChange={onChange} />
+    );
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled()
+    );
+    await act(async () => {
+      finish(INITIAL_OUTPUT);
+      await oldChange;
+    });
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.queryByText('Body copy')).toBeNull();
+    expect(
+      JSON.parse(localStorage.getItem(EDIT_DRAFT_KEY) ?? '{}')
+    ).toMatchObject({ scope: 'b', content: { blocks: [] } });
+    expect(MockEditorJs.destroyConnectedStates).toEqual([true]);
+  });
+
+  it('prevents a background draft from replacing a read-only document', async () => {
+    localStorage.setItem(
+      CREATE_DRAFT_KEY,
+      JSON.stringify({ content: { blocks: [] } })
+    );
+    render(<MarkdownEditor readOnly initialData={INITIAL_DATA} />);
+    expect(await screen.findByText('Body copy')).toBeVisible();
+    expect(
+      screen.queryByRole('button', { name: 'Markdown importieren' })
+    ).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
+  });
+
+  it('retains the active draft after a rejected save and allows a retry', async () => {
+    const save = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce(undefined);
+    render(
+      <MarkdownEditor
+        initialData={INITIAL_DATA}
+        onSuccess={save}
+        draftStorageScope="entry"
+      />
+    );
+    const button = await screen.findByRole('button', { name: 'Save' });
+    await waitFor(() => expect(button).toBeEnabled());
+    fireEvent.click(button);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Save failed');
+    expect(localStorage.getItem(CREATE_DRAFT_KEY)).toContain('Body copy');
+    fireEvent.click(button);
+    await waitFor(() =>
+      expect(localStorage.getItem(CREATE_DRAFT_KEY)).toBeNull()
+    );
+    expect(save).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('imports markdown files with the portal reference replacement flow', async () => {
@@ -318,33 +408,63 @@ describe('MarkdownEditor form surface', () => {
     expect(screen.getByText('Imported body')).toBeInTheDocument();
   });
 
-  it('surfaces image placeholder warnings during markdown import', async () => {
-    render(<MarkdownEditor initialData={INITIAL_DATA} />);
+  it.each([
+    ['de', 'published', 'Veröffentlicht'],
+    ['en', 'published', 'Published'],
+    ['de', 'unpublished', 'Unveröffentlicht'],
+    ['en', 'unpublished', 'Unpublished'],
+  ] as const)(
+    'localizes %s metadata and import warnings for %s posts',
+    async (language, status, displayStatus) => {
+      const de = language === 'de';
+      render(
+        <LanguageProvider language={language}>
+          <MarkdownEditor initialData={{ ...INITIAL_DATA, status }} />
+        </LanguageProvider>
+      );
+      expect(
+        await screen.findByRole('button', { name: de ? 'Speichern' : 'Save' })
+      ).toBeInTheDocument();
 
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Markdown importieren' })
-    );
+      expect(
+        screen.getByRole('combobox', { name: 'Status' })
+      ).toHaveTextContent(displayStatus);
+      fireEvent.click(
+        await screen.findByRole('button', {
+          name: de ? 'Markdown importieren' : 'Import Markdown',
+        })
+      );
+      const fileInput = await screen.findByLabelText(
+        de ? 'Markdown-Datei auswählen' : 'Choose a Markdown file'
+      );
+      const importFile = new File(
+        ['![Hero](https://example.com/hero.png)'],
+        'hero.mdx',
+        {
+          type: 'text/markdown',
+        }
+      );
 
-    const fileInput = await screen.findByLabelText('Markdown-Datei auswählen');
-    const importFile = new File(
-      ['![Hero](https://example.com/hero.png)'],
-      'hero.mdx',
-      {
-        type: 'text/markdown',
-      }
-    );
+      fireEvent.change(fileInput, {
+        target: { files: [importFile] },
+      });
 
-    fireEvent.change(fileInput, {
-      target: { files: [importFile] },
-    });
-
-    await waitFor(() => {
-      expect(screen.getByText(/Hinweise \(1\)/)).toBeInTheDocument();
-      expect(screen.getByText(/Image "Hero"/)).toBeInTheDocument();
-      expect(screen.getByText(/Bilder:/)).toBeInTheDocument();
-      expect(screen.getAllByText('1').length).toBeGreaterThanOrEqual(2);
-    });
-  });
+      await waitFor(() => {
+        expect(
+          screen.getByText(de ? /Hinweise \(1\)/ : /Notes \(1\)/)
+        ).toBeInTheDocument();
+        expect(
+          screen.getByText(
+            de ? /Für „Hero“ wird ein Platzhalter eingefügt/ : /Image "Hero"/
+          )
+        ).toBeInTheDocument();
+        expect(
+          screen.getByText(de ? /Bilder:/ : /Images:/)
+        ).toBeInTheDocument();
+        expect(screen.getAllByText('1').length).toBeGreaterThanOrEqual(2);
+      });
+    }
+  );
 
   it('serializes the default form payload through onSuccess', async () => {
     const onSuccess = vi.fn<(data: MarkdownEditorSubmitData) => void>();

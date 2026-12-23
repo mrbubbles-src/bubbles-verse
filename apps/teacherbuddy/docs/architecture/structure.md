@@ -21,19 +21,17 @@ TeacherBuddy is a Next.js App Router application. The layout renders a client-dr
 ```text
 teacherbuddy/
 ├── app/                    # Routes, layout, global loading and error UI
-│   ├── layout.tsx          # Root layout: metadata (template, OG, Twitter), ld+json schema, ThemeProvider, AppStoreProvider, AppShell, Footer, PrivacyNotice, Toaster
-│   ├── page.tsx            # Dashboard
-│   ├── api/og/route.tsx    # Open Graph image endpoint (next/og)
+│   ├── [lang]/             # Language layout, home page, loading and errors
+│   │   ├── students/       # Class and roster management
+│   │   ├── generator/      # Random student picker
+│   │   ├── quizzes/        # Quiz builder
+│   │   ├── play/           # Quiz play
+│   │   ├── breakout-rooms/ # Group generator
+│   │   └── projects/       # Project lists
+│   ├── api/og/[[...page]]/ # Localized public previews
 │   ├── robots.ts           # robots.txt generation
-│   ├── sitemap.ts          # sitemap.xml generation
-│   ├── loading.tsx         # Global loading state
-│   ├── error.tsx           # Global error boundary
-│   ├── students/           # Student management route
-│   ├── generator/          # Random student generator route
-│   ├── quizzes/            # Quiz builder route
-│   ├── play/               # Quiz play route
-│   ├── breakout-rooms/     # Breakout groups route
-│   └── projects/           # Project lists route
+│   └── sitemap.ts          # sitemap.xml generation
+├── i18n/                   # German copy and server/client language helpers
 ├── components/             # React components
 │   ├── ui/                 # Shared UI primitives (Button, Card, Dialog, Sonner/Toaster, etc.)
 │   ├── loading/            # Skeletons for hydration states
@@ -53,7 +51,8 @@ teacherbuddy/
 │   ├── privacy-notice.tsx  # One-time privacy notice (root layout)
 │   └── student-name-generator.tsx
 ├── context/                # React context providers
-│   ├── app-store.tsx       # Global state and reducer
+│   ├── app-store.tsx       # Store provider and public hook
+│   ├── store/              # State, main reducer and roster reducer
 │   ├── theme-provider.tsx  # next-themes wrapper
 │   └── __tests__/          # Context tests
 ├── hooks/                  # Custom React hooks
@@ -68,8 +67,8 @@ teacherbuddy/
 │   ├── students.ts         # Student name utilities
 │   ├── type-guards.ts      # Runtime type validation
 │   ├── utils.ts            # General utilities
-│   ├── metadata.ts         # SEO metadata utilities (metadataBase, OG/Twitter, page metadata builder)
-│   ├── og-image.tsx        # Shared next/og image renderer
+│   ├── site-url.ts         # Trusted metadata origin
+│   ├── social.ts           # Public page copy and preview catalog
 │   ├── page-meta.ts        # Route title/description source of truth
 │   ├── page-info.tsx       # Page metadata and in-app help (PAGE_INFOS, getPageInfoByPath)
 │   ├── sidebar.ts          # TeacherBuddy sidebar sections and breadcrumb mapping
@@ -108,15 +107,16 @@ Tests are colocated with source code in `__tests__/` directories:
 
 | File                       | Purpose                                                                                                                                                                                |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `app/layout.tsx`           | Root layout: metadata (template, OG, Twitter), ld+json WebApplication schema, fonts (Geist), ThemeProvider, AppStoreProvider, AppShell, shared Footer, PrivacyNotice, Toaster (sonner) |
-| `context/app-store.tsx`    | Central state: reducer, useAppStore, hydration, persistence effects                                                                                                                    |
+| `app/[lang]/layout.tsx`    | Root layout: metadata (template, OG, Twitter), ld+json WebApplication schema, fonts (Geist), ThemeProvider, AppStoreProvider, AppShell, shared Footer, PrivacyNotice, Toaster (sonner) |
+| `context/app-store.tsx`    | Provider, useAppStore, hydration and persistence effects                                                                                                                               |
+| `context/store/`           | State definitions, class and student changes, and other reducer actions                                                                                                                |
 | `lib/storage.ts`           | localStorage read/write and validation                                                                                                                                                 |
 | `lib/type-guards.ts`       | Runtime type checking for persisted data                                                                                                                                               |
 | `lib/models.ts`            | Shared TypeScript types (Student, Quiz, ProjectList, etc.)                                                                                                                             |
-| `lib/metadata.ts`          | Shared SEO metadata builders and metadataBase resolution (`buildPageMetadata`, `resolveMetadataBase`)                                                                                  |
-| `lib/og-image.tsx`         | Shared Open Graph image renderer used by `app/api/og/route.ts`                                                                                                                         |
-| `lib/page-meta.ts`         | Route metadata source (`ROUTE_PAGE_META`, `ROUTE_PAGE_META_BY_PATH`) reused by SEO and UI help                                                                                         |
-| `lib/page-info.tsx`        | Page metadata and help (PageInfo, PAGE_INFOS, getPageInfoByPath); drives shared header breadcrumbs/description and PageInfoDialog                                                      |
+| `lib/site-url.ts`          | Metadata base URL                                                                                                                                                                      |
+| `lib/social.ts`            | Public copy and per-language page and card metadata                                                                                                                                    |
+| `lib/page-meta.ts`         | Page paths and default labels                                                                                                                                                          |
+| `lib/page-info.tsx`        | Localized tool guides for the header                                                                                                                                                   |
 | `components/app-shell.tsx` | Bridges TeacherBuddy route metadata into the shared sticky sidebar header and main content shell                                                                                       |
 | `next.config.ts`           | Next config; React Compiler enabled unless `NEXT_DISABLE_REACT_COMPILER=1`                                                                                                             |
 | `vitest.config.ts`         | Vitest + jsdom, path alias `@`, coverage for lib/hooks/context                                                                                                                         |

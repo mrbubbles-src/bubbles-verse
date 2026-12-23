@@ -8,6 +8,7 @@ import { Button } from '@bubbles/ui/shadcn/button';
 
 import { ProfileEditForm } from '@/components/profile/profile-edit-form';
 import { ProfileView } from '@/components/profile/profile-view';
+import { useCopy } from '@/i18n/client';
 
 type ProfileEditorProps = {
   model: DashboardProfilePageModel;
@@ -20,6 +21,8 @@ type ProfileEditorProps = {
  * @returns The read-only profile view or the explicit edit mode.
  */
 export function ProfileEditor({ model }: ProfileEditorProps) {
+  const { t } = useCopy();
+
   const [isEditing, setIsEditing] = useState(false);
 
   if (isEditing) {
@@ -33,7 +36,7 @@ export function ProfileEditor({ model }: ProfileEditorProps) {
       <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 flex-col">
           <h1 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
-            Autorenprofil
+            {t('Autorenprofil')}
           </h1>
         </div>
 
@@ -41,7 +44,7 @@ export function ProfileEditor({ model }: ProfileEditorProps) {
           type="button"
           variant="outline"
           onClick={() => setIsEditing(true)}>
-          Bearbeiten
+          {t('Bearbeiten')}
         </Button>
       </header>
 

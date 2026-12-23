@@ -1,29 +1,31 @@
 import {
-  faHtml5,
-  faReact,
-  faNodeJs,
-  faGithub,
-  faCss3Alt,
-  faJs,
-  IconDefinition,
-  faGit,
   faCodepen,
+  faCss3Alt,
   faDiscord,
+  faGit,
+  faGithub,
+  faHtml5,
   faInstagram,
+  faJs,
   faLinkedin,
+  faNodeJs,
+  faReact,
   faSquareFacebook,
   faStackOverflow,
   faTiktok,
   faTwitch,
   faXTwitter,
   faYoutube,
+  IconDefinition,
 } from '@fortawesome/free-brands-svg-icons';
 import {
   faDatabase,
+  faFolder,
   faGlobe,
   faQuestionCircle,
   faServer,
 } from '@fortawesome/free-solid-svg-icons';
+
 import { TIconKey, TSocialIcons } from '@/types/types';
 
 export const iconMap: Record<TIconKey, IconDefinition> = {
@@ -36,6 +38,7 @@ export const iconMap: Record<TIconKey, IconDefinition> = {
   react: faReact,
   backend: faServer,
   database: faDatabase,
+  folder: faFolder,
   default: faQuestionCircle,
 };
 

@@ -6,7 +6,7 @@ import type { ChangeEvent, DragEvent } from 'react';
 import {
   forwardRef,
   useCallback,
-  useEffect,
+  useId,
   useImperativeHandle,
   useRef,
   useState,
@@ -25,11 +25,12 @@ import { CardContent, CardHeader, CardTitle } from '@bubbles/ui/shadcn/card';
 import { Separator } from '@bubbles/ui/shadcn/separator';
 
 import type { ConversionResult } from '../lib/convert-markdown-to-editor-js';
+import { useCopy } from '../i18n/client';
 import { convertMarkdownToEditorJs } from '../lib/convert-markdown-to-editor-js';
 
 type ImportMarkdownModalProps = {
   hasExistingContent: boolean;
-  onImport: (data: OutputData) => void;
+  onImport: (data: OutputData) => void | Promise<void>;
 };
 
 export type ImportMarkdownModalHandle = {
@@ -45,9 +46,15 @@ const VALID_EXTENSIONS = ['.md', '.mdx', '.markdown'];
  * @param file - Markdown file selected by the author.
  * @returns Error text when invalid, otherwise `null`.
  */
-function validateFile(file: File): string | null {
+function validateFile(
+  file: File,
+  t: ReturnType<typeof useCopy>['t']
+): string | null {
   if (file.size > MAX_FILE_SIZE_BYTES) {
-    return `File size exceeds 1MB limit. Selected file: ${(file.size / 1024 / 1024).toFixed(2)}MB`;
+    return t(
+      'This file exceeds 1 MB. File size: {0} MB',
+      (file.size / 1024 / 1024).toFixed(2)
+    );
   }
 
   const hasValidExtension = VALID_EXTENSIONS.some((extension) => {
@@ -55,7 +62,7 @@ function validateFile(file: File): string | null {
   });
 
   if (!hasValidExtension) {
-    return 'Please select a valid Markdown file (.md, .mdx, .markdown)';
+    return t('Choose a Markdown file (.md, .mdx, .markdown).');
   }
 
   return null;
@@ -77,9 +84,14 @@ export const ImportMarkdownModal = forwardRef<
   ImportMarkdownModalHandle,
   ImportMarkdownModalProps
 >(function ImportMarkdownModal({ hasExistingContent, onImport }, ref) {
+  const { t, language } = useCopy('de');
+
   const dialogRef = useRef<HTMLDialogElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [isDragging, setIsDragging] = useState(false);
+  const titleId = useId();
+  const inputId = useId();
+  const pending = useRef(0);
+  const [importing, setImporting] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [conversionResult, setConversionResult] =
     useState<ConversionResult | null>(null);
@@ -87,6 +99,8 @@ export const ImportMarkdownModal = forwardRef<
   const [showConfirmation, setShowConfirmation] = useState(false);
 
   const resetState = (): void => {
+    pending.current++;
+    setImporting(false);
     setSelectedFile(null);
     setConversionResult(null);
     setError(null);
@@ -98,6 +112,7 @@ export const ImportMarkdownModal = forwardRef<
   };
 
   const openModal = (): void => {
+    dialogRef.current?.setAttribute('closedby', 'any');
     dialogRef.current?.showModal();
   };
 
@@ -112,29 +127,33 @@ export const ImportMarkdownModal = forwardRef<
    * @param file - File selected from the file picker or drop zone.
    * @returns Promise that settles after conversion state is updated.
    */
-  const processFile = useCallback(async (file: File): Promise<void> => {
-    setError(null);
-    setConversionResult(null);
-    setShowConfirmation(false);
+  const processFile = useCallback(
+    async (file: File): Promise<void> => {
+      const request = ++pending.current;
+      setError(null);
+      setConversionResult(null);
+      setShowConfirmation(false);
 
-    const validationError = validateFile(file);
-    if (validationError) {
-      setSelectedFile(null);
-      setError(validationError);
-      return;
-    }
+      const validationError = validateFile(file, t);
+      if (validationError) {
+        setSelectedFile(null);
+        setError(validationError);
+        return;
+      }
 
-    setSelectedFile(file);
+      setSelectedFile(file);
 
-    try {
-      const text = await file.text();
-      setConversionResult(convertMarkdownToEditorJs(text));
-    } catch (conversionError) {
-      setError(
-        `Failed to parse markdown: ${conversionError instanceof Error ? conversionError.message : 'Unknown error'}`
-      );
-    }
-  }, []);
+      try {
+        const text = await file.text();
+        if (request === pending.current)
+          setConversionResult(convertMarkdownToEditorJs(text, language));
+      } catch {
+        if (request === pending.current)
+          setError(t('Could not read the Markdown file.'));
+      }
+    },
+    [language, t]
+  );
 
   /**
    * Open the modal with an already dropped file.
@@ -154,29 +173,152 @@ export const ImportMarkdownModal = forwardRef<
     openWithFile,
   }));
 
-  useEffect(() => {
-    dialogRef.current?.setAttribute('closedby', 'any');
-  }, []);
-
-  const isMarkdownFile = useCallback((file: File): boolean => {
-    return VALID_EXTENSIONS.some((extension) => {
-      return file.name.toLowerCase().endsWith(extension);
-    });
-  }, []);
-
   const handleFileChange = async (
     event: ChangeEvent<HTMLInputElement>
   ): Promise<void> => {
-    const file = event.target.files?.[0];
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = '';
+    if (file) await processFile(file);
+    else resetState();
+  };
 
-    if (!file) {
-      setSelectedFile(null);
+  const handleImportClick = async (): Promise<void> => {
+    if (hasExistingContent && !showConfirmation) {
+      setShowConfirmation(true);
       return;
     }
 
-    await processFile(file);
+    if (!conversionResult || importing) return;
+    const request = pending.current;
+    setImporting(true);
+    setError(null);
+    try {
+      const result = onImport(conversionResult.data);
+      if (result) await result;
+      if (pending.current === request) closeModal();
+    } catch {
+      if (pending.current === request) {
+        setImporting(false);
+        setError(t('Import failed. Please try again.'));
+      }
+    }
   };
 
+  return (
+    <>
+      <ImportControls openModal={openModal} openWithFile={openWithFile} />
+
+      <dialog
+        ref={dialogRef}
+        aria-labelledby={titleId}
+        onCancel={(event) => {
+          if (importing) event.preventDefault();
+          else resetState();
+        }}
+        onClose={() => {
+          if (!dialogRef.current?.open) resetState();
+        }}
+        className="markdown-editor-import-dialog">
+        <div className="markdown-editor-import-panel">
+          <CardHeader className="relative">
+            <Button
+              aria-label={t('Close import dialog')}
+              disabled={importing}
+              className="absolute top-2 right-2"
+              onClick={closeModal}
+              type="button"
+              variant="ghost">
+              <HugeiconsIcon aria-hidden icon={Cancel01Icon} strokeWidth={2} />
+            </Button>
+            <CardTitle id={titleId} className="flex items-center gap-2">
+              <HugeiconsIcon
+                aria-hidden
+                className="size-5"
+                icon={Upload01Icon}
+                strokeWidth={2}
+              />
+              {t('Import Markdown')}
+            </CardTitle>
+          </CardHeader>
+
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <label className="block text-sm font-medium" htmlFor={inputId}>
+                {t('Choose a Markdown file')}
+              </label>
+              <input
+                ref={fileInputRef}
+                accept=".md,.mdx,.markdown"
+                className="markdown-editor-import-file-input"
+                id={inputId}
+                disabled={importing}
+                onChange={handleFileChange}
+                type="file"
+              />
+              <p className="text-xs text-muted-foreground">
+                {t('Supported formats: .md, .mdx, .markdown (max. 1 MB)')}
+              </p>
+            </div>
+
+            {error ? (
+              <div
+                role="alert"
+                className="markdown-editor-import-callout markdown-editor-import-callout--error">
+                <HugeiconsIcon
+                  aria-hidden
+                  className="size-4 shrink-0"
+                  icon={AlertCircleIcon}
+                  strokeWidth={2}
+                />
+                <span>{error}</span>
+              </div>
+            ) : null}
+
+            {selectedFile && conversionResult ? (
+              <>
+                <Separator />
+
+                <ImportSummary
+                  selectedFile={selectedFile}
+                  conversionResult={conversionResult}
+                  showConfirmation={showConfirmation}
+                />
+
+                <Separator />
+
+                <div className="flex justify-end gap-2">
+                  <Button
+                    disabled={importing}
+                    onClick={closeModal}
+                    type="button"
+                    variant="outline">
+                    {t('Cancel')}
+                  </Button>
+                  <Button
+                    disabled={importing}
+                    onClick={handleImportClick}
+                    type="button"
+                    variant={showConfirmation ? 'destructive' : 'default'}>
+                    {showConfirmation ? t('Import anyway') : t('Import')}
+                  </Button>
+                </div>
+              </>
+            ) : null}
+          </CardContent>
+        </div>
+      </dialog>
+    </>
+  );
+});
+
+/** Keep drag feedback local and expose both entry points as keyboard controls. */
+function ImportControls({
+  openModal,
+  openWithFile,
+}: ImportMarkdownModalHandle & { openModal: () => void }) {
+  const { t } = useCopy('de');
+
+  const [isDragging, setIsDragging] = useState(false);
   const handleDragEnter = useCallback((event: DragEvent) => {
     event.preventDefault();
     event.stopPropagation();
@@ -201,205 +343,131 @@ export const ImportMarkdownModal = forwardRef<
       setIsDragging(false);
 
       const file = event.dataTransfer.files[0];
-      if (file && isMarkdownFile(file)) {
+      if (file) {
         void openWithFile(file);
       }
     },
-    [isMarkdownFile, openWithFile]
+    [openWithFile]
   );
-
-  const handleImportClick = (): void => {
-    if (hasExistingContent && !showConfirmation) {
-      setShowConfirmation(true);
-      return;
-    }
-
-    if (!conversionResult) {
-      return;
-    }
-
-    onImport(conversionResult.data);
-    closeModal();
-  };
 
   return (
-    <>
-      <div className="markdown-editor-import-controls">
-        <div
-          className={`markdown-editor-import-trigger${isDragging ? 'markdown-editor-import-trigger--dragging' : ''}`}
-          onClick={openModal}
-          onDragEnter={handleDragEnter}
-          onDragLeave={handleDragLeave}
-          onDragOver={handleDragOver}
-          onDrop={handleDrop}
-          title="Markdown-Datei hierher ziehen oder klicken">
-          <HugeiconsIcon
-            aria-hidden
-            className="size-4"
-            icon={FileDownIcon}
-            strokeWidth={2}
-          />
-          <span className="hidden sm:inline">.md .mdx .markdown</span>
-        </div>
+    <div className="markdown-editor-import-controls">
+      <Button
+        type="button"
+        variant="ghost"
+        aria-label={t('Choose a Markdown file or drop it here')}
+        aria-haspopup="dialog"
+        className={`markdown-editor-import-trigger${isDragging ? 'markdown-editor-import-trigger--dragging' : ''}`}
+        onClick={openModal}
+        onDragEnter={handleDragEnter}
+        onDragLeave={handleDragLeave}
+        onDragOver={handleDragOver}
+        onDrop={handleDrop}>
+        <HugeiconsIcon
+          aria-hidden
+          className="size-4"
+          icon={FileDownIcon}
+          strokeWidth={2}
+        />
+        <span className="hidden sm:inline">.md .mdx .markdown</span>
+      </Button>
 
-        <Button
-          aria-label="Markdown importieren"
-          className="markdown-editor-import-button"
-          onClick={openModal}
-          title="Markdown importieren"
-          type="button"
-          variant="ghost">
-          <HugeiconsIcon aria-hidden icon={Upload01Icon} strokeWidth={2} />
-        </Button>
+      <Button
+        aria-label={t('Import Markdown')}
+        className="markdown-editor-import-button"
+        onClick={openModal}
+        aria-haspopup="dialog"
+        type="button"
+        variant="ghost">
+        <HugeiconsIcon aria-hidden icon={Upload01Icon} strokeWidth={2} />
+      </Button>
+    </div>
+  );
+}
+
+/** Preview the exact converted blocks, import warnings and replacement decision. */
+function ImportSummary({
+  selectedFile,
+  conversionResult,
+  showConfirmation,
+}: {
+  selectedFile: File;
+  conversionResult: ConversionResult;
+  showConfirmation: boolean;
+}) {
+  const { t } = useCopy('de');
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center gap-2 text-sm">
+        <HugeiconsIcon
+          aria-hidden
+          className="size-4"
+          icon={File01Icon}
+          strokeWidth={2}
+        />
+        <span className="font-medium">{selectedFile.name}</span>
+        <span className="text-muted-foreground">
+          ({(selectedFile.size / 1024).toFixed(1)} KB)
+        </span>
       </div>
 
-      <dialog ref={dialogRef} className="markdown-editor-import-dialog">
-        <div className="markdown-editor-import-panel">
-          <CardHeader className="relative">
-            <Button
-              aria-label="Importdialog schließen"
-              className="absolute top-2 right-2"
-              onClick={closeModal}
-              type="button"
-              variant="ghost">
-              <HugeiconsIcon aria-hidden icon={Cancel01Icon} strokeWidth={2} />
-            </Button>
-            <CardTitle className="flex items-center gap-2">
-              <HugeiconsIcon
-                aria-hidden
-                className="size-5"
-                icon={Upload01Icon}
-                strokeWidth={2}
-              />
-              Markdown importieren
-            </CardTitle>
-          </CardHeader>
-
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <label
-                className="block text-sm font-medium"
-                htmlFor="markdown-file">
-                Markdown-Datei auswählen
-              </label>
-              <input
-                ref={fileInputRef}
-                accept=".md,.mdx,.markdown"
-                className="markdown-editor-import-file-input"
-                id="markdown-file"
-                onChange={handleFileChange}
-                type="file"
-              />
-              <p className="text-xs text-muted-foreground">
-                Unterstützte Formate: .md, .mdx, .markdown (max. 1MB)
-              </p>
-            </div>
-
-            {error ? (
-              <div className="markdown-editor-import-callout markdown-editor-import-callout--error">
-                <HugeiconsIcon
-                  aria-hidden
-                  className="size-4 shrink-0"
-                  icon={AlertCircleIcon}
-                  strokeWidth={2}
-                />
-                <span>{error}</span>
-              </div>
-            ) : null}
-
-            {selectedFile && conversionResult ? (
-              <>
-                <Separator />
-
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2 text-sm">
-                    <HugeiconsIcon
-                      aria-hidden
-                      className="size-4"
-                      icon={File01Icon}
-                      strokeWidth={2}
-                    />
-                    <span className="font-medium">{selectedFile.name}</span>
-                    <span className="text-muted-foreground">
-                      ({(selectedFile.size / 1024).toFixed(1)} KB)
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2 text-sm">
-                    <div className="markdown-editor-import-stat">
-                      <span className="text-muted-foreground">Blöcke: </span>
-                      <span className="font-semibold">
-                        {conversionResult.stats.totalBlocks}
-                      </span>
-                    </div>
-                    {conversionResult.stats.imagePlaceholders > 0 ? (
-                      <div className="markdown-editor-import-stat markdown-editor-import-stat--warning">
-                        <span>Bilder: </span>
-                        <span className="font-semibold">
-                          {conversionResult.stats.imagePlaceholders}
-                        </span>
-                      </div>
-                    ) : null}
-                  </div>
-
-                  {conversionResult.warnings.length > 0 ? (
-                    <div className="space-y-2">
-                      <p className="flex items-center gap-1 text-xs font-medium text-[var(--markdown-editor-warning)]">
-                        <HugeiconsIcon
-                          aria-hidden
-                          className="size-4"
-                          icon={AlertCircleIcon}
-                          strokeWidth={2}
-                        />
-                        Hinweise ({conversionResult.warnings.length})
-                      </p>
-                      <ul className="markdown-editor-import-warning-list">
-                        {conversionResult.warnings.map((warning) => (
-                          <li
-                            key={`${selectedFile.name}-${warning}`}
-                            className="flex items-start gap-1">
-                            <span aria-hidden>•</span>
-                            <span>{warning}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ) : null}
-
-                  {showConfirmation ? (
-                    <div className="markdown-editor-import-callout markdown-editor-import-callout--error">
-                      <div>
-                        <p className="font-medium">
-                          Bestehender Inhalt wird ersetzt!
-                        </p>
-                        <p>
-                          Der aktuelle Editor-Inhalt wird durch den importierten
-                          Markdown-Inhalt überschrieben. Diese Aktion kann nicht
-                          rückgängig gemacht werden.
-                        </p>
-                      </div>
-                    </div>
-                  ) : null}
-                </div>
-
-                <Separator />
-
-                <div className="flex justify-end gap-2">
-                  <Button onClick={closeModal} type="button" variant="outline">
-                    Abbrechen
-                  </Button>
-                  <Button
-                    onClick={handleImportClick}
-                    type="button"
-                    variant={showConfirmation ? 'destructive' : 'default'}>
-                    {showConfirmation ? 'Trotzdem importieren' : 'Importieren'}
-                  </Button>
-                </div>
-              </>
-            ) : null}
-          </CardContent>
+      <div className="grid grid-cols-2 gap-2 text-sm">
+        <div className="markdown-editor-import-stat">
+          <span className="text-muted-foreground">{t('Blocks:')} </span>
+          <span className="font-semibold">
+            {conversionResult.stats.totalBlocks}
+          </span>
         </div>
-      </dialog>
-    </>
+        {conversionResult.stats.imagePlaceholders > 0 ? (
+          <div className="markdown-editor-import-stat markdown-editor-import-stat--warning">
+            <span>{t('Images:')} </span>
+            <span className="font-semibold">
+              {conversionResult.stats.imagePlaceholders}
+            </span>
+          </div>
+        ) : null}
+      </div>
+
+      {conversionResult.warnings.length > 0 ? (
+        <div className="space-y-2">
+          <p className="flex items-center gap-1 text-xs font-medium text-[var(--markdown-editor-warning)]">
+            <HugeiconsIcon
+              aria-hidden
+              className="size-4"
+              icon={AlertCircleIcon}
+              strokeWidth={2}
+            />
+            {t('Notes (')}
+            {conversionResult.warnings.length})
+          </p>
+          <ul className="markdown-editor-import-warning-list">
+            {conversionResult.warnings.map((warning) => (
+              <li
+                key={`${selectedFile.name}-${warning}`}
+                className="flex items-start gap-1">
+                <span aria-hidden>•</span>
+                <span>{warning}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      {showConfirmation ? (
+        <div className="markdown-editor-import-callout markdown-editor-import-callout--error">
+          <div>
+            <p className="font-medium">
+              {t('This will replace the current content!')}
+            </p>
+            <p>
+              {t(
+                'The imported Markdown will replace everything in the editor. This action cannot be undone.'
+              )}
+            </p>
+          </div>
+        </div>
+      ) : null}
+    </div>
   );
-});
+}

@@ -13,24 +13,28 @@ import {
 } from '@bubbles/ui/shadcn/select';
 
 import { useAppStore } from '@/context/app-store';
+import { useCopy } from '@/i18n/client';
 
 /**
  * Renders a class selector bound to the shared active class in app state.
  * Use on student-dependent pages so all tools scope to the selected class.
  */
 export default function ClassSelector({
-  label = 'Class',
+  label: customLabel,
   compact = false,
 }: {
   label?: string;
   compact?: boolean;
 }) {
+  const { t, href } = useCopy();
+  const label = customLabel ?? t('Class');
+
   const { state, actions } = useAppStore();
 
   const classes = useMemo(
     () =>
       [...state.persisted.classes].sort((a, b) => a.name.localeCompare(b.name)),
-    [state.persisted.classes],
+    [state.persisted.classes]
   );
   const selectedClass =
     classes.find((entry) => entry.id === state.persisted.activeClassId) ??
@@ -44,9 +48,11 @@ export default function ClassSelector({
   if (!classes.length) {
     return (
       <div className="text-sm text-muted-foreground">
-        No classes yet. Add one on{' '}
-        <Link href="/students" className="text-primary hover:text-primary/80">
-          Students
+        {t('No classes yet. Add one on')}{' '}
+        <Link
+          href={href('/students')}
+          className="text-primary hover:text-primary/80">
+          {t('Students')}
         </Link>
         .
       </div>
@@ -55,15 +61,15 @@ export default function ClassSelector({
 
   return (
     <div className={compact ? 'w-full sm:w-56' : 'w-full sm:w-72'}>
-      <p className="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+      <p className="mb-1 text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
         {label}
       </p>
       <Select
         value={selectedClass?.id ?? ''}
         onValueChange={(value) => actions.selectActiveClass(value)}>
         <SelectTrigger className="h-9 text-base/relaxed">
-          <SelectValue placeholder="Select class">
-            {selectedClass?.name ?? 'Select class'}
+          <SelectValue placeholder={t('Select class')}>
+            {selectedClass?.name ?? t('Select class')}
           </SelectValue>
         </SelectTrigger>
         <SelectContent>

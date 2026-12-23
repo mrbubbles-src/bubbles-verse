@@ -10,7 +10,8 @@
   },
   "exports": {
     ".": "./src/index.ts",
-    "./postgres": "./src/postgres.ts"
+    "./postgres": "./src/postgres.ts",
+    "./environment": "./src/environment.ts"
   },
   "dependencies": {
     "postgres": "catalog:database"

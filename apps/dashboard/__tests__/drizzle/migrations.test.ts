@@ -23,6 +23,7 @@ describe('dashboard database migrations', () => {
     const view = getViewConfig(publishedAuthorProfiles);
 
     expect(view.with?.securityBarrier).toBe(true);
+    expect(view.with?.securityInvoker).toBe(true);
     expect(Object.keys(view.selectedFields)).toEqual([
       'id',
       'displayName',
@@ -42,7 +43,10 @@ describe('dashboard database migrations', () => {
       )
     );
     const statements = migration?.sql.map((statement) =>
-      statement.replace(/--[^\n]*/g, '').replace(/\s+/g, ' ').trim()
+      statement
+        .replace(/--[^\n]*/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
     );
 
     expect(statements).toEqual([
@@ -61,5 +65,38 @@ describe('dashboard database migrations', () => {
           "execute format('grant select on public.published_author_profiles to %I', reader); end if;"
       ),
     ]);
+  });
+
+  it('limits the projection owner independently of API role grants', () => {
+    const migrations = readMigrationFiles({
+      migrationsFolder: join(process.cwd(), 'drizzle'),
+    });
+    const sql = migrations
+      .find((entry) =>
+        entry.sql.some((part) =>
+          part.includes('create role bv_author_card_reader')
+        )
+      )
+      ?.sql.join(' ')
+      .replace(/\s+/gu, ' ');
+    expect(sql).toContain(
+      'create role bv_author_card_reader nologin noinherit'
+    );
+    expect(sql).toContain(
+      'grant select (id,"displayName",slug,"avatarUrl",bio) on public.profiles to bv_author_card_reader'
+    );
+    expect(sql).toContain(
+      'grant select ("authorProfileId",status) on public.content_items to bv_author_card_reader'
+    );
+    expect(sql).toContain(
+      'alter view private.published_author_cards owner to bv_author_card_reader'
+    );
+    expect(sql).toContain(
+      'revoke create on schema private from bv_author_card_reader'
+    );
+    expect(sql).toContain(
+      'with (security_barrier = true, security_invoker = true)'
+    );
+    expect(sql).not.toContain('grant usage on schema private to anon');
   });
 });

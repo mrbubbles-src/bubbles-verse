@@ -1,10 +1,14 @@
-import { create } from 'zustand'
+import { create } from 'zustand';
+
+type SessionMessage = { owner: string; text: string };
 
 interface UiState {
-  sessionMessageShown: boolean
-  setSessionMessageShown: () => void
-  logSheetOpen: boolean
-  setLogSheetOpen: (open: boolean) => void
+  hydration: 'initial' | 'loaded' | 'ready';
+  sessionMessage: SessionMessage | null;
+  sessionMessageShown: boolean;
+  setSessionMessageShown: (message?: SessionMessage) => void;
+  logSheetOpen: boolean;
+  setLogSheetOpen: (open: boolean) => void;
 }
 
 /**
@@ -12,15 +16,21 @@ interface UiState {
  * No persistence — the flag lives only in memory.
  */
 export const useUiStore = create<UiState>()((set) => ({
+  hydration: 'initial',
+  sessionMessage: null,
   sessionMessageShown: false,
 
-  setSessionMessageShown: () => {
-    set({ sessionMessageShown: true })
+  setSessionMessageShown: (message) => {
+    set((state) =>
+      state.sessionMessageShown
+        ? state
+        : { sessionMessageShown: true, sessionMessage: message ?? null }
+    );
   },
 
   logSheetOpen: false,
 
   setLogSheetOpen: (open: boolean) => {
-    set({ logSheetOpen: open })
+    set({ logSheetOpen: open });
   },
-}))
+}));

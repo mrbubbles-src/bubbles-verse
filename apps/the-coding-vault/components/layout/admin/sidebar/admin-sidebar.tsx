@@ -1,5 +1,14 @@
-import Icon from '@/public/images/icon.svg';
-import Logo from '@/public/images/sidebarlogo.svg';
+import { getCurrentUser } from '@/lib/auth';
+import {
+  canDeleteEntry,
+  canManageUsers,
+  canSubmitEntry,
+  canViewEntries,
+} from '@/lib/roles';
+
+import { Route } from 'next';
+import Link from 'next/link';
+
 import {
   ArrowDown01Icon,
   ArrowLeft01Icon,
@@ -9,6 +18,17 @@ import {
   User02Icon,
   UserGroupIcon,
 } from '@bubbles/ui/lib/hugeicons';
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@bubbles/ui/shadcn/collapsible';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@bubbles/ui/shadcn/dropdown-menu';
 import {
   Sidebar,
   SidebarContent,
@@ -25,31 +45,16 @@ import {
   SidebarMenuSubItem,
   SidebarSeparator,
 } from '@bubbles/ui/shadcn/sidebar';
-import Link from 'next/link';
-import Image from 'next/image';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@bubbles/ui/shadcn/dropdown-menu';
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from '@bubbles/ui/shadcn/collapsible';
+
+import { VaultBrand } from '@/components/layout/general/vault-brand';
 import { LogoutButton } from '@/components/ui/user-logout';
-import { getCurrentUser } from '@/lib/auth';
-import {
-  canDeleteEntry,
-  canManageUsers,
-  canSubmitEntry,
-  canViewEntries,
-} from '@/lib/roles';
-import { Route } from 'next';
+import { getCopy } from '@/i18n/server';
 
 const AdminSidebar = async () => {
-  const result = await getCurrentUser();
+  const [{ t, href }, result] = await Promise.all([
+    getCopy(),
+    getCurrentUser(),
+  ]);
   if ('error' in result) return null;
   const loggedInUser = result.user;
 
@@ -61,16 +66,14 @@ const AdminSidebar = async () => {
           <SidebarMenuItem>
             <SidebarMenuButton
               size="lg"
+              className="h-auto min-h-8 py-1"
               render={
-                <Link href={'/admin/dashboard' as Route} prefetch={false} />
+                <Link
+                  href={href('/admin/dashboard') as Route}
+                  prefetch={false}
+                />
               }>
-              <Image src={Icon} alt="vaulty-icon" width={45} height={45} />
-              <Image
-                src={Logo}
-                alt="the-coding-vault-logo"
-                width={210}
-                height={45}
-              />
+              <VaultBrand />
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
@@ -90,49 +93,35 @@ const AdminSidebar = async () => {
               />
               <SidebarGroupLabel
                 render={
-                  <CollapsibleTrigger className="group-data-[state=open]/collapsible:text-primary flex flex-1 cursor-pointer place-items-center items-center gap-2 text-lg font-semibold transition-colors" />
+                  <CollapsibleTrigger className="flex flex-1 cursor-pointer place-items-center items-center gap-2 text-lg font-semibold transition-colors group-data-open/collapsible:text-primary" />
                 }>
-                <span className="text-lg font-semibold">Vault Entries</span>
+                <span className="text-lg font-semibold">
+                  {t('Vault-Beiträge')}
+                </span>
                 <HugeiconsIcon
                   icon={ArrowLeft01Icon}
                   strokeWidth={2}
-                  className="mr-2 ml-auto transition-transform duration-500 group-data-[state=open]/collapsible:-rotate-z-90"
+                  className="mr-2 ml-auto transition-transform duration-500 group-data-open/collapsible:-rotate-z-90 motion-reduce:transition-none"
                 />
               </SidebarGroupLabel>
             </div>
-            <CollapsibleContent className="group-data-[state=open]/collapsible:animate-collapsible-down animate-collapsible-up transition-all duration-500 ease-in-out">
+            <CollapsibleContent className="h-[var(--collapsible-panel-height)] overflow-hidden transition-[height] duration-200 ease-out data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none">
               {loggedInUser && canViewEntries(loggedInUser.role) && (
                 <>
                   <SidebarGroupContent>
                     <SidebarMenuSub>
                       <SidebarMenuSubItem>
                         <SidebarMenuButton
-                          className="transition-all duration-200 ease-in-out group-data-[state=open]/collapsible:opacity-100"
+                          className="transition-opacity duration-200 ease-in-out group-data-open/collapsible:opacity-100 motion-reduce:transition-none"
                           render={
                             <Link
-                              href={'/admin/dashboard/entries/all' as Route}
+                              href={
+                                href('/admin/dashboard/entries/all') as Route
+                              }
                               prefetch={false}
                             />
                           }>
-                          <span>All Entries</span>
-                        </SidebarMenuButton>
-                        <SidebarMenuBadge className="text-sm">
-                          (3)
-                        </SidebarMenuBadge>
-                      </SidebarMenuSubItem>
-                    </SidebarMenuSub>
-                  </SidebarGroupContent>
-                  <SidebarGroupContent>
-                    <SidebarMenuSub>
-                      <SidebarMenuSubItem>
-                        <SidebarMenuButton
-                          render={
-                            <Link
-                              href={'/admin/dashboard/entries/published' as Route}
-                              prefetch={false}
-                            />
-                          }>
-                          <span>Published Entries</span>
+                          <span>{t('Alle Beiträge')}</span>
                         </SidebarMenuButton>
                         <SidebarMenuBadge className="text-sm">
                           (3)
@@ -147,12 +136,36 @@ const AdminSidebar = async () => {
                           render={
                             <Link
                               href={
-                                '/admin/dashboard/entries/unpublished' as Route
+                                href(
+                                  '/admin/dashboard/entries/published'
+                                ) as Route
                               }
                               prefetch={false}
                             />
                           }>
-                          <span>Unpublished Entries</span>
+                          <span>{t('Veröffentlichte Beiträge')}</span>
+                        </SidebarMenuButton>
+                        <SidebarMenuBadge className="text-sm">
+                          (3)
+                        </SidebarMenuBadge>
+                      </SidebarMenuSubItem>
+                    </SidebarMenuSub>
+                  </SidebarGroupContent>
+                  <SidebarGroupContent>
+                    <SidebarMenuSub>
+                      <SidebarMenuSubItem>
+                        <SidebarMenuButton
+                          render={
+                            <Link
+                              href={
+                                href(
+                                  '/admin/dashboard/entries/unpublished'
+                                ) as Route
+                              }
+                              prefetch={false}
+                            />
+                          }>
+                          <span>{t('Entwürfe')}</span>
                           <SidebarMenuBadge className="text-sm">
                             (3)
                           </SidebarMenuBadge>
@@ -169,11 +182,13 @@ const AdminSidebar = async () => {
                       <SidebarMenuButton
                         render={
                           <Link
-                            href={'/admin/dashboard/entries/delete' as Route}
+                            href={
+                              href('/admin/dashboard/entries/delete') as Route
+                            }
                             prefetch={false}
                           />
                         }>
-                        <span>Delete Entry</span>
+                        <span>{t('Beitrag löschen')}</span>
                       </SidebarMenuButton>
                     </SidebarMenuSubItem>
                   </SidebarMenuSub>
@@ -197,11 +212,13 @@ const AdminSidebar = async () => {
                   render={
                     <CollapsibleTrigger className="flex flex-1 items-center gap-2" />
                   }>
-                  <span className="text-lg font-semibold">New Entries</span>
+                  <span className="text-lg font-semibold">
+                    {t('Neue Beiträge')}
+                  </span>
                   <HugeiconsIcon
                     icon={ArrowLeft01Icon}
                     strokeWidth={2}
-                    className="mr-2 ml-auto transition-transform duration-500 group-data-[state=open]/collapsible:-rotate-z-90"
+                    className="mr-2 ml-auto transition-transform duration-500 group-data-open/collapsible:-rotate-z-90 motion-reduce:transition-none"
                   />
                 </SidebarGroupLabel>
               </div>
@@ -212,11 +229,13 @@ const AdminSidebar = async () => {
                       <SidebarMenuButton
                         render={
                           <Link
-                            href={'/admin/dashboard/entries/submit' as Route}
+                            href={
+                              href('/admin/dashboard/entries/submit') as Route
+                            }
                             prefetch={false}
                           />
                         }>
-                        <span>Submit Entry</span>
+                        <span>{t('Beitrag einreichen')}</span>
                       </SidebarMenuButton>
                     </SidebarMenuSubItem>
                   </SidebarMenuSub>
@@ -240,11 +259,13 @@ const AdminSidebar = async () => {
                   render={
                     <CollapsibleTrigger className="flex flex-1 items-center gap-2" />
                   }>
-                  <span className="text-lg font-semibold">User Management</span>
+                  <span className="text-lg font-semibold">
+                    {t('Benutzerverwaltung')}
+                  </span>
                   <HugeiconsIcon
                     icon={ArrowLeft01Icon}
                     strokeWidth={2}
-                    className="mr-2 ml-auto transition-transform duration-500 group-data-[state=open]/collapsible:-rotate-z-90"
+                    className="mr-2 ml-auto transition-transform duration-500 group-data-open/collapsible:-rotate-z-90 motion-reduce:transition-none"
                   />
                 </SidebarGroupLabel>
               </div>
@@ -255,11 +276,11 @@ const AdminSidebar = async () => {
                       <SidebarMenuButton
                         render={
                           <Link
-                            href={'/admin/dashboard/users/all' as Route}
+                            href={href('/admin/dashboard/users/all') as Route}
                             prefetch={false}
                           />
                         }>
-                        <span>All Users</span>
+                        <span>{t('Alle Benutzer')}</span>
                       </SidebarMenuButton>
                       <SidebarMenuBadge className="text-sm">
                         (3)
@@ -273,11 +294,13 @@ const AdminSidebar = async () => {
                       <SidebarMenuButton
                         render={
                           <Link
-                            href={'/admin/dashboard/users/create' as Route}
+                            href={
+                              href('/admin/dashboard/users/create') as Route
+                            }
                             prefetch={false}
                           />
                         }>
-                        <span>Create New User</span>
+                        <span>{t('Neuen Benutzer anlegen')}</span>
                       </SidebarMenuButton>
                     </SidebarMenuSubItem>
                   </SidebarMenuSub>
@@ -288,11 +311,13 @@ const AdminSidebar = async () => {
                       <SidebarMenuButton
                         render={
                           <Link
-                            href={'/admin/dashboard/users/delete' as Route}
+                            href={
+                              href('/admin/dashboard/users/delete') as Route
+                            }
                             prefetch={false}
                           />
                         }>
-                        <span>Delete User</span>
+                        <span>{t('Benutzer löschen')}</span>
                       </SidebarMenuButton>
                     </SidebarMenuSubItem>
                   </SidebarMenuSub>
@@ -317,18 +342,16 @@ const AdminSidebar = async () => {
                 <HugeiconsIcon
                   icon={ArrowDown01Icon}
                   strokeWidth={2}
-                  className="ml-auto transition-transform duration-500 ease-in-out group-data-[state=open]:rotate-180"
+                  className="ml-auto transition-transform duration-500 ease-in-out group-data-[state=open]:rotate-180 motion-reduce:transition-none"
                 />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem>
-                  <Link href={'/'} prefetch={false}>
+                  <Link href={href() as Route} prefetch={false}>
                     Vault
                   </Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem variant="destructive">
-                  <LogoutButton />
-                </DropdownMenuItem>
+                <LogoutButton />
               </DropdownMenuContent>
             </DropdownMenu>
           </SidebarMenuItem>

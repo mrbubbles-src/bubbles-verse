@@ -7,11 +7,13 @@ import { Children, cloneElement, isValidElement } from 'react';
 
 import Link from 'next/link';
 
+import { useLanguage } from '@bubbles/ui/components/language-provider';
 import {
   ArrowUpRight01Icon,
   HugeiconsIcon,
   SquareArrowUpRightIcon,
 } from '@bubbles/ui/lib/hugeicons';
+import { localPath } from '@bubbles/ui/lib/languages';
 import { cn } from '@bubbles/ui/lib/utils';
 import {
   Tooltip,
@@ -101,6 +103,8 @@ function stripNestedAnchors(node: ReactNode): ReactNode {
 export function MarkdownLink({ href, children, ...props }: MarkdownLinkProps) {
   const className =
     'text-primary hover:text-primary/80 inline-block cursor-pointer font-bold underline underline-offset-4 transition-all duration-300 ease-in-out active:scale-95';
+  const language = useLanguage('de');
+  const en = language === 'en';
   const sanitizedChildren = Children.map(children, stripNestedAnchors);
 
   if (!href) {
@@ -113,7 +117,11 @@ export function MarkdownLink({ href, children, ...props }: MarkdownLinkProps) {
         <TooltipTrigger
           render={
             <Link
-              href={href as Route}
+              href={
+                (/^(?:\/vault(?:[/?#]|$)|\/(?:[?#]|$))/.test(href)
+                  ? localPath(language, href)
+                  : href) as Route
+              }
               className={cn(className, 'touch-hitbox')}
               {...props}>
               {sanitizedChildren}
@@ -126,7 +134,13 @@ export function MarkdownLink({ href, children, ...props }: MarkdownLinkProps) {
           }
         />
         <TooltipContent className="TooltipContent z-1001 max-w-[20rem] font-bold text-pretty md:max-w-full">
-          {href === '/' ? 'Zum Vault-Eingang' : `Navigiere zu ${href}`}
+          {href === '/'
+            ? en
+              ? 'Home'
+              : 'Zur Startseite'
+            : en
+              ? `Go to ${href}`
+              : `Navigiere zu ${href}`}
         </TooltipContent>
       </Tooltip>
     );
@@ -143,7 +157,7 @@ export function MarkdownLink({ href, children, ...props }: MarkdownLinkProps) {
           }
         />
         <TooltipContent className="TooltipContent z-1001 max-w-[20rem] font-bold text-pretty md:max-w-full">
-          {`Scroll zur ${href} Sektion`}
+          {en ? `Jump to ${href}` : `Scroll zum Abschnitt ${href}`}
         </TooltipContent>
       </Tooltip>
     );
@@ -175,7 +189,9 @@ export function MarkdownLink({ href, children, ...props }: MarkdownLinkProps) {
         }
       />
       <TooltipContent className="TooltipContent z-1001 max-w-[20rem] font-bold text-pretty md:max-w-full">
-        {`Öffne '${safeExternalHref}' in einem neuen Tab`}
+        {en
+          ? `Open “${safeExternalHref}” in a new tab`
+          : `Öffne „${safeExternalHref}“ in einem neuen Tab`}
       </TooltipContent>
     </Tooltip>
   );

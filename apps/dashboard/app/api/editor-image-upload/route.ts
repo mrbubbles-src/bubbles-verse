@@ -3,6 +3,7 @@ import { checkDashboardAccess } from '@/lib/auth/session';
 
 import { NextResponse } from 'next/server';
 
+import { applicationStage } from '@bubbles/database-access/environment';
 import {
   createEditorImageUploadResponse,
   isUploadFile,
@@ -11,8 +12,7 @@ import {
 } from '@bubbles/markdown-editor/cloudinary-upload';
 
 /**
- * Accepts editor image uploads and stores them in the dashboard Cloudinary
- * folder configured by the shared markdown-editor helpers.
+ * Scope new Vault media to the server's environment. Ignore client folder names.
  *
  * @param request Multipart request from the shared markdown editor image tool.
  * @returns EditorJS-compatible upload response JSON.
@@ -36,6 +36,13 @@ export async function POST(request: Request) {
     );
   }
 
+  const stage = applicationStage(process.env);
+  if (!stage) {
+    return NextResponse.json(
+      { message: 'In dieser Umgebung sind keine Uploads möglich.', success: 0 },
+      { status: 403 }
+    );
+  }
   try {
     const formData = await request.formData();
     const image = formData.get('image');
@@ -51,7 +58,7 @@ export async function POST(request: Request) {
     }
 
     const uploadResult = await uploadEditorImageToCloudinary(image, {
-      folder: 'dashboard/editor',
+      folder: `bubbles-verse/${stage}/coding-vault/entries`,
     });
 
     return NextResponse.json(createEditorImageUploadResponse(uploadResult));

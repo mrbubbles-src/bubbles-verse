@@ -4,7 +4,7 @@
  */
 export function startVt(
   cb: () => void,
-  ev?: { clientX: number; clientY: number },
+  ev?: { clientX: number; clientY: number }
 ) {
   if (typeof document === 'undefined') return cb();
 
@@ -21,13 +21,8 @@ export function startVt(
     root.style.setProperty('--vt-y', `${y}%`);
   }
 
-  // Nur wenn unterstützt – sonst einfach direkt umschalten
-  const anyDoc = document as unknown as {
-    startViewTransition?: (cb: () => void) => void;
-  };
-  if (typeof anyDoc.startViewTransition === 'function') {
-    // Wichtig: Methode mit gebundenem `this` aufrufen, sonst "Illegal invocation"
-    anyDoc.startViewTransition(() => cb());
+  if (typeof document.startViewTransition === 'function') {
+    document.startViewTransition(cb);
     return;
   }
   return cb();

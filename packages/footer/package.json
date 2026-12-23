@@ -8,7 +8,8 @@
     "typecheck": "tsc --noEmit"
   },
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./legal": "./src/legal.ts"
   },
   "dependencies": {
     "@bubbles/ui": "workspace:*",
@@ -18,6 +19,7 @@
   "devDependencies": {
     "@bubbles/eslint-config": "workspace:*",
     "@bubbles/typescript-config": "workspace:*",
+    "@types/node": "catalog:node-types",
     "@types/react": "catalog:",
     "eslint": "catalog:tooling",
     "typescript": "catalog:tooling"

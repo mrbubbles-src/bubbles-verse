@@ -1,69 +1,18 @@
-# Metadata and SEO (TeacherBuddy)
+# TeacherBuddy metadata and link previews
 
-TeacherBuddy is a **client-heavy** dashboard; SEO still matters for share cards and installable metadata. This doc ties together **root layout metadata**, **per-route titles**, **`sitemap` / `robots`**, and **Open Graph** generation.
+## Page and image sources
 
-## Global metadata
+The [localized root layout](../../app/%5Blang%5D/layout.tsx) sets the document language, title template, home metadata, app title and WebApplication JSON-LD. [Site URL resolution](../../lib/site-url.ts) prefers `NEXT_PUBLIC_SITE_URL`, then Vercel's hostname, then `https://teacherbuddy.mrbubbles-src.dev`. Use the intended public HTTPS origin in production.
 
-[`app/layout.tsx`](../../app/layout.tsx) exports `metadata`:
+[Public copy](../../lib/social.ts) provides the title, description and optional shorter image caption for each page. An empty key denotes the home page. A tool such as [student management](../../app/%5Blang%5D/students/page.tsx) passes its key and the current language to `metadataFor`. The result includes a canonical URL, German and English alternates, Open Graph and Twitter metadata.
 
-- **`metadataBase`** — `new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://teacherbuddy.mrbubbles-src.dev')`. Set **`NEXT_PUBLIC_SITE_URL`** in production so canonical and OG URLs match your domain.
-- **`title.template`** — `%s | TeacherBuddy` for inner pages.
-- **`openGraph`** / **`twitter`** — both reference **`/api/og`** as the social image (1200×630).
-- **`other['apple-mobile-web-app-title']`** — PWA-ish home screen title.
+The [image handler](../../app/api/og/%5B%5B...page%5D%5D/route.ts) renders Buddy and public tool copy with [next/og](../../../../packages/social-cards/README.md). Local classes, student names and quizzes stay in the browser. Use `/api/og/de/students` and `/api/og/en/students` to compare versions. Unprefixed image URLs remain available for shared links.
 
-When changing the **default title or description**, update this block and smoke-test `/api/og` output.
+## Adding a tool
 
-## Per-route titles and descriptions
+1. Register the suffix in [page metadata](../../lib/page-meta.ts) for the UI and [proxy](../../proxy.ts) for legacy links. Add the page under `app/[lang]` and register its public copy in `lib/social.ts`.
+2. Add German UI and social text to [the dictionary](../../i18n/de.json). Make sure the route's `generateMetadata` uses that tool's key.
+3. Build and check the page HTML with a link crawler user agent in both languages. Verify both images at chat size and at 1200 × 630. Check that unknown images return 404.
+4. Verify the [sitemap](../../app/sitemap.ts) lists both URLs with matching alternates. The [robots route](../../app/robots.ts) references the site's sitemap.
 
-Feature pages re-export **`generateMetadata`** or static `metadata` (see `app/students/page.tsx`, `app/quizzes/page.tsx`, etc.). Copy should stay aligned with [`lib/page-meta.ts`](../../lib/page-meta.ts):
-
-- **`ROUTE_PAGE_META`** — single source for **path → title + description** used in UI headers and as a reference for SEO text.
-- **`ROUTE_PAGE_META_BY_PATH`** — derived map for lookups.
-
-**Workflow:** When adding a route under [`ROUTES` / paths](../../lib/page-meta.ts):
-
-1. Append `ROUTE_PAGE_META` with `id`, `path`, `title`, `description`.
-2. Add the page under `app/<segment>/page.tsx` with matching `metadata` or `generateMetadata`.
-3. Expose the route in navigation (`sidebar`/header) and in [`routes.md`](../architecture/routes.md) if you maintain it.
-
-## Open Graph image (`/api/og`)
-
-Dynamic OG is served from **`app/api/og`** (inspect `route.tsx` or handler there). It should read the same branding as the shell (title, tagline, colors). If text is truncated, adjust layout in that route — not in consumer pages.
-
-**Checklist when rebranding:**
-
-- [ ] Root `metadata.openGraph.images`
-- [ ] Twitter `images`
-- [ ] `/api/og` implementation
-- [ ] Optional: `lib/page-meta.ts` wording for each feature page
-
-## `sitemap.ts` and `robots.ts`
-
-Next serves:
-
-- **`/sitemap.xml`** from [`app/sitemap.ts`](../../app/sitemap.ts)
-- **`/robots.txt`** from [`app/robots.ts`](../../app/robots.ts)
-
-Update included URLs when you add **marketing-relevant** pages. Internal-only tools rarely need to appear on the public sitemap. For staging hosts, confirm `disallow` rules in `robots.ts` so private deployments are not indexed unintentionally.
-
-## Version in the shell
-
-The sidebar shows **`appVersion`** passed from the server layout, sourced from [`package.json`](../../package.json). Release docs should bump **`package.json` `version`** and [`CHANGELOG.md`](../../CHANGELOG.md) together.
-
-## Quick verification
-
-```bash
-cd apps/teacherbuddy
-bun run build
-# After deploy or locally:
-curl -I https://<host>/api/og
-curl https://<host>/sitemap.xml
-```
-
-Use social debuggers (Facebook/Slack/Twitter card validators) after changing OG behavior.
-
-## Related docs
-
-- [routes.md](../architecture/routes.md) — URL inventory
-- [structure.md](../architecture/structure.md) — where layout and providers live
-- [App README](../../README.md) — env vars overview
+See the [route map](../architecture/routes.md) and [app setup](../../README.md).

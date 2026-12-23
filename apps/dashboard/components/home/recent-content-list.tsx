@@ -1,5 +1,10 @@
+'use client';
+
+import { formatDashboardDate } from '@/lib/dashboard/dates';
+
 import Link from 'next/link';
 
+import { OverflowTooltip } from '@bubbles/ui/components/text-hint';
 import {
   File01Icon,
   Folder01Icon,
@@ -8,6 +13,8 @@ import {
 } from '@bubbles/ui/lib/hugeicons';
 import { Badge } from '@bubbles/ui/shadcn/badge';
 import { Separator } from '@bubbles/ui/shadcn/separator';
+
+import { useCopy } from '@/i18n/client';
 
 type RecentContentItem = {
   id: string;
@@ -23,29 +30,6 @@ type RecentContentListProps = {
   showStatus?: boolean;
   variant?: 'compact' | 'table';
 };
-
-function formatEntryTimestamp(timestamp: string) {
-  return new Intl.DateTimeFormat('de-DE', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(new Date(timestamp));
-}
-
-/**
- * Formats table timestamps without forcing awkward line breaks.
- *
- * @param timestamp ISO timestamp from the recent content item.
- * @returns Compact German date and time label for dashboard tables.
- */
-function formatTableTimestamp(timestamp: string) {
-  return new Intl.DateTimeFormat('de-DE', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(timestamp));
-}
 
 /**
  * Resolves the content type label currently known by the dashboard model.
@@ -117,6 +101,8 @@ export function RecentContentList({
   showStatus = false,
   variant = 'compact',
 }: RecentContentListProps) {
+  const { href, label, language } = useCopy();
+
   if (items.length === 0) {
     return (
       <p className="py-10 text-base text-muted-foreground">{emptyState}</p>
@@ -143,34 +129,36 @@ export function RecentContentList({
       {items.map((item, index) => (
         <div key={item.id}>
           {index > 0 ? <Separator /> : null}
-          <Link
-            href={`/vault/entries/${item.id}`}
-            className="dashboard-soft-row dashboard-work-row group">
-            <span className="dashboard-content-icon">
-              <HugeiconsIcon
-                icon={getRecentContentIcon(item)}
-                strokeWidth={2}
-              />
-            </span>
-            <div className="dashboard-work-content min-w-0">
-              <span className="block truncate text-lg leading-tight font-semibold tracking-normal text-foreground sm:text-xl">
-                {item.title}
+          <OverflowTooltip text={item.title}>
+            <Link
+              href={href(`/vault/entries/${item.id}`)}
+              className="dashboard-soft-row dashboard-work-row group">
+              <span className="dashboard-content-icon">
+                <HugeiconsIcon
+                  icon={getRecentContentIcon(item)}
+                  strokeWidth={2}
+                />
               </span>
-              <span className="dashboard-work-meta mt-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-                <span className="dashboard-meta dashboard-work-app">
-                  {getRecentContentAppLabel(item)}
+              <div className="dashboard-work-content min-w-0">
+                <span className="block truncate text-lg leading-tight font-semibold tracking-normal text-foreground sm:text-xl">
+                  {item.title}
                 </span>
-                <span className="dashboard-meta dashboard-work-date whitespace-nowrap tabular-nums">
-                  {formatEntryTimestamp(item.updatedAt)}
+                <span className="dashboard-work-meta mt-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                  <span className="dashboard-meta dashboard-work-app">
+                    {getRecentContentAppLabel(item)}
+                  </span>
+                  <span className="dashboard-meta dashboard-work-date whitespace-nowrap tabular-nums">
+                    {formatDashboardDate(item.updatedAt, 'timestamp', language)}
+                  </span>
+                  {showStatus ? (
+                    <Badge variant={getRecentStatusMeta(item.status).variant}>
+                      {label(getRecentStatusMeta(item.status).label)}
+                    </Badge>
+                  ) : null}
                 </span>
-                {showStatus ? (
-                  <Badge variant={getRecentStatusMeta(item.status).variant}>
-                    {getRecentStatusMeta(item.status).label}
-                  </Badge>
-                ) : null}
-              </span>
-            </div>
-          </Link>
+              </div>
+            </Link>
+          </OverflowTooltip>
         </div>
       ))}
     </div>
@@ -192,60 +180,69 @@ function RecentContentTableRow({
   showSeparator: boolean;
   showStatus: boolean;
 }) {
+  const { t, href, label, language } = useCopy();
+
   const statusMeta = getRecentStatusMeta(item.status);
   const appLabel = getRecentContentAppLabel(item);
-  const typeLabel = getRecentContentTypeLabel(item);
-  const updatedAt = formatTableTimestamp(item.updatedAt);
+  const typeLabel = label(getRecentContentTypeLabel(item));
+  const updatedAt = formatDashboardDate(item.updatedAt, 'table', language);
 
   return (
     <div>
       {showSeparator ? <Separator /> : null}
-      <Link
-        href={`/vault/entries/${item.id}`}
-        className="dashboard-content-table-row group">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="dashboard-content-icon">
-            <HugeiconsIcon icon={getRecentContentIcon(item)} strokeWidth={2} />
-          </span>
-          <span className="truncate text-base font-medium text-foreground">
-            {item.title}
-          </span>
-        </div>
+      <OverflowTooltip text={item.title}>
+        <Link
+          href={href(`/vault/entries/${item.id}`)}
+          className="dashboard-content-table-row group">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="dashboard-content-icon">
+              <HugeiconsIcon
+                icon={getRecentContentIcon(item)}
+                strokeWidth={2}
+              />
+            </span>
+            <span className="truncate text-base font-medium text-foreground">
+              {item.title}
+            </span>
+          </div>
 
-        <span className="dashboard-meta dashboard-table-desktop-cell">
-          {appLabel}
-        </span>
-        <span className="dashboard-meta dashboard-table-desktop-cell">
-          {typeLabel}
-        </span>
-        {showStatus ? (
-          <Badge
-            variant={statusMeta.variant}
-            className="dashboard-table-desktop-badge">
-            {statusMeta.label}
-          </Badge>
-        ) : (
           <span className="dashboard-meta dashboard-table-desktop-cell">
-            Aktiv
+            {appLabel}
           </span>
-        )}
-        <span className="dashboard-meta dashboard-table-desktop-cell text-right whitespace-nowrap tabular-nums">
-          {updatedAt}
-        </span>
-
-        <div className="dashboard-table-compact-meta flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="dashboard-meta">{appLabel}</span>
-          <span className="dashboard-meta">{typeLabel}</span>
+          <span className="dashboard-meta dashboard-table-desktop-cell">
+            {typeLabel}
+          </span>
           {showStatus ? (
-            <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
+            <Badge
+              variant={statusMeta.variant}
+              className="dashboard-table-desktop-badge">
+              {label(statusMeta.label)}
+            </Badge>
           ) : (
-            <span className="dashboard-meta">Aktiv</span>
+            <span className="dashboard-meta dashboard-table-desktop-cell">
+              {t('Aktiv')}
+            </span>
           )}
-          <span className="dashboard-meta whitespace-nowrap tabular-nums">
+          <span className="dashboard-meta dashboard-table-desktop-cell text-right whitespace-nowrap tabular-nums">
             {updatedAt}
           </span>
-        </div>
-      </Link>
+
+          <div className="dashboard-table-compact-meta flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="dashboard-meta">{appLabel}</span>
+            <span className="dashboard-meta">{typeLabel}</span>
+            {showStatus ? (
+              <Badge variant={statusMeta.variant}>
+                {label(statusMeta.label)}
+              </Badge>
+            ) : (
+              <span className="dashboard-meta">{t('Aktiv')}</span>
+            )}
+            <span className="dashboard-meta whitespace-nowrap tabular-nums">
+              {updatedAt}
+            </span>
+          </div>
+        </Link>
+      </OverflowTooltip>
     </div>
   );
 }

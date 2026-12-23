@@ -78,6 +78,6 @@ export function clearVaultEntryDraft({
  */
 export function getVaultEntryDraftLabel(mode: VaultEntryDraftMode): string {
   return mode === 'edit'
-    ? 'Eintrag bearbeiten (Draft)'
-    : 'Neuer Eintrag (Draft)';
+    ? 'Eintrag bearbeiten (Entwurf)'
+    : 'Neuer Eintrag (Entwurf)';
 }

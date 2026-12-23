@@ -6,6 +6,7 @@
       "dependsOn": ["^build"],
       "env": [
         "CLOUDINARY_API_SECRET",
+        "CONTEXT",
         "DATABASE_URL",
         "DIRECT_URL",
         "DISCORD_WEBHOOK_URL",
@@ -15,6 +16,7 @@
         "NEXT_PUBLIC_AUTH_COOKIE_DOMAIN",
         "NEXT_PUBLIC_CLOUDINARY_API_KEY",
         "NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME",
+        "NEXT_PUBLIC_CLOUDINARY_PRIVATE_CDN",
         "NEXT_PUBLIC_SITE_URL",
         "NEXT_PUBLIC_SUPABASE_ANON_KEY",
         "NEXT_PUBLIC_SUPABASE_URL",
@@ -28,16 +30,22 @@
         "THE_CODING_VAULT_ENABLE_NO_DB_FALLBACK",
         "TURNSTILE_SECRET_KEY",
         "VERCEL_PROJECT_PRODUCTION_URL",
-        "VERCEL_URL"
+        "VERCEL_ENV",
+        "VERCEL_URL",
+        "WEBSITE_INDEXING_ENABLED"
       ],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "outputs": [".next/**", "!.next/cache/**"]
+      "outputs": [".next/**", "!.next/cache/**", "build/social/**"]
     },
     "lint": {
       "dependsOn": ["^lint"]
     },
     "test": {
       "dependsOn": ["^test"]
+    },
+    "website#test:public": {
+      "cache": false,
+      "env": ["WEBSITE_TEST_ORIGIN", "WEBSITE_INDEXING_ENABLED"]
     },
     "format": {
       "dependsOn": ["^format"]
@@ -49,6 +57,7 @@
       "cache": false,
       "env": [
         "CLOUDINARY_API_SECRET",
+        "CONTEXT",
         "DATABASE_URL",
         "DIRECT_URL",
         "DISCORD_WEBHOOK_URL",
@@ -58,6 +67,7 @@
         "NEXT_PUBLIC_AUTH_COOKIE_DOMAIN",
         "NEXT_PUBLIC_CLOUDINARY_API_KEY",
         "NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME",
+        "NEXT_PUBLIC_CLOUDINARY_PRIVATE_CDN",
         "NEXT_PUBLIC_SITE_URL",
         "NEXT_PUBLIC_SUPABASE_ANON_KEY",
         "NEXT_PUBLIC_SUPABASE_URL",
@@ -71,7 +81,9 @@
         "THE_CODING_VAULT_ENABLE_NO_DB_FALLBACK",
         "TURNSTILE_SECRET_KEY",
         "VERCEL_PROJECT_PRODUCTION_URL",
-        "VERCEL_URL"
+        "VERCEL_ENV",
+        "VERCEL_URL",
+        "WEBSITE_INDEXING_ENABLED"
       ],
       "persistent": true
     }

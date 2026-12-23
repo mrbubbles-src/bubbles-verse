@@ -30,8 +30,7 @@ Nicht mehr dauerhaft eine Formularwand.
 - Der Avatar ist in der Ansicht nur Vorschau.
 - Ein Avatar-Bearbeiten-Trigger erscheint nur im Edit-Modus.
 - Der Slug verschwindet komplett aus dem UI.
-- Wenn technisch nötig, soll der Slug automatisch aus dem GitHub-Username
-  abgeleitet werden.
+- Wenn technisch nötig, soll der Slug automatisch aus dem GitHub-Username abgeleitet werden.
 - Im Edit-Modus bleiben fachlich nur:
   - Anzeigename
   - Bio
@@ -58,12 +57,9 @@ Die Seite soll die globale Dashboard-Leitlinie fortführen:
 
 ## Navigation
 
-- `Profil` muss nicht zwingend als eigener prominenter Sidebar-Punkt bestehen
-  bleiben.
-- Die Richtung ist, den Zugang eher in den User-/Footer-Bereich der Navigation
-  zu verschieben.
-- Der bestehende Punkt `Accounteinstellungen` im Popover/User-Menü ist dafür
-  der natürlichere Ort.
+- `Profil` muss nicht zwingend als eigener prominenter Sidebar-Punkt bestehen bleiben.
+- Die Richtung ist, den Zugang eher in den User-/Footer-Bereich der Navigation zu verschieben.
+- Der bestehende Punkt `Accounteinstellungen` im Popover/User-Menü ist dafür der natürlichere Ort.
 - Die Copy dort sollte eher etwas Fachliches und Erwartbares werden, z. B.
   `Autorenprofil bearbeiten`, statt generischem `Accounteinstellungen`.
 

@@ -6,6 +6,43 @@ import {
 import { describe, expect, it } from 'vitest';
 
 describe('dashboard sidebar helpers', () => {
+  it('only offers usage to the server-verified AI owner', () => {
+    for (const role of ['owner', 'editor', 'guest_author'] as const) {
+      for (const verified of [false, true]) {
+        const links = getDashboardSidebarData(
+          role,
+          [],
+          verified
+        ).sections.flatMap((s) => s.items.map((i) => i.href));
+        expect(links.includes('/ai-usage')).toBe(role === 'owner' && verified);
+      }
+    }
+    expect(getDashboardBreadcrumbs('/ai-usage')).toEqual([
+      { label: 'Dashboard', href: '/' },
+      { label: 'KI-Verbrauch' },
+    ]);
+  });
+
+  it('only shows Website editors to the owner', () => {
+    for (const role of ['owner', 'editor', 'guest_author'] as const) {
+      const links = getDashboardSidebarData(role).sections.flatMap((section) =>
+        section.items.map((item) => item.href)
+      );
+      for (const path of [
+        '/website/texts',
+        '/website/project-texts',
+        '/website/career',
+        '/website/mascots',
+      ])
+        expect(links.includes(path)).toBe(role === 'owner');
+    }
+    expect(getDashboardBreadcrumbs('/website/project-texts')).toEqual([
+      { label: 'Dashboard', href: '/' },
+      { label: 'Website' },
+      { label: 'Projekte' },
+    ]);
+  });
+
   it('keeps profile out of the primary sidebar and renames account access', () => {
     const sidebarData = getDashboardSidebarData('owner');
     const overviewSection = sidebarData.sections.find(
@@ -44,8 +81,8 @@ describe('dashboard sidebar helpers', () => {
     expect(entriesItem?.children).toBeUndefined();
     expect(draftsItem?.title).toBe('Entwürfe');
     expect(draftsItem?.children?.map((item) => item.title)).toEqual([
-      'Neuer Eintrag (Draft)',
-      'Eintrag bearbeiten (Draft)',
+      'Neuer Eintrag (Entwurf)',
+      'Eintrag bearbeiten (Entwurf)',
     ]);
     expect(draftsItem?.children?.every((item) => item.action)).toBe(true);
     expect(draftsItem?.children?.[0]?.action?.className).toContain('ring-0');

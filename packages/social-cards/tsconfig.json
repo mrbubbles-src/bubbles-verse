@@ -1,0 +1,10 @@
+{
+  "extends": "@bubbles/typescript-config/react-library.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "types": ["node", "react"],
+    "noEmit": true
+  },
+  "include": ["src", "__tests__"]
+}

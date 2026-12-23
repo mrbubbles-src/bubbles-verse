@@ -23,9 +23,16 @@ vi.mock('@/lib/vault/categories', () => ({
   listVaultCategories: () => listVaultCategoriesMock(),
 }));
 
+vi.mock('@bubbles/database-access/environment', () => ({
+  applicationStage: () => 'development',
+}));
 vi.mock('@/drizzle/db', () => ({
   db: {
-    select: (...args: unknown[]) => dbSelectMock(...args),
+    transaction: (run: (tx: unknown) => unknown) =>
+      run({
+        execute: vi.fn(),
+        select: (...args: unknown[]) => dbSelectMock(...args),
+      }),
   },
 }));
 

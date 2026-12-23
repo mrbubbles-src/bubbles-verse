@@ -2,10 +2,26 @@
 
 All notable changes to this project will be documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+- Localize all seven classroom tools, their help panels and link previews in German and English.
+
+### Changed
+
+- Generate public Buddy previews for all six classroom tools and the home page from local assets.
+
+- Use the shared website footer. Link directly to the classroom privacy notice, keep the hint clear of the footer and move the source link to the dashboard.
+
+- Separated roster updates and shared state helpers from the provider. The store hook, action names and saved class data are unchanged.
+
+### Fixed
+
+- Keep project selections in their own class on desktop and mobile. A group change now moves each student exactly once, and invalid memberships are rejected on save.
+- Isolate standalone name draws from class rosters and speed up lookups for students and questions. Guard metadata URLs and script data.
+- Keep class, student and quiz imports retryable. Ignore late file reads after switching editors and share confirmation dialogs for deletions.
+- Keep the classroom timer on its original deadline across suspended tabs and reloads. Alerts and favorite changes run once, and the timer saves its progress each minute.
 
 ## [1.2.0] - 2026-04-17
 

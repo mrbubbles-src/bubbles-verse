@@ -4,23 +4,33 @@ import type {
   BubblesSidebarData,
   BubblesSidebarItem,
 } from '@bubbles/ui/lib/bubbles-sidebar';
+import type { Language } from '@bubbles/ui/lib/languages';
 
 import { canManageDashboardVault } from '@/lib/account/dashboard-access.shared';
 import {
   getDashboardRoutePath,
   ROUTE_PAGE_META_BY_PATH,
 } from '@/lib/page-meta';
-import { clearVaultEntryDraft } from '@/lib/vault/entry-drafts';
+import {
+  clearVaultEntryDraft,
+  getVaultEntryDraftLabel,
+} from '@/lib/vault/entry-drafts';
 
 import {
   BookOpen01Icon,
   Cancel01Icon,
   DashboardSquare01Icon,
+  FavouriteIcon,
   Files02Icon,
+  Notebook01Icon,
+  PencilEdit01Icon,
+  SparklesIcon,
   TagsIcon,
   UserGroupIcon,
 } from '@bubbles/ui/lib/hugeicons';
+import { localPath } from '@bubbles/ui/lib/languages';
 
+import { copy } from '@/i18n/copy';
 import Icon from '@/public/images/icon/bubbles-verse-dashboard-icon.webp';
 import Logo from '@/public/images/logo/bubbles-verse-dashboard-logo-full.webp';
 
@@ -32,54 +42,45 @@ export type DashboardDraftNavigationItem = {
 };
 
 /**
- * Returns the sidebar label for one temporary Vault draft entry.
- *
- * @param draft - Draft navigation item emitted by the shell.
- * @returns Human-readable sidebar label for the temporary draft item.
- */
-function getDashboardDraftLabel(draft: DashboardDraftNavigationItem): string {
-  if (draft.kind === 'create') {
-    return 'Neuer Eintrag (Draft)';
-  }
-
-  return 'Eintrag bearbeiten (Draft)';
-}
-
-/**
  * Converts temporary editor drafts into recursive sidebar child items.
  *
  * @param drafts - Draft routes currently known to the shell.
  * @returns Sidebar child items inserted below `Einträge`.
  */
 function getDashboardDraftSidebarItems(
-  drafts: DashboardDraftNavigationItem[]
+  drafts: DashboardDraftNavigationItem[],
+  language?: Language
 ): BubblesSidebarItem[] {
+  const { label } = copy[language ?? 'de'];
+  const url = (path: string) => (language ? localPath(language, path) : path);
   return drafts.map((draft) => ({
     id: `vault-entry-draft-${draft.key}`,
-    title: getDashboardDraftLabel(draft),
-    href: draft.href,
-    navigateHref: draft.navigateHref,
+    title: label(getVaultEntryDraftLabel(draft.kind)),
+    href: url(draft.href),
+    navigateHref: draft.navigateHref ? url(draft.navigateHref) : undefined,
     action: {
-      ariaLabel: 'Draft verwerfen',
+      ariaLabel: label('Entwurf verwerfen'),
       className:
         'ring-0 peer-hover/menu-sub-button:text-sidebar-accent-foreground peer-data-active/menu-sub-button:text-sidebar-accent-foreground aria-expanded:text-sidebar-accent-foreground',
-      href: '/vault/entries',
+      href: url('/vault/entries'),
       icon: Cancel01Icon,
       navigateOnItemActiveOnly: true,
       confirm: {
-        title: 'Entwurf verwerfen?',
-        description:
-          'Nicht gespeicherte Änderungen an diesem lokalen Entwurf gehen verloren.',
-        confirmLabel: 'Weiter',
-        cancelLabel: 'Behalten',
+        title: label('Entwurf verwerfen?'),
+        description: label(
+          'Nicht gespeicherte Änderungen an diesem lokalen Entwurf gehen verloren.'
+        ),
+        confirmLabel: label('Weiter'),
+        cancelLabel: label('Behalten'),
         variant: 'destructive',
         size: 'sm',
         secondStep: {
-          title: 'Wirklich endgültig verwerfen?',
-          description:
-            'Der lokale Entwurf wird sofort entfernt und lässt sich nicht wiederherstellen.',
-          confirmLabel: 'Ja, verwerfen',
-          cancelLabel: 'Zurück',
+          title: label('Wirklich endgültig verwerfen?'),
+          description: label(
+            'Der lokale Entwurf wird sofort entfernt und lässt sich nicht wiederherstellen.'
+          ),
+          confirmLabel: label('Ja, verwerfen'),
+          cancelLabel: label('Zurück'),
         },
       },
       onSelect: () => {
@@ -104,47 +105,92 @@ function getDashboardDraftSidebarItems(
  *
  * @param role - The current dashboard user's allowlist role.
  * @param drafts - Optional temporary entry drafts from local storage.
+ * @param showUsage - Whether the server verified the configured AI owner.
  * @returns Sidebar structure for the current shell render.
  */
 export function getDashboardSidebarData(
   role: DashboardAccessRole,
-  drafts: DashboardDraftNavigationItem[] = []
+  drafts: DashboardDraftNavigationItem[] = [],
+  showUsage = false,
+  language?: Language
 ): BubblesSidebarData {
+  const { label } = copy[language ?? 'de'];
+  const url = (path: string) => (language ? localPath(language, path) : path);
   const overviewItems: BubblesSidebarItem[] = [
     {
       id: 'dashboard',
-      title: 'Dashboard',
-      href: '/',
+      title: label('Dashboard'),
+      href: url('/'),
       icon: DashboardSquare01Icon,
     },
   ];
   if (role === 'owner') {
     overviewItems.push({
       id: 'account',
-      title: 'Zugangsverwaltung',
-      href: '/account',
+      title: label('Zugangsverwaltung'),
+      href: url('/account'),
       icon: UserGroupIcon,
     });
   }
+  if (role === 'owner' && showUsage) {
+    overviewItems.push({
+      id: 'ai-usage',
+      title: label('KI-Verbrauch'),
+      href: url('/ai-usage'),
+      icon: SparklesIcon,
+    });
+  }
   const sections: BubblesSidebarData['sections'] = [
-    { id: 'overview', title: 'Übersicht', items: overviewItems },
+    { id: 'overview', title: label('Übersicht'), items: overviewItems },
   ];
+  if (role === 'owner') {
+    sections.push({
+      id: 'website',
+      title: label('Website'),
+      items: [
+        {
+          id: 'website-texts',
+          title: label('Startseitentexte'),
+          href: url('/website/texts'),
+          icon: Files02Icon,
+        },
+        {
+          id: 'website-project-texts',
+          title: label('Projekte'),
+          href: url('/website/project-texts'),
+          icon: PencilEdit01Icon,
+        },
+        {
+          id: 'website-career',
+          title: label('Werdegang'),
+          href: url('/website/career'),
+          icon: Notebook01Icon,
+        },
+        {
+          id: 'website-mascots',
+          title: label('Maskottchen'),
+          href: url('/website/mascots'),
+          icon: FavouriteIcon,
+        },
+      ],
+    });
+  }
   if (canManageDashboardVault(role)) {
-    const draftItems = getDashboardDraftSidebarItems(drafts);
+    const draftItems = getDashboardDraftSidebarItems(drafts, language);
     sections.push({
       id: 'coding-vault',
-      title: 'Coding Vault',
+      title: label('Coding Vault'),
       items: [
         {
           id: 'vault-overview',
-          title: 'Übersicht',
-          href: '/vault',
+          title: label('Übersicht'),
+          href: url('/vault'),
           icon: BookOpen01Icon,
         },
         {
           id: 'vault-entries',
-          title: 'Einträge',
-          href: '/vault/entries',
+          title: label('Einträge'),
+          href: url('/vault/entries'),
           match: 'prefix',
           icon: Files02Icon,
         },
@@ -152,15 +198,15 @@ export function getDashboardSidebarData(
           ? [
               {
                 id: 'vault-entry-drafts',
-                title: 'Entwürfe',
+                title: label('Entwürfe'),
                 children: draftItems,
               } satisfies BubblesSidebarItem,
             ]
           : []),
         {
           id: 'vault-categories',
-          title: 'Kategorien',
-          href: '/vault/categories',
+          title: label('Kategorien'),
+          href: url('/vault/categories'),
           icon: TagsIcon,
         },
       ],
@@ -169,7 +215,7 @@ export function getDashboardSidebarData(
 
   return {
     brand: {
-      href: '/',
+      href: url('/'),
       compactLogo: {
         src: Icon.src,
         alt: 'BubblesVerse Dashboard icon',
@@ -200,8 +246,20 @@ export function getDashboardBreadcrumbs(pathname: string): BubblesBreadcrumb[] {
     return [{ label: 'Dashboard' }];
   }
 
-  if (routePath === '/profile' || routePath === '/account') {
+  if (
+    routePath === '/profile' ||
+    routePath === '/account' ||
+    routePath === '/ai-usage'
+  ) {
     return [{ label: 'Dashboard', href: '/' }, { label: currentPage.title }];
+  }
+
+  if (routePath.startsWith('/website/')) {
+    return [
+      { label: 'Dashboard', href: '/' },
+      { label: 'Website' },
+      { label: currentPage.title },
+    ];
   }
 
   const vaultBreadcrumbs: BubblesBreadcrumb[] = [

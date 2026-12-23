@@ -1,7 +1,6 @@
 {
   "extends": "@bubbles/typescript-config/nextjs.json",
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./*"],
       "@bubbles/theme": ["../../packages/theme/src/index.ts"],

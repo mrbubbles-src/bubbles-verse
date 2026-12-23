@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
+import { useLanguage } from '@bubbles/ui/components/language-provider';
 import { Separator } from '@bubbles/ui/components/shadcn/separator';
 import { Badge } from '@bubbles/ui/shadcn/badge';
 import { codeToHtml } from 'shiki';
@@ -35,9 +36,9 @@ function getHighlightedLines(html: string) {
  * @param language - Optional language id from EditorJS or MDX.
  * @returns Human-readable label for the header badge.
  */
-function formatLanguageLabel(language: string) {
+function formatLanguageLabel(language: string, english: boolean) {
   if (language === 'plaintext') {
-    return 'Plain text';
+    return english ? 'Plain text' : 'Klartext';
   }
 
   return language.toUpperCase();
@@ -81,7 +82,10 @@ export function MarkdownCodeBlock({
     };
   }, [code, language]);
 
-  const languageLabel = formatLanguageLabel(language);
+  const languageLabel = formatLanguageLabel(
+    language,
+    useLanguage('de') === 'en'
+  );
 
   return (
     <figure className="group corner-tb-squircle my-4 overflow-hidden rounded-t-[30px] rounded-b-md border border-border/30 bg-ctp-latte-crust shadow-bubbles inset-shadow-bubbles dark:bg-ctp-mocha-crust">

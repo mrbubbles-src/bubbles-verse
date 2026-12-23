@@ -14,6 +14,8 @@ import {
 import { MdxRenderer } from '@bubbles/markdown-renderer/preview';
 import { Badge } from '@bubbles/ui/shadcn/badge';
 
+import { useCopy } from '@/i18n/client';
+
 type VaultEntryPreviewProps = {
   draftScope: string;
   fallbackDescription?: string;
@@ -39,6 +41,8 @@ export function VaultEntryPreview({
   fallbackTitle,
   mode,
 }: VaultEntryPreviewProps) {
+  const { t } = useCopy();
+
   const [draft, setDraft] = useState<MarkdownEditorDraft | null>(null);
   const storageKey = useMemo(
     () => (mode === 'edit' ? EDIT_DRAFT_KEY : CREATE_DRAFT_KEY),
@@ -74,7 +78,7 @@ export function VaultEntryPreview({
     ? serializeToMdx(draft.content)
     : (fallbackSerializedContent?.trim() ?? '');
   const title =
-    draft?.title?.trim() || fallbackTitle?.trim() || 'Neuer Eintrag';
+    draft?.title?.trim() || fallbackTitle?.trim() || t('Neuer Eintrag');
   const description = draft?.description?.trim() || fallbackDescription?.trim();
   const hasContent = serializedContent.length > 0;
 
@@ -82,9 +86,9 @@ export function VaultEntryPreview({
     <main className="mx-auto flex min-h-dvh w-full max-w-screen-2xl flex-col gap-10 px-5 py-7 sm:px-7 sm:py-9 lg:px-10">
       <header className="flex flex-col gap-5 border-b border-border/50 pb-7">
         <div className="flex flex-wrap items-center gap-3">
-          <Badge variant="outline">Vorschau</Badge>
+          <Badge variant="outline">{t('Vorschau')}</Badge>
           <Badge variant="secondary">
-            {mode === 'edit' ? 'Bearbeiten' : 'Neuer Eintrag'}
+            {mode === 'edit' ? t('Bearbeiten') : t('Neuer Eintrag')}
           </Badge>
         </div>
         <div className="space-y-3">
@@ -107,11 +111,12 @@ export function VaultEntryPreview({
         <section className="flex min-h-[40dvh] items-center justify-center rounded-3xl border border-dashed border-border/60 px-8 py-12 text-center">
           <div className="max-w-lg space-y-3">
             <h2 className="text-2xl font-semibold tracking-tight">
-              Noch nichts zum Anzeigen
+              {t('Noch nichts zum Anzeigen')}
             </h2>
             <p className="text-base leading-7 text-muted-foreground">
-              Sobald Inhalt im Editor liegt, erscheint hier die Vollseiten-
-              Vorschau des aktuellen Drafts.
+              {t(
+                'Sobald du etwas schreibst, siehst du hier deinen Entwurf als ganze Seite.'
+              )}
             </p>
           </div>
         </section>

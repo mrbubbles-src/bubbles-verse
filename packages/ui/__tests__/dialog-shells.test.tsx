@@ -28,6 +28,48 @@ describe('FormDialog', () => {
 });
 
 describe('StagedConfirmDialog', () => {
+  it.each([
+    ['dialog', 'alert'],
+    ['alert', 'dialog'],
+    ['dialog', 'dialog'],
+    ['alert', 'alert'],
+  ] as const)(
+    'starts over after dismissing %s then %s',
+    async (first, second) => {
+      const user = userEvent.setup();
+      render(
+        <StagedConfirmDialog
+          trigger={<button type="button">Start</button>}
+          firstStep={{ title: 'First', confirmLabel: 'Next', kind: first }}
+          secondStep={{
+            title: 'Last',
+            kind: second,
+            children: <button type="button">Apply</button>,
+          }}
+        />
+      );
+      await user.click(screen.getByRole('button', { name: 'Start' }));
+      await user.click(screen.getByRole('button', { name: 'Next' }));
+      expect(
+        screen.getByRole(second === 'dialog' ? 'dialog' : 'alertdialog', {
+          name: 'Last',
+        })
+      ).toBeVisible();
+      await user.keyboard('{Escape}');
+      await user.click(await screen.findByRole('button', { name: 'Start' }));
+      expect(
+        screen.getByRole(first === 'dialog' ? 'dialog' : 'alertdialog', {
+          name: 'First',
+        })
+      ).toBeVisible();
+      expect(screen.queryByRole('button', { name: 'Apply' })).toBeNull();
+      await user.click(screen.getByRole('button', { name: 'Abbrechen' }));
+      expect(
+        await screen.findByRole('button', { name: 'Start' })
+      ).toBeVisible();
+    }
+  );
+
   it('moves from the first confirmation step into the final step', async () => {
     const user = userEvent.setup();
 

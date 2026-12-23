@@ -42,8 +42,7 @@ Fokus ist UI/UX, nicht neue Funktionalität.
 
 ## Dashboard-weite Leitlinie
 
-Die flache Richtung für `/` soll als generelle Designhaltung für das
-Dashboard dienen:
+Die flache Richtung für `/` soll als generelle Designhaltung für das Dashboard dienen:
 
 - wenig Container
 - kaum verschachtelte Flächen
@@ -59,12 +58,9 @@ Aber die visuelle Sprache soll insgesamt klar in diese flache Richtung gehen.
 
 Diese Punkte wurden zusätzlich für das Dashboard festgezogen:
 
-- Keine redundanten Seitentitel im Inhaltsbereich, wenn der Kontext bereits
-  über Breadcrumbs und Shell klar ist.
-- `Dashboard` nicht nochmal als inhaltliche Überschrift wiederholen, wenn es
-  oben schon sichtbar ist.
-- Zeitliche Floskeln wie `heute` nur verwenden, wenn sie wirklich inhaltlichen
-  Mehrwert haben.
+- Keine redundanten Seitentitel im Inhaltsbereich, wenn der Kontext bereits über Breadcrumbs und Shell klar ist.
+- `Dashboard` nicht nochmal als inhaltliche Überschrift wiederholen, wenn es oben schon sichtbar ist.
+- Zeitliche Floskeln wie `heute` nur verwenden, wenn sie wirklich inhaltlichen Mehrwert haben.
 - Lieber neutrale, dauerhafte Labels wie `Weiterschreiben` statt
   `Heute weiterschreiben`.
 - Deutsche Texte immer mit echten Umlauten schreiben.
@@ -96,6 +92,4 @@ Grundrichtung.
 
 ## Farb- und Stilhinweis
 
-Die Farben aus den Mockups sind nur Platzhalter für die Brainstorming-Phase.
-Bei der echten Umsetzung müssen die bereits im Repo festgelegten Farben,
-Tokens und vorhandenen Stilentscheidungen verwendet werden.
+Die Farben aus den Mockups sind nur Platzhalter für die Brainstorming-Phase. Bei der echten Umsetzung müssen die bereits im Repo festgelegten Farben, Tokens und vorhandenen Stilentscheidungen verwendet werden.

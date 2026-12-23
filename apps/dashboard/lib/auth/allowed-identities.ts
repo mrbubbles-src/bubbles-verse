@@ -1,13 +1,6 @@
-type GithubIdentityLike = {
-  provider?: unknown;
-  identity_data?: unknown;
-};
+import type { User } from '@supabase/supabase-js';
 
-type GithubUserMetadataLike = {
-  user_name?: unknown;
-  preferred_username?: unknown;
-  login?: unknown;
-};
+import { z } from 'zod';
 
 /**
  * Matches a GitHub username against the configured owner allowlist.
@@ -42,56 +35,61 @@ export function parseGithubOwnerAllowlist(raw: string): string[] {
     .filter(Boolean);
 }
 
-/**
- * Extracts the GitHub username from the immutable OAuth identity payload.
- *
- * Supabase documents `user_metadata` as user-editable, so auth checks should
- * read the GitHub username from `identities[].identity_data` instead.
- */
-function getGithubIdentityUsernameFromIdentities(
-  identities: GithubIdentityLike[] | null | undefined
-): string | null {
-  const githubIdentity = identities?.find(
-    (identity) => identity.provider === 'github'
-  );
-
-  if (!githubIdentity || typeof githubIdentity.identity_data !== 'object') {
-    return null;
-  }
-
-  const username = (githubIdentity.identity_data as { user_name?: unknown })
-    .user_name;
-
-  return typeof username === 'string' && username.length > 0 ? username : null;
-}
-
-/**
- * Extracts the GitHub username from the available Supabase user payload.
- *
- * The dashboard prefers immutable GitHub identity data. Some Supabase GitHub
- * sessions, however, only expose the username in `user_metadata`, so this
- * helper falls back to the provider metadata to keep the owner gate aligned
- * with the working OAuth payload.
- */
+/** Read the provider record only. Profile fields are editable by the user. */
 export function getGithubIdentityUsername({
   identities,
-  userMetadata,
 }: {
-  identities: GithubIdentityLike[] | null | undefined;
-  userMetadata: GithubUserMetadataLike | null | undefined;
+  identities?: User['identities'] | null;
 }): string | null {
-  const immutableUsername = getGithubIdentityUsernameFromIdentities(identities);
-
-  if (immutableUsername) {
-    return immutableUsername;
-  }
-
-  const metadataUsername =
-    userMetadata?.user_name ??
-    userMetadata?.preferred_username ??
-    userMetadata?.login;
-
-  return typeof metadataUsername === 'string' && metadataUsername.length > 0
-    ? metadataUsername
+  const identity = identities?.length === 1 ? identities[0] : null;
+  const name = identity?.identity_data?.user_name;
+  return identity?.provider === 'github' &&
+    typeof name === 'string' &&
+    name.trim()
+    ? name.trim().toLowerCase()
     : null;
+}
+
+export type DashboardPrincipal = {
+  userId: string;
+  sessionId: string;
+  githubProviderId: string;
+  githubUsername: string;
+  email: string;
+};
+
+/** Both arguments must come from the server's validated Supabase session. */
+export function dashboardPrincipal(
+  user: User,
+  claims: { sub?: unknown; session_id?: unknown } | undefined
+): DashboardPrincipal | null {
+  const githubUsername = getGithubIdentityUsername(user);
+  const identity = user.identities?.[0];
+  const data = identity?.identity_data;
+  const email = user.email?.trim().toLowerCase();
+  const sessionId = z.uuid().safeParse(claims?.session_id);
+  if (
+    !githubUsername ||
+    !email ||
+    !sessionId.success ||
+    !z.uuid().safeParse(user.id).success ||
+    claims?.sub !== user.id ||
+    !user.email_confirmed_at ||
+    user.is_anonymous ||
+    identity?.user_id !== user.id ||
+    data?.email_verified !== true ||
+    typeof data.email !== 'string' ||
+    data.email.toLowerCase() !== email ||
+    typeof data.sub !== 'string' ||
+    !/^[1-9][0-9]*$/.test(data.sub) ||
+    identity.id !== data.sub
+  )
+    return null;
+  return {
+    githubUsername,
+    email,
+    githubProviderId: data.sub,
+    userId: user.id,
+    sessionId: sessionId.data,
+  };
 }

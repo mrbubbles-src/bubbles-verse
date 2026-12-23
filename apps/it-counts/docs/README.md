@@ -4,12 +4,12 @@ Deep docs for the `it-counts` app. The [app README](../README.md) covers setup, 
 
 ## Index
 
-| Document | Description |
-| -------- | ----------- |
-| [Architecture](architecture/) | App shape, routes, shared packages, state, and storage |
-| [Design](design/level-design.md) | Human-readable level definitions and progression rules |
-| [Development](development/testing.md) | Vitest setup, test categories, and run commands |
-| [Operations](operations/pwa.md) | Manifest, service worker, and offline behavior |
+| Document                              | Description                                            |
+| ------------------------------------- | ------------------------------------------------------ |
+| [Architecture](architecture/)         | App shape, routes, shared packages, state, and storage |
+| [Design](design/level-design.md)      | Human-readable level definitions and progression rules |
+| [Development](development/testing.md) | Vitest setup, test categories, and run commands        |
+| [Operations](operations/pwa.md)       | Manifest, service worker, and offline behavior         |
 
 ## Quick links
 

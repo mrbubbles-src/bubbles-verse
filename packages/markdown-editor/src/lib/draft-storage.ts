@@ -268,19 +268,40 @@ function loadDraft(
  * @param storageKey - Current localStorage key for the draft mode.
  * @param legacyStorageKey - Historical localStorage key prefix for cleanup.
  * @param eventName - Browser event emitted after storage changes.
+ * @param scope - Optional owner to match before removal.
  */
 function clearDraft(
   storageKey: string,
   legacyStorageKey: string,
-  eventName: string
+  eventName: string,
+  scope?: string
 ): void {
   if (!canUseDraftStorage()) {
     return;
   }
 
   try {
-    window.localStorage.removeItem(storageKey);
-    clearLegacyDrafts(legacyStorageKey);
+    const owner = normalizeDraftScope(scope);
+    if (owner) {
+      // A late save may finish after another route has taken over the single draft slot.
+      const legacyScopedKey = `${legacyStorageKey}:${owner}`;
+      let removed = false;
+      for (const key of [storageKey, legacyStorageKey, legacyScopedKey]) {
+        const raw = window.localStorage.getItem(key);
+        if (!raw) continue;
+        const draft = parseStoredDraft(
+          raw,
+          key === legacyScopedKey ? owner : undefined
+        );
+        if (draft?.scope !== owner) continue;
+        window.localStorage.removeItem(key);
+        removed = true;
+      }
+      if (!removed) return;
+    } else {
+      window.localStorage.removeItem(storageKey);
+      clearLegacyDrafts(legacyStorageKey);
+    }
     window.dispatchEvent(new Event(eventName));
   } catch {
     /* Ignore storage failures so clearing does not crash the editor. */
@@ -315,15 +336,14 @@ export function loadCreateDraft(scope?: string): MarkdownEditorDraft | null {
 }
 
 /**
- * Clear the create-mode draft payload.
+ * Clear only the specified create draft. Omit scope to discard the whole create slot.
  */
 export function clearCreateDraft(scope?: string): void {
-  void scope;
-
   clearDraft(
     CREATE_DRAFT_KEY,
     LEGACY_CREATE_DRAFT_KEY,
-    CREATE_DRAFT_UPDATED_EVENT
+    CREATE_DRAFT_UPDATED_EVENT,
+    scope
   );
 }
 
@@ -364,12 +384,15 @@ export function loadEditDraft(scope?: string): MarkdownEditorDraft | null {
 }
 
 /**
- * Clear the edit-mode draft payload.
+ * Clear only the specified edit draft. Omit scope to discard the whole edit slot.
  */
 export function clearEditDraft(scope?: string): void {
-  void scope;
-
-  clearDraft(EDIT_DRAFT_KEY, LEGACY_EDIT_DRAFT_KEY, EDIT_DRAFT_UPDATED_EVENT);
+  clearDraft(
+    EDIT_DRAFT_KEY,
+    LEGACY_EDIT_DRAFT_KEY,
+    EDIT_DRAFT_UPDATED_EVENT,
+    scope
+  );
 }
 
 /**

@@ -7,18 +7,14 @@ HEAD: `fb9033a feat: enhance markdown rendering and dashboard styles`
 
 ## Current Goal
 
-Keep Tailwind CSS IntelliSense working across the monorepo without adding a
-`tailwind.config.*` file or per-app Tailwind setup. Preserve the Tailwind v4
-CSS-first setup and use the shared UI package stylesheet as the central
-IntelliSense project root.
+Keep Tailwind CSS IntelliSense working across the monorepo without adding a `tailwind.config.*` file or per-app Tailwind setup. Preserve the Tailwind v4 CSS-first setup and use the shared UI package stylesheet as the central IntelliSense project root.
 
 ## What We Already Completed
 
 - Verified the repo uses Tailwind CSS v4 and has no `tailwind.config.*`.
 - Confirmed the intended shared Tailwind entrypoint is
   `packages/ui/src/styles/globals.css`.
-- Confirmed `packages/ui/src/styles/globals.css` contains `@import 'tailwindcss'`
-  and workspace-wide `@source` directives.
+- Confirmed `packages/ui/src/styles/globals.css` contains `@import 'tailwindcss'` and workspace-wide `@source` directives.
 - Added/confirmed VS Code workspace Tailwind mapping:
 
   ```json
@@ -35,10 +31,8 @@ IntelliSense project root.
   ["apps/**/*.{ts,tsx}", "packages/**/*.{ts,tsx}"]
   ```
 
-- Confirmed Tailwind IntelliSense started working once the mapping was simplified
-  to `["apps/**", "packages/**"]`.
-- Added/confirmed root `tailwindcss` dependency so editor tooling can resolve
-  Tailwind from the repo root:
+- Confirmed Tailwind IntelliSense started working once the mapping was simplified to `["apps/**", "packages/**"]`.
+- Added/confirmed root `tailwindcss` dependency so editor tooling can resolve Tailwind from the repo root:
 
   ```json
   "tailwindcss": "^4.1.18"
@@ -78,8 +72,7 @@ IntelliSense project root.
 - `AGENTS.md`
   - Repo rules and user constraints.
 - Official Tailwind IntelliSense docs/README
-  - Verified `tailwindCSS.experimental.configFile` is the official way to map
-    Tailwind v4 CSS entrypoints in monorepos/multiple-root setups.
+  - Verified `tailwindCSS.experimental.configFile` is the official way to map Tailwind v4 CSS entrypoints in monorepos/multiple-root setups.
 
 ## Commands And Checks Already Run
 
@@ -134,8 +127,7 @@ IntelliSense project root.
   ```
 
 - No current lint/typecheck failures were observed in this session.
-- Current `git status --short --untracked-files=all` showed untracked handoff
-  docs:
+- Current `git status --short --untracked-files=all` showed untracked handoff docs:
   - `docs/codex-handoffs/2026-05-02-dashboard-auth-proxy-handoff.md`
   - `docs/codex-handoffs/2026-05-02-teacherbuddy-sidebar-handoff.md`
   - this handoff file after creation
@@ -143,13 +135,9 @@ IntelliSense project root.
 ## Open Decisions
 
 - Decide whether to commit the new handoff files or leave them local.
-- Decide whether root `tailwindcss` dependency should stay. It is useful for
-  editor/tooling resolution from the monorepo root and is already present in
-  `HEAD`.
-- No `tailwind.config.*` should be introduced unless the user explicitly changes
-  direction.
-- Do not re-add `editor.quickSuggestions` or `files.associations` unless a new
-  symptom proves they are needed.
+- Decide whether root `tailwindcss` dependency should stay. It is useful for editor/tooling resolution from the monorepo root and is already present in `HEAD`.
+- No `tailwind.config.*` should be introduced unless the user explicitly changes direction.
+- Do not re-add `editor.quickSuggestions` or `files.associations` unless a new symptom proves they are needed.
 
 ## Constraints, User Preferences, And Do-Not-Touch Areas
 
@@ -176,13 +164,10 @@ IntelliSense project root.
 2. Decide whether to stage/commit the handoff docs.
 3. If IntelliSense regresses, open VS Code/Cursor Output panel:
    `Cmd+Shift+U`, choose `Tailwind CSS IntelliSense`.
-4. Confirm the Tailwind output says it creates one project from
-   `packages/ui/src/styles/globals.css` and no longer logs
-   `Initialized 0 projects`.
+4. Confirm the Tailwind output says it creates one project from `packages/ui/src/styles/globals.css` and no longer logs `Initialized 0 projects`.
 5. If matching breaks again, keep the mapping broad and simple:
    `["apps/**", "packages/**"]`.
-6. Avoid changing app-local Tailwind setup unless a specific app has runtime CSS
-   issues, not just editor IntelliSense issues.
+6. Avoid changing app-local Tailwind setup unless a specific app has runtime CSS issues, not just editor IntelliSense issues.
 7. Before any final code handoff, rerun:
    `bunx prettier --check .vscode/settings.json package.json`,
    `bun run lint`, and `bun run typecheck`.

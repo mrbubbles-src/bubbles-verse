@@ -1,10 +1,12 @@
 'use client';
 
-import { DASHBOARD_LOGIN_ATTEMPT_STORAGE_KEY } from '@/lib/auth/login-feedback';
+import { consumeDashboardLoginAttempt } from '@/lib/auth/login-feedback';
 
 import { useEffect } from 'react';
 
 import { toast } from '@bubbles/ui/lib/sonner';
+
+import { useCopy } from '@/i18n/client';
 
 /**
  * Shows a one-time success toast after a real dashboard login round-trip.
@@ -16,18 +18,12 @@ import { toast } from '@bubbles/ui/lib/sonner';
  * @returns `null` because the component only coordinates side effects.
  */
 export function LoginSuccessToast() {
+  const { t } = useCopy();
+
   useEffect(() => {
-    const hasLoginAttempt = window.localStorage.getItem(
-      DASHBOARD_LOGIN_ATTEMPT_STORAGE_KEY
-    );
-
-    if (!hasLoginAttempt) {
-      return;
-    }
-
-    window.localStorage.removeItem(DASHBOARD_LOGIN_ATTEMPT_STORAGE_KEY);
-    toast.success('Erfolgreich angemeldet.');
-  }, []);
+    if (!consumeDashboardLoginAttempt()) return;
+    toast.success(t('Erfolgreich angemeldet.'));
+  }, [t]);
 
   return null;
 }

@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { BubblesSidebarData } from '../src/lib/bubbles-sidebar';
 import { BubblesSidebarLayout } from '../src/components/bubbles-sidebar/bubbles-sidebar-layout';
+import { LanguageProvider } from '../src/components/language-provider';
 import { Cancel01Icon } from '../src/lib/hugeicons';
 
 const usePathnameMock = vi.fn();
@@ -141,6 +142,34 @@ describe('BubblesSidebarLayout', () => {
     ).not.toHaveAttribute('title');
   });
 
+  it('shows the active subtree on route changes while respecting manual toggles within it', async () => {
+    const user = userEvent.setup();
+    const layout = () => (
+      <BubblesSidebarLayout sidebarData={sidebarData}>
+        <div>Body</div>
+      </BubblesSidebarLayout>
+    );
+    const { rerender } = render(layout());
+    expect(screen.queryByRole('link', { name: 'Intro' })).toBeNull();
+    usePathnameMock.mockReturnValue('/docs/guides/intro');
+    rerender(layout());
+    expect(screen.getByRole('link', { name: 'Intro' })).toBeVisible();
+    const docs = screen.getByRole('button', { name: 'Docs' });
+    const group = docs.closest('[data-slot="collapsible"]');
+    expect(group).toHaveAttribute('data-open');
+    expect(
+      group?.querySelector('[data-slot="collapsible-content"]')
+    ).toHaveClass('motion-reduce:transition-none');
+    await user.click(docs);
+    rerender(layout());
+    expect(docs).toHaveAttribute('aria-expanded', 'false');
+    usePathnameMock.mockReturnValue('/');
+    rerender(layout());
+    usePathnameMock.mockReturnValue('/docs/guides/intro');
+    rerender(layout());
+    expect(screen.getByRole('link', { name: 'Intro' })).toBeVisible();
+  });
+
   it('auto-expands recursive groups for an active descendant', () => {
     usePathnameMock.mockReturnValue('/docs/guides/intro');
 
@@ -231,9 +260,51 @@ describe('BubblesSidebarLayout', () => {
     expect(
       await screen.findByText('Autorenprofil bearbeiten')
     ).toBeInTheDocument();
-    expect(screen.getByText('Logout')).toBeInTheDocument();
+    expect(screen.getByText('Abmelden')).toBeInTheDocument();
     expect(screen.getAllByText('Dashboard').length).toBeGreaterThan(1);
   });
+
+  it.each(['de', 'en'] as const)(
+    'submits logout explicitly and returns to the %s sign-in page',
+    async (language) => {
+      const user = userEvent.setup();
+      render(
+        <LanguageProvider language={language}>
+          <BubblesSidebarLayout
+            sidebarData={sidebarData}
+            user={{
+              name: 'Jane Doe',
+              email: 'jane@example.com',
+              dashboardHref: '/dashboard',
+              settingsHref: '/settings',
+              logoutHref: '/auth/logout',
+              logoutMethod: 'post',
+              afterLogoutHref: '/' + language + '/login',
+            }}>
+            <div>Body content</div>
+          </BubblesSidebarLayout>
+        </LanguageProvider>
+      );
+      await user.click(screen.getByRole('button', { name: /jane doe/i }));
+      expect(
+        await screen.findByText(
+          language === 'de' ? 'Autorenprofil bearbeiten' : 'Edit author profile'
+        )
+      ).toBeInTheDocument();
+      const button = await screen.findByRole('menuitem', {
+        name: language === 'de' ? 'Abmelden' : 'Sign out',
+      });
+      const form = button.closest('form');
+      expect(form).toHaveAttribute('method', 'post');
+      expect(form).toHaveAttribute('action', '/auth/logout');
+      expect(new FormData(form!).get('next')).toBe('/' + language + '/login');
+      const submit = vi.fn((event: Event) => event.preventDefault());
+      form?.addEventListener('submit', submit);
+      expect(submit).not.toHaveBeenCalled();
+      await user.click(button);
+      expect(submit).toHaveBeenCalledOnce();
+    }
+  );
 
   it('merges layout class name hooks onto the expected shell wrappers', () => {
     render(

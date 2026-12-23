@@ -62,6 +62,7 @@ export interface IVaultEntrySidebar {
   order?: number;
 }
 export type TIconKey =
+  | 'folder'
   | 'git'
   | 'github'
   | 'node'

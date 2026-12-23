@@ -17,6 +17,8 @@ import {
   SelectValue,
 } from '@bubbles/ui/shadcn/select';
 
+import { useCopy } from '@/i18n/client';
+
 /**
  * Renders a reusable quiz picker field for editor and play workflows.
  * Provide quiz index entries, current selection, and an `onChange` handler.
@@ -34,6 +36,8 @@ export default function QuizSelector({
   quizzes: QuizIndexEntry[];
   placeholder?: string;
 }) {
+  const { t } = useCopy();
+
   const hasQuizzes = quizzes.length > 0;
   const selectedQuiz = value
     ? (quizzes.find((quiz) => quiz.id === value) ?? null)
@@ -47,9 +51,9 @@ export default function QuizSelector({
           value={value ?? ''}
           onValueChange={(next) => onChange(next || null)}
           disabled={!hasQuizzes}>
-          <SelectTrigger className="text-base/relaxed h-9 placeholder:text-muted-foreground/70 placeholder:text-base/relaxed w-full">
-            <SelectValue placeholder={placeholder ?? 'Select a quiz'}>
-              {selectedQuiz ? selectedQuiz.title || 'Untitled quiz' : null}
+          <SelectTrigger className="h-9 w-full text-base/relaxed placeholder:text-base/relaxed placeholder:text-muted-foreground/70">
+            <SelectValue placeholder={placeholder ?? t('Select a quiz')}>
+              {selectedQuiz ? selectedQuiz.title || t('Untitled quiz') : null}
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
@@ -59,7 +63,7 @@ export default function QuizSelector({
                   key={quiz.id}
                   value={quiz.id}
                   className="text-base/relaxed">
-                  {quiz.title || 'Untitled quiz'}
+                  {quiz.title || t('Untitled quiz')}
                 </SelectItem>
               ))}
             </SelectGroup>
@@ -67,7 +71,7 @@ export default function QuizSelector({
         </Select>
         {!hasQuizzes ? (
           <FieldDescription>
-            Save a quiz to make it available here.
+            {t('Save a quiz to make it available here.')}
           </FieldDescription>
         ) : null}
       </FieldContent>

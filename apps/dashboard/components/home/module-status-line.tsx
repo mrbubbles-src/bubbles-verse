@@ -1,3 +1,5 @@
+'use client';
+
 import type { DashboardHomeSummary } from '@/lib/dashboard/home';
 
 import Link from 'next/link';
@@ -9,6 +11,8 @@ import {
   Notebook01Icon,
 } from '@bubbles/ui/lib/hugeicons';
 import { Separator } from '@bubbles/ui/shadcn/separator';
+
+import { useCopy } from '@/i18n/client';
 
 type ModuleStatusLineProps = {
   summaries: DashboardHomeSummary[];
@@ -24,6 +28,8 @@ type ModuleStatusLineProps = {
  * @returns App status rail for the dashboard landing page.
  */
 export function ModuleStatusLine({ summaries }: ModuleStatusLineProps) {
+  const { t, href } = useCopy();
+
   if (summaries.length === 0) {
     return null;
   }
@@ -38,7 +44,7 @@ export function ModuleStatusLine({ summaries }: ModuleStatusLineProps) {
         {summaries.map((summary) => (
           <section key={summary.appSlug} className="flex flex-col gap-5">
             <Link
-              href={summary.appSlug === 'vault' ? '/vault' : '/'}
+              href={href(summary.appSlug === 'vault' ? '/vault' : '/')}
               className="group flex items-center gap-2 text-xl font-semibold text-foreground">
               <span>{summary.appName}</span>
               <HugeiconsIcon
@@ -49,13 +55,13 @@ export function ModuleStatusLine({ summaries }: ModuleStatusLineProps) {
             </Link>
             <div className="dashboard-meta flex items-center gap-2">
               <span className="size-2 rounded-full bg-primary" />
-              <span>Alle Systeme operational</span>
+              <span>{t('Alle Systeme operational')}</span>
             </div>
             <div className="flex flex-col gap-4">
               <div className="grid grid-cols-[1fr_auto] items-center gap-4">
                 <span className="flex items-center gap-3 text-base text-foreground">
                   <HugeiconsIcon icon={Notebook01Icon} strokeWidth={2} />
-                  Entwürfe
+                  {t('Entwürfe')}
                 </span>
                 <span className="dashboard-meta tabular-nums">
                   {summary.draftCount}
@@ -65,7 +71,7 @@ export function ModuleStatusLine({ summaries }: ModuleStatusLineProps) {
               <div className="grid grid-cols-[1fr_auto] items-center gap-4">
                 <span className="flex items-center gap-3 text-base text-foreground">
                   <HugeiconsIcon icon={Folder01Icon} strokeWidth={2} />
-                  Veröffentlicht
+                  {t('Veröffentlicht')}
                 </span>
                 <span className="dashboard-meta tabular-nums">
                   {summary.publishedCount}

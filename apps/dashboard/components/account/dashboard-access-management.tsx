@@ -6,6 +6,7 @@ import {
   formatDashboardAccessRoleLabel,
   summarizeDashboardAccessEntries,
 } from '@/lib/account/dashboard-access.shared';
+import { formatDashboardDate } from '@/lib/dashboard/dates';
 
 import {
   ManagementTable,
@@ -16,6 +17,7 @@ import {
   ManagementTableHeaderRow,
   ManagementTableRow,
 } from '@bubbles/ui/components/management-table';
+import { OverflowTooltip } from '@bubbles/ui/components/text-hint';
 import { Badge } from '@bubbles/ui/shadcn/badge';
 import { Button } from '@bubbles/ui/shadcn/button';
 import {
@@ -27,6 +29,7 @@ import {
 
 import { DashboardAccessDialog } from '@/components/account/dashboard-access-dialog';
 import { DashboardAccessRevokeDialog } from '@/components/account/dashboard-access-revoke-dialog';
+import { useCopy } from '@/i18n/client';
 
 type DashboardAccessManagementProps = {
   accessEntries: DashboardAccessEntry[];
@@ -35,18 +38,6 @@ type DashboardAccessManagementProps = {
     email: string;
   };
 };
-
-/**
- * Formats a dashboard access timestamp for the management table.
- *
- * @param value Serialized timestamp from the DB row.
- * @returns A German medium date string for the current row.
- */
-function formatAccessDate(value: DashboardAccessEntry['createdAt']) {
-  return new Intl.DateTimeFormat('de-DE', {
-    dateStyle: 'medium',
-  }).format(new Date(value));
-}
 
 /**
  * Renders the owner-facing access management table with create/edit/revoke flows.
@@ -58,6 +49,8 @@ export function DashboardAccessManagement({
   accessEntries,
   currentIdentity,
 }: DashboardAccessManagementProps) {
+  const { t, label, language } = useCopy();
+
   const summary = summarizeDashboardAccessEntries(accessEntries);
 
   return (
@@ -66,10 +59,10 @@ export function DashboardAccessManagement({
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex min-w-0 flex-col gap-2">
             <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-              Zugangsverwaltung
+              {t('Zugangsverwaltung')}
             </h1>
             <p className="text-base text-muted-foreground">
-              {summary.total} Zugänge · {summary.active} aktiv ·{' '}
+              {summary.total} {t('Zugänge ·')} {summary.active} {t('aktiv ·')}{' '}
               {summary.owners} Owner
             </p>
           </div>
@@ -80,14 +73,14 @@ export function DashboardAccessManagement({
         <ManagementTable className="min-w-280 border-separate border-spacing-0">
           <ManagementTableHeader>
             <ManagementTableHeaderRow>
-              <ManagementTableHead>GitHub-Name</ManagementTableHead>
-              <ManagementTableHead>E-Mail</ManagementTableHead>
-              <ManagementTableHead>Rolle</ManagementTableHead>
-              <ManagementTableHead>Notiz</ManagementTableHead>
-              <ManagementTableHead>Hinzugefügt</ManagementTableHead>
+              <ManagementTableHead>{t('GitHub-Name')}</ManagementTableHead>
+              <ManagementTableHead>{t('E-Mail')}</ManagementTableHead>
+              <ManagementTableHead>{t('Rolle')}</ManagementTableHead>
+              <ManagementTableHead>{t('Notiz')}</ManagementTableHead>
+              <ManagementTableHead>{t('Hinzugefügt')}</ManagementTableHead>
               <ManagementTableHead>Status</ManagementTableHead>
               <ManagementTableHead className="text-right">
-                Aktionen
+                {t('Aktionen')}
               </ManagementTableHead>
             </ManagementTableHeaderRow>
           </ManagementTableHeader>
@@ -106,17 +99,21 @@ export function DashboardAccessManagement({
                         @{entry.githubUsername}
                       </span>
                       {isCurrentOwner ? (
-                        <Badge variant="secondary">Du</Badge>
+                        <Badge variant="secondary">{t('Du')}</Badge>
                       ) : null}
                     </div>
                   </ManagementTableCell>
                   <ManagementTableCell className="text-muted-foreground">
-                    <span className="block max-w-[18rem] truncate">
-                      {entry.email}
-                    </span>
+                    <OverflowTooltip text={entry.email}>
+                      <button
+                        type="button"
+                        className="block max-w-[18rem] truncate text-left">
+                        {entry.email}
+                      </button>
+                    </OverflowTooltip>
                   </ManagementTableCell>
                   <ManagementTableCell>
-                    {formatDashboardAccessRoleLabel(entry.userRole)}
+                    {label(formatDashboardAccessRoleLabel(entry.userRole))}
                   </ManagementTableCell>
                   <ManagementTableCell className="text-muted-foreground">
                     {entry.note ? (
@@ -139,12 +136,12 @@ export function DashboardAccessManagement({
                     )}
                   </ManagementTableCell>
                   <ManagementTableCell className="text-muted-foreground">
-                    {formatAccessDate(entry.createdAt)}
+                    {formatDashboardDate(entry.createdAt, 'date', language)}
                   </ManagementTableCell>
                   <ManagementTableCell>
                     <Badge
                       variant={entry.dashboardAccess ? 'secondary' : 'outline'}>
-                      {entry.dashboardAccess ? 'Aktiv' : 'Gesperrt'}
+                      {entry.dashboardAccess ? t('Aktiv') : t('Gesperrt')}
                     </Badge>
                   </ManagementTableCell>
                   <ManagementTableCell>
@@ -159,12 +156,13 @@ export function DashboardAccessManagement({
                                 variant="ghost"
                                 size="sm"
                                 disabled>
-                                Bearbeiten
+                                {t('Bearbeiten')}
                               </Button>
                             </TooltipTrigger>
                             <TooltipContent>
-                              Deinen eigenen Owner-Zugang kannst du hier nicht
-                              ändern.
+                              {t(
+                                'Deinen eigenen Owner-Zugang kannst du hier nicht ändern.'
+                              )}
                             </TooltipContent>
                           </Tooltip>
                           <Tooltip>
@@ -175,12 +173,13 @@ export function DashboardAccessManagement({
                                 variant="destructive"
                                 size="sm"
                                 disabled>
-                                Zugang entziehen
+                                {t('Zugang entziehen')}
                               </Button>
                             </TooltipTrigger>
                             <TooltipContent>
-                              Deinen eigenen Owner-Zugang kannst du hier nicht
-                              entziehen.
+                              {t(
+                                'Deinen eigenen Owner-Zugang kannst du hier nicht entziehen.'
+                              )}
                             </TooltipContent>
                           </Tooltip>
                         </>

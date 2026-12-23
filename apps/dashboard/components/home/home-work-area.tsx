@@ -1,8 +1,11 @@
+'use client';
+
 import type { DashboardHomeRecentItem } from '@/lib/dashboard/home';
 
 import Link from 'next/link';
 
 import { RecentContentList } from '@/components/home/recent-content-list';
+import { useCopy } from '@/i18n/client';
 
 type HomeWorkAreaProps = {
   recentDrafts: DashboardHomeRecentItem[];
@@ -22,21 +25,23 @@ export function HomeWorkArea({
   recentDrafts,
   recentUpdates,
 }: HomeWorkAreaProps) {
+  const { t, href } = useCopy();
+
   return (
     <div className="flex flex-col gap-10">
       <section className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-4">
-          <h2 className="dashboard-section-title">Weiterarbeiten</h2>
+          <h2 className="dashboard-section-title">{t('Weiterarbeiten')}</h2>
           <Link
-            href="/vault/entries?status=draft"
+            href={href('/vault/entries?status=draft')}
             className="dashboard-meta transition-colors hover:text-foreground">
-            Alle ansehen
+            {t('Alle ansehen')}
           </Link>
         </div>
         <div className="dashboard-studio-panel px-3 py-2 sm:px-4">
           <RecentContentList
             items={recentDrafts}
-            emptyState="Gerade liegen keine offenen Entwürfe an."
+            emptyState={t('Gerade liegen keine offenen Entwürfe an.')}
             variant="compact"
           />
         </div>
@@ -44,17 +49,19 @@ export function HomeWorkArea({
 
       <section className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-4">
-          <h2 className="dashboard-section-title">Letzte Inhalte</h2>
+          <h2 className="dashboard-section-title">{t('Letzte Inhalte')}</h2>
           <Link
-            href="/vault/entries"
+            href={href('/vault/entries')}
             className="dashboard-meta transition-colors hover:text-foreground">
-            Alle ansehen
+            {t('Alle ansehen')}
           </Link>
         </div>
         <div className="dashboard-studio-panel px-3 py-2 sm:px-4">
           <RecentContentList
             items={recentUpdates}
-            emptyState="Sobald du Inhalte bearbeitest, tauchen sie hier auf."
+            emptyState={t(
+              'Sobald du Inhalte bearbeitest, tauchen sie hier auf.'
+            )}
             showStatus
             variant="table"
           />

@@ -133,7 +133,7 @@ describe('VaultEntryEditor', () => {
     expect(screen.getByText('Basics / HTML')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Vorschau' })).toHaveAttribute(
       'href',
-      '/vault/preview/entry-id'
+      '/de/vault/preview/entry-id'
     );
     expect(screen.queryByText('category-a')).not.toBeInTheDocument();
     expect(
@@ -208,7 +208,7 @@ describe('VaultEntryEditor', () => {
         primaryCategoryId: 'category-a',
       }),
     });
-    expect(pushMock).toHaveBeenCalledWith('/vault/entries?entry=updated');
+    expect(pushMock).toHaveBeenCalledWith('/de/vault/entries?entry=updated');
     expect(refreshMock).toHaveBeenCalledTimes(1);
   });
 

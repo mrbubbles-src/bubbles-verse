@@ -1,0 +1,21 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "env": [
+        "$TURBO_EXTENDS$",
+        "VERCEL",
+        "VERCEL_TARGET_ENV",
+        "VAULT_CONTENT_ENABLED"
+      ]
+    },
+    "dev": {
+      "env": [
+        "$TURBO_EXTENDS$",
+        "VERCEL",
+        "VERCEL_TARGET_ENV",
+        "VAULT_CONTENT_ENABLED"
+      ]
+    }
+  }
+}

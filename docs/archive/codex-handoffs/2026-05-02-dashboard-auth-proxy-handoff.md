@@ -6,9 +6,7 @@ Branch: `new-app/dashboard`
 
 ## Current goal
 
-Stabilize local `apps/dashboard` development performance and eliminate the
-"dev server hangs until restart" behavior, especially around auth/proxy/caching
-and the first request after a cold dev-server start.
+Stabilize local `apps/dashboard` development performance and eliminate the "dev server hangs until restart" behavior, especially around auth/proxy/caching and the first request after a cold dev-server start.
 
 ## What we already completed
 
@@ -22,28 +20,20 @@ and the first request after a cold dev-server start.
    - Added route/action invalidation hooks and test coverage.
 
 2. `3e47aa8 fix: reduce dashboard auth proxy load`
-   - Replaced the broad dashboard proxy regex matcher with explicit page-route
-     matching.
+   - Replaced the broad dashboard proxy regex matcher with explicit page-route matching.
    - Removed proxy-level Supabase auth network calls.
    - Switched proxy auth to optimistic cookie-presence checks only.
    - Added a visible dashboard shell Suspense fallback.
-   - Added development timing logs and a single retry for transient Postgres
-     statement timeouts on the allowlist read.
+   - Added development timing logs and a single retry for transient Postgres statement timeouts on the allowlist read.
 
 ### Investigated and confirmed
 
-- The original broad regex matcher pattern was likely recreating the same class
-  of problem previously seen in `novari-education-lms`: too many proxy/auth
-  hits on dev/internal requests.
+- The original broad regex matcher pattern was likely recreating the same class of problem previously seen in `novari-education-lms`: too many proxy/auth hits on dev/internal requests.
 - Supabase dashboard showed the smoking gun at one point:
   `1 database request` vs `306 auth requests` over 24h.
-- After the proxy/auth fix, page-to-page navigation became much faster and
-  Supabase auth requests stopped spiking.
-- The allowlist query itself is not unindexed:
-  `private.dashboard_github_allowlist` has the composite primary-key index on
-  `(github_username, email)`.
-- Direct database measurements showed the query plan is cheap; the remaining
-  issue looks like cold connection/pooler latency rather than bad SQL.
+- After the proxy/auth fix, page-to-page navigation became much faster and Supabase auth requests stopped spiking.
+- The allowlist query itself is not unindexed: `private.dashboard_github_allowlist` has the composite primary-key index on `(github_username, email)`.
+- Direct database measurements showed the query plan is cheap; the remaining issue looks like cold connection/pooler latency rather than bad SQL.
 
 ## Current status
 
@@ -150,8 +140,7 @@ The first request after a cold dev-server start can still be very slow.
 
 Observed terminal output:
 
-- Slow auth warning from `apps/dashboard/lib/account/dashboard-access.ts`
-  around `1.8s - 2.1s` on the allowlist read.
+- Slow auth warning from `apps/dashboard/lib/account/dashboard-access.ts` around `1.8s - 2.1s` on the allowlist read.
 - Cold requests like:
   - `GET / 200 in 11.7s`
   - `GET /vault/entries/[id] 200 in 11.2s`
@@ -167,14 +156,12 @@ Observed terminal output:
 
 - Terminal shows:
   `[dashboard-auth] Dashboard access read was slow. { attempt: 1, elapsedMs: ... }`
-- `next-development.log` currently seems to serialize the metadata poorly and
-  often only shows `{}` for those warnings.
+- `next-development.log` currently seems to serialize the metadata poorly and often only shows `{}` for those warnings.
 
 ## Important findings
 
 1. The proxy/auth flood was real and is now reduced.
-   - Broad regex matcher + proxy-level Supabase auth calls were a major source
-     of wasted requests.
+   - Broad regex matcher + proxy-level Supabase auth calls were a major source of wasted requests.
 
 2. The remaining slowdown is no longer centered in `proxy.ts`.
    - Recent logs show `proxy.ts: 2ms - 5ms`.
@@ -189,25 +176,19 @@ Observed terminal output:
 
 ## Open decisions
 
-1. Whether to keep using the Supabase transaction pooler URL on port `6543`
-   for local dev, or switch local dev to session pooler / direct DB connection.
+1. Whether to keep using the Supabase transaction pooler URL on port `6543` for local dev, or switch local dev to session pooler / direct DB connection.
 
-2. Whether dashboard page auth should continue to hit the allowlist table on
-   every request, or whether `dashboard_access` / `user_role` JWT claims should
-   become the primary request-time authorization source.
+2. Whether dashboard page auth should continue to hit the allowlist table on every request, or whether `dashboard_access` / `user_role` JWT claims should become the primary request-time authorization source.
 
-3. Whether to keep the current single retry only for `57014`, or expand the
-   resilience strategy slightly once more runtime evidence is collected.
+3. Whether to keep the current single retry only for `57014`, or expand the resilience strategy slightly once more runtime evidence is collected.
 
-4. Whether the remaining cold-start slowness is worth pursuing via Turbopack
-   trace analysis now, or only after DB/pooler decisions are settled.
+4. Whether the remaining cold-start slowness is worth pursuing via Turbopack trace analysis now, or only after DB/pooler decisions are settled.
 
 ## Constraints, user preferences, and do-not-touch areas
 
 ### Repo/process constraints from `AGENTS.md`
 
-- Read local Next.js docs under `node_modules/next/dist/docs/` before touching
-  Next.js behavior.
+- Read local Next.js docs under `node_modules/next/dist/docs/` before touching Next.js behavior.
 - Be extremely concise.
 - Run formatting, linting, and typechecking before finishing.
 - Add/update tests with functional changes.
@@ -218,8 +199,7 @@ Observed terminal output:
 ### User preferences and session-specific constraints
 
 - User wanted investigation first, then narrowly scoped fixes.
-- User explicitly wanted the proxy/matcher checked against the Novari LMS
-  behavior because a broad regex matcher had previously "DDOS'ed" a backend.
+- User explicitly wanted the proxy/matcher checked against the Novari LMS behavior because a broad regex matcher had previously "DDOS'ed" a backend.
 - User asked to keep auth logic sensible:
   check whether the logged-in user is valid and authorized per request, but
   avoid redundant/expensive repeated checks in the wrong layer.
@@ -228,16 +208,12 @@ Observed terminal output:
 ### Do-not-touch / be careful
 
 - Do not revert unrelated user changes if they reappear.
-- Be careful with `packages/markdown-editor` and dashboard editor-layout work:
-  there were unrelated workbench-style changes in the working tree during this
-  session, and they were intentionally left out of the auth/proxy commit.
-- Avoid reintroducing a broad proxy regex matcher unless there is strong proof
-  it is safe.
+- Be careful with `packages/markdown-editor` and dashboard editor-layout work: there were unrelated workbench-style changes in the working tree during this session, and they were intentionally left out of the auth/proxy commit.
+- Avoid reintroducing a broad proxy regex matcher unless there is strong proof it is safe.
 
 ## Next concrete steps
 
-1. Reproduce one fresh cold-start run with `NEXT_TURBOPACK_TRACING=1` and
-   capture:
+1. Reproduce one fresh cold-start run with `NEXT_TURBOPACK_TRACING=1` and capture:
    - terminal logs
    - `apps/dashboard/.next/dev/trace-turbopack`
    - the first two slow request timings
@@ -247,19 +223,13 @@ Observed terminal output:
    - allowlist DB read
    - total session load
 
-3. Test local dev against a non-`6543` DB connection option if available
-   (Supabase session pooler or direct connection) and compare the first-request
-   timings.
+3. Test local dev against a non-`6543` DB connection option if available (Supabase session pooler or direct connection) and compare the first-request timings.
 
-4. Evaluate moving page-level authorization to JWT claims
-   (`dashboard_access`, `user_role`) with DB allowlist checks reserved for
-   account management, claim issuance, and critical server mutations.
+4. Evaluate moving page-level authorization to JWT claims (`dashboard_access`, `user_role`) with DB allowlist checks reserved for account management, claim issuance, and critical server mutations.
 
-5. If cold-start remains large after DB connection experiments, inspect the
-   Turbopack trace to separate compile cost from app auth cost.
+5. If cold-start remains large after DB connection experiments, inspect the Turbopack trace to separate compile cost from app auth cost.
 
-6. Keep the proxy narrow and page-only; do not let `_next`, `/api`, icons,
-   manifest, or similar internal requests trigger auth work again.
+6. Keep the proxy narrow and page-only; do not let `_next`, `/api`, icons, manifest, or similar internal requests trigger auth work again.
 
 ## Reactivation prompt
 

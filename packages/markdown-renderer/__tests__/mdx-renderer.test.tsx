@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { render, screen } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
 import { MdxRenderer } from '../src';
@@ -89,9 +90,32 @@ describe('MdxRenderer', () => {
     expect(await screen.findByTestId('custom-heading')).toHaveTextContent(
       'Hello override'
     );
-    expect(await screen.findByTestId('custom-callout')).toHaveTextContent(
-      'Extended component'
+    const callout = await screen.findByTestId('custom-callout');
+    expect(callout).toHaveTextContent('Extended component');
+    expect(callout.closest('p')).toBeNull();
+  });
+
+  it('keeps standalone extensions stable through HTML parsing and leaves inline text and links in paragraphs', () => {
+    const article = (
+      <MdxRenderer
+        content={[
+          '<Callout>Note</Callout>',
+          'Read <Tag>this</Tag> first.',
+          '<VaultLink href="/docs">Docs</VaultLink>',
+        ].join('\n\n')}
+        components={{ Callout: 'aside', Tag: 'mark', VaultLink: 'a' }}
+      />
     );
+    const markup = renderToString(article);
+    const container = document.createElement('div');
+    container.innerHTML = markup;
+    expect(Array.from(container.children, (node) => node.tagName)).toEqual([
+      'ASIDE',
+      'P',
+      'P',
+    ]);
+    expect(container.querySelector('p mark')).toHaveTextContent('this');
+    expect(container.querySelector('p a')).toHaveAttribute('href', '/docs');
   });
 
   it('reads static strings inside imported editor blocks and displays other expressions verbatim', () => {

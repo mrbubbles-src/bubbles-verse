@@ -50,13 +50,21 @@ const storedBlockComponents = new Set([
   'VaultDetailsToggle',
 ]);
 
-/** Older serializers put block components on the same line as their content. */
-function isStoredBlock(node: RootContent, registry: MdxRendererComponents) {
+/** A single registered extension can render a block. Within prose only known blocks split a paragraph. */
+function isStoredBlock(
+  node: RootContent,
+  registry: MdxRendererComponents,
+  standalone: boolean
+) {
   return (
     (node.type === 'mdxJsxTextElement' || node.type === 'mdxJsxFlowElement') &&
     node.name !== null &&
-    storedBlockComponents.has(node.name) &&
-    Object.hasOwn(registry, node.name)
+    Object.hasOwn(registry, node.name) &&
+    (storedBlockComponents.has(node.name) ||
+      (standalone &&
+        /^[A-Z][A-Za-z0-9]*$/u.test(node.name) &&
+        node.name !== 'MarkdownLink' &&
+        node.name !== 'VaultLink'))
   );
 }
 
@@ -89,7 +97,9 @@ function renderNode(
   if (
     node.type === 'element' &&
     node.tagName === 'p' &&
-    node.children.some((child) => isStoredBlock(child, registry))
+    node.children.some((child) =>
+      isStoredBlock(child, registry, node.children.length === 1)
+    )
   ) {
     const siblings: ReactNode[] = [];
     let inline: ReactNode[] = [];
@@ -101,7 +111,7 @@ function renderNode(
       inline = [];
     };
     for (const child of node.children) {
-      if (isStoredBlock(child, registry)) {
+      if (isStoredBlock(child, registry, node.children.length === 1)) {
         flushParagraph();
         siblings.push(
           renderNode(child, registry, siblings.length, literalText)

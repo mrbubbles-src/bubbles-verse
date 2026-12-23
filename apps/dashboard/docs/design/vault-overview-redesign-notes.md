@@ -24,8 +24,7 @@ Fokus ist UI/UX, nicht neue Funktionalität.
 ## Bereits festgezogen
 
 - `/vault` ist eine echte Arbeitsübersicht für den Coding Vault.
-- Die Seite nutzt dieselbe flache Designsprache wie `/`, aber klar
-  vault-spezifisch.
+- Die Seite nutzt dieselbe flache Designsprache wie `/`, aber klar vault-spezifisch.
 - `/vault` soll keine Landingpage und kein bloßer Verteiler sein.
 - Kein Intro-Block.
 - Keine Hero-Fläche.
@@ -53,5 +52,4 @@ Fokus ist UI/UX, nicht neue Funktionalität.
 
 Noch zu klären:
 
-- wie die Arbeitsfläche visuell von `/` leicht unterschieden wird, ohne aus der
-  flachen Sprache auszubrechen
+- wie die Arbeitsfläche visuell von `/` leicht unterschieden wird, ohne aus der flachen Sprache auszubrechen

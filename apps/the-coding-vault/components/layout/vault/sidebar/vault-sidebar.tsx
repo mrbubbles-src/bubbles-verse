@@ -1,7 +1,13 @@
-import Icon from '@/public/images/icon.svg';
-import Logo from '@/public/images/sidebarlogo.svg';
 import { iconMap } from '@/lib/icon-map';
+
+import Link from 'next/link';
+
 import { ArrowLeft01Icon, HugeiconsIcon } from '@bubbles/ui/lib/hugeicons';
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@bubbles/ui/shadcn/collapsible';
 import {
   Sidebar,
   SidebarContent,
@@ -17,20 +23,11 @@ import {
   SidebarMenuSubItem,
   SidebarSeparator,
 } from '@bubbles/ui/shadcn/sidebar';
-import Link from 'next/link';
-import Image from 'next/image';
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from '@bubbles/ui/shadcn/collapsible';
-import { ICategories } from '@/types/types';
+
+import { VaultBrand } from '@/components/layout/general/vault-brand';
 import VaultSidebarEntryLink from '@/components/layout/vault/sidebar/vault-sidebar-entry-link';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@bubbles/ui/shadcn/tooltip';
+import { getCopy } from '@/i18n/server';
+import { ICategories } from '@/types/types';
 import { SidebarIconTrigger } from './sidebar-icon-trigger';
 import VaultSidebarFooter from './vault-sidebar-footer';
 
@@ -39,53 +36,31 @@ const VaultSidebar = async ({
 }: {
   categories: Array<ICategories>;
 }) => {
+  const { t, href } = await getCopy();
+
   return (
     <Sidebar collapsible="icon" variant="floating">
       {/* ? Header Start */}
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <SidebarHeader className="py-4">
-              <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    size="lg"
-                    render={
-                      <Link
-                        href="/"
-                        prefetch={false}
-                        className="cursor-pointer"
-                      />
-                    }>
-                    <Image
-                      src={Icon}
-                      alt="vaulty-icon"
-                      className="cursor-pointer"
-                      width={45}
-                      height={45}
-                      priority
-                    />
-
-                    <Image
-                      src={Logo}
-                      alt="the-coding-vault-logo"
-                      className="cursor-pointer"
-                      width={210}
-                      height={45}
-                      priority
-                    />
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              </SidebarMenu>
-            </SidebarHeader>
-          }
-        />
-        <TooltipContent
-          side="right"
-          className="TooltipContent z-[1001] max-w-[20rem] font-bold text-pretty md:max-w-full">
-          Zurück zum Vault-Eingang
-        </TooltipContent>
-      </Tooltip>
+      <SidebarHeader className="py-4">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              size="lg"
+              tooltip={t('Zurück zum Vault-Eingang')}
+              className="h-auto min-h-8 py-1"
+              render={
+                <Link
+                  href={{ pathname: href() }}
+                  prefetch={false}
+                  aria-label={t('Zurück zum Vault-Eingang')}
+                  className="cursor-pointer"
+                />
+              }>
+              <VaultBrand />
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarHeader>
       {/* ? Header End */}
       <SidebarSeparator />
       {/* ? Content Start */}
@@ -95,7 +70,7 @@ const VaultSidebar = async ({
           categories
             .filter(
               (category) =>
-                category.vaultEntries && category.vaultEntries.length > 0,
+                category.vaultEntries && category.vaultEntries.length > 0
             )
             .map((category) => (
               <Collapsible key={category.name} className="group/collapsible">
@@ -107,7 +82,7 @@ const VaultSidebar = async ({
                     />
                     <SidebarGroupLabel
                       render={
-                        <CollapsibleTrigger className="group-data-[state=open]/collapsible:text-primary flex flex-1 cursor-pointer place-items-center items-center gap-2 text-lg font-semibold transition-colors" />
+                        <CollapsibleTrigger className="flex flex-1 cursor-pointer place-items-center items-center gap-2 text-lg font-semibold transition-colors group-data-open/collapsible:text-primary" />
                       }>
                       <span className="text-lg font-semibold">
                         {category.name}
@@ -116,19 +91,19 @@ const VaultSidebar = async ({
                         <SidebarMenuBadge className="text-sm">
                           (
                           {category?.vaultEntries?.filter(
-                            (entry) => entry.published,
+                            (entry) => entry.published
                           ).length || 0}
                           )
                           <HugeiconsIcon
                             icon={ArrowLeft01Icon}
                             strokeWidth={2}
-                            className="mr-2 ml-auto transition-transform duration-500 group-data-[state=open]/collapsible:-rotate-z-90"
+                            className="mr-2 ml-auto transition-transform duration-500 group-data-open/collapsible:-rotate-z-90 motion-reduce:transition-none"
                           />
                         </SidebarMenuBadge>
                       </aside>
                     </SidebarGroupLabel>
                   </div>
-                  <CollapsibleContent className="group-data-[state=open]/collapsible:animate-collapsible-down animate-collapsible-up transition-all duration-300 ease-in-out">
+                  <CollapsibleContent className="h-[var(--collapsible-panel-height)] overflow-hidden transition-[height] duration-200 ease-out data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none">
                     <SidebarGroupContent>
                       <SidebarMenuSub>
                         <SidebarMenuSubItem
@@ -143,7 +118,7 @@ const VaultSidebar = async ({
                                     slug={entry.slug}
                                     title={entry.title}
                                   />
-                                ),
+                                )
                             )}
                         </SidebarMenuSubItem>
                       </SidebarMenuSub>

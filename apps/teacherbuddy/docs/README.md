@@ -4,12 +4,12 @@ Deep docs for the dashboard app (students, quizzes, localStorage state, Vitest).
 
 ## Index
 
-| Document | Description |
-| -------- | ----------- |
-| [Architecture](architecture/) | Structure, routes, components, hooks, state, and storage |
-| [Development](development/) | Setup, dependencies, conventions, and testing |
+| Document                                     | Description                                                 |
+| -------------------------------------------- | ----------------------------------------------------------- |
+| [Architecture](architecture/)                | Structure, routes, components, hooks, state, and storage    |
+| [Development](development/)                  | Setup, dependencies, conventions, and testing               |
 | [Operations](operations/metadata-and-seo.md) | Metadata, OG `/api/og`, sitemap, robots, and `page-meta.ts` |
-| [Archive](archive/2026-04-05/) | Generated repository snapshots from 2026-04-05 |
+| [Archive](archive/2026-04-05/)               | Generated repository snapshots from 2026-04-05              |
 
 ## Quick links
 

@@ -2,6 +2,8 @@
 
 import type { ReactElement } from 'react';
 
+import { useState } from 'react';
+
 import { FormDialog } from '@bubbles/ui/components/form-dialog';
 import { Button } from '@bubbles/ui/shadcn/button';
 import { DialogFooter } from '@bubbles/ui/shadcn/dialog';
@@ -22,7 +24,8 @@ import {
   SelectValue,
 } from '@bubbles/ui/shadcn/select';
 import { Textarea } from '@bubbles/ui/shadcn/textarea';
-import { useState } from 'react';
+
+import { useCopy } from '@/i18n/client';
 
 type CategoryDialogProps = {
   action: (formData: FormData) => void | Promise<void>;
@@ -61,6 +64,8 @@ export function CategoryDialog({
   title,
   trigger,
 }: CategoryDialogProps) {
+  const { t } = useCopy();
+
   const [selectedParentId, setSelectedParentId] = useState(
     fixedParent ? fixedParent.id : (initialValues?.parentId ?? 'root')
   );
@@ -69,9 +74,9 @@ export function CategoryDialog({
     : (initialValues?.parentId ?? 'root');
   const selectedParentLabel =
     selectedParentId === 'root'
-      ? 'Keine Oberkategorie'
-      : parentOptions.find((option) => option.id === selectedParentId)?.name ??
-        'Keine Oberkategorie';
+      ? t('Keine Oberkategorie')
+      : (parentOptions.find((option) => option.id === selectedParentId)?.name ??
+        t('Keine Oberkategorie'));
 
   return (
     <FormDialog
@@ -97,7 +102,7 @@ export function CategoryDialog({
                 id={`${dialogId}-name`}
                 name="name"
                 defaultValue={initialValues?.name ?? ''}
-                placeholder="z. B. Rendering"
+                placeholder={t('z. B. Rendering')}
               />
             </FieldContent>
           </Field>
@@ -112,14 +117,14 @@ export function CategoryDialog({
                 placeholder="Optional"
               />
               <FieldDescription>
-                Leer lassen, dann wird der Slug automatisch erzeugt.
+                {t('Leer lassen, dann wird der Slug automatisch erzeugt.')}
               </FieldDescription>
             </FieldContent>
           </Field>
 
           <Field>
             <FieldLabel htmlFor={`${dialogId}-sort-order`}>
-              Sortierung
+              {t('Sortierung')}
             </FieldLabel>
             <FieldContent>
               <Input
@@ -133,7 +138,7 @@ export function CategoryDialog({
 
           {fixedParent ? (
             <Field className="sm:col-span-2">
-              <FieldLabel>Übergeordnete Kategorie</FieldLabel>
+              <FieldLabel>{t('Übergeordnete Kategorie')}</FieldLabel>
               <FieldContent>
                 <div className="rounded-md bg-muted/30 px-3 py-2 text-sm">
                   {fixedParent.name}
@@ -143,7 +148,7 @@ export function CategoryDialog({
           ) : (
             <Field className="sm:col-span-2">
               <FieldLabel htmlFor={`${dialogId}-parent`}>
-                Übergeordnete Kategorie
+                {t('Übergeordnete Kategorie')}
               </FieldLabel>
               <FieldContent>
                 <Select
@@ -157,7 +162,9 @@ export function CategoryDialog({
                   </SelectTrigger>
                   <SelectContent align="start">
                     <SelectGroup>
-                      <SelectItem value="root">Keine Oberkategorie</SelectItem>
+                      <SelectItem value="root">
+                        {t('Keine Oberkategorie')}
+                      </SelectItem>
                       {parentOptions.map((option) => (
                         <SelectItem key={option.id} value={option.id}>
                           {option.name}
@@ -167,8 +174,9 @@ export function CategoryDialog({
                   </SelectContent>
                 </Select>
                 <FieldDescription>
-                  Unterkategorien bleiben in V1 auf eine Ebene unter den
-                  Oberkategorien begrenzt.
+                  {t(
+                    'Unterkategorien bleiben in V1 auf eine Ebene unter den Oberkategorien begrenzt.'
+                  )}
                 </FieldDescription>
               </FieldContent>
             </Field>
@@ -176,7 +184,7 @@ export function CategoryDialog({
 
           <Field className="sm:col-span-2">
             <FieldLabel htmlFor={`${dialogId}-description`}>
-              Beschreibung
+              {t('Beschreibung')}
             </FieldLabel>
             <FieldContent>
               <Textarea
@@ -185,7 +193,9 @@ export function CategoryDialog({
                 defaultValue={initialValues?.description ?? ''}
                 rows={4}
                 className="min-h-28"
-                placeholder="Kurzer redaktioneller Kontext für diese Kategorie."
+                placeholder={t(
+                  'Kurzer redaktioneller Kontext für diese Kategorie.'
+                )}
               />
             </FieldContent>
           </Field>

@@ -11,11 +11,13 @@ import { MarkdownLink } from '../components/markdown-link';
  * The returned nodes work for plain checklist labels and their link text.
  */
 function renderChecklistText(text: string): ReactNode[] {
-  return text.split(/(<br\s*\/?>)/gi).map((part, index) =>
-    index % 2 === 1
-      ? createElement('br', { key: index })
-      : decodeHTMLStrict(part)
-  );
+  return text
+    .split(/(<br\s*\/?>)/gi)
+    .map((part, index) =>
+      index % 2 === 1
+        ? createElement('br', { key: index })
+        : decodeHTMLStrict(part)
+    );
 }
 
 /**

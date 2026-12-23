@@ -14,17 +14,30 @@ const playerPaths = new Map<string, RegExp>([
   ['player.twitch.tv', /^\/$/],
 ]);
 
-/** Returns whether a stored URL targets an HTTPS player supported by the editors. */
-export function isAllowedEmbedUrl(value: string): boolean {
+/** Match only external player routes. User-authored pens run under an opaque origin. */
+function getPlayer(value: string) {
   const url = URL.parse(value);
-  return Boolean(
-    url &&
-    url.protocol === 'https:' &&
-    !url.port &&
-    !url.username &&
-    !url.password &&
-    playerPaths.get(url.hostname)?.test(url.pathname)
-  );
+  if (
+    !url ||
+    url.protocol !== 'https:' ||
+    url.port ||
+    url.username ||
+    url.password ||
+    !playerPaths.get(url.hostname)?.test(url.pathname)
+  )
+    return null;
+
+  // Provider-owned players use their own site's storage. Never grant that to custom code.
+  const sandbox =
+    url.hostname === 'codepen.io'
+      ? 'allow-scripts'
+      : 'allow-scripts allow-same-origin allow-presentation';
+  return { src: url.href, sandbox };
+}
+
+/** Return whether a stored URL targets an HTTPS player supported by the editors. */
+export function isAllowedEmbedUrl(value: string) {
+  return getPlayer(value) !== null;
 }
 
 /**
@@ -34,7 +47,8 @@ export function isAllowedEmbedUrl(value: string): boolean {
  * @returns Framed video or iframe block.
  */
 export function MarkdownEmbed({ embed, caption }: MarkdownEmbedProps) {
-  if (!isAllowedEmbedUrl(embed)) {
+  const player = getPlayer(embed);
+  if (!player) {
     // Older EditorJS Gist blocks stored an HTML wrapper around a public Gist URL.
     const gist = /^data:text\/html[;,]/i.test(embed)
       ? /https:\/\/gist\.github\.com\/([a-z\d-]+\/[a-f\d]+)\.js["']/i.exec(
@@ -53,12 +67,14 @@ export function MarkdownEmbed({ embed, caption }: MarkdownEmbedProps) {
   return (
     <div className="mx-auto mb-4 aspect-video w-full max-w-3xl">
       <iframe
-        src={embed}
-        title={caption || 'Embedded Video'}
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        sandbox="allow-scripts allow-same-origin allow-presentation"
+        src={player.src}
+        title={caption || 'Video'}
+        allow="autoplay; encrypted-media; picture-in-picture"
+        sandbox={player.sandbox}
+        loading="lazy"
+        referrerPolicy="strict-origin-when-cross-origin"
         allowFullScreen
-        className="roundend-md h-full w-full rounded-md shadow-md"
+        className="h-full w-full rounded-md shadow-md"
       />
       {caption ? (
         <p className="mt-1 text-center text-sm text-gray-600">{caption}</p>

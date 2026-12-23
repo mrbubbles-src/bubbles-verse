@@ -1,6 +1,9 @@
+'use client';
+
 import Link from 'next/link';
 
 import { Badge } from '@bubbles/ui/components/shadcn/badge';
+import { OverflowTooltip } from '@bubbles/ui/components/text-hint';
 import {
   ArrowRight01Icon,
   File01Icon,
@@ -11,6 +14,8 @@ import {
   UserAdd01Icon,
 } from '@bubbles/ui/lib/hugeicons';
 import { Separator } from '@bubbles/ui/shadcn/separator';
+
+import { useCopy } from '@/i18n/client';
 
 type QuickAction = {
   label: string;
@@ -85,29 +90,38 @@ function getQuickActionStripDescription(action: QuickAction) {
  * @returns Navigation surface for starting common dashboard workflows.
  */
 export function QuickActions({ actions, variant = 'rail' }: QuickActionsProps) {
+  const { t, href, label } = useCopy();
+
   if (variant === 'strip') {
     return (
-      <nav aria-label="Schnellstart" className="dashboard-action-strip">
+      <nav aria-label={t('Schnellstart')} className="dashboard-action-strip">
         {actions.map((action) => (
-          <Link
+          <OverflowTooltip
             key={action.href}
-            href={action.href}
-            className="dashboard-action-tile group">
-            <span className="dashboard-action-icon">
-              <HugeiconsIcon
-                icon={getQuickActionIcon(action)}
-                strokeWidth={2}
-              />
-            </span>
-            <span className="flex min-w-0 flex-col gap-1">
-              <span className="truncate text-base font-semibold tracking-normal text-foreground">
-                {action.label}
+            text={
+              label(action.label) +
+              '\n' +
+              label(getQuickActionStripDescription(action))
+            }>
+            <Link
+              href={href(action.href)}
+              className="dashboard-action-tile group">
+              <span className="dashboard-action-icon">
+                <HugeiconsIcon
+                  icon={getQuickActionIcon(action)}
+                  strokeWidth={2}
+                />
               </span>
-              <span className="truncate text-sm/relaxed text-muted-foreground">
-                {getQuickActionStripDescription(action)}
+              <span className="flex min-w-0 flex-col gap-1">
+                <span className="truncate text-base font-semibold tracking-normal text-foreground">
+                  {label(action.label)}
+                </span>
+                <span className="truncate text-sm/relaxed text-muted-foreground">
+                  {label(getQuickActionStripDescription(action))}
+                </span>
               </span>
-            </span>
-          </Link>
+            </Link>
+          </OverflowTooltip>
         ))}
       </nav>
     );
@@ -116,9 +130,9 @@ export function QuickActions({ actions, variant = 'rail' }: QuickActionsProps) {
   return (
     <section className="dashboard-studio-panel-flat flex flex-col gap-4 px-4 py-5 sm:px-5">
       <div>
-        <p className="dashboard-kicker">Schnellstart</p>
+        <p className="dashboard-kicker">{t('Schnellstart')}</p>
         <h2 className="dashboard-section-title mt-2 text-lg sm:text-xl">
-          Nächste Aktionen
+          {t('Nächste Aktionen')}
         </h2>
       </div>
 
@@ -127,14 +141,14 @@ export function QuickActions({ actions, variant = 'rail' }: QuickActionsProps) {
           <div key={action.href}>
             {index > 0 ? <Separator /> : null}
             <Link
-              href={action.href}
+              href={href(action.href)}
               className="dashboard-soft-row group flex items-start justify-between gap-4 py-3.5">
               <span className="flex min-w-0 flex-col gap-1.5">
                 <span className="text-base font-semibold tracking-tight sm:text-lg">
-                  {action.label}
+                  {label(action.label)}
                 </span>
                 <span className="text-base text-muted-foreground">
-                  {action.description}
+                  {label(action.description)}
                 </span>
               </span>
               <Badge

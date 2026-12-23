@@ -4,10 +4,10 @@ Single source of truth for **compiler options** in bubbles-verse. Every `tsconfi
 
 ## Profiles
 
-| File | `extends` | Use when |
-| ---- | --------- | -------- |
-| [`base.json`](base.json) | — | Foundation: `strict`, `noUncheckedIndexedAccess`, `NodeNext` modules, DOM libs, declarations. |
-| [`nextjs.json`](nextjs.json) | `base.json` | **Next.js apps**: `next` TS plugin, `Bundler` resolution, `jsx: preserve`, `noEmit`. |
+| File                                       | `extends`   | Use when                                                                                             |
+| ------------------------------------------ | ----------- | ---------------------------------------------------------------------------------------------------- |
+| [`base.json`](base.json)                   | —           | Foundation: `strict`, `noUncheckedIndexedAccess`, `NodeNext` modules, DOM libs, declarations.        |
+| [`nextjs.json`](nextjs.json)               | `base.json` | **Next.js apps**: `next` TS plugin, `Bundler` resolution, `jsx: preserve`, `noEmit`.                 |
 | [`react-library.json`](react-library.json) | `base.json` | **React packages** consumed by apps: `jsx: react-jsx`, keeps `NodeNext` from base unless overridden. |
 
 ## Consumer `tsconfig.json` pattern

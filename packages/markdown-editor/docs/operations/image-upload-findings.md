@@ -1,7 +1,6 @@
 # Bild-Upload-Findings
 
-Diese Notiz hält die konkreten Erkenntnisse fest, die nötig waren, um den
-Bild-Upload im Shared-Editor stabil zum Laufen zu bringen.
+Diese Notiz hält die konkreten Erkenntnisse fest, die nötig waren, um den Bild-Upload im Shared-Editor stabil zum Laufen zu bringen.
 
 Sie ist bewusst praktisch gehalten:
 
@@ -21,17 +20,14 @@ Der funktionierende Ziel-Schnitt ist:
 
 Der kritische technische Punkt:
 
-- EditorJS kann Uploads nicht nur als klassische `File`-Objekte anstoßen,
-  sondern je nach Browserfluss auch als `Blob`
-- der Cloudinary-Node-SDK-Streampfad (`upload_stream`) wurde unter Bun bei
-  bestimmten gültigen PNG-Dateien als **unsigned** behandelt
+- EditorJS kann Uploads nicht nur als klassische `File`-Objekte anstoßen, sondern je nach Browserfluss auch als `Blob`
+- der Cloudinary-Node-SDK-Streampfad (`upload_stream`) wurde unter Bun bei bestimmten gültigen PNG-Dateien als **unsigned** behandelt
 - dieselben Dateien funktionierten als **signierter REST-Upload** sofort
 
 Deshalb besteht der finale Fix aus zwei Teilen:
 
 1. Blob-Uploads werden vor dem `fetch` zu echten `File`-Objekten normalisiert.
-2. Der Server-Helper nutzt den signierten Cloudinary Upload-API-Request per
-   `fetch` statt den SDK-Streampfad.
+2. Der Server-Helper nutzt den signierten Cloudinary Upload-API-Request per `fetch` statt den SDK-Streampfad.
 
 ## Symptome
 
@@ -44,8 +40,7 @@ Die sichtbaren Fehler waren:
 
 Wichtig:
 
-- derselbe Upload funktionierte teilweise per direktem Test gegen dieselbe
-  Route
+- derselbe Upload funktionierte teilweise per direktem Test gegen dieselbe Route
 - dadurch wirkte der Fehler zuerst wie ein EditorJS- oder Browserproblem
 - tatsächlich war der Fehler nur mit bestimmten Dateien reproduzierbar
 
@@ -69,9 +64,7 @@ Damit war klar:
 
 ### 2. Falsche Next.js-Route-Architektur
 
-Die offizielle Next.js-Doku für App-Router-Route-Handler bestätigt, dass
-`Request`/`Response` als Basis völlig korrekt sind. `NextRequest` und
-`NextResponse` sind Erweiterungen, aber nicht die Ursache dieses Fehlers.
+Die offizielle Next.js-Doku für App-Router-Route-Handler bestätigt, dass `Request`/`Response` als Basis völlig korrekt sind. `NextRequest` und `NextResponse` sind Erweiterungen, aber nicht die Ursache dieses Fehlers.
 
 ### 3. Falscher Folder- oder Query-Ansatz
 
@@ -80,8 +73,7 @@ Der Folder selbst war nicht das Problem. Entscheidend war nur, dass:
 - der Folder pro Editor-Instanz mitgegeben wird
 - die App-Route ihn validiert
 
-Deshalb bleibt `imageFolder` als explizites Feld im Multipart-Body der
-bevorzugte Contract.
+Deshalb bleibt `imageFolder` als explizites Feld im Multipart-Body der bevorzugte Contract.
 
 ## Was tatsächlich die Ursache war
 
@@ -102,16 +94,13 @@ Damit war klar:
 - nicht in der Folder-Validierung
 - sondern im Zusammenspiel aus **Bun + Cloudinary SDK Stream Upload**
 
-Cloudinary behandelte diese Requests dabei effektiv als unsigned und verlangte
-deshalb ein `upload_preset`.
+Cloudinary behandelte diese Requests dabei effektiv als unsigned und verlangte deshalb ein `upload_preset`.
 
 ## Finale Architekturentscheidung
 
 ### Client
 
-Der Shared-Client-Uploader in
-[`src/lib/create-image-uploader.ts`](../../src/lib/create-image-uploader.ts)
-macht jetzt zwei Dinge:
+Der Shared-Client-Uploader in [`src/lib/create-image-uploader.ts`](../../src/lib/create-image-uploader.ts) macht jetzt zwei Dinge:
 
 - baut den standardisierten `FormData`-Body
 - normalisiert `Blob` zu einem echten `File` mit stabilem Dateinamen
@@ -124,16 +113,12 @@ Warum:
 
 ### Server
 
-Der Shared-Server-Helper in
-[`src/server/cloudinary-upload.ts`](../../src/server/cloudinary-upload.ts)
-nutzt jetzt bewusst **nicht** mehr `cloudinary.uploader.upload_stream(...)`.
+Der Shared-Server-Helper in [`src/server/cloudinary-upload.ts`](../../src/server/cloudinary-upload.ts) nutzt jetzt bewusst **nicht** mehr `cloudinary.uploader.upload_stream(...)`.
 
 Stattdessen:
 
 - signierte Upload-Parameter erzeugen
-- Multipart-Request mit `fetch` an
-  `https://api.cloudinary.com/v1_1/<cloud>/image/upload`
-  schicken
+- Multipart-Request mit `fetch` an `https://api.cloudinary.com/v1_1/<cloud>/image/upload` schicken
 
 Warum:
 
@@ -178,8 +163,7 @@ Gründe:
 Wenn der Bild-Upload erneut angefasst wird, dann zuerst diese Punkte prüfen:
 
 1. Kommt aus dem Client wirklich ein `File` mit `name`, `size` und `type` an?
-2. Nutzt der Server weiterhin den signierten REST-Upload und nicht wieder den
-   SDK-Streampfad?
+2. Nutzt der Server weiterhin den signierten REST-Upload und nicht wieder den SDK-Streampfad?
 3. Wird `imageFolder` app-seitig validiert?
 4. Werden die Repo-Standard-Env-Variablen genutzt?
 5. Ist der Fehler nur mit bestimmten Dateien reproduzierbar?
@@ -211,5 +195,4 @@ Wenn ein Fehler nur bei einzelnen Dateien auftritt, zuerst immer prüfen:
 - Cloudinary signed uploads
 - `@editorjs/image`-Uploader-Contract
 
-Diese Doku muss bei späteren Umbauten erneut geprüft werden. Nicht von
-veralteter Tool- oder Modell-Erinnerung ausgehen.
+Diese Doku muss bei späteren Umbauten erneut geprüft werden. Nicht von veralteter Tool- oder Modell-Erinnerung ausgehen.

@@ -6,8 +6,7 @@ Branch: `new-app/dashboard`
 
 ## Current goal
 
-Finish and preserve the dashboard sidebar draft-item polish work in
-`apps/dashboard` / `@bubbles/ui`, specifically:
+Finish and preserve the dashboard sidebar draft-item polish work in `apps/dashboard` / `@bubbles/ui`, specifically:
 
 - nested `Entwürfe` child items
 - trailing dismiss `X`
@@ -15,9 +14,7 @@ Finish and preserve the dashboard sidebar draft-item polish work in
 - no overlap between label text and action icon
 - stable behavior when hovering near, on, and between child items
 
-At the end of this session, the bug is **substantially improved and functionally
-stable**, but a fresh Codex should still start with a **manual browser
-verification pass** before assuming it is fully done.
+At the end of this session, the bug is **substantially improved and functionally stable**, but a fresh Codex should still start with a **manual browser verification pass** before assuming it is fully done.
 
 ## Current status
 
@@ -32,14 +29,11 @@ verification pass** before assuming it is fully done.
 
 ### Sidebar draft-item bug investigation
 
-- Compared our current dashboard sidebar implementation against the external
-  repo:
+- Compared our current dashboard sidebar implementation against the external repo:
   - `/Users/mrbubbles/dev/novari/novari-education-portal`
-- Focused on the Topics draft/sidebar flow there because it has the closest
-  analogue to our `Neuer Eintrag (Draft)` / `Eintrag bearbeiten (Draft)` items.
+- Focused on the Topics draft/sidebar flow there because it has the closest analogue to our `Neuer Eintrag (Draft)` / `Eintrag bearbeiten (Draft)` items.
 - Confirmed the crucial architectural difference:
-  - Novari does **not** use the generic shared `SidebarMenuAction` primitive
-    for nested draft delete actions.
+  - Novari does **not** use the generic shared `SidebarMenuAction` primitive for nested draft delete actions.
   - Instead, nested draft delete uses its **own sub-item-scoped button**.
 
 ### Root cause we found
@@ -48,14 +42,10 @@ The main issue was not just “wrong color classes”.
 
 It was a combination of:
 
-1. A **generic top-level action primitive** (`SidebarMenuAction`) being reused
-   for **nested** draft child items.
-2. That primitive carrying broader hover/peer/group behavior intended for
-   normal sidebar items.
-3. An **absolutely positioned action button** beside a separately hoverable
-   label/button surface.
-4. Right-side spacing and active/hover color rules fighting each other while
-   we iterated on fixes.
+1. A **generic top-level action primitive** (`SidebarMenuAction`) being reused for **nested** draft child items.
+2. That primitive carrying broader hover/peer/group behavior intended for normal sidebar items.
+3. An **absolutely positioned action button** beside a separately hoverable label/button surface.
+4. Right-side spacing and active/hover color rules fighting each other while we iterated on fixes.
 
 This produced several symptoms:
 
@@ -63,15 +53,13 @@ This produced several symptoms:
 - hover “dead zones” or strange tiny trigger areas near the item edge
 - the active item `X` changing color when hovering a sibling
 - text and `X` overlapping
-- temporary regressions where the `X` sat on the wrong background or looked too
-  dim
+- temporary regressions where the `X` sat on the wrong background or looked too dim
 
 ### What we changed
 
 #### Shared UI package
 
-- Removed reliance on the generic shared `SidebarMenuAction` for nested
-  draft-child actions.
+- Removed reliance on the generic shared `SidebarMenuAction` for nested draft-child actions.
 - Added a **custom nested action button path** in:
   - `packages/ui/src/components/bubbles-sidebar/bubbles-sidebar-nav.tsx`
 - Kept that custom nested action:
@@ -80,21 +68,18 @@ This produced several symptoms:
   - color-coupled to the correct child item hover/active state
   - vertically centered with `top-1/2 -translate-y-1/2`
   - with a smoother transition
-- Restored `data-sidebar="menu-action"` on the nested button so the existing
-  right-padding reservation logic still works.
+- Restored `data-sidebar="menu-action"` on the nested button so the existing right-padding reservation logic still works.
 - Adjusted nested sub-button styling in:
   - `packages/ui/src/components/shadcn/sidebar.tsx`
-  so child-item transitions feel smoother and the right-side action gutter is
-  respected.
+    so child-item transitions feel smoother and the right-side action gutter is
+    respected.
 
 #### Dashboard app
 
 - Simplified dashboard-local draft action classes in:
   - `apps/dashboard/lib/sidebar.ts`
-- Stopped trying to “fight” the shared primitive with lots of broad local hover
-  overrides.
-- Kept only the minimal nested child-item color coupling needed for the draft
-  dismiss icon.
+- Stopped trying to “fight” the shared primitive with lots of broad local hover overrides.
+- Kept only the minimal nested child-item color coupling needed for the draft dismiss icon.
 
 ### Docs/tests already updated
 
@@ -191,8 +176,7 @@ Run multiple times successfully:
 
 ### Current repo/code state
 
-- No known failing lint/test/typecheck in the last successful runs for the
-  touched dashboard sidebar files.
+- No known failing lint/test/typecheck in the last successful runs for the touched dashboard sidebar files.
 
 ### Environment/tooling gotchas seen during this session
 
@@ -202,8 +186,7 @@ These are useful if a fresh Codex tries to replay commands:
    - Working workaround:
      - `export PATH="$HOME/.bun/bin:$PATH"`
 
-2. Running some Vitest/Vite commands through the wrong node/runtime path caused
-   a local `rolldown` native-binding failure.
+2. Running some Vitest/Vite commands through the wrong node/runtime path caused a local `rolldown` native-binding failure.
    - Error looked like:
      - `Cannot find native binding`
      - `ERR_DLOPEN_FAILED`
@@ -218,24 +201,18 @@ These are useful if a fresh Codex tries to replay commands:
 
 ### Residual product risk
 
-- The current implementation is much better, but the issue was **highly
-  interaction-specific** and depended on tiny mouse positions.
-- A fresh Codex should still assume **manual browser verification is required**
-  before calling the sidebar behavior completely done.
+- The current implementation is much better, but the issue was **highly interaction-specific** and depended on tiny mouse positions.
+- A fresh Codex should still assume **manual browser verification is required** before calling the sidebar behavior completely done.
 
 ## Open decisions
 
-1. Whether the current nested-action solution should remain an internal special
-   case in `bubbles-sidebar-nav.tsx`, or eventually become a first-class shared
-   primitive for nested trailing actions.
+1. Whether the current nested-action solution should remain an internal special case in `bubbles-sidebar-nav.tsx`, or eventually become a first-class shared primitive for nested trailing actions.
 
-2. Whether to add a broader app-shell/sidebar integration test or visual test
-   for this interaction.
+2. Whether to add a broader app-shell/sidebar integration test or visual test for this interaction.
    - Current unit tests cover class structure.
    - They do **not** truly prove browser hover geometry.
 
-3. Whether to keep the current hover/transition timing as-is, or tune it one
-   final step after another manual UX pass.
+3. Whether to keep the current hover/transition timing as-is, or tune it one final step after another manual UX pass.
 
 ## Constraints, user preferences, and do-not-touch areas
 
@@ -256,13 +233,11 @@ These are useful if a fresh Codex tries to replay commands:
 - Add/update tests for functional changes.
 - Update docs and changelog close to the changed code.
 - Avoid `any`, `unknown`, `never` unless necessary.
-- This repo’s Next.js may differ from training data; check local docs if doing
-  Next.js work.
+- This repo’s Next.js may differ from training data; check local docs if doing Next.js work.
 
 ### Do-not-touch / caution areas
 
-- Do not blindly copy Radix-era Novari code into this repo’s Base-UI/shared
-  package structure.
+- Do not blindly copy Radix-era Novari code into this repo’s Base-UI/shared package structure.
 - Preserve the current shared-vs-app separation:
   - shared hover/hitbox primitives in `packages/ui`
   - app-specific draft semantics in `apps/dashboard`
@@ -270,15 +245,13 @@ These are useful if a fresh Codex tries to replay commands:
 
 ## Next 3–7 concrete steps
 
-1. Reload the dashboard in the in-app browser and manually test the nested
-   draft items again:
+1. Reload the dashboard in the in-app browser and manually test the nested draft items again:
    - hover directly on `X`
    - hover on active child label
    - hover on inactive sibling
    - hover just before/after the child surface edge
 
-2. If a residual issue still exists, inspect the exact live DOM/classes in the
-   browser for:
+2. If a residual issue still exists, inspect the exact live DOM/classes in the browser for:
    - the active child `SidebarMenuSubButton`
    - the nested custom action button
    - the surrounding `SidebarMenuSubItem`
@@ -289,9 +262,7 @@ These are useful if a fresh Codex tries to replay commands:
    - transition timing/easing
    - child-item hover background scope
 
-4. If the browser behavior is now fully clean, consider extracting the nested
-   action pattern into a tiny shared helper/primitive instead of leaving it only
-   inside `bubbles-sidebar-nav.tsx`.
+4. If the browser behavior is now fully clean, consider extracting the nested action pattern into a tiny shared helper/primitive instead of leaving it only inside `bubbles-sidebar-nav.tsx`.
 
 5. If you continue refactoring, re-run:
    - `packages/ui` test/lint/typecheck
