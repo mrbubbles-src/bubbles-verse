@@ -14,8 +14,9 @@ The [generated repository knowledge index](archive/repository-scan-2026-04/index
 
 ## Cross-cutting references
 
+- [Product context](../PRODUCT.md) and [design guidance](../DESIGN.md) describe who uses the apps and how the interfaces fit together. The [Impeccable metadata](../.impeccable/design.json) accompanies these documents. App styles live in the source files.
+- [Mascot and logo skill](../.agents/skills/bubbles-verse-mascots/SKILL.md) with reference artwork and examples for new threads
 - [Legal and privacy notices before releasing an app](contracts/app-notices.md)
-
 - [Supabase schemas by app and environment](contracts/application-data.md)
 - [Markdown package reference review](contracts/markdown-packages-reference-review-2026-04-13.md)
 - [Markdown package remediation plan](contracts/markdown-packages-remediation-plan-2026-04-13.md)
@@ -33,6 +34,8 @@ The [generated repository knowledge index](archive/repository-scan-2026-04/index
 | The Coding Vault  | [README](../apps/the-coding-vault/README.md)      | [Docs index](../apps/the-coding-vault/docs/README.md)      |
 | Cloudinary        | [README](../packages/cloudinary/README.md)        | [Changelog](../packages/cloudinary/CHANGELOG.md)           |
 | AI controls       | [README](../packages/ai-ui/README.md)             | [Changelog](../packages/ai-ui/CHANGELOG.md)                |
+| Footer            | [README](../packages/footer/README.md)            | [Changelog](../packages/footer/CHANGELOG.md)               |
+| Link previews     | [README](../packages/social-cards/README.md)      | [Changelog](../packages/social-cards/CHANGELOG.md)         |
 | ESLint config     | [README](../packages/eslint-config/README.md)     | [Docs index](../packages/eslint-config/docs/README.md)     |
 | Markdown editor   | [README](../packages/markdown-editor/README.md)   | [Docs index](../packages/markdown-editor/docs/README.md)   |
 | TypeScript config | [README](../packages/typescript-config/README.md) | [Docs index](../packages/typescript-config/docs/README.md) |

@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Refresh the [product](PRODUCT.md) and [design](DESIGN.md) guidance. Add a [repository mascot skill](.agents/skills/bubbles-verse-mascots/SKILL.md) for consistent figures, wordmarks and icons.
+
 - Generate local [link previews](packages/social-cards/README.md) for all five apps. Cache prepared artwork with each Next build.
 
 - Give all five active apps the same footer, one legal notice and direct links to bilingual privacy information for each app. Document the [pre-release review](docs/contracts/app-notices.md).
