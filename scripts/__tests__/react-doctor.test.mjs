@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import test from 'node:test';
 
 import {
+  reviewedErrors,
   scanOptions,
   validateReport,
   workspacePaths,
@@ -12,6 +13,60 @@ import {
 const manifest = JSON.parse(
   readFileSync(new URL('../../package.json', import.meta.url), 'utf8')
 );
+
+const policies = [
+  ['drizzle/0008_separate_website_projects.sql', 54, 21],
+  ['drizzle/0010_separate_vault_and_blog.sql', 312, 23],
+  ['drizzle/0012_website_career_and_mascots.sql', 46, 23],
+  ['drizzle/0013_website_home_texts.sql', 38, 21],
+].map(([filePath, line, column]) => ({
+  filePath,
+  line,
+  column,
+  severity: 'error',
+  plugin: 'react-doctor',
+  rule: 'supabase-rls-policy-risk',
+  id: filePath,
+}));
+
+function policyReport(findings) {
+  const report = reportFor(['apps/dashboard']);
+  report.diagnostics = [...findings];
+  report.projects[0].diagnostics = [...findings];
+  report.summary.totalDiagnosticCount = report.summary.errorCount =
+    findings.length;
+  return report;
+}
+
+test('identifies only the four reviewed writer policies while retaining the complete report', () => {
+  const report = policyReport(policies);
+  const before = structuredClone(report);
+  validateReport(report, ['apps/dashboard']);
+  assert.deepEqual([...reviewedErrors(report)], policies);
+  assert.deepEqual(report, before);
+  assert.equal(
+    reviewedErrors(report, (path) => readFileSync(path, 'utf8') + '\n').size,
+    0
+  );
+  assert.equal(reviewedErrors({ ...report, version: '0.9.24' }).size, 0);
+  report.projects[0].directory = resolve('apps/website');
+  assert.equal(reviewedErrors(report).size, 0);
+});
+
+test('a new or duplicate finding still blocks alongside reviewed locations', () => {
+  const other = [
+    { filePath: 'drizzle/0014_another.sql' },
+    { line: 55 },
+    { column: 20 },
+    { plugin: 'another' },
+    { rule: 'another' },
+    {},
+  ].map((change) => ({ ...policies[0], ...change }));
+  const report = policyReport([...policies, ...other]);
+  const reviewed = reviewedErrors(report);
+  assert.equal(report.summary.errorCount - reviewed.size, other.length);
+  assert.ok(other.every((issue) => !reviewed.has(issue)));
+});
 
 /** A small complete CLI response, with the same project keys as a real local run. */
 function reportFor(paths) {

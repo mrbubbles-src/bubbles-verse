@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -107,8 +108,72 @@ export function validateReport(report, paths, base) {
   }
 }
 
+// Reviewed on PR #12. Only the NOLOGIN writer of the matching schema
+// has these policies. See docs/development/react-doctor.md for the checks.
+const reviewedPolicies = new Map([
+  [
+    'drizzle/0008_separate_website_projects.sql',
+    [
+      54,
+      21,
+      'f592f10b2dc0088e9c29d7a79fd753982d7742dd461953bddd78d58bd83fda45',
+    ],
+  ],
+  [
+    'drizzle/0010_separate_vault_and_blog.sql',
+    [
+      312,
+      23,
+      'fbd49141954aaf394df8ae04a17530e8070c25c71ffeda85b2b6ed9c65b123c9',
+    ],
+  ],
+  [
+    'drizzle/0012_website_career_and_mascots.sql',
+    [
+      46,
+      23,
+      '4d930e3890fb5bff8324cc9db2c663eb8c3999f63885bf8d68911b405e5464aa',
+    ],
+  ],
+  [
+    'drizzle/0013_website_home_texts.sql',
+    [
+      38,
+      21,
+      'd5680918990a5dfc53958f73153a0cf5ab27ce14d8ab24256044bb77602b3b91',
+    ],
+  ],
+]);
+
+/** Classify exact findings after validation, without mutating either diagnostic list. */
+export function reviewedErrors(report, read = readFileSync) {
+  const reviewed = new Set();
+  const remaining = new Map(reviewedPolicies);
+  if (report.version !== '0.9.23') return reviewed;
+  for (const project of report.projects) {
+    if (relative(root, project.directory) !== 'apps/dashboard') continue;
+    for (const issue of project.diagnostics) {
+      const location = remaining.get(issue.filePath);
+      if (
+        !location ||
+        issue.severity !== 'error' ||
+        issue.plugin !== 'react-doctor' ||
+        issue.rule !== 'supabase-rls-policy-risk'
+      )
+        continue;
+      const [line, column, expected] = location;
+      if (issue.line !== line || issue.column !== column) continue;
+      const sql = read(join(project.directory, issue.filePath));
+      if (createHash('sha256').update(sql).digest('hex') !== expected) continue;
+      remaining.delete(issue.filePath);
+      reviewed.add(issue);
+    }
+  }
+  return reviewed;
+}
+
 /** Show relative workspace paths and keep all raw diagnostic data available via --json. */
-function printReport(report) {
+function printReport(report, reviewed) {
   for (const project of report.projects) {
     const name = relative(root, project.directory);
     console.log(
@@ -116,7 +181,7 @@ function printReport(report) {
     );
     for (const issue of project.diagnostics) {
       console.log(
-        `  ${issue.severity} ${name}/${issue.filePath}:${issue.line} ${issue.plugin}/${issue.rule} — ${issue.rule === 'todo' ? issue.help : issue.message}`
+        `  ${issue.severity} ${name}/${issue.filePath}:${issue.line} ${issue.plugin}/${issue.rule} — ${issue.rule === 'todo' ? issue.help : issue.message}${reviewed.has(issue) ? ' [reviewed in PR #12]' : ''}`
       );
     }
   }
@@ -162,9 +227,16 @@ function run() {
     );
   const report = JSON.parse(result.stdout);
   validateReport(report, paths, base);
+  const reviewed = reviewedErrors(report);
+  const blocking = report.summary.errorCount - reviewed.size;
   if (values.json) process.stdout.write(result.stdout);
-  else printReport(report);
-  if (report.summary.errorCount > 0) process.exitCode = 1;
+  else printReport(report, reviewed);
+  if (reviewed.size) {
+    console.error(
+      `${reviewed.size} reviewed migration findings · ${blocking} blocking errors`
+    );
+  }
+  if (blocking > 0) process.exitCode = 1;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === filename) run();
