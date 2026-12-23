@@ -8,6 +8,8 @@ Use `@bubbles/ui/lib/language-routing` in the proxy for legacy page URLs and val
 
 `createCopy` in `@bubbles/ui/lib/languages` pairs one source language with a translated dictionary. Use `t` for literals with numbered placeholders and `label` for existing lists of interface text. Never translate user data or persisted identifiers through a UI dictionary. Use `href` to keep internal page links in the selected language. See [It Counts](../../apps/it-counts/i18n).
 
+The sidebar user menu localizes profile and sign-out actions. For POST logout, pass a same-app `afterLogoutHref` such as `/en/login` for the hidden `next` field. The receiving endpoint must validate the destination.
+
 ## Add to a workspace
 
 In `package.json`:

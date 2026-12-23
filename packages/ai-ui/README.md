@@ -1,5 +1,7 @@
 # @bubbles/ai-ui
 
+The controls use the nearest `@bubbles/ui` language provider and default to German. Model identifiers, reasoning values and profile names are unchanged across languages.
+
 Controlled React components for optional AI features. The package uses the existing `@bubbles/ui` primitives and Tailwind sources.
 
 | Export                        | Purpose                                                                                                                                                               |

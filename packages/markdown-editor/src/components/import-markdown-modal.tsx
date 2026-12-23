@@ -25,6 +25,7 @@ import { CardContent, CardHeader, CardTitle } from '@bubbles/ui/shadcn/card';
 import { Separator } from '@bubbles/ui/shadcn/separator';
 
 import type { ConversionResult } from '../lib/convert-markdown-to-editor-js';
+import { useCopy } from '../i18n/client';
 import { convertMarkdownToEditorJs } from '../lib/convert-markdown-to-editor-js';
 
 type ImportMarkdownModalProps = {
@@ -45,9 +46,15 @@ const VALID_EXTENSIONS = ['.md', '.mdx', '.markdown'];
  * @param file - Markdown file selected by the author.
  * @returns Error text when invalid, otherwise `null`.
  */
-function validateFile(file: File): string | null {
+function validateFile(
+  file: File,
+  t: ReturnType<typeof useCopy>['t']
+): string | null {
   if (file.size > MAX_FILE_SIZE_BYTES) {
-    return `Die Datei ist größer als 1 MB. Dateigröße: ${(file.size / 1024 / 1024).toFixed(2)} MB`;
+    return t(
+      'This file exceeds 1 MB. File size: {0} MB',
+      (file.size / 1024 / 1024).toFixed(2)
+    );
   }
 
   const hasValidExtension = VALID_EXTENSIONS.some((extension) => {
@@ -55,7 +62,7 @@ function validateFile(file: File): string | null {
   });
 
   if (!hasValidExtension) {
-    return 'Bitte wähle eine Markdown-Datei (.md, .mdx, .markdown).';
+    return t('Choose a Markdown file (.md, .mdx, .markdown).');
   }
 
   return null;
@@ -77,6 +84,8 @@ export const ImportMarkdownModal = forwardRef<
   ImportMarkdownModalHandle,
   ImportMarkdownModalProps
 >(function ImportMarkdownModal({ hasExistingContent, onImport }, ref) {
+  const { t, language } = useCopy('de');
+
   const dialogRef = useRef<HTMLDialogElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const titleId = useId();
@@ -118,30 +127,33 @@ export const ImportMarkdownModal = forwardRef<
    * @param file - File selected from the file picker or drop zone.
    * @returns Promise that settles after conversion state is updated.
    */
-  const processFile = useCallback(async (file: File): Promise<void> => {
-    const request = ++pending.current;
-    setError(null);
-    setConversionResult(null);
-    setShowConfirmation(false);
+  const processFile = useCallback(
+    async (file: File): Promise<void> => {
+      const request = ++pending.current;
+      setError(null);
+      setConversionResult(null);
+      setShowConfirmation(false);
 
-    const validationError = validateFile(file);
-    if (validationError) {
-      setSelectedFile(null);
-      setError(validationError);
-      return;
-    }
+      const validationError = validateFile(file, t);
+      if (validationError) {
+        setSelectedFile(null);
+        setError(validationError);
+        return;
+      }
 
-    setSelectedFile(file);
+      setSelectedFile(file);
 
-    try {
-      const text = await file.text();
-      if (request === pending.current)
-        setConversionResult(convertMarkdownToEditorJs(text));
-    } catch {
-      if (request === pending.current)
-        setError('Die Markdown-Datei konnte nicht gelesen werden.');
-    }
-  }, []);
+      try {
+        const text = await file.text();
+        if (request === pending.current)
+          setConversionResult(convertMarkdownToEditorJs(text, language));
+      } catch {
+        if (request === pending.current)
+          setError(t('Could not read the Markdown file.'));
+      }
+    },
+    [language, t]
+  );
 
   /**
    * Open the modal with an already dropped file.
@@ -187,7 +199,7 @@ export const ImportMarkdownModal = forwardRef<
     } catch {
       if (pending.current === request) {
         setImporting(false);
-        setError('Der Import ist fehlgeschlagen. Bitte versuche es erneut.');
+        setError(t('Import failed. Please try again.'));
       }
     }
   };
@@ -210,7 +222,7 @@ export const ImportMarkdownModal = forwardRef<
         <div className="markdown-editor-import-panel">
           <CardHeader className="relative">
             <Button
-              aria-label="Importdialog schließen"
+              aria-label={t('Close import dialog')}
               disabled={importing}
               className="absolute top-2 right-2"
               onClick={closeModal}
@@ -225,14 +237,14 @@ export const ImportMarkdownModal = forwardRef<
                 icon={Upload01Icon}
                 strokeWidth={2}
               />
-              Markdown importieren
+              {t('Import Markdown')}
             </CardTitle>
           </CardHeader>
 
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <label className="block text-sm font-medium" htmlFor={inputId}>
-                Markdown-Datei auswählen
+                {t('Choose a Markdown file')}
               </label>
               <input
                 ref={fileInputRef}
@@ -244,7 +256,7 @@ export const ImportMarkdownModal = forwardRef<
                 type="file"
               />
               <p className="text-xs text-muted-foreground">
-                Unterstützte Formate: .md, .mdx, .markdown (max. 1 MB)
+                {t('Supported formats: .md, .mdx, .markdown (max. 1 MB)')}
               </p>
             </div>
 
@@ -280,14 +292,14 @@ export const ImportMarkdownModal = forwardRef<
                     onClick={closeModal}
                     type="button"
                     variant="outline">
-                    Abbrechen
+                    {t('Cancel')}
                   </Button>
                   <Button
                     disabled={importing}
                     onClick={handleImportClick}
                     type="button"
                     variant={showConfirmation ? 'destructive' : 'default'}>
-                    {showConfirmation ? 'Trotzdem importieren' : 'Importieren'}
+                    {showConfirmation ? t('Import anyway') : t('Import')}
                   </Button>
                 </div>
               </>
@@ -304,6 +316,8 @@ function ImportControls({
   openModal,
   openWithFile,
 }: ImportMarkdownModalHandle & { openModal: () => void }) {
+  const { t } = useCopy('de');
+
   const [isDragging, setIsDragging] = useState(false);
   const handleDragEnter = useCallback((event: DragEvent) => {
     event.preventDefault();
@@ -341,7 +355,7 @@ function ImportControls({
       <Button
         type="button"
         variant="ghost"
-        aria-label="Markdown-Datei auswählen oder hier ablegen"
+        aria-label={t('Choose a Markdown file or drop it here')}
         aria-haspopup="dialog"
         className={`markdown-editor-import-trigger${isDragging ? 'markdown-editor-import-trigger--dragging' : ''}`}
         onClick={openModal}
@@ -359,7 +373,7 @@ function ImportControls({
       </Button>
 
       <Button
-        aria-label="Markdown importieren"
+        aria-label={t('Import Markdown')}
         className="markdown-editor-import-button"
         onClick={openModal}
         aria-haspopup="dialog"
@@ -381,6 +395,8 @@ function ImportSummary({
   conversionResult: ConversionResult;
   showConfirmation: boolean;
 }) {
+  const { t } = useCopy('de');
+
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2 text-sm">
@@ -398,14 +414,14 @@ function ImportSummary({
 
       <div className="grid grid-cols-2 gap-2 text-sm">
         <div className="markdown-editor-import-stat">
-          <span className="text-muted-foreground">Blöcke: </span>
+          <span className="text-muted-foreground">{t('Blocks:')} </span>
           <span className="font-semibold">
             {conversionResult.stats.totalBlocks}
           </span>
         </div>
         {conversionResult.stats.imagePlaceholders > 0 ? (
           <div className="markdown-editor-import-stat markdown-editor-import-stat--warning">
-            <span>Bilder: </span>
+            <span>{t('Images:')} </span>
             <span className="font-semibold">
               {conversionResult.stats.imagePlaceholders}
             </span>
@@ -422,7 +438,8 @@ function ImportSummary({
               icon={AlertCircleIcon}
               strokeWidth={2}
             />
-            Hinweise ({conversionResult.warnings.length})
+            {t('Notes (')}
+            {conversionResult.warnings.length})
           </p>
           <ul className="markdown-editor-import-warning-list">
             {conversionResult.warnings.map((warning) => (
@@ -440,11 +457,13 @@ function ImportSummary({
       {showConfirmation ? (
         <div className="markdown-editor-import-callout markdown-editor-import-callout--error">
           <div>
-            <p className="font-medium">Bestehender Inhalt wird ersetzt!</p>
+            <p className="font-medium">
+              {t('This will replace the current content!')}
+            </p>
             <p>
-              Der aktuelle Editor-Inhalt wird durch den importierten
-              Markdown-Inhalt überschrieben. Diese Aktion kann nicht rückgängig
-              gemacht werden.
+              {t(
+                'The imported Markdown will replace everything in the editor. This action cannot be undone.'
+              )}
             </p>
           </div>
         </div>

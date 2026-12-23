@@ -5,7 +5,10 @@ import type { OutputData } from '@editorjs/editorjs';
 
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
+import { useLanguage } from '@bubbles/ui/components/language-provider';
+
 import type { MarkdownEditorProps } from '../types/editor';
+import messages from '../i18n/editorjs-de.json';
 import {
   buildEditorTools,
   loadEditorToolRegistry,
@@ -45,6 +48,7 @@ export function useEditorInstance({
   plugins,
   readOnly,
 }: EditorOptions) {
+  const language = useLanguage();
   const holderRef = useRef<HTMLDivElement>(null);
   const editorScrollRef = useRef<HTMLDivElement>(null);
   const editorRef = useRef<EditorJS | null>(null);
@@ -106,7 +110,8 @@ export function useEditorInstance({
         holder: holderRef.current,
         placeholder,
         readOnly,
-        tools: buildEditorTools(keys, registry, imageUploader),
+        tools: buildEditorTools(keys, registry, imageUploader, language),
+        i18n: language === 'de' ? { messages } : undefined,
         onReady() {
           ready = true;
           if (cancelled) return;
@@ -161,6 +166,7 @@ export function useEditorInstance({
     autofocus,
     hydrated,
     imageUploader,
+    language,
     placeholder,
     pluginSignature,
     readOnly,

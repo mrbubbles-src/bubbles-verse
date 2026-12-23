@@ -36,6 +36,7 @@ import type {
   MarkdownEditorStatus,
 } from '../types/editor';
 import { useDraftAutosave } from '../hooks/use-draft-autosave';
+import { useCopy } from '../i18n/client';
 import { clearCreateDraft, clearEditDraft } from '../lib/draft-storage';
 import { serializeToMdx } from '../lib/serialize-to-mdx';
 import {
@@ -154,6 +155,7 @@ function useEditorMetadata({
 }: EditorFormProps) {
   'use no memo';
   // React Hook Form's mutable controller fields must rerender on each edit.
+  const { t } = useCopy();
 
   const defaultValues = useMemo(
     () => buildDefaultValues(initialData),
@@ -190,7 +192,7 @@ function useEditorMetadata({
     [editorContent]
   );
   const titleDisplay =
-    derivedTitle ?? (title || 'The first H1 block becomes the entry title.');
+    derivedTitle ?? (title || t('The first H1 block becomes the entry title.'));
 
   useEffect(() => {
     reset(defaultValues);
@@ -334,7 +336,7 @@ function useEditorMetadata({
       clearCreateDraft(draftStorageScope);
     } catch {
       setDraftSavingDisabledSessionId(null);
-      setError('root.submit', { message: 'Save failed. Please try again.' });
+      setError('root.submit', { message: t('Save failed. Please try again.') });
     }
   });
 
@@ -362,6 +364,7 @@ function useEditorMetadata({
 export function EditorForm(props: EditorFormProps) {
   'use no memo';
   // Controlled inputs must reflect every field update from React Hook Form.
+  const { t } = useCopy();
   const { isEditMode, editorReady } = props;
   const {
     control,
@@ -380,23 +383,24 @@ export function EditorForm(props: EditorFormProps) {
     <Card size="sm">
       <CardHeader>
         <CardTitle>
-          {isEditMode ? 'Edit entry metadata' : 'Entry metadata'}
+          {isEditMode ? t('Edit entry metadata') : t('Entry metadata')}
         </CardTitle>
         <CardDescription>
-          Keep the metadata package-level and app-agnostic. Persistence and
-          navigation stay in the consuming app.
+          {t('Choose a short URL and write a summary for this entry.')}
         </CardDescription>
       </CardHeader>
       <CardContent>
         <form className="flex flex-col gap-4" onSubmit={onSubmit}>
           <FieldGroup>
             <Field>
-              <FieldLabel>Title</FieldLabel>
+              <FieldLabel>{t('Title')}</FieldLabel>
               <div className="rounded-md border border-input bg-input/20 px-2 py-2 text-sm">
                 {titleDisplay}
               </div>
               <FieldDescription>
-                Derived from the first level-1 heading in the editor content.
+                {t(
+                  'Derived from the first level-1 heading in the editor content.'
+                )}
               </FieldDescription>
             </Field>
 
@@ -405,7 +409,7 @@ export function EditorForm(props: EditorFormProps) {
               name="slug"
               render={({ field }) => (
                 <Field>
-                  <FieldLabel htmlFor={slugId}>Slug</FieldLabel>
+                  <FieldLabel htmlFor={slugId}>{t('Slug')}</FieldLabel>
                   <Input
                     {...field}
                     id={slugId}
@@ -433,14 +437,18 @@ export function EditorForm(props: EditorFormProps) {
                     }}
                   />
                   <FieldDescription>
-                    Auto-generated from the title until du es manuell änderst.
+                    {t(
+                      'The URL follows the title until you change it manually.'
+                    )}
                   </FieldDescription>
                 </Field>
               )}
             />
 
             <Field>
-              <FieldLabel htmlFor={descriptionId}>Description</FieldLabel>
+              <FieldLabel htmlFor={descriptionId}>
+                {t('Description')}
+              </FieldLabel>
               <Controller
                 control={control}
                 name="description"
@@ -454,13 +462,12 @@ export function EditorForm(props: EditorFormProps) {
                 )}
               />
               <FieldDescription>
-                Optional summary used by the consuming app for cards, SEO, or
-                previews.
+                {t('Optional summary for link previews and search results.')}
               </FieldDescription>
             </Field>
 
             <Field>
-              <FieldLabel htmlFor={tagsId}>Tags</FieldLabel>
+              <FieldLabel htmlFor={tagsId}>{t('Tags')}</FieldLabel>
               <Controller
                 control={control}
                 name="tagsText"
@@ -474,13 +481,12 @@ export function EditorForm(props: EditorFormProps) {
                 )}
               />
               <FieldDescription>
-                Enter comma-separated tags. The package emits them as a string
-                array.
+                {t('Separate tags with commas.')}
               </FieldDescription>
             </Field>
 
             <Field>
-              <FieldLabel id={statusLabelId}>Status</FieldLabel>
+              <FieldLabel id={statusLabelId}>{t('Status')}</FieldLabel>
               <Controller
                 control={control}
                 name="status"
@@ -493,20 +499,27 @@ export function EditorForm(props: EditorFormProps) {
                     <SelectTrigger
                       aria-labelledby={statusLabelId}
                       id={statusId}>
-                      <SelectValue />
+                      <SelectValue>
+                        {field.value === 'published'
+                          ? t('Published')
+                          : t('Unpublished')}
+                      </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
                       <SelectGroup>
-                        <SelectItem value="unpublished">Unpublished</SelectItem>
-                        <SelectItem value="published">Published</SelectItem>
+                        <SelectItem value="unpublished">
+                          {t('Unpublished')}
+                        </SelectItem>
+                        <SelectItem value="published">
+                          {t('Published')}
+                        </SelectItem>
                       </SelectGroup>
                     </SelectContent>
                   </Select>
                 )}
               />
               <FieldDescription>
-                Keep the workflow intentionally small: published or unpublished
-                only.
+                {t('Choose whether this entry is public.')}
               </FieldDescription>
             </Field>
           </FieldGroup>
@@ -518,7 +531,7 @@ export function EditorForm(props: EditorFormProps) {
           )}
           <div className="flex justify-end">
             <Button disabled={!editorReady || isSubmitting} type="submit">
-              Save
+              {t('Save')}
             </Button>
           </div>
         </form>

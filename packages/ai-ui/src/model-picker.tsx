@@ -14,6 +14,7 @@ import {
 } from '@bubbles/ui/shadcn/select';
 
 import type { ModelOption, ModelSelection, ReasoningEffort } from './options';
+import { useCopy } from './i18n/client';
 
 const effortLabels: Record<ReasoningEffort, string> = {
   none: 'Aus',
@@ -41,12 +42,15 @@ export function ModelPicker({
   onModelChange,
   onEffortChange,
 }: Props) {
+  const { t, label } = useCopy();
+
   const id = useId();
   const levels = models.find((item) => item.id === selection.model)?.efforts;
   const showLevels = !!levels?.length;
   const efforts =
-    levels?.map((value) => ({ value, label: effortLabels[value] })) ?? [];
-  const items = [{ value: 'auto', label: 'Modellstandard' }, ...efforts];
+    levels?.map((value) => ({ value, label: label(effortLabels[value]) })) ??
+    [];
+  const items = [{ value: 'auto', label: t('Modellstandard') }, ...efforts];
   return (
     <div className="@container">
       <div
@@ -56,7 +60,7 @@ export function ModelPicker({
             : 'grid min-w-0'
         }>
         <Field className="min-w-0 gap-1.5">
-          <FieldLabel htmlFor={id + '-model'}>Modell</FieldLabel>
+          <FieldLabel htmlFor={id + '-model'}>{t('Modell')}</FieldLabel>
           <Select
             items={models.map((item) => ({
               label: item.label,
@@ -71,15 +75,15 @@ export function ModelPicker({
             <OverflowTooltip
               text={
                 models.find((m) => m.id === selection.model)?.label ??
-                'Modell wählen'
+                t('Modell wählen')
               }>
               <SelectTrigger
                 id={id + '-model'}
-                aria-label="Modell"
+                aria-label={t('Modell')}
                 className="w-full min-w-0 data-[size=default]:h-10">
                 <SelectValue
                   className="min-w-0 truncate"
-                  placeholder="Modell wählen"
+                  placeholder={t('Modell wählen')}
                 />
               </SelectTrigger>
             </OverflowTooltip>
@@ -97,11 +101,11 @@ export function ModelPicker({
         {showLevels && (
           <Field className="min-w-0 gap-1.5">
             <div className="flex items-center gap-1">
-              <FieldLabel htmlFor={id + '-effort'}>Denkstufe</FieldLabel>
-              <HelpTip label="Denkstufe erklären">
-                Höhere Stufen geben dem Modell mehr Zeit zum Nachdenken und
-                können mehr Tokens verbrauchen. Bei Modellstandard entscheidet
-                das Modell.
+              <FieldLabel htmlFor={id + '-effort'}>{t('Denkstufe')}</FieldLabel>
+              <HelpTip label={t('Denkstufe erklären')}>
+                {t(
+                  'Höhere Stufen geben dem Modell mehr Zeit zum Nachdenken und können mehr Tokens verbrauchen. Bei Modellstandard entscheidet das Modell.'
+                )}
               </HelpTip>
             </div>
             <Select
@@ -114,12 +118,12 @@ export function ModelPicker({
               <OverflowTooltip
                 text={
                   selection.effort
-                    ? effortLabels[selection.effort]
-                    : 'Modellstandard'
+                    ? label(effortLabels[selection.effort])
+                    : t('Modellstandard')
                 }>
                 <SelectTrigger
                   id={id + '-effort'}
-                  aria-label="Denkstufe"
+                  aria-label={t('Denkstufe')}
                   className="w-full min-w-0 data-[size=default]:h-10">
                   <SelectValue className="min-w-0 truncate" />
                 </SelectTrigger>

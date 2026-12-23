@@ -27,6 +27,8 @@ import {
   useSidebar,
 } from '@bubbles/ui/shadcn/sidebar';
 
+import { useLanguage } from '../language-provider';
+
 type BubblesSidebarUserMenuProps = {
   user: BubblesSidebarUser;
 };
@@ -45,6 +47,7 @@ function getUserInitials(name: string): string {
  * Renders the optional authenticated footer menu for the shared sidebar layout.
  */
 export function BubblesSidebarUserMenu({ user }: BubblesSidebarUserMenuProps) {
+  const language = useLanguage('de');
   const { isMobile } = useSidebar();
 
   return (
@@ -104,7 +107,11 @@ export function BubblesSidebarUserMenu({ user }: BubblesSidebarUserMenuProps) {
                   href={user.settingsHref}
                   className="flex w-full items-center gap-2 px-2 py-1 text-inherit">
                   <HugeiconsIcon icon={User02Icon} strokeWidth={2} />
-                  <span>Autorenprofil bearbeiten</span>
+                  <span>
+                    {language === 'en'
+                      ? 'Edit author profile'
+                      : 'Autorenprofil bearbeiten'}
+                  </span>
                 </Link>
               </DropdownMenuItem>
             </DropdownMenuGroup>
@@ -112,6 +119,13 @@ export function BubblesSidebarUserMenu({ user }: BubblesSidebarUserMenuProps) {
             <DropdownMenuGroup>
               {user.logoutMethod === 'post' ? (
                 <form action={user.logoutHref} method="post">
+                  {user.afterLogoutHref && (
+                    <input
+                      type="hidden"
+                      name="next"
+                      value={user.afterLogoutHref}
+                    />
+                  )}
                   <DropdownMenuItem
                     variant="destructive"
                     className="w-full cursor-pointer py-1"
@@ -119,7 +133,7 @@ export function BubblesSidebarUserMenu({ user }: BubblesSidebarUserMenuProps) {
                     closeOnClick={false}
                     render={<button type="submit" />}>
                     <HugeiconsIcon icon={DoorOpenIcon} strokeWidth={2} />
-                    <span>Logout</span>
+                    <span>{language === 'de' ? 'Abmelden' : 'Sign out'}</span>
                   </DropdownMenuItem>
                 </form>
               ) : (
@@ -129,7 +143,7 @@ export function BubblesSidebarUserMenu({ user }: BubblesSidebarUserMenuProps) {
                   render={
                     <a href={user.logoutHref}>
                       <HugeiconsIcon icon={DoorOpenIcon} strokeWidth={2} />
-                      <span>Logout</span>
+                      <span>{language === 'de' ? 'Abmelden' : 'Sign out'}</span>
                     </a>
                   }
                 />

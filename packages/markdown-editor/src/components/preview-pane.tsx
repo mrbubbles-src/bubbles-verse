@@ -18,6 +18,7 @@ import {
 } from '@bubbles/ui/shadcn/card';
 
 import { useScrollSync } from '../hooks/use-scroll-sync';
+import { useCopy } from '../i18n/client';
 import { serializeToMdx } from '../lib/serialize-to-mdx';
 
 type PreviewPaneProps = {
@@ -46,6 +47,8 @@ export function PreviewPane({
   editorHolderRef,
   editorScrollRef,
 }: PreviewPaneProps) {
+  const { t } = useCopy();
+
   const previewScrollRef = useRef<HTMLDivElement | null>(null);
   const effectiveContent = editorContent ?? EMPTY_EDITOR_OUTPUT;
   const blockIds = useMemo(
@@ -69,10 +72,12 @@ export function PreviewPane({
       return {
         content: null,
         error:
-          error instanceof Error ? error.message : 'Invalid markdown content.',
+          error instanceof Error
+            ? error.message
+            : t('Invalid markdown content.'),
       };
     }
-  }, [mdxContent]);
+  }, [mdxContent, t]);
 
   useScrollSync({
     editorScrollRef,
@@ -88,9 +93,9 @@ export function PreviewPane({
   return (
     <Card className="markdown-editor-preview-card min-h-[60dvh]">
       <CardHeader>
-        <CardTitle>Live preview</CardTitle>
+        <CardTitle>{t('Live preview')}</CardTitle>
         <CardDescription>
-          Rendered from the current editor content.
+          {t('Rendered from the current editor content.')}
         </CardDescription>
       </CardHeader>
       <CardContent
@@ -102,7 +107,9 @@ export function PreviewPane({
             preview.content
           ) : (
             <section data-state="error" role="status">
-              <p>{`Failed to render markdown preview: ${preview.error}`}</p>
+              <p>
+                {t('Failed to render markdown preview: {0}', preview.error)}
+              </p>
             </section>
           )}
         </div>

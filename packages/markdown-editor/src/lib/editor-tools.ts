@@ -1,6 +1,8 @@
+import type { Language } from '@bubbles/ui/lib/languages';
 import type { ToolConstructable, ToolSettings } from '@editorjs/editorjs';
 
 import type { MarkdownEditorImageUploader, PluginKey } from '../types/editor';
+import { editorCopy } from '../i18n/copy';
 
 type EditorToolMap = Record<string, ToolConstructable | ToolSettings>;
 type LoadedEditorToolRegistry = {
@@ -250,8 +252,10 @@ export async function loadEditorToolRegistry(
 export function buildEditorTools(
   pluginKeys: readonly PluginKey[],
   toolRegistry: LoadedEditorToolRegistry,
-  imageUploader?: MarkdownEditorImageUploader
+  imageUploader?: MarkdownEditorImageUploader,
+  language: Language = 'en'
 ): EditorToolMap {
+  const { t } = editorCopy[language];
   const activePluginKeys = new Set(pluginKeys);
   const tools: EditorToolMap = {};
 
@@ -261,7 +265,7 @@ export function buildEditorTools(
       config: {
         defaultLevel: 1,
         levels: [1, 2, 3],
-        placeholder: 'Enter a heading',
+        placeholder: t('Enter a heading'),
       },
       inlineToolbar: true,
       shortcut: 'CMD+SHIFT+H',
@@ -302,7 +306,7 @@ export function buildEditorTools(
         alertTypes: ['info', 'success', 'warning', 'danger'],
         defaultAlign: 'left',
         defaultType: 'info',
-        messagePlaceholder: 'Enter something',
+        messagePlaceholder: t('Enter something'),
       },
       inlineToolbar: true,
       shortcut: 'CMD+SHIFT+A',
@@ -313,8 +317,8 @@ export function buildEditorTools(
     tools.quote = {
       class: toolRegistry.Quote,
       config: {
-        captionPlaceholder: "Quote's author",
-        quotePlaceholder: 'Enter a quote',
+        captionPlaceholder: t("Quote's author"),
+        quotePlaceholder: t('Enter a quote'),
       },
       inlineToolbar: true,
       shortcut: 'CMD+SHIFT+O',

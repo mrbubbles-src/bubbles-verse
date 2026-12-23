@@ -22,6 +22,7 @@ import {
 } from '@bubbles/ui/shadcn/select';
 
 import type { ChatGPTProfile } from './options';
+import { useCopy } from './i18n/client';
 
 type Props = {
   busy: boolean;
@@ -41,13 +42,15 @@ export function LocalChatGPTSignIn({
   onCheck,
   onCancel,
 }: Props) {
+  const { t } = useCopy();
+
   const [choice, setChoice] = useState<string>();
   const selected =
     profiles.find((item) => item.id === choice)?.id ??
     (choice === 'new' ? 'new' : (profiles[0]?.id ?? 'new'));
   const items = [
     ...profiles.map(({ id, label }) => ({ value: id, label })),
-    { value: 'new', label: 'Neues ChatGPT-Konto verbinden' },
+    { value: 'new', label: t('Neues ChatGPT-Konto verbinden') },
   ];
   function connect() {
     const tab = window.open('about:blank', '_blank');
@@ -60,33 +63,34 @@ export function LocalChatGPTSignIn({
       {url ? (
         <>
           <p className="text-sm text-muted-foreground">
-            Bestätige die Nutzung deines ChatGPT-Plans im neuen Tab.
+            {t('Bestätige die Nutzung deines ChatGPT-Plans im neuen Tab.')}
           </p>
           <a
             href={url}
             className="block text-sm font-medium text-primary underline underline-offset-4"
             target="_blank"
             rel="noopener noreferrer">
-            Anmeldung erneut öffnen
+            {t('Anmeldung erneut öffnen')}
           </a>
           <div className="flex flex-wrap items-center gap-2">
             <Button type="button" disabled={busy} onClick={onCheck}>
-              Verbindung prüfen
+              {t('Verbindung prüfen')}
             </Button>
             <Button
               type="button"
               disabled={busy}
               variant="ghost"
               onClick={onCancel}>
-              Abbrechen
+              {t('Abbrechen')}
             </Button>
           </div>
         </>
       ) : (
         <>
           <p className="text-sm text-muted-foreground">
-            Hier kannst du deinen eigenen ChatGPT-Plan nutzen. Die Verbindung
-            bleibt auf diesem Rechner.
+            {t(
+              'Hier kannst du deinen eigenen ChatGPT-Plan nutzen. Die Verbindung bleibt auf diesem Rechner.'
+            )}
           </p>
           {profiles.length > 0 && (
             <Select
@@ -95,7 +99,7 @@ export function LocalChatGPTSignIn({
               onValueChange={(v) => setChoice(v ?? undefined)}
               disabled={busy}>
               <SelectTrigger
-                aria-label="ChatGPT-Konto"
+                aria-label={t('ChatGPT-Konto')}
                 className="w-full min-w-0 data-[size=default]:h-10">
                 <SelectValue />
               </SelectTrigger>
@@ -126,6 +130,8 @@ export function LocalChatGPTSignIn({
 }
 
 export function ChatGPTUsageLink({ primary = false }: { primary?: boolean }) {
+  const { t } = useCopy();
+
   return (
     <a
       target="_blank"
@@ -136,7 +142,7 @@ export function ChatGPTUsageLink({ primary = false }: { primary?: boolean }) {
           ? buttonVariants({ size: 'sm' })
           : 'font-medium text-primary underline underline-offset-4'
       }>
-      Nutzung verwalten
+      {t('Nutzung verwalten')}
     </a>
   );
 }
@@ -148,21 +154,23 @@ export function ChatGPTWelcome({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useCopy();
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Dein ChatGPT-Plan ist verbunden</DialogTitle>
+          <DialogTitle>{t('Dein ChatGPT-Plan ist verbunden')}</DialogTitle>
           <DialogDescription>
-            KI-Anfragen verwenden das Kontingent oder freigegebene Guthaben
-            deines ChatGPT-Kontos. In ChatGPT kannst du das Limit für diese App
-            ändern oder die Nutzung ausschalten.
+            {t(
+              'KI-Anfragen verwenden das Kontingent oder freigegebene Guthaben deines ChatGPT-Kontos. In ChatGPT kannst du das Limit für diese App ändern oder die Nutzung ausschalten.'
+            )}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <ChatGPTUsageLink />
           <Button type="button" onClick={() => onOpenChange(false)}>
-            Verstanden
+            {t('Verstanden')}
           </Button>
         </DialogFooter>
       </DialogContent>

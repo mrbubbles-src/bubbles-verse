@@ -15,11 +15,16 @@ import {
 
 /** An explicit route change keeps the current subpage, filters and deep link.
  * Read the query only on activation so cached layouts can render without request data. */
-export function LanguageSwitch() {
+export function LanguageSwitch({
+  query,
+}: { query?: Record<string, string> } = {}) {
   const language = useLanguage();
   const target = language === 'de' ? 'en' : 'de';
   const label = target === 'de' ? 'Auf Deutsch wechseln' : 'Switch to English';
   const pathname = usePathname();
+  const destination = localPath(target, pathname);
+  const extra = new URLSearchParams(query);
+  const href = extra.size ? destination + '?' + extra : destination;
   return (
     <TooltipProvider delay={520}>
       <Tooltip>
@@ -36,9 +41,13 @@ export function LanguageSwitch() {
                   aria-label={label}
                   lang={target}
                   hrefLang={target}
-                  href={localPath(target, pathname)}
+                  href={href}
                   onClick={(event) => {
-                    event.currentTarget.search = window.location.search;
+                    const search = new URLSearchParams(window.location.search);
+                    for (const [name, value] of extra) search.set(name, value);
+                    event.currentTarget.search = extra.size
+                      ? search.toString()
+                      : window.location.search;
                     event.currentTarget.hash = window.location.hash;
                   }}
                 />

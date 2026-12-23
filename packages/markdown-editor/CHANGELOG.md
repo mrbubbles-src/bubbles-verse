@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Localize metadata, EditorJS tools, imports and live previews in German and English without rewriting the document or draft keys.
+
 - Delegate signed image uploads to `@bubbles/cloudinary` and keep the existing EditorJS adapter and its imports compatible.
 - Isolate scoped editor sessions and preserve the next draft after late saves. Keep read-only views separate from browser drafts and allow failed saves and imports to be retried.
 - Label the import dialog and drop target for keyboard users. Ignore out-of-order file reads and save callbacks.

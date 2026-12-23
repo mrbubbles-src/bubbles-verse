@@ -2,6 +2,7 @@ import type { OutputData } from '@editorjs/editorjs';
 
 import { useState } from 'react';
 
+import { LanguageProvider } from '@bubbles/ui/components/language-provider';
 import {
   act,
   fireEvent,
@@ -407,33 +408,63 @@ describe('MarkdownEditor form surface', () => {
     expect(screen.getByText('Imported body')).toBeInTheDocument();
   });
 
-  it('surfaces image placeholder warnings during markdown import', async () => {
-    render(<MarkdownEditor initialData={INITIAL_DATA} />);
+  it.each([
+    ['de', 'published', 'Veröffentlicht'],
+    ['en', 'published', 'Published'],
+    ['de', 'unpublished', 'Unveröffentlicht'],
+    ['en', 'unpublished', 'Unpublished'],
+  ] as const)(
+    'localizes %s metadata and import warnings for %s posts',
+    async (language, status, displayStatus) => {
+      const de = language === 'de';
+      render(
+        <LanguageProvider language={language}>
+          <MarkdownEditor initialData={{ ...INITIAL_DATA, status }} />
+        </LanguageProvider>
+      );
+      expect(
+        await screen.findByRole('button', { name: de ? 'Speichern' : 'Save' })
+      ).toBeInTheDocument();
 
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Markdown importieren' })
-    );
+      expect(
+        screen.getByRole('combobox', { name: 'Status' })
+      ).toHaveTextContent(displayStatus);
+      fireEvent.click(
+        await screen.findByRole('button', {
+          name: de ? 'Markdown importieren' : 'Import Markdown',
+        })
+      );
+      const fileInput = await screen.findByLabelText(
+        de ? 'Markdown-Datei auswählen' : 'Choose a Markdown file'
+      );
+      const importFile = new File(
+        ['![Hero](https://example.com/hero.png)'],
+        'hero.mdx',
+        {
+          type: 'text/markdown',
+        }
+      );
 
-    const fileInput = await screen.findByLabelText('Markdown-Datei auswählen');
-    const importFile = new File(
-      ['![Hero](https://example.com/hero.png)'],
-      'hero.mdx',
-      {
-        type: 'text/markdown',
-      }
-    );
+      fireEvent.change(fileInput, {
+        target: { files: [importFile] },
+      });
 
-    fireEvent.change(fileInput, {
-      target: { files: [importFile] },
-    });
-
-    await waitFor(() => {
-      expect(screen.getByText(/Hinweise \(1\)/)).toBeInTheDocument();
-      expect(screen.getByText(/Image "Hero"/)).toBeInTheDocument();
-      expect(screen.getByText(/Bilder:/)).toBeInTheDocument();
-      expect(screen.getAllByText('1').length).toBeGreaterThanOrEqual(2);
-    });
-  });
+      await waitFor(() => {
+        expect(
+          screen.getByText(de ? /Hinweise \(1\)/ : /Notes \(1\)/)
+        ).toBeInTheDocument();
+        expect(
+          screen.getByText(
+            de ? /Für „Hero“ wird ein Platzhalter eingefügt/ : /Image "Hero"/
+          )
+        ).toBeInTheDocument();
+        expect(
+          screen.getByText(de ? /Bilder:/ : /Images:/)
+        ).toBeInTheDocument();
+        expect(screen.getAllByText('1').length).toBeGreaterThanOrEqual(2);
+      });
+    }
+  );
 
   it('serializes the default form payload through onSuccess', async () => {
     const onSuccess = vi.fn<(data: MarkdownEditorSubmitData) => void>();

@@ -109,6 +109,8 @@ export type BubblesSidebarUser = {
   dashboardHref: string;
   settingsHref: string;
   logoutHref: string;
+  /** Optional local destination sent to the app’s POST handler. */
+  afterLogoutHref?: string;
   logoutMethod?: 'get' | 'post';
 };
 

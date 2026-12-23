@@ -14,6 +14,7 @@ import {
 
 import type { MarkdownEditorProps } from '../types/editor';
 import { useEditorInstance } from '../hooks/use-editor-instance';
+import { useCopy } from '../i18n/client';
 import { loadCreateDraft, loadEditDraft } from '../lib/draft-storage';
 import {
   normalizeInitialEditorData,
@@ -49,13 +50,15 @@ function EditorSession({
   onChange,
   onReady,
   onSuccess,
-  placeholder = 'Schreibe deinen Inhalt hier...',
+  placeholder,
   plugins,
   readOnly = false,
   renderForm,
   slugStrategy,
   slugStrategyContext,
 }: MarkdownEditorProps) {
+  const { t } = useCopy();
+
   const hydrated = useHydrated();
   const draft = useMemo(() => {
     if (!hydrated || readOnly) return null;
@@ -83,7 +86,7 @@ function EditorSession({
     imageUploader,
     onReady,
     onChange,
-    placeholder,
+    placeholder: placeholder ?? t('Start writing here…'),
     plugins,
     readOnly,
   });
@@ -98,9 +101,9 @@ function EditorSession({
               onImport={importMarkdown}
             />
           )}
-          <CardTitle>Editor</CardTitle>
+          <CardTitle>{t('Editor')}</CardTitle>
           <CardDescription>
-            Compose content with the shared EditorJS toolset.
+            {t('Compose content with the shared EditorJS toolset.')}
           </CardDescription>
         </CardHeader>
         <CardContent

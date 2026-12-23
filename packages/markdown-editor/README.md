@@ -1,5 +1,7 @@
 # @bubbles/markdown-editor
 
+Wrap the editor in the app’s `LanguageProvider` from `@bubbles/ui/components/language-provider` to localize controls, hints, import warnings and previews. Pass a language as the second argument to `convertMarkdownToEditorJs` for localized warnings outside the component. The language never changes block data, entry IDs, slugs or the draft storage scope.
+
 Shared markdown editor package for bubbles-verse apps.
 
 ## Current Scope
