@@ -35,6 +35,7 @@ import { Textarea } from '@bubbles/ui/shadcn/textarea';
 import QuizSelector from '@/components/quizzes/quiz-selector';
 import { DeleteConfirmation } from '@/components/utility/delete-confirmation';
 import { useAppStore } from '@/context/app-store';
+import { useCopy } from '@/i18n/client';
 import { QuizImport } from './quiz-import';
 
 type QuizEditorFormProps = {
@@ -47,6 +48,8 @@ type QuizEditorFormProps = {
  * Accepts an optional existing quiz and emits store actions for create/update/delete flows.
  */
 export default function QuizEditorForm({ quiz, quizId }: QuizEditorFormProps) {
+  const { t } = useCopy();
+
   const { state, actions } = useAppStore();
   const builderCardRef = useRef<HTMLDivElement | null>(null);
 
@@ -75,20 +78,20 @@ export default function QuizEditorForm({ quiz, quizId }: QuizEditorFormProps) {
   const handleSaveQuiz = () => {
     const trimmed = title.trim();
     if (!trimmed) {
-      setQuizError('Quiz title is required.');
+      setQuizError(t('Quiz title is required.'));
       return;
     }
     if (!questions.length) {
-      setQuizError('Add at least one question before saving.');
+      setQuizError(t('Add at least one question before saving.'));
       return;
     }
 
     if (quizId) {
       actions.updateQuiz(quizId, trimmed, questions, description);
-      toast.success('Quiz updated.');
+      toast.success(t('Quiz updated.'));
     } else {
       actions.createQuiz(trimmed, questions, description);
-      toast.success('Quiz created.');
+      toast.success(t('Quiz created.'));
     }
     setQuizError(null);
   };
@@ -101,7 +104,7 @@ export default function QuizEditorForm({ quiz, quizId }: QuizEditorFormProps) {
     const trimmedAnswer = answer.trim();
 
     if (!trimmedPrompt || !trimmedAnswer) {
-      setQuestionError('Both question and answer are required.');
+      setQuestionError(t('Both question and answer are required.'));
       return;
     }
 
@@ -127,7 +130,9 @@ export default function QuizEditorForm({ quiz, quizId }: QuizEditorFormProps) {
     setEditingQuestionId(null);
     setQuestionError(null);
     setImportNotice(null);
-    toast.success(editingQuestionId ? 'Question updated.' : 'Question added.');
+    toast.success(
+      editingQuestionId ? t('Question updated.') : t('Question added.')
+    );
   };
 
   /**
@@ -158,7 +163,7 @@ export default function QuizEditorForm({ quiz, quizId }: QuizEditorFormProps) {
       setPrompt('');
       setAnswer('');
     }
-    toast.success('Question removed.');
+    toast.success(t('Question removed.'));
   };
 
   /**
@@ -181,23 +186,24 @@ export default function QuizEditorForm({ quiz, quizId }: QuizEditorFormProps) {
           />
           <CardHeader className="px-6 xl:px-8">
             <CardTitle className="text-xl font-bold tracking-tight">
-              Quiz Builder
+              {t('Quiz Builder')}
             </CardTitle>
             <CardDescription className="text-base/relaxed">
-              Select a saved quiz, build new questions, or import JSON into the
-              current draft.
+              {t(
+                'Select a saved quiz, build new questions, or import JSON into the current draft.'
+              )}
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4 px-6 text-base/relaxed text-muted-foreground lg:gap-5 xl:gap-6 xl:px-8">
             <QuizSelector
-              label="Saved quizzes"
+              label={t('Saved quizzes')}
               value={quizId}
               onChange={actions.selectQuizForEditor}
               quizzes={state.persisted.quizIndex}
             />
             <Field>
               <FieldLabel htmlFor="quiz-title" className="text-lg/relaxed">
-                Quiz title
+                {t('Quiz title')}
               </FieldLabel>
               <FieldContent>
                 <Input
@@ -205,10 +211,10 @@ export default function QuizEditorForm({ quiz, quizId }: QuizEditorFormProps) {
                   value={title}
                   onChange={(event) => setTitle(event.target.value)}
                   className="h-9 text-base/relaxed placeholder:text-base/relaxed placeholder:text-muted-foreground/70"
-                  placeholder="e.g. Geography Review"
+                  placeholder={t('e.g. Geography Review')}
                 />
                 <FieldDescription className="text-base/relaxed text-muted-foreground/70">
-                  Titles are display-only and can be edited later.
+                  {t('Titles are display-only and can be edited later.')}
                 </FieldDescription>
               </FieldContent>
             </Field>
@@ -216,39 +222,39 @@ export default function QuizEditorForm({ quiz, quizId }: QuizEditorFormProps) {
               <FieldLabel
                 htmlFor="quiz-description"
                 className="text-lg/relaxed">
-                Quiz description (optional)
+                {t('Quiz description (optional)')}
               </FieldLabel>
               <FieldContent>
                 <Textarea
                   id="quiz-description"
                   value={description}
                   onChange={(event) => setDescription(event.target.value)}
-                  placeholder="Short context for this quiz"
+                  placeholder={t('Short context for this quiz')}
                   className="text-base/relaxed placeholder:text-base/relaxed placeholder:text-muted-foreground/70"
                 />
               </FieldContent>
             </Field>
             {quizError ? <FieldError>{quizError}</FieldError> : null}
             <QuizActions quizId={quizId} handleSaveQuiz={handleSaveQuiz} />
-            <FieldSeparator>Questions</FieldSeparator>
+            <FieldSeparator>{t('Questions')}</FieldSeparator>
 
             <Field>
               <FieldLabel className="text-lg/relaxed" htmlFor="question-prompt">
-                {editingQuestion ? 'Edit question' : 'Add question'}
+                {editingQuestion ? t('Edit question') : t('Add question')}
               </FieldLabel>
               <FieldContent>
                 <Input
                   id="question-prompt"
                   value={prompt}
                   onChange={(event) => setPrompt(event.target.value)}
-                  placeholder="What is the capital of France?"
+                  placeholder={t('What is the capital of France?')}
                   className="h-9 text-base/relaxed placeholder:text-base/relaxed placeholder:text-muted-foreground/70"
                 />
               </FieldContent>
             </Field>
             <Field>
               <FieldLabel className="text-lg/relaxed" htmlFor="question-answer">
-                Answer
+                {t('Answer')}
               </FieldLabel>
               <FieldContent>
                 <Textarea
@@ -259,7 +265,7 @@ export default function QuizEditorForm({ quiz, quizId }: QuizEditorFormProps) {
                   className="text-base/relaxed placeholder:text-base/relaxed placeholder:text-muted-foreground/70"
                 />
                 <FieldDescription className="text-base/relaxed text-muted-foreground/70">
-                  Add prompts and answers before saving the quiz.
+                  {t('Add prompts and answers before saving the quiz.')}
                 </FieldDescription>
               </FieldContent>
             </Field>
@@ -273,14 +279,14 @@ export default function QuizEditorForm({ quiz, quizId }: QuizEditorFormProps) {
                   strokeWidth={2}
                   className="size-3.5"
                 />
-                {editingQuestion ? 'Update Question' : 'Add Question'}
+                {editingQuestion ? t('Update Question') : t('Add Question')}
               </Button>
               {editingQuestion ? (
                 <Button
                   variant="secondary"
                   onClick={handleCancelEdit}
                   className="h-9 text-base font-semibold sm:min-w-32">
-                  Cancel Edit
+                  {t('Cancel Edit')}
                 </Button>
               ) : null}
             </div>
@@ -322,6 +328,8 @@ function QuestionList({
   handleEditQuestion: (id: string) => void;
   handleRemoveQuestion: (id: string) => void;
 }) {
+  const { t } = useCopy();
+
   const [builderCardHeight, setBuilderCardHeight] = useState<number | null>(
     null
   );
@@ -373,12 +381,15 @@ function QuestionList({
       />
       <CardHeader className="px-6 xl:px-8">
         <CardTitle className="text-xl font-bold tracking-tight">
-          Questions
+          {t('Questions')}
         </CardTitle>
         <CardDescription className="text-base/relaxed">
           {questions.length
-            ? `${questions.length} question${questions.length === 1 ? '' : 's'}`
-            : 'Add questions to build your quiz.'}
+            ? t(
+                questions.length === 1 ? '{0} question' : '{0} questions',
+                questions.length
+              )
+            : t('Add questions to build your quiz.')}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex min-h-0 flex-1 flex-col px-6 text-base/relaxed text-muted-foreground xl:px-8">
@@ -404,7 +415,7 @@ function QuestionList({
                           strokeWidth={2}
                           className="size-4"
                         />
-                        <span className="sr-only">Edit</span>
+                        <span className="sr-only">{t('Edit')}</span>
                       </Button>
                       <Button
                         variant="ghost"
@@ -416,7 +427,7 @@ function QuestionList({
                           strokeWidth={2}
                           className="size-4 text-destructive"
                         />
-                        <span className="sr-only">Remove</span>
+                        <span className="sr-only">{t('Remove')}</span>
                       </Button>
                     </div>
                   </div>
@@ -429,7 +440,7 @@ function QuestionList({
           </div>
         ) : (
           <p className="text-base text-muted-foreground">
-            No questions yet. Add your first question to get started.
+            {t('No questions yet. Add your first question to get started.')}
           </p>
         )}
       </CardContent>
@@ -445,6 +456,8 @@ function QuizActions({
   quizId: string | null;
   handleSaveQuiz: () => void;
 }) {
+  const { t } = useCopy();
+
   const { actions } = useAppStore();
   /**
    * Clears the active quiz selection to start a new quiz.
@@ -459,7 +472,7 @@ function QuizActions({
   const handleDeleteQuiz = () => {
     if (!quizId) return;
     actions.deleteQuiz(quizId);
-    toast.success('Quiz deleted.');
+    toast.success(t('Quiz deleted.'));
   };
 
   return (
@@ -469,13 +482,13 @@ function QuizActions({
         <Button
           onClick={handleSaveQuiz}
           className="h-9 text-base font-semibold sm:min-w-32">
-          Save Quiz
+          {t('Save Quiz')}
         </Button>
         <Button
           variant="secondary"
           onClick={handleNewQuiz}
           className="h-9 text-base font-semibold sm:min-w-32">
-          New Quiz
+          {t('New Quiz')}
         </Button>
       </div>
       {quizId ? (
@@ -484,11 +497,13 @@ function QuizActions({
             <Button
               variant="destructive"
               className="h-9 w-full text-base font-semibold active:font-normal md:w-6/12 lg:w-8/12 xl:w-6/12 2xl:w-5/12">
-              Delete Quiz
+              {t('Delete Quiz')}
             </Button>
           }
-          title="Delete this quiz?"
-          description="This will remove the quiz and its questions from local storage."
+          title={t('Delete this quiz?')}
+          description={t(
+            'This will remove the quiz and its questions from local storage.'
+          )}
           onConfirm={handleDeleteQuiz}
         />
       ) : null}

@@ -18,6 +18,7 @@ import { createUuid } from '@/lib/uuid';
 import * as React from 'react';
 
 import type { AppState } from './store/state';
+import { useCopy } from '@/i18n/client';
 import { appReducer } from './store/app-reducer';
 import { initialState } from './store/state';
 
@@ -88,12 +89,13 @@ const AppStoreContext = React.createContext<{
  * Mount once near the app root so hooks can access persisted and class-scoped state.
  */
 export function AppStoreProvider({ children }: { children: React.ReactNode }) {
+  const { t } = useCopy();
   const [state, dispatch] = React.useReducer(appReducer, initialState);
 
   React.useEffect(() => {
-    const persisted = loadPersistedState();
+    const persisted = loadPersistedState(t('Class'));
     dispatch({ type: 'HYDRATE_PERSISTED', payload: persisted });
-  }, []);
+  }, [t]);
 
   React.useEffect(() => {
     if (!state.ui.isHydrated) return;

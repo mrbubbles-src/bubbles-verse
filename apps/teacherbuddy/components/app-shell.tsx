@@ -1,18 +1,18 @@
 'use client';
 
-import { getPageInfoByPath, PAGE_INFOS } from '@/lib/page-info';
-import {
-  getTeacherBuddyBreadcrumbs,
-  teacherBuddySidebarData,
-} from '@/lib/sidebar';
+import { guidesByLanguage } from '@/lib/page-info';
+import { getTeacherBuddyBreadcrumbs, localizedSidebar } from '@/lib/sidebar';
 
 import { usePathname } from 'next/navigation';
 
 import { ThemeToggle } from '@bubbles/theme';
 import { BubblesAppHeader } from '@bubbles/ui/components/bubbles-app-header';
 import { BubblesSidebarLayout } from '@bubbles/ui/components/bubbles-sidebar-layout';
+import { LanguageSwitch } from '@bubbles/ui/components/language';
+import { withoutLanguage } from '@bubbles/ui/lib/languages';
 import { Separator } from '@bubbles/ui/shadcn/separator';
 
+import { useCopy } from '@/i18n/client';
 import QuizTimerCard from './play/quiz-timer-card';
 import PageInfoDialog from './utility/page-info-dialog';
 
@@ -31,28 +31,36 @@ export default function AppShell({
   children: React.ReactNode;
   footer?: React.ReactNode;
 }) {
-  const pathname = usePathname();
-  const currentPage = getPageInfoByPath(pathname);
+  const { language, label, href } = useCopy();
+
+  const pathname = withoutLanguage(usePathname());
+  const pages = guidesByLanguage[language];
+  const currentPage = pages.find((page) => page.path === pathname);
   const meta = currentPage ?? {
     title: 'TeacherBuddy',
     description: '',
   };
-  const breadcrumbs = getTeacherBuddyBreadcrumbs(pathname);
+  const breadcrumbs = getTeacherBuddyBreadcrumbs(pathname).map((crumb) => ({
+    ...crumb,
+    label: label(crumb.label),
+    ...(crumb.href ? { href: href(crumb.href) } : {}),
+  }));
 
   return (
     <BubblesSidebarLayout
-      sidebarData={teacherBuddySidebarData}
+      sidebarData={localizedSidebar[language]}
       defaultOpen={defaultSidebarOpen}
       header={
         <BubblesAppHeader
           breadcrumbs={breadcrumbs}
           subtitle={meta.description}
           subtitleAction={
-            <PageInfoDialog currentPath={pathname} pages={PAGE_INFOS} />
+            <PageInfoDialog currentPath={pathname} pages={pages} />
           }
           mobileTopActions={
             <>
               <Separator orientation="vertical" />
+              <LanguageSwitch />
               <ThemeToggle />
             </>
           }
@@ -66,6 +74,7 @@ export default function AppShell({
                   orientation="vertical"
                   className="data-vertical:h-8"
                 />
+                <LanguageSwitch />
                 <ThemeToggle />
               </div>
             </div>

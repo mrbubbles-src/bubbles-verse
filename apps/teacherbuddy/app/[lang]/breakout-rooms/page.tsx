@@ -1,8 +1,11 @@
 import { metadataFor } from '@/lib/social';
 
 import BreakoutGroupsCard from '@/components/breakout/breakout-groups-card';
+import { getCopy } from '@/i18n/server';
 
-export const metadata = metadataFor('breakout-rooms');
+export async function generateMetadata() {
+  return metadataFor('breakout-rooms', (await getCopy()).language);
+}
 
 /**
  * Renders the breakout room generator workflow.

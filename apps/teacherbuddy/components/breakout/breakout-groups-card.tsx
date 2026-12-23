@@ -21,6 +21,7 @@ import { ClassToolHeader } from '@/components/classes/class-tool-header';
 import GeneratorCardSkeleton from '@/components/loading/generator-card-skeleton';
 import { useAppStore } from '@/context/app-store';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
+import { useCopy } from '@/i18n/client';
 
 const DEFAULT_GROUP_SIZE = 3;
 
@@ -28,6 +29,8 @@ const DEFAULT_GROUP_SIZE = 3;
  * Renders breakout room generation controls and the resulting class-scoped student groups.
  */
 export default function BreakoutGroupsCard() {
+  const { t } = useCopy();
+
   const { theme } = useTheme();
   const { state, actions } = useAppStore();
   const [groupSizeOverride, setGroupSizeOverride] = useState<number | null>(
@@ -93,10 +96,10 @@ export default function BreakoutGroupsCard() {
         const names = group
           .map((student) => formatStudentName(student.name))
           .join(', ');
-        return `Group ${index + 1}: ${names}`;
+        return t('Group {0}: {1}', index + 1, names);
       })
       .join('\n');
-  }, [groups]);
+  }, [groups, t]);
 
   /**
    * Randomizes students and chunks them into equally-sized groups.
@@ -131,15 +134,20 @@ export default function BreakoutGroupsCard() {
         style={{ backgroundColor: 'var(--chart-4)', opacity: 0.6 }}
       />
       <ClassToolHeader
-        title="Breakout Rooms"
-        description="Shuffle active students into randomized breakout groups."
-        countLabel={`${activeStudents.length} students`}
+        title={t('Breakout Rooms')}
+        description={t(
+          'Shuffle active students into randomized breakout groups.'
+        )}
+        countLabel={t(
+          activeStudents.length === 1 ? '{0} student' : '{0} students',
+          activeStudents.length
+        )}
         accent="var(--chart-4)"
       />
       <CardContent className="flex flex-col gap-4 px-6 text-base/relaxed text-muted-foreground lg:gap-5 xl:gap-6 xl:px-8">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <label className="flex flex-1 flex-col gap-1 text-sm font-medium text-foreground lg:text-base">
-            Group size
+            {t('Group size')}
             <Input
               type="number"
               min={1}
@@ -178,7 +186,7 @@ export default function BreakoutGroupsCard() {
               }
               setCopiedGroupIndex(null);
             }}>
-            Generate Groups
+            {t('Generate Groups')}
           </Button>
           <Button
             variant="secondary"
@@ -186,9 +194,9 @@ export default function BreakoutGroupsCard() {
             disabled={!groups.length}
             onClick={async () => {
               const ok = await copyAll(groupSummary);
-              if (!ok) toast.error('Failed to copy to clipboard.');
+              if (!ok) toast.error(t('Failed to copy to clipboard.'));
             }}>
-            {isAllCopied ? 'Copied!' : 'Copy Groups'}
+            {isAllCopied ? t('Copied!') : t('Copy Groups')}
           </Button>
         </div>
         {groups.length ? (
@@ -199,7 +207,7 @@ export default function BreakoutGroupsCard() {
                 className="flex w-full flex-col rounded-md border border-border/60 px-3 py-2 sm:w-fit sm:min-w-72">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-sm/relaxed font-medium tracking-[0.2em] text-muted-foreground uppercase">
-                    Group {index + 1}
+                    {t('Group')} {index + 1}
                   </p>
                   <Button
                     disabled={copiedGroupIndex === index}
@@ -208,8 +216,8 @@ export default function BreakoutGroupsCard() {
                     size="icon-sm"
                     aria-label={
                       copiedGroupIndex === index
-                        ? `Copied group ${index + 1}`
-                        : `Copy group ${index + 1}`
+                        ? t('Copied group {0}', index + 1)
+                        : t('Copy group {0}', index + 1)
                     }
                     onClick={async () => {
                       const names = group
@@ -217,7 +225,7 @@ export default function BreakoutGroupsCard() {
                         .join(', ');
                       const ok = await copyGroup(names);
                       if (!ok) {
-                        toast.error('Failed to copy to clipboard.');
+                        toast.error(t('Failed to copy to clipboard.'));
                         return;
                       }
                       setCopiedGroupIndex(index);
@@ -259,15 +267,15 @@ export default function BreakoutGroupsCard() {
         ) : (
           <div className="flex min-h-[100px] flex-col justify-center rounded-md border border-dashed border-border/60 bg-background/60 px-4 py-3">
             <p className="text-sm text-muted-foreground lg:text-base">
-              Generate groups to see the breakout room list.
+              {t('Generate groups to see the breakout room list.')}
             </p>
             {!activeClassId ? (
               <p className="mt-2 text-xs text-muted-foreground lg:text-sm">
-                Add and select a class to begin.
+                {t('Add and select a class to begin.')}
               </p>
             ) : !activeStudents.length ? (
               <p className="mt-2 text-xs text-muted-foreground lg:text-sm">
-                Add or re-enable students to begin.
+                {t('Add or re-enable students to begin.')}
               </p>
             ) : null}
           </div>

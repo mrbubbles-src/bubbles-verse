@@ -27,6 +27,7 @@ import {
 import ClassSelector from '@/components/classes/class-selector';
 import { DeleteConfirmation } from '@/components/utility/delete-confirmation';
 import { useAppStore } from '@/context/app-store';
+import { useCopy } from '@/i18n/client';
 import {
   ProjectDetails,
   ProjectRoster,
@@ -60,10 +61,12 @@ function ProjectMembers({
   students: ReadonlyMap<string, Student>;
   onChange?: (values: Members) => void;
 }) {
+  const { t } = useCopy();
+
   const { groups, studentIds } = list;
   const groupOptions = groups.map((_, index) => ({
     id: String(index),
-    label: `Group ${index + 1}`,
+    label: t('Group {0}', index + 1),
   }));
 
   /** Remove a member or move them to exactly one existing group. */
@@ -108,7 +111,7 @@ function ProjectMembers({
                 assign(id, Number(value));
             }}>
             <SelectTrigger
-              aria-label={`Group for ${name}`}
+              aria-label={t('Group for {0}', name)}
               className="w-28 text-base/relaxed">
               <SelectValue>{groupOptions[group]?.label}</SelectValue>
             </SelectTrigger>
@@ -125,10 +128,10 @@ function ProjectMembers({
           type="button"
           size="sm"
           variant="ghost"
-          aria-label={`Remove ${name}`}
+          aria-label={t('Remove {0}', name)}
           className="text-destructive hover:text-destructive/80"
           onClick={() => assign(id)}>
-          Remove
+          {t('Remove')}
         </Button>
       </div>
     );
@@ -156,7 +159,7 @@ function ProjectMembers({
                 group.map((studentId) => member(studentId, index))
               ) : (
                 <p className="text-base/relaxed text-muted-foreground">
-                  No students assigned.
+                  {t('No students assigned.')}
                 </p>
               )}
             </div>
@@ -169,6 +172,8 @@ function ProjectMembers({
 
 /** Show only saved projects and students belonging to the active class. */
 export default function ProjectListView() {
+  const { t } = useCopy();
+
   const { state } = useAppStore();
   const { activeClassId, projectLists } = state.persisted;
   const students = useProjectStudents();
@@ -194,12 +199,14 @@ export default function ProjectListView() {
         />
         <CardHeader className="px-6 xl:px-8">
           <CardTitle className="text-xl font-bold tracking-tight">
-            Saved project lists
+            {t('Saved project lists')}
           </CardTitle>
           <ClassSelector compact />
         </CardHeader>
         <CardContent className="px-6 text-base/relaxed text-muted-foreground xl:px-8">
-          <p className="text-sm">Your saved project lists will appear here.</p>
+          <p className="text-sm">
+            {t('Your saved project lists will appear here.')}
+          </p>
         </CardContent>
       </Card>
     );
@@ -233,6 +240,8 @@ function SavedProject({
   editing: boolean;
   onEditing: (id: string | null) => void;
 }) {
+  const { t, language } = useCopy();
+
   const { actions } = useAppStore();
   const [draft, setDraft] = useState<ProjectList | null>(null);
   const [includeAbsent, setIncludeAbsent] = useState(false);
@@ -252,11 +261,11 @@ function SavedProject({
   function save() {
     if (!current) return;
     if (!current.name.trim() || !current.projectType.trim()) {
-      setError('Enter both a project name and project type.');
+      setError(t('Enter both a project name and project type.'));
       return;
     }
     if (!current.studentIds.length) {
-      setError('Select at least one student to continue.');
+      setError(t('Select at least one student to continue.'));
       return;
     }
     actions.updateProjectList(
@@ -296,14 +305,14 @@ function SavedProject({
           </CardTitle>
           <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             <span className="text-base/relaxed">
-              {localRecordDate(list.createdAt)}
+              {localRecordDate(list.createdAt, language)}
             </span>
             <span aria-hidden="true">•</span>
             <span className="text-base/relaxed">{list.projectType}</span>
             <Badge
               variant="outline"
               className="border-accent/50 p-2.5 text-sm shadow-sm">
-              {list.groups.length ? 'Grouped' : 'Individual list'}
+              {list.groups.length ? t('Grouped') : t('Individual list')}
             </Badge>
           </div>
           {list.description ? (
@@ -319,24 +328,24 @@ function SavedProject({
                 size="sm"
                 className="bg-ctp-latte-green text-ctp-latte-base dark:bg-ctp-mocha-green dark:text-ctp-mocha-base"
                 onClick={save}>
-                Save changes
+                {t('Save changes')}
               </Button>
               <Button size="sm" variant="ghost" onClick={() => onEditing(null)}>
-                Cancel
+                {t('Cancel')}
               </Button>
             </>
           ) : (
             <Button size="sm" variant="secondary" onClick={start}>
-              Edit list
+              {t('Edit list')}
             </Button>
           )}
           <DeleteConfirmation
-            title="Delete this project list?"
-            description="This removes the list from your saved projects."
+            title={t('Delete this project list?')}
+            description={t('This removes the list from your saved projects.')}
             confirmLabel="Delete List"
             trigger={
               <Button variant="destructive" size="sm">
-                Delete
+                {t('Delete')}
               </Button>
             }
             onConfirm={() => {

@@ -9,6 +9,7 @@ import { Card, CardContent } from '@bubbles/ui/shadcn/card';
 
 import { ClassToolHeader } from '@/components/classes/class-tool-header';
 import { useAppStore } from '@/context/app-store';
+import { useCopy } from '@/i18n/client';
 
 /**
  * Generator card scoped to the selected class. Shows server-rendered skeleton until hydrated.
@@ -18,6 +19,8 @@ export default function GeneratorCard({
 }: {
   skeleton: React.ReactNode;
 }) {
+  const { t } = useCopy();
+
   const { state, actions } = useAppStore();
   const activeClassId = state.persisted.activeClassId;
 
@@ -54,26 +57,28 @@ export default function GeneratorCard({
         style={{ backgroundColor: 'var(--chart-2)', opacity: 0.6 }}
       />
       <ClassToolHeader
-        title="Random Student Pick"
-        description="Generate a random student without repeats until you reset."
-        countLabel={`${remainingStudents.length} remaining`}
+        title={t('Random Student Pick')}
+        description={t(
+          'Generate a random student without repeats until you reset.'
+        )}
+        countLabel={t('{0} remaining', remainingStudents.length)}
         accent="var(--chart-2)"
       />
       <CardContent className="flex flex-col gap-4 px-6 text-base/relaxed text-muted-foreground lg:gap-5 xl:gap-6 xl:px-8">
         <div className="flex h-[160px] flex-col justify-center rounded-lg border border-dashed border-border/60 bg-background/60 px-4 py-6 text-center">
           <p className="text-sm font-semibold tracking-[0.2em] text-muted-foreground uppercase lg:text-base">
-            Selected Student
+            {t('Selected Student')}
           </p>
           <p className="mt-3 line-clamp-3 text-xl font-semibold sm:text-2xl lg:text-3xl">
             {currentStudent ? formatStudentName(currentStudent.name) : '—'}
           </p>
           {!activeClassId ? (
             <p className="mt-2 text-sm text-muted-foreground lg:text-base">
-              Add and select a class to begin.
+              {t('Add and select a class to begin.')}
             </p>
           ) : !activeStudents.length ? (
             <p className="mt-2 text-sm text-muted-foreground lg:text-base">
-              Add or re-enable students to begin.
+              {t('Add or re-enable students to begin.')}
             </p>
           ) : null}
         </div>
@@ -82,14 +87,14 @@ export default function GeneratorCard({
             onClick={actions.drawStudent}
             disabled={!canGenerate}
             className="h-9 text-base font-semibold sm:min-w-32">
-            Generate Student
+            {t('Generate Student')}
           </Button>
           <Button
             variant="secondary"
             onClick={actions.resetGenerator}
             disabled={!state.domain.generator.usedStudentIds.length}
             className="h-9 text-base font-semibold sm:min-w-32">
-            Reset Generator
+            {t('Reset Generator')}
           </Button>
         </div>
       </CardContent>

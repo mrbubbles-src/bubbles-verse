@@ -2,8 +2,11 @@ import { metadataFor } from '@/lib/social';
 
 import ProjectListBuilder from '@/components/projects/project-list-builder';
 import ProjectListView from '@/components/projects/project-list-view';
+import { getCopy } from '@/i18n/server';
 
-export const metadata = metadataFor('projects');
+export async function generateMetadata() {
+  return metadataFor('projects', (await getCopy()).language);
+}
 /**
  * Renders the project list management route.
  * Includes both list creation and saved list management sections.

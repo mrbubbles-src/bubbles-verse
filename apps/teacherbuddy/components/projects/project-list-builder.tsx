@@ -29,6 +29,7 @@ import {
 
 import ClassSelector from '@/components/classes/class-selector';
 import { useAppStore } from '@/context/app-store';
+import { useCopy } from '@/i18n/client';
 import {
   ProjectDetails,
   ProjectRoster,
@@ -51,6 +52,8 @@ export default function ProjectListBuilder() {
 
 /** Scope a new list and its temporary selection to one active class. */
 function ProjectForm() {
+  const { t } = useCopy();
+
   const { state, actions } = useAppStore();
   const activeClassId = state.persisted.activeClassId;
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -97,8 +100,9 @@ function ProjectForm() {
 
   const handleCreateList = () => {
     if (!activeClassId) {
-      const message =
-        'Create and select a class before building a project list.';
+      const message = t(
+        'Create and select a class before building a project list.'
+      );
       setError(message);
       toast.error(message);
       return;
@@ -106,13 +110,13 @@ function ProjectForm() {
     const trimmedName = name.trim();
     const trimmedType = projectType.trim();
     if (!trimmedName || !trimmedType) {
-      const message = 'Enter both a project name and project type.';
+      const message = t('Enter both a project name and project type.');
       setError(message);
       toast.error(message);
       return;
     }
     if (!orderedSelectedIds.length) {
-      const message = 'Select at least one student to continue.';
+      const message = t('Select at least one student to continue.');
       setError(message);
       toast.error(message);
       return;
@@ -122,7 +126,7 @@ function ProjectForm() {
     if (groupMode === 'grouped') {
       const size = Number(groupSize);
       if (!Number.isSafeInteger(size) || size < 2) {
-        const message = 'Enter a group size of 2 or more.';
+        const message = t('Enter a group size of 2 or more.');
         setError(message);
         toast.error(message);
         return;
@@ -144,12 +148,15 @@ function ProjectForm() {
     setGroupMode('none');
     setGroupSize(DEFAULT_GROUP_SIZE);
     setError(null);
-    const groupLabel =
-      groups.length > 0
-        ? `with ${groups.length} group${groups.length === 1 ? '' : 's'}`
-        : '';
-    toast.success(`Project list saved ${groupLabel}`.trim() + '.');
-    setNotice('Project list saved.');
+    toast.success(
+      groups.length
+        ? t(
+            'Project list saved with {0}.',
+            t(groups.length === 1 ? '{0} group' : '{0} groups', groups.length)
+          )
+        : t('Project list saved.')
+    );
+    setNotice(t('Project list saved.'));
   };
 
   return (
@@ -160,11 +167,12 @@ function ProjectForm() {
       />
       <CardHeader className="px-6 xl:px-8">
         <CardTitle className="text-xl font-bold tracking-tight">
-          Create a project list
+          {t('Create a project list')}
         </CardTitle>
         <CardDescription className="text-base/relaxed">
-          Choose students from your roster and save them as a project-ready list
-          or group set.
+          {t(
+            'Choose students from your roster and save them as a project-ready list or group set.'
+          )}
         </CardDescription>
         <ClassSelector compact />
       </CardHeader>
@@ -180,7 +188,7 @@ function ProjectForm() {
             />
             <Field>
               <FieldLabel htmlFor="grouping" className="text-lg/relaxed">
-                Grouping
+                {t('Grouping')}
               </FieldLabel>
               <FieldContent>
                 <Select
@@ -196,27 +204,27 @@ function ProjectForm() {
                     className="h-9 w-full text-base/relaxed placeholder:text-base/relaxed placeholder:text-muted-foreground/70">
                     <SelectValue>
                       {groupMode === 'grouped'
-                        ? 'Create groups'
-                        : 'Individual list'}
+                        ? t('Create groups')
+                        : t('Individual list')}
                     </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="none" className="text-base/relaxed">
-                      Individual list
+                      {t('Individual list')}
                     </SelectItem>
                     <SelectItem value="grouped" className="text-base/relaxed">
-                      Create groups
+                      {t('Create groups')}
                     </SelectItem>
                   </SelectContent>
                 </Select>
                 <FieldDescription className="text-base/relaxed text-muted-foreground/70">
-                  Build a list of individual students or auto-group them.
+                  {t('Build a list of individual students or auto-group them.')}
                 </FieldDescription>
               </FieldContent>
             </Field>
             {groupMode === 'grouped' ? (
               <Field>
-                <FieldLabel htmlFor="group-size">Group size</FieldLabel>
+                <FieldLabel htmlFor="group-size">{t('Group size')}</FieldLabel>
                 <FieldContent>
                   <Input
                     id="group-size"
@@ -230,8 +238,9 @@ function ProjectForm() {
                     className="h-9 text-base/relaxed placeholder:text-base/relaxed placeholder:text-muted-foreground/70"
                   />
                   <FieldDescription className="text-base/relaxed text-muted-foreground/70">
-                    Groups will be created in alphabetical order based on the
-                    students you select.
+                    {t(
+                      'Groups will be created in alphabetical order based on the students you select.'
+                    )}
                   </FieldDescription>
                 </FieldContent>
               </Field>
@@ -266,7 +275,7 @@ function ProjectForm() {
             type="button"
             onClick={handleCreateList}
             className="h-9 w-full text-base font-semibold sm:w-auto">
-            Save Project List
+            {t('Save Project List')}
           </Button>
         </div>
       </CardContent>

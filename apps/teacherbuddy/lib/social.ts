@@ -1,4 +1,8 @@
-import { socialMetadata } from '@bubbles/social-cards/metadata';
+import type { Language } from '@bubbles/ui/lib/languages';
+
+import { localizedPages, socialMetadata } from '@bubbles/social-cards/metadata';
+
+import { copy } from '@/i18n/copy';
 
 export const brand = {
   name: 'TeacherBuddy',
@@ -53,10 +57,26 @@ export const pages = {
   },
 };
 
-export function metadataFor(key: keyof typeof pages) {
-  return socialMetadata({
-    name: brand.name,
-    copy: pages[key],
-    path: key ? `/${key}` : '/',
-  });
+export const catalog = localizedPages(pages, copy.de.label);
+
+export function metadataFor(
+  key: keyof typeof pages,
+  language: Language = 'en'
+) {
+  const { href } = copy[language];
+  return {
+    ...socialMetadata({
+      name: brand.name,
+      language,
+      copy: catalog[language][key],
+      path: href(key ? '/' + key : '/'),
+    }),
+    alternates: {
+      canonical: href(key ? '/' + key : '/'),
+      languages: {
+        de: copy.de.href(key ? '/' + key : '/'),
+        en: copy.en.href(key ? '/' + key : '/'),
+      },
+    },
+  };
 }

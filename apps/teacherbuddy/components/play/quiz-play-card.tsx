@@ -18,6 +18,7 @@ import {
 import ClassSelector from '@/components/classes/class-selector';
 import QuizSelector from '@/components/quizzes/quiz-selector';
 import { useAppStore } from '@/context/app-store';
+import { useCopy } from '@/i18n/client';
 
 /**
  * Quiz play card: shows server-rendered skeleton until hydrated, then the card.
@@ -28,6 +29,8 @@ export default function QuizPlayCard({
 }: {
   skeleton: React.ReactNode;
 }) {
+  const { t } = useCopy();
+
   const { state, actions } = useAppStore();
   const activeClassId = state.persisted.activeClassId;
 
@@ -82,26 +85,26 @@ export default function QuizPlayCard({
       />
       <CardHeader className="px-6 xl:px-8">
         <CardTitle className="text-xl font-bold tracking-tight">
-          Quiz Play Mode
+          {t('Quiz Play Mode')}
         </CardTitle>
         <CardDescription className="text-base/relaxed">
-          Draw a random student and question. Reveal answers when ready.
+          {t('Draw a random student and question. Reveal answers when ready.')}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4 px-6 text-base/relaxed text-muted-foreground lg:gap-5 xl:gap-6 xl:px-8">
         <ClassSelector compact />
         <QuizSelector
-          label="Select quiz"
+          label={t('Select quiz')}
           value={selectedQuizId}
           onChange={actions.selectQuizForPlay}
           quizzes={state.persisted.quizIndex}
-          placeholder="Choose a quiz to play"
+          placeholder={t('Choose a quiz to play')}
         />
 
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="flex min-h-[100px] flex-col justify-center rounded-lg border border-dashed border-border/60 bg-background/60 px-4 py-6 md:min-h-[140px]">
             <p className="text-base/relaxed font-semibold tracking-[0.2em] text-muted-foreground uppercase">
-              Selected Student
+              {t('Selected Student')}
             </p>
             <p className="mt-3 line-clamp-2 text-xl font-semibold sm:text-2xl lg:text-3xl">
               {currentStudent ? formatStudentName(currentStudent.name) : '—'}
@@ -109,12 +112,12 @@ export default function QuizPlayCard({
             <Badge
               variant="outline"
               className="mt-2 border-accent/50 p-2.5 text-base/relaxed shadow-sm">
-              {availableStudentIds.length} remaining
+              {availableStudentIds.length} {t('remaining')}
             </Badge>
           </div>
           <div className="flex min-h-[100px] flex-col justify-center rounded-lg border border-dashed border-border/60 bg-background/60 px-4 py-6 md:min-h-[140px]">
             <p className="text-base/relaxed font-semibold tracking-[0.2em] text-muted-foreground uppercase">
-              Question
+              {t('Question')}
             </p>
             <p className="mt-3 line-clamp-3 text-base font-medium lg:text-lg">
               {currentQuestion ? currentQuestion.prompt : '—'}
@@ -122,19 +125,19 @@ export default function QuizPlayCard({
             <Badge
               variant="outline"
               className="mt-2 border-accent/50 p-2.5 text-base/relaxed shadow-sm">
-              {availableQuestionIds.length} remaining
+              {availableQuestionIds.length} {t('remaining')}
             </Badge>
           </div>
         </div>
 
         <div className="rounded-lg border border-border/60 bg-background/60 p-4">
           <p className="text-base/relaxed font-semibold tracking-[0.2em] text-muted-foreground uppercase">
-            Answer
+            {t('Answer')}
           </p>
           <p className="mt-2 text-base/relaxed">
             {state.domain.quizPlay.answerRevealed
               ? (currentQuestion?.answer ?? '—')
-              : 'Click reveal to show the answer.'}
+              : t('Click reveal to show the answer.')}
           </p>
         </div>
       </CardContent>
@@ -144,21 +147,21 @@ export default function QuizPlayCard({
             onClick={actions.drawQuizPair}
             disabled={!canDraw}
             className="h-9 w-full text-base font-semibold sm:w-auto sm:min-w-32">
-            Draw Student + Question
+            {t('Draw Student + Question')}
           </Button>
           <Button
             variant="secondary"
             onClick={actions.revealAnswer}
             disabled={!currentQuestion || state.domain.quizPlay.answerRevealed}
             className="h-9 w-full text-base font-semibold sm:w-auto sm:min-w-32">
-            Reveal Answer
+            {t('Reveal Answer')}
           </Button>
           <Button
             variant="ghost"
             onClick={actions.resetQuizPlay}
             disabled={!selectedQuizId}
             className="h-9 w-full text-base font-semibold sm:w-auto sm:min-w-32">
-            Reset Round
+            {t('Reset Round')}
           </Button>
         </div>
       </CardFooter>

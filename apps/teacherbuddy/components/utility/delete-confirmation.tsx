@@ -16,12 +16,14 @@ import {
   AlertDialogTrigger,
 } from '@bubbles/ui/shadcn/alert-dialog';
 
+import { useCopy } from '@/i18n/client';
+
 /** Prompt before deleting a local record and close after the synchronous store action. */
 export function DeleteConfirmation({
   trigger,
   title,
   description,
-  confirmLabel = 'Delete',
+  confirmLabel,
   onConfirm,
 }: {
   trigger: ReactElement;
@@ -30,6 +32,8 @@ export function DeleteConfirmation({
   confirmLabel?: string;
   onConfirm: () => void;
 }) {
+  const { t } = useCopy();
+
   const [open, setOpen] = useState(false);
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
@@ -40,14 +44,14 @@ export function DeleteConfirmation({
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{t('Cancel')}</AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
             onClick={() => {
               onConfirm();
               setOpen(false);
             }}>
-            {confirmLabel}
+            {confirmLabel ?? t('Delete')}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

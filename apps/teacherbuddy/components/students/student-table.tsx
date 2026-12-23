@@ -55,6 +55,7 @@ import {
 
 import { DeleteConfirmation } from '@/components/utility/delete-confirmation';
 import { useAppStore } from '@/context/app-store';
+import { useCopy } from '@/i18n/client';
 
 /**
  * Student roster cards for the selected class. Shows server-rendered skeleton until hydrated.
@@ -64,6 +65,8 @@ export default function StudentTable({
 }: {
   skeleton: React.ReactNode;
 }) {
+  const { t } = useCopy();
+
   const { state, actions } = useAppStore();
   const [editingStudentId, setEditingStudentId] = useState<string | null>(null);
   const linkedCardHeight = useRosterHeight(state.ui.isHydrated);
@@ -91,7 +94,7 @@ export default function StudentTable({
    */
   const handleClearStudents = () => {
     actions.clearStudents();
-    toast.success('Selected class roster deleted.');
+    toast.success(t('Selected class roster deleted.'));
   };
 
   if (!state.ui.isHydrated) {
@@ -111,25 +114,33 @@ export default function StudentTable({
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-1">
             <CardTitle className="text-xl font-bold tracking-tight">
-              Student List
+              {t('Student List')}
             </CardTitle>
             <CardDescription className="text-base/relaxed">
               {!activeClass
-                ? 'Select or create a class to view its roster.'
+                ? t('Select or create a class to view its roster.')
                 : students.length
-                  ? `${activeClass.name}: ${activeCount} active · ${students.length - activeCount} excluded`
-                  : `${activeClass.name}: no students yet.`}
+                  ? t(
+                      '{0}: {1} active · {2} excluded',
+                      activeClass.name,
+                      activeCount,
+                      students.length - activeCount
+                    )
+                  : t('{0}: no students yet.', activeClass.name)}
             </CardDescription>
           </div>
           {students.length ? (
             <DeleteConfirmation
               trigger={
                 <Button variant="destructive" size="sm">
-                  Delete All
+                  {t('Delete All')}
                 </Button>
               }
-              title="Delete all students in this class?"
-              description={`This permanently removes every student from ${activeClass?.name ?? 'the selected class'}.`}
+              title={t('Delete all students in this class?')}
+              description={t(
+                'This permanently removes every student from {0}.',
+                activeClass?.name ?? t('the selected class')
+              )}
               confirmLabel="Delete All"
               onConfirm={handleClearStudents}
             />
@@ -152,8 +163,8 @@ export default function StudentTable({
         ) : (
           <p className="text-base text-muted-foreground">
             {activeClass
-              ? 'Add students to start building this class roster.'
-              : 'Create a class to start.'}
+              ? t('Add students to start building this class roster.')
+              : t('Create a class to start.')}
           </p>
         )}
       </CardContent>
@@ -176,6 +187,8 @@ function EditStudent({
   student: Student;
   handleCloseEdit: () => void;
 }) {
+  const { t } = useCopy();
+
   const { state, actions } = useAppStore();
   const studentId = student.id;
   const [name, setEditName] = useState<string>();
@@ -194,7 +207,7 @@ function EditStudent({
     const targetClassId = editClassId;
 
     if (!normalized || !targetClassId) {
-      setEditError('Enter a student name and class to continue.');
+      setEditError(t('Enter a student name and class to continue.'));
       return;
     }
 
@@ -206,12 +219,12 @@ function EditStudent({
         studentNameKey(student.name) === nextKey
     );
     if (hasDuplicate) {
-      setEditError('That student already exists in this class.');
+      setEditError(t('That student already exists in this class.'));
       return;
     }
 
     actions.updateStudent(studentId, normalized, targetClassId);
-    toast.success('Student updated.');
+    toast.success(t('Student updated.'));
     handleCloseEdit();
   };
 
@@ -223,13 +236,15 @@ function EditStudent({
       }}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Edit student</AlertDialogTitle>
+          <AlertDialogTitle>{t('Edit student')}</AlertDialogTitle>
           <AlertDialogDescription>
-            Update the student name or move them to another class.
+            {t('Update the student name or move them to another class.')}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <Field>
-          <FieldLabel htmlFor="edit-student-name">Student name</FieldLabel>
+          <FieldLabel htmlFor="edit-student-name">
+            {t('Student name')}
+          </FieldLabel>
           <FieldContent>
             <Input
               id="edit-student-name"
@@ -238,12 +253,12 @@ function EditStudent({
                 setEditName(event.target.value);
                 if (editError) setEditError(null);
               }}
-              placeholder="e.g. Alex Johnson"
+              placeholder={t('e.g. Alex Johnson')}
             />
           </FieldContent>
         </Field>
         <Field>
-          <FieldLabel htmlFor="edit-student-class">Class</FieldLabel>
+          <FieldLabel htmlFor="edit-student-class">{t('Class')}</FieldLabel>
           <FieldContent>
             <Select
               value={editClassId}
@@ -252,8 +267,8 @@ function EditStudent({
                 if (editError) setEditError(null);
               }}>
               <SelectTrigger id="edit-student-class">
-                <SelectValue placeholder="Select class">
-                  {selectedEditClass?.name ?? 'Select class'}
+                <SelectValue placeholder={t('Select class')}>
+                  {selectedEditClass?.name ?? t('Select class')}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
@@ -268,11 +283,11 @@ function EditStudent({
           </FieldContent>
         </Field>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{t('Cancel')}</AlertDialogCancel>
           <AlertDialogAction
             onClick={handleSaveEdit}
             disabled={!selectedEditClass}>
-            Save Changes
+            {t('Save Changes')}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -288,6 +303,8 @@ function StudentRow({
   student: Student;
   handleOpenEdit: (id: string) => void;
 }) {
+  const { t, label, language } = useCopy();
+
   const { actions } = useAppStore();
 
   /** Keep attendance feedback in sync with the state before the toggle. */
@@ -295,14 +312,18 @@ function StudentRow({
     actions.toggleStudentExcluded(student.id);
     const nextStatus = student.status === 'active' ? 'excluded' : 'active';
     toast.success(
-      `${formatStudentName(student.name)} marked as ${nextStatus}.`
+      t(
+        '{0} marked as {1}.',
+        formatStudentName(student.name),
+        label(nextStatus)
+      )
     );
   }
 
   /** Remove only this student after confirmation. */
   function handleDeleteStudent() {
     actions.deleteStudent(student.id);
-    toast.success(`Removed ${formatStudentName(student.name)}.`);
+    toast.success(t('Removed {0}.', formatStudentName(student.name)));
   }
   const isExcluded = student.status === 'excluded';
   return (
@@ -313,7 +334,7 @@ function StudentRow({
             {formatStudentName(student.name)}
           </span>
           <span className="text-sm/relaxed text-muted-foreground/70">
-            Added {localRecordDate(student.createdAt)}
+            {t('Added')} {localRecordDate(student.createdAt, language)}
           </span>
         </div>
         <Badge
@@ -323,7 +344,7 @@ function StudentRow({
               ? 'border-destructive/50 bg-destructive/10 text-destructive'
               : 'border-ctp-latte-green/50 bg-ctp-latte-green/10 text-ctp-latte-green'
           )}>
-          {isExcluded ? 'Excluded' : 'Active'}
+          {isExcluded ? t('Excluded') : t('Active')}
         </Badge>
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border/40 pt-3">
@@ -331,23 +352,25 @@ function StudentRow({
           <Checkbox
             checked={isExcluded}
             onCheckedChange={() => handleToggleExcluded()}
-            aria-label={`Mark ${student.name} as absent`}
+            aria-label={t('Mark {0} as absent', student.name)}
             className="touch-hitbox cursor-pointer border-accent/25"
           />
-          <span className="text-sm/relaxed text-muted-foreground">Absent</span>
+          <span className="text-sm/relaxed text-muted-foreground">
+            {t('Absent')}
+          </span>
         </label>
         <Button
           variant="ghost"
           size="icon-sm"
           onClick={() => handleOpenEdit(student.id)}
-          aria-label={`Edit ${formatStudentName(student.name)}`}
+          aria-label={t('Edit {0}', formatStudentName(student.name))}
           className="min-h-[44px] min-w-[44px]">
           <HugeiconsIcon
             icon={PencilEdit01Icon}
             strokeWidth={2}
             className="size-4"
           />
-          <span className="sr-only">Edit</span>
+          <span className="sr-only">{t('Edit')}</span>
         </Button>
 
         <DeleteConfirmation
@@ -355,18 +378,20 @@ function StudentRow({
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label={`Delete ${formatStudentName(student.name)}`}
+              aria-label={t('Delete {0}', formatStudentName(student.name))}
               className="min-h-[44px] min-w-[44px]">
               <HugeiconsIcon
                 icon={Delete02Icon}
                 strokeWidth={2}
                 className="size-4 text-destructive"
               />
-              <span className="sr-only">Delete</span>
+              <span className="sr-only">{t('Delete')}</span>
             </Button>
           }
-          title={`Delete ${student.name}?`}
-          description="This removes the student from this class roster and generator history."
+          title={t('Delete {0}?', student.name)}
+          description={t(
+            'This removes the student from this class roster and generator history.'
+          )}
           onConfirm={handleDeleteStudent}
         />
       </div>

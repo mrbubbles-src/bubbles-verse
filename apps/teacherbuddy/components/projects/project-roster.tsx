@@ -31,6 +31,7 @@ import {
 import { Textarea } from '@bubbles/ui/shadcn/textarea';
 
 import { useAppStore } from '@/context/app-store';
+import { useCopy } from '@/i18n/client';
 
 type RosterAction =
   | {
@@ -66,6 +67,8 @@ export function useProjectStudents() {
 
 /** Choose class members from one roster in the desktop panel or mobile sheet. */
 export function ProjectRoster(props: RosterProps) {
+  const { t, href } = useCopy();
+
   const { visible, selected, includeAbsent, onIncludeAbsent } = props;
   const isMobile = useIsMobile();
   const checkboxId = useId();
@@ -75,8 +78,12 @@ export function ProjectRoster(props: RosterProps) {
       ? visible.filter((s) => !selected.has(s.id))
       : visible;
   const count = selected.size;
-  const summary = `${count} ${count === 1 ? 'student' : 'students'} selected.`;
-  const title = props.mode === 'create' ? 'Select Students' : 'Add Students';
+  const summary = t(
+    '{0} selected.',
+    t(count === 1 ? '{0} student' : '{0} students', count)
+  );
+  const title =
+    props.mode === 'create' ? t('Select Students') : t('Add Students');
 
   const content = (
     <>
@@ -88,7 +95,7 @@ export function ProjectRoster(props: RosterProps) {
             variant="secondary"
             onClick={props.onSelectAll}
             disabled={!visible.length}>
-            Select all
+            {t('Select all')}
           </Button>
           <Button
             type="button"
@@ -96,16 +103,16 @@ export function ProjectRoster(props: RosterProps) {
             variant="ghost"
             onClick={props.onClear}
             disabled={!count}>
-            Clear
+            {t('Clear')}
           </Button>
           <Link
-            href="/students"
+            href={href('/students')}
             className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
-            Add students
+            {t('Add students')}
           </Link>
         </div>
       ) : null}
-      {!isMobile && <FieldSeparator>Student roster</FieldSeparator>}
+      {!isMobile && <FieldSeparator>{t('Student roster')}</FieldSeparator>}
       <div className="flex items-center gap-2">
         <Checkbox
           id={checkboxId}
@@ -116,7 +123,7 @@ export function ProjectRoster(props: RosterProps) {
         <label
           htmlFor={checkboxId}
           className="text-base/relaxed text-muted-foreground">
-          Include absent students
+          {t('Include absent students')}
         </label>
       </div>
       <div className="flex flex-col gap-2 md:max-h-64 md:overflow-y-auto md:pr-2">
@@ -128,7 +135,7 @@ export function ProjectRoster(props: RosterProps) {
                 <span className="font-medium">{name}</span>
                 {student.status === 'excluded' && (
                   <Badge variant="outline" className="text-xs">
-                    Absent
+                    {t('Absent')}
                   </Badge>
                 )}
               </>
@@ -144,9 +151,9 @@ export function ProjectRoster(props: RosterProps) {
                     size="sm"
                     variant="secondary"
                     className="ml-auto min-h-11 md:min-h-0"
-                    aria-label={`Add ${name}`}
+                    aria-label={t('Add {0}', name)}
                     onClick={() => props.onAdd(student.id)}>
-                    Add
+                    {t('Add')}
                   </Button>
                 </div>
               );
@@ -165,8 +172,8 @@ export function ProjectRoster(props: RosterProps) {
         ) : (
           <p className="text-base/relaxed text-muted-foreground">
             {props.mode === 'edit'
-              ? 'Everyone is already included in this list.'
-              : 'Add students to your roster to build project lists.'}
+              ? t('Everyone is already included in this list.')
+              : t('Add students to your roster to build project lists.')}
           </p>
         )}
       </div>
@@ -177,7 +184,9 @@ export function ProjectRoster(props: RosterProps) {
     return (
       <div className="flex flex-col gap-3 rounded-lg border border-dashed border-border/70 p-4">
         <div className="flex flex-col gap-1">
-          <p className="text-lg/relaxed font-semibold">Selected students</p>
+          <p className="text-lg/relaxed font-semibold">
+            {t('Selected students')}
+          </p>
           <p className="text-base/relaxed text-muted-foreground">{summary}</p>
         </div>
         {content}
@@ -197,7 +206,10 @@ export function ProjectRoster(props: RosterProps) {
           className="size-4"
         />
         {title} (
-        {props.mode === 'create' ? count : `${candidates.length} available`})
+        {props.mode === 'create'
+          ? count
+          : t('{0} available', candidates.length)}
+        )
       </Button>
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent side="bottom" className="max-h-[85dvh]">
@@ -206,7 +218,7 @@ export function ProjectRoster(props: RosterProps) {
             <SheetDescription>
               {props.mode === 'create'
                 ? summary
-                : `${candidates.length} available to add.`}
+                : t('{0} available to add.', candidates.length)}
             </SheetDescription>
           </SheetHeader>
           <div className="flex flex-col gap-3 overflow-y-auto px-6 pb-6">
@@ -215,7 +227,9 @@ export function ProjectRoster(props: RosterProps) {
               type="button"
               className="mt-2 h-11 text-base font-semibold"
               onClick={() => setOpen(false)}>
-              {props.mode === 'create' ? `Done (${count} selected)` : 'Done'}
+              {props.mode === 'create'
+                ? t('Done ({0} selected)', count)
+                : t('Done')}
             </Button>
           </div>
         </SheetContent>
@@ -236,6 +250,8 @@ export function ProjectDetails({
   onChange: (value: Details) => void;
   editing?: boolean;
 }) {
+  const { t } = useCopy();
+
   const prefix = useId();
   const labelClass = editing ? 'text-base/relaxed' : 'text-lg/relaxed';
   const { name, projectType, description } = value;
@@ -243,7 +259,7 @@ export function ProjectDetails({
     <>
       <Field>
         <FieldLabel htmlFor={`${prefix}-name`} className={labelClass}>
-          Project name
+          {t('Project name')}
         </FieldLabel>
         <FieldContent>
           <Input
@@ -252,14 +268,14 @@ export function ProjectDetails({
             onChange={(event) => {
               onChange({ ...value, name: event.target.value });
             }}
-            placeholder="e.g. Ecosystem Posters"
+            placeholder={t('e.g. Ecosystem Posters')}
             className="h-9 text-base/relaxed placeholder:text-base/relaxed placeholder:text-muted-foreground/70"
           />
         </FieldContent>
       </Field>
       <Field>
         <FieldLabel htmlFor={`${prefix}-type`} className={labelClass}>
-          Project type
+          {t('Project type')}
         </FieldLabel>
         <FieldContent>
           <Input
@@ -268,19 +284,19 @@ export function ProjectDetails({
             onChange={(event) => {
               onChange({ ...value, projectType: event.target.value });
             }}
-            placeholder="e.g. Presentation, Lab, Research"
+            placeholder={t('e.g. Presentation, Lab, Research')}
             className="h-9 text-base/relaxed placeholder:text-base/relaxed placeholder:text-muted-foreground/70"
           />
           {!editing && (
             <FieldDescription className="text-base/relaxed text-muted-foreground/70">
-              Use a type to organize lists by assignment style.
+              {t('Use a type to organize lists by assignment style.')}
             </FieldDescription>
           )}
         </FieldContent>
       </Field>
       <Field>
         <FieldLabel htmlFor={`${prefix}-description`} className={labelClass}>
-          Description
+          {t('Description')}
         </FieldLabel>
         <FieldContent>
           <Textarea
@@ -289,7 +305,7 @@ export function ProjectDetails({
             onChange={(event) => {
               onChange({ ...value, description: event.target.value });
             }}
-            placeholder="Optional notes about the project or grouping."
+            placeholder={t('Optional notes about the project or grouping.')}
             className="text-base/relaxed placeholder:text-base/relaxed placeholder:text-muted-foreground/70"
           />
         </FieldContent>

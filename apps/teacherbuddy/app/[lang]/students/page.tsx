@@ -4,8 +4,11 @@ import StudentFormSkeleton from '@/components/loading/student-form-skeleton';
 import StudentTableSkeleton from '@/components/loading/student-table-skeleton';
 import StudentForm from '@/components/students/student-form';
 import StudentTable from '@/components/students/student-table';
+import { getCopy } from '@/i18n/server';
 
-export const metadata = metadataFor('students');
+export async function generateMetadata() {
+  return metadataFor('students', (await getCopy()).language);
+}
 
 /**
  * Renders the student management route with roster form and table.

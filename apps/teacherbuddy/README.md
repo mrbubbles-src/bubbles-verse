@@ -1,5 +1,9 @@
 # TeacherBuddy
 
+## Languages
+
+Use `/de` or `/en` before the page path. Existing links use the browser language. The header switch keeps the current tool. English UI messages have German translations in `i18n/de.json`. Both languages share the same local classes, quizzes, timer and projects. Only new automatic class names use the selected language. Names, questions and the import file format stay as entered.
+
 TeacherBuddy is a Next.js app for managing students, building quizzes, and running quick classroom activities from a single dashboard.
 
 ## Monorepo

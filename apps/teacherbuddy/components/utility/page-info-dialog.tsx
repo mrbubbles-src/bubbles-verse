@@ -36,6 +36,8 @@ import {
   TabsTrigger,
 } from '@bubbles/ui/shadcn/tabs';
 
+import { useCopy } from '@/i18n/client';
+
 type PageInfoDialogProps = {
   currentPath: string;
   pages: PageInfo[];
@@ -46,6 +48,8 @@ type PageInfoDialogProps = {
  * Three sections: purpose (what it does), how-to (steps), and outcome (what you get).
  */
 const HelpGuide = ({ help, id }: { help: PageInfo['help']; id: string }) => {
+  const { t } = useCopy();
+
   return (
     <div className="space-y-5">
       <section className="space-y-1.5">
@@ -55,7 +59,9 @@ const HelpGuide = ({ help, id }: { help: PageInfo['help']; id: string }) => {
             strokeWidth={2}
             className="size-4 shrink-0"
           />
-          <h3 className="text-lg/relaxed font-semibold">In a nutshell</h3>
+          <h3 className="text-lg/relaxed font-semibold">
+            {t('In a nutshell')}
+          </h3>
         </div>
         <p className="pl-6 text-base/relaxed text-pretty text-foreground/85">
           {help.purpose}
@@ -68,7 +74,9 @@ const HelpGuide = ({ help, id }: { help: PageInfo['help']; id: string }) => {
             strokeWidth={2}
             className="size-4 shrink-0"
           />
-          <h3 className="text-lg/relaxed font-semibold">How to use it</h3>
+          <h3 className="text-lg/relaxed font-semibold">
+            {t('How to use it')}
+          </h3>
         </div>
         <ol className="list-decimal space-y-1.5 pl-10 text-base/relaxed text-pretty text-foreground/85 marker:font-semibold marker:text-primary/60">
           {Object.entries(help.howTo).map(([stepId, step]) => (
@@ -83,7 +91,9 @@ const HelpGuide = ({ help, id }: { help: PageInfo['help']; id: string }) => {
             strokeWidth={2}
             className="size-4 shrink-0"
           />
-          <h3 className="text-lg/relaxed font-semibold">What you will get</h3>
+          <h3 className="text-lg/relaxed font-semibold">
+            {t('What you will get')}
+          </h3>
         </div>
         <p className="pl-6 text-base/relaxed text-pretty text-foreground/85">
           {help.outcome}
@@ -99,6 +109,8 @@ const HelpGuide = ({ help, id }: { help: PageInfo['help']; id: string }) => {
  * On the dashboard, shows all workflows with tab/select switching.
  */
 const PageInfoDialog = ({ currentPath, pages }: PageInfoDialogProps) => {
+  const { t } = useCopy();
+
   const dashboardPages = useMemo(() => pages, [pages]);
   const dashboardPage = dashboardPages.find((page) => page.path === '/');
   const defaultTab = dashboardPage?.id ?? dashboardPages[0]?.id ?? 'dashboard';
@@ -127,7 +139,7 @@ const PageInfoDialog = ({ currentPath, pages }: PageInfoDialogProps) => {
             variant="ghost"
             size="icon"
             className="shrink-0"
-            aria-label="Open page info"
+            aria-label={t('Open page info')}
           />
         }>
         <HugeiconsIcon
@@ -151,12 +163,12 @@ const PageInfoDialog = ({ currentPath, pages }: PageInfoDialogProps) => {
               className="size-4 shrink-0 text-primary"
             />
             <SheetTitle className="text-xl/relaxed font-bold">
-              {isDashboard ? 'How TeacherBuddy Works' : currentPage.title}
+              {isDashboard ? t('How TeacherBuddy Works') : currentPage.title}
             </SheetTitle>
           </div>
           <SheetDescription className="text-sm/relaxed">
             {isDashboard
-              ? 'Pick a tool below to see what it does and how to use it.'
+              ? t('Pick a tool below to see what it does and how to use it.')
               : currentPage.description}
           </SheetDescription>
         </SheetHeader>
@@ -172,7 +184,7 @@ const PageInfoDialog = ({ currentPath, pages }: PageInfoDialogProps) => {
                     setActiveGuideId(value);
                   }}>
                   <SelectTrigger className="h-9 w-full text-base/relaxed">
-                    <SelectValue placeholder="Select a tool">
+                    <SelectValue placeholder={t('Select a tool')}>
                       {activeGuide.title}
                     </SelectValue>
                   </SelectTrigger>

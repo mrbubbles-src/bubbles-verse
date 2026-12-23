@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Localize all seven classroom tools, their help panels and link previews in German and English.
+
 ### Changed
 
 - Generate public Buddy previews for all six classroom tools and the home page from local assets.

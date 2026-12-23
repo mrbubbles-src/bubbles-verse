@@ -11,8 +11,12 @@ import { legalLinks } from '@bubbles/footer/legal';
 import { cn } from '@bubbles/ui/lib/utils';
 import { Button } from '@bubbles/ui/shadcn/button';
 
+import { useCopy } from '@/i18n/client';
+
 /** Keep the local-storage hint visible without covering the footer at the end of the page. */
 export default function PrivacyNotice() {
+  const { t, language } = useCopy();
+
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -38,18 +42,19 @@ export default function PrivacyNotice() {
         'flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4'
       )}>
       <p className="text-sm text-muted-foreground">
-        Your classes and quizzes stay in this browser. Clearing site data
-        removes them.{' '}
+        {t(
+          'Your classes and quizzes stay in this browser. Clearing site data removes them.'
+        )}{' '}
         <a
           className="underline underline-offset-2"
-          href={legalLinks('teacherbuddy', 'en')[1].href}
+          href={legalLinks('teacherbuddy', language)[1].href}
           target="_blank"
           rel="noopener noreferrer">
-          Privacy
+          {t('Privacy')}
         </a>
       </p>
       <Button size="sm" onClick={handleUnderstood} className="shrink-0">
-        Understood
+        {t('Understood')}
       </Button>
     </div>
   );

@@ -28,8 +28,6 @@ const TIMER_KEY = 'teacherbuddy:timer';
 const TIMER_FAVORITES_KEY = 'teacherbuddy:timer-favorites';
 const PRIVACY_NOTICE_ACK_KEY = 'teacherbuddy:privacy-notice-acknowledged';
 
-const DEFAULT_CLASS_NAME = 'Class 1';
-
 const quizKey = (id: string) => `teacherbuddy:quiz:${id}`;
 
 export type PersistedTimerState = {
@@ -101,10 +99,10 @@ function isLegacyBreakoutObject(value: JsonValue | null): boolean {
   );
 }
 
-function createDefaultClass(): Classroom {
+function createDefaultClass(classLabel: string): Classroom {
   return {
     id: createUuid(),
-    name: DEFAULT_CLASS_NAME,
+    name: `${classLabel} 1`,
     createdAt: Date.now(),
   };
 }
@@ -247,7 +245,8 @@ function parseBreakoutGroupsByClass(
 
 function ensureClassesForStudents(
   classes: Classroom[],
-  students: Student[]
+  students: Student[],
+  classLabel: string
 ): Classroom[] {
   const knownIds = new Set(classes.map((entry) => entry.id));
   const nextClasses = [...classes];
@@ -257,7 +256,7 @@ function ensureClassesForStudents(
     knownIds.add(student.classId);
     nextClasses.push({
       id: student.classId,
-      name: `Class ${nextClasses.length + 1}`,
+      name: `${classLabel} ${nextClasses.length + 1}`,
       createdAt: Date.now(),
     });
   }
@@ -445,7 +444,7 @@ export function removeQuiz(id: string) {
  * Loads all persisted application data and removes broken quiz references.
  * Migrates legacy storage payloads into class-aware structures.
  */
-export function loadPersistedState(): LoadedPersistedState {
+export function loadPersistedState(classLabel = 'Class'): LoadedPersistedState {
   const rawStudents = safeParse<JsonValue[]>(
     typeof window === 'undefined' ? null : localStorage.getItem(STUDENTS_KEY),
     []
@@ -465,12 +464,12 @@ export function loadPersistedState(): LoadedPersistedState {
 
   let classes = loadClasses();
   if (!classes.length) {
-    classes = [createDefaultClass()];
+    classes = [createDefaultClass(classLabel)];
   }
 
   const fallbackClassId = classes[0]?.id ?? null;
   const students = parseStudents(rawStudents, fallbackClassId);
-  classes = ensureClassesForStudents(classes, students);
+  classes = ensureClassesForStudents(classes, students, classLabel);
 
   const projectLists = parseProjectLists(
     rawProjectLists,

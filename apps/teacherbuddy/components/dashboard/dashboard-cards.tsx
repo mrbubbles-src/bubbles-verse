@@ -16,6 +16,7 @@ import {
   UserGroupIcon,
 } from '@bubbles/ui/lib/hugeicons';
 
+import { getCopy } from '@/i18n/server';
 import Logo from '@/public/images/teacherbuddy-logo.png';
 
 type Phase = {
@@ -118,7 +119,9 @@ const phases: Phase[] = [
  * Renders a combined dashboard with the command center hero from design-1
  * and the timeline phase flow from design-2.
  */
-export default function DashboardCards() {
+export default async function DashboardCards() {
+  const { t, label, href } = await getCopy();
+
   return (
     <div className="flex flex-col gap-10">
       {/* Command Center Hero (from design-1) */}
@@ -128,7 +131,9 @@ export default function DashboardCards() {
             <div className="mx-auto w-full max-w-[200px] shrink-0 md:mx-0 md:max-w-[240px] lg:max-w-[280px]">
               <Image
                 src={Logo}
-                alt="TeacherBuddy — free classroom management tools for teachers"
+                alt={t(
+                  'TeacherBuddy — free classroom management tools for teachers'
+                )}
                 width={895}
                 height={372}
                 sizes="(max-width: 768px) 200px, (max-width: 1024px) 240px, 280px"
@@ -145,16 +150,17 @@ export default function DashboardCards() {
                   className="size-4 text-primary"
                 />
                 <span className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">
-                  Command Center
+                  {t('Command Center')}
                 </span>
               </div>
               <h2 className="text-xl font-bold tracking-tight text-foreground md:text-2xl lg:text-3xl">
-                Everything you need,{' '}
-                <span className="text-primary">one dashboard.</span>
+                {t('Everything you need,')}{' '}
+                <span className="text-primary">{t('one dashboard.')}</span>
               </h2>
               <p className="max-w-lg text-sm text-muted-foreground md:text-base/relaxed">
-                Manage students, run quizzes, and organize class activities —
-                choose a workflow below to get started.
+                {t(
+                  'Manage students, run quizzes, and organize class activities — choose a workflow below to get started.'
+                )}
               </p>
             </div>
           </div>
@@ -206,10 +212,10 @@ export default function DashboardCards() {
                   <h2
                     className="text-lg font-bold tracking-tight md:text-xl"
                     style={{ color: phase.color }}>
-                    {phase.label}
+                    {label(phase.label)}
                   </h2>
                   <span className="text-xs text-muted-foreground md:text-sm">
-                    {phase.subtitle}
+                    {label(phase.subtitle)}
                   </span>
                 </div>
 
@@ -218,8 +224,8 @@ export default function DashboardCards() {
                   {phase.features.map((feature) => {
                     return (
                       <Link
-                        key={feature.title}
-                        href={feature.href}
+                        key={label(feature.title)}
+                        href={href(feature.href)}
                         className="group touch-hitbox relative flex flex-col gap-3 overflow-hidden rounded-xl border border-border/50 bg-card p-5 shadow-sm transition-all duration-200 hover:border-border hover:shadow-md active:scale-[0.98]">
                         {/* Subtle left accent */}
                         <div
@@ -248,18 +254,18 @@ export default function DashboardCards() {
                               backgroundColor: `color-mix(in oklch, ${phase.color} 10%, transparent)`,
                               color: phase.color,
                             }}>
-                            {feature.badge}
+                            {label(feature.badge)}
                           </span>
                         </div>
 
                         <p className="text-sm/relaxed text-muted-foreground">
-                          {feature.description}
+                          {label(feature.description)}
                         </p>
 
                         <div
                           className="mt-auto flex items-center gap-1.5 text-sm font-medium transition-all duration-200 group-hover:translate-x-1"
                           style={{ color: phase.color }}>
-                          Open {feature.title}
+                          {t('Open {0}', label(feature.title))}
                           <HugeiconsIcon
                             icon={ArrowRight01Icon}
                             strokeWidth={2}
@@ -281,7 +287,7 @@ export default function DashboardCards() {
           target="_blank"
           rel="noopener noreferrer"
           className="underline underline-offset-4">
-          TeacherBuddy source code
+          {t('TeacherBuddy source code')}
         </a>
       </p>
     </div>

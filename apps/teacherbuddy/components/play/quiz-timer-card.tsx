@@ -31,6 +31,7 @@ import {
 } from '@bubbles/ui/shadcn/select';
 
 import { useTimer } from '@/hooks/use-timer';
+import { useCopy } from '@/i18n/client';
 
 const TICKING_SRC = '/sounds/alarm-clock-ticking.mp3';
 const ALARM_SRC = '/sounds/alarm.mp3';
@@ -129,6 +130,8 @@ export function TimerPresets({
   configuredTotal: number;
   applyPreset: (totalSeconds: number) => void;
 }) {
+  const { t } = useCopy();
+
   const [favorites, setFavorites] = useState(loadTimerFavorites);
   const currentFavorite = favorites.includes(configuredTotal);
   /** Drop the oldest item only when adding a fourth favorite. */
@@ -148,7 +151,7 @@ export function TimerPresets({
   return (
     <div className="mt-4">
       <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
-        Presets
+        {t('Presets')}
       </p>
       <div className="mt-2 flex items-center gap-2">
         {/* 3 favorite preset buttons */}
@@ -176,12 +179,12 @@ export function TimerPresets({
             if (v) applyPreset(Number(v));
           }}>
           <SelectTrigger
-            aria-label="Timer preset"
+            aria-label={t('Timer preset')}
             className="h-8 flex-1 text-sm">
             <SelectValue>
               {activePresetValue
                 ? formatPresetLabel(Number(activePresetValue))
-                : 'Custom time'}
+                : t('Custom time')}
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
@@ -217,7 +220,7 @@ export function TimerPresets({
               : 'bg-muted/40 text-muted-foreground hover:bg-accent/10 hover:text-foreground',
             'disabled:opacity-40'
           )}
-          aria-label="Toggle favorite"
+          aria-label={t('Toggle favorite')}
           aria-pressed={currentFavorite}>
           <HugeiconsIcon
             icon={FavouriteIcon}
@@ -236,6 +239,8 @@ export function TimerPresets({
  * volume control, and start/pause/reset actions with alert sounds.
  */
 export default function QuizTimerCard() {
+  const { t } = useCopy();
+
   const timerId = useId();
   const [volume, setVolume] = useState(DEFAULT_VOLUME);
   const {
@@ -301,14 +306,14 @@ export default function QuizTimerCard() {
           className="w-[min(92vw,22rem)] p-4 md:w-88">
           {/* Editable time fields */}
           <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
-            Set time
+            {t('Set time')}
           </p>
           <div className="mt-2 flex items-center justify-center gap-1">
             <div className="flex flex-col items-center gap-1">
               <label
                 htmlFor={`${timerId}-h`}
                 className="text-[10px] font-semibold tracking-wider text-muted-foreground/70 uppercase">
-                Hr
+                {t('Hr')}
               </label>
               <input
                 id={`${timerId}-h`}
@@ -353,7 +358,7 @@ export default function QuizTimerCard() {
               <label
                 htmlFor={`${timerId}-s`}
                 className="text-[10px] font-semibold tracking-wider text-muted-foreground/70 uppercase">
-                Sec
+                {t('Sec')}
               </label>
               <input
                 id={`${timerId}-s`}
@@ -380,7 +385,7 @@ export default function QuizTimerCard() {
               className="touch-hitbox size-8 shrink-0 rounded-md"
               onClick={() => adjustTime(-60)}
               disabled={configuredTotal < 60}
-              aria-label="Subtract 1 minute">
+              aria-label={t('Subtract 1 minute')}>
               <HugeiconsIcon
                 icon={MinusSignIcon}
                 strokeWidth={2}
@@ -392,7 +397,7 @@ export default function QuizTimerCard() {
               onClick={() => adjustTime(-15)}
               disabled={configuredTotal < 15}
               className="touch-hitbox flex h-8 items-center justify-center rounded-md bg-muted/40 px-2 text-muted-foreground transition-colors hover:bg-accent/10 hover:text-foreground active:scale-95 disabled:opacity-40"
-              aria-label="Subtract 15 seconds">
+              aria-label={t('Subtract 15 seconds')}>
               <span className="text-xs font-bold">−15s</span>
             </button>
             <button
@@ -400,7 +405,7 @@ export default function QuizTimerCard() {
               onClick={() => adjustTime(15)}
               disabled={configuredTotal >= 359999}
               className="touch-hitbox flex h-8 items-center justify-center rounded-md bg-muted/40 px-2 text-muted-foreground transition-colors hover:bg-accent/10 hover:text-foreground active:scale-95 disabled:opacity-40"
-              aria-label="Add 15 seconds">
+              aria-label={t('Add 15 seconds')}>
               <span className="text-xs font-bold">+15s</span>
             </button>
             <Button
@@ -410,7 +415,7 @@ export default function QuizTimerCard() {
               className="touch-hitbox size-8 shrink-0 rounded-md"
               onClick={() => adjustTime(60)}
               disabled={configuredTotal >= 359999}
-              aria-label="Add 1 minute">
+              aria-label={t('Add 1 minute')}>
               <HugeiconsIcon
                 icon={Add01Icon}
                 strokeWidth={2}
@@ -433,7 +438,7 @@ export default function QuizTimerCard() {
                 className="size-3.5 text-muted-foreground"
               />
               <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
-                Volume
+                {t('Volume')}
               </p>
             </div>
             <div className="mt-2 flex items-center gap-3">
@@ -449,7 +454,7 @@ export default function QuizTimerCard() {
                   } as React.CSSProperties
                 }
                 className="timer-volume-slider touch-hitbox h-2 flex-1 cursor-pointer appearance-none rounded-full bg-muted"
-                aria-label="Timer volume"
+                aria-label={t('Timer volume')}
               />
               <span className="w-8 text-right text-sm text-muted-foreground tabular-nums">
                 {Math.round(volume * 100)}%
@@ -464,7 +469,7 @@ export default function QuizTimerCard() {
           variant="ghost"
           onClick={start}
           disabled={!hasTimeConfigured || isRunning}
-          aria-label="Start timer">
+          aria-label={t('Start timer')}>
           <HugeiconsIcon
             icon={PlayIcon}
             strokeWidth={2}
@@ -476,7 +481,7 @@ export default function QuizTimerCard() {
           variant="ghost"
           onClick={pause}
           disabled={!isRunning}
-          aria-label="Pause timer">
+          aria-label={t('Pause timer')}>
           <HugeiconsIcon
             icon={PauseIcon}
             strokeWidth={2}
@@ -487,7 +492,7 @@ export default function QuizTimerCard() {
           size="icon-lg"
           variant="ghost"
           onClick={reset}
-          aria-label="Reset timer">
+          aria-label={t('Reset timer')}>
           <HugeiconsIcon
             icon={Rotate01Icon}
             strokeWidth={2}

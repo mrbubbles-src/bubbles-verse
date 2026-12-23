@@ -34,6 +34,7 @@ import { Input } from '@bubbles/ui/shadcn/input';
 import ClassSelector from '@/components/classes/class-selector';
 import { DeleteConfirmation } from '@/components/utility/delete-confirmation';
 import { useAppStore } from '@/context/app-store';
+import { useCopy } from '@/i18n/client';
 
 /** Event type for form submit; avoids deprecated React.FormEvent. */
 type FormSubmitEvent = Parameters<
@@ -52,13 +53,15 @@ function ActiveClassField({
   activeClass: Classroom | null;
   studentCount: number;
 }) {
+  const { t } = useCopy();
+
   const { state, actions } = useAppStore();
   /**
    * Deletes a class and all students assigned to it.
    */
   const handleDeleteClass = (classId: string, className: string) => {
     actions.deleteClass(classId);
-    toast.success(`Deleted class ${className}.`);
+    toast.success(t('Deleted class {0}.', className));
   };
 
   /**
@@ -66,12 +69,12 @@ function ActiveClassField({
    */
   const handleDeleteAllClasses = () => {
     actions.clearClasses();
-    toast.success('Deleted all classes.');
+    toast.success(t('Deleted all classes.'));
   };
 
   return (
     <Field>
-      <FieldLabel className="text-lg/relaxed">Active class</FieldLabel>
+      <FieldLabel className="text-lg/relaxed">{t('Active class')}</FieldLabel>
       <FieldContent className="gap-3">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <ClassSelector compact />
@@ -83,12 +86,14 @@ function ActiveClassField({
                   variant="destructive"
                   size="sm"
                   disabled={!activeClass}>
-                  Delete Class
+                  {t('Delete Class')}
                 </Button>
               }
-              title={`Delete ${activeClass?.name ?? 'this class'}?`}
-              description="This removes the class and all students, breakout groups, and project lists tied to it."
-              confirmLabel="Delete Class"
+              title={t('Delete {0}?', activeClass?.name ?? t('this class'))}
+              description={t(
+                'This removes the class and all students, breakout groups, and project lists tied to it.'
+              )}
+              confirmLabel={t('Delete Class')}
               onConfirm={() => {
                 if (activeClass)
                   handleDeleteClass(activeClass.id, activeClass.name);
@@ -101,24 +106,29 @@ function ActiveClassField({
                   variant="destructive"
                   size="sm"
                   disabled={!state.persisted.classes.length}>
-                  Delete All Classes
+                  {t('Delete All Classes')}
                 </Button>
               }
-              title="Delete every class?"
-              description="This clears all classes and their students, breakout groups, and project lists."
-              confirmLabel="Delete All Classes"
+              title={t('Delete every class?')}
+              description={t(
+                'This clears all classes and their students, breakout groups, and project lists.'
+              )}
+              confirmLabel={t('Delete All Classes')}
               onConfirm={handleDeleteAllClasses}
             />
           </div>
         </div>
         {activeClass ? (
           <p className="text-base/relaxed text-muted-foreground">
-            {activeClass.name} · {studentCount} student
-            {studentCount === 1 ? '' : 's'}
+            {activeClass.name} ·{' '}
+            {t(
+              studentCount === 1 ? '{0} student' : '{0} students',
+              studentCount
+            )}
           </p>
         ) : (
           <p className="text-base/relaxed text-muted-foreground">
-            No class selected yet. Add a class below.
+            {t('No class selected yet. Add a class below.')}
           </p>
         )}
       </FieldContent>
@@ -130,18 +140,33 @@ function ActiveClassField({
  * Builds a concise import summary including skipped records when present.
  */
 const buildClassImportSummary = (
+  t: ReturnType<typeof useCopy>['t'],
   classCount: number,
   studentCount: number,
   skippedClasses: number,
   skippedStudents: number
 ) => {
-  const summary = `Imported ${classCount} class${classCount === 1 ? '' : 'es'} and ${studentCount} student${studentCount === 1 ? '' : 's'}.`;
+  const summary = t(
+    'Imported {0} and {1}.',
+    t(classCount === 1 ? '{0} class' : '{0} classes', classCount),
+    t(studentCount === 1 ? '{0} student' : '{0} students', studentCount)
+  );
   const skippedBits = [
     skippedClasses
-      ? `${skippedClasses} invalid class line${skippedClasses === 1 ? '' : 's'} skipped`
+      ? t(
+          skippedClasses === 1
+            ? '{0} invalid class line skipped'
+            : '{0} invalid class lines skipped',
+          skippedClasses
+        )
       : null,
     skippedStudents
-      ? `${skippedStudents} invalid or duplicate student${skippedStudents === 1 ? '' : 's'} skipped`
+      ? t(
+          skippedStudents === 1
+            ? '{0} invalid or duplicate student skipped'
+            : '{0} invalid or duplicate students skipped',
+          skippedStudents
+        )
       : null,
   ].filter((entry): entry is string => entry !== null);
 
@@ -153,6 +178,8 @@ const buildClassImportSummary = (
 
 /** Create classes manually or import complete class rosters, with independent validation feedback. */
 function ClassFields() {
+  const { t, label } = useCopy();
+
   const { state, actions } = useAppStore();
   const [classNameInput, setClassNameInput] = useState('');
   const [classError, setClassError] = useState<string | null>(null);
@@ -196,16 +223,20 @@ function ClassFields() {
     event.preventDefault();
     const added = addClassNames(classNameInput);
     if (!added) {
-      setClassError('Enter at least one new class name.');
-      toast.error('Enter at least one new class name.');
+      setClassError(t('Enter at least one new class name.'));
+      toast.error(t('Enter at least one new class name.'));
       return;
     }
 
     setClassNameInput('');
     setClassError(null);
     setClassImportError(null);
-    setClassImportNotice(`Added ${added} class${added === 1 ? '' : 'es'}.`);
-    toast.success(`Added ${added} class${added === 1 ? '' : 'es'}.`);
+    setClassImportNotice(
+      t('Added {0}.', t(added === 1 ? '{0} class' : '{0} classes', added))
+    );
+    toast.success(
+      t('Added {0}.', t(added === 1 ? '{0} class' : '{0} classes', added))
+    );
   };
 
   /**
@@ -224,9 +255,9 @@ function ClassFields() {
         ? parseClassImportJson(text)
         : parseClassImportText(text);
       if (!parsed.ok) {
-        setClassImportError(parsed.error);
+        setClassImportError(label(parsed.error));
         setClassImportNotice(null);
-        toast.error(parsed.error);
+        toast.error(label(parsed.error));
         return;
       }
 
@@ -236,6 +267,7 @@ function ClassFields() {
         0
       );
       const summary = buildClassImportSummary(
+        t,
         parsed.classes.length,
         studentCount,
         parsed.skippedClasses,
@@ -243,11 +275,14 @@ function ClassFields() {
       );
       setClassImportError(null);
       setClassImportNotice(
-        `${summary} Matching class names overwrite that class roster with imported students.`
+        t(
+          '{0} Matching class names overwrite that class roster with imported students.',
+          summary
+        )
       );
       toast.success(summary);
     } catch {
-      const message = 'Could not read the class file. Please try again.';
+      const message = t('Could not read the class file. Please try again.');
       setClassImportError(message);
       setClassImportNotice(null);
       toast.error(message);
@@ -260,7 +295,7 @@ function ClassFields() {
       <form onSubmit={handleClassSubmit}>
         <Field>
           <FieldLabel htmlFor="class-name" className="text-lg/relaxed">
-            Add class
+            {t('Add class')}
           </FieldLabel>
           <FieldContent className="gap-2">
             <div className="flex flex-col gap-4 md:flex-row">
@@ -271,24 +306,24 @@ function ClassFields() {
                   setClassNameInput(event.target.value);
                   if (classError) setClassError(null);
                 }}
-                placeholder="e.g. Math 101, Science 2B"
+                placeholder={t('e.g. Math 101, Science 2B')}
                 className="h-9 text-base/relaxed placeholder:text-base/relaxed placeholder:text-muted-foreground/70"
               />
               <Button type="submit" className="h-9 text-base font-semibold">
-                Add Class
+                {t('Add Class')}
               </Button>
             </div>
             <FieldDescription className="text-base/relaxed text-muted-foreground/70">
-              Separate multiple class names with commas.
+              {t('Separate multiple class names with commas.')}
             </FieldDescription>
             {classError ? <FieldError>{classError}</FieldError> : null}
           </FieldContent>
         </Field>
       </form>
-      <FieldSeparator>Import classes</FieldSeparator>
+      <FieldSeparator>{t('Import classes')}</FieldSeparator>
       <Field>
         <FieldLabel htmlFor="class-import" className="text-lg/relaxed">
-          Import full classes (.txt or .json)
+          {t('Import full classes (.txt or .json)')}
         </FieldLabel>
         <FieldContent className="gap-2">
           <Input
@@ -299,30 +334,34 @@ function ClassFields() {
             className="h-10 max-w-full text-base/relaxed file:my-1 file:mr-5 file:cursor-pointer file:rounded-md file:border-accent/50 file:bg-accent/10 file:px-5 file:text-base/relaxed file:text-muted-foreground/70"
           />
           <FieldDescription className="text-base/relaxed text-muted-foreground/70">
-            This import includes everything for each class: class name + student
-            roster.
+            {t(
+              'This import includes everything for each class: class name + student roster.'
+            )}
           </FieldDescription>
           <FieldDescription className="text-base/relaxed text-muted-foreground/70">
-            If a class name already exists, its roster is replaced by the
-            imported students.
+            {t(
+              'If a class name already exists, its roster is replaced by the imported students.'
+            )}
           </FieldDescription>
           <FieldDescription className="text-base/relaxed text-muted-foreground/70">
-            `.txt` format: one class per line, using `Class Name: Student One,
-            Student Two`.
+            {t(
+              '`.txt` format: one class per line, using `Class Name: Student One, Student Two`.'
+            )}
           </FieldDescription>
           <pre className="rounded-md border border-border/60 bg-muted/20 p-3 text-xs whitespace-pre-wrap text-muted-foreground">
-            {`Math 101: Alex Johnson, Sam Lee, Priya Patel
-Science 2B: Omar Khan, Lina Cho
-History: Noah Rivera, Ava Johnson`}
+            {`${t('Math 101')}: Alex Johnson, Sam Lee, Priya Patel
+${t('Science 2B')}: Omar Khan, Lina Cho
+${t('History')}: Noah Rivera, Ava Johnson`}
           </pre>
           <FieldDescription className="text-base/relaxed text-muted-foreground/70">
-            `.json` format supports one class object or an array of class
-            objects.
+            {t(
+              '`.json` format supports one class object or an array of class objects.'
+            )}
           </FieldDescription>
           <pre className="rounded-md border border-border/60 bg-muted/20 p-3 text-xs whitespace-pre-wrap text-muted-foreground">
             {`{
   "classId": "optional-class-id",
-  "className": "Math 101",
+  "className": "${t('Math 101')}",
   "students": [
     "Alex Johnson",
     { "name": "Sam Lee", "id": "optional-student-id" }
@@ -330,7 +369,7 @@ History: Noah Rivera, Ava Johnson`}
 }`}
           </pre>
           <FieldDescription className="text-base/relaxed text-muted-foreground/70">
-            For multiple classes, wrap class objects in an array.
+            {t('For multiple classes, wrap class objects in an array.')}
           </FieldDescription>
           {classImportError ? (
             <FieldError>{classImportError}</FieldError>
@@ -354,6 +393,8 @@ function StudentFields({
   activeClass: Classroom | null;
   studentsInActiveClass: readonly Student[];
 }) {
+  const { t } = useCopy();
+
   const { actions } = useAppStore();
   const activeClassId = activeClass?.id;
   const [studentNameInput, setStudentNameInput] = useState('');
@@ -371,7 +412,7 @@ function StudentFields({
    */
   const addStudentsToActiveClass = (raw: string) => {
     if (!activeClassId) {
-      setStudentError('Create and select a class first.');
+      setStudentError(t('Create and select a class first.'));
       return 0;
     }
 
@@ -405,15 +446,20 @@ function StudentFields({
     event.preventDefault();
     const addedCount = addStudentsToActiveClass(studentNameInput);
     if (!addedCount) {
-      toast.error('Enter at least one new student name.');
-      setStudentError('Enter at least one new student name.');
+      toast.error(t('Enter at least one new student name.'));
+      setStudentError(t('Enter at least one new student name.'));
       return;
     }
 
     setStudentNameInput('');
     setStudentError(null);
     setStudentImportNotice(null);
-    toast.success(`Added ${addedCount} student${addedCount === 1 ? '' : 's'}.`);
+    toast.success(
+      t(
+        'Added {0}.',
+        t(addedCount === 1 ? '{0} student' : '{0} students', addedCount)
+      )
+    );
   };
 
   /**
@@ -426,21 +472,28 @@ function StudentFields({
       const { text } = selection;
       const addedCount = addStudentsToActiveClass(text);
       if (!addedCount) {
-        const message = 'No new students were found in that file.';
+        const message = t('No new students were found in that file.');
         setStudentImportError(message);
         setStudentImportNotice(null);
         toast.error(message);
       } else {
         setStudentImportError(null);
         setStudentImportNotice(
-          `Imported ${addedCount} student${addedCount === 1 ? '' : 's'} into ${activeClass?.name ?? 'the selected class'}.`
+          t(
+            'Imported {0} into {1}.',
+            t(addedCount === 1 ? '{0} student' : '{0} students', addedCount),
+            activeClass?.name ?? t('the selected class')
+          )
         );
         toast.success(
-          `Imported ${addedCount} student${addedCount === 1 ? '' : 's'}.`
+          t(
+            'Imported {0}.',
+            t(addedCount === 1 ? '{0} student' : '{0} students', addedCount)
+          )
         );
       }
     } catch {
-      const message = 'Could not read the student file. Please try again.';
+      const message = t('Could not read the student file. Please try again.');
       setStudentImportError(message);
       setStudentImportNotice(null);
       toast.error(message);
@@ -453,7 +506,7 @@ function StudentFields({
       <form onSubmit={handleStudentSubmit}>
         <Field className="flex-1">
           <FieldLabel htmlFor="student-name" className="text-lg/relaxed">
-            Student name
+            {t('Student name')}
           </FieldLabel>
           <FieldContent className="gap-2">
             <div className="flex flex-col gap-4 md:flex-row">
@@ -464,8 +517,8 @@ function StudentFields({
                   setStudentNameInput(event.target.value);
                   if (studentError) setStudentError(null);
                 }}
-                placeholder="e.g. Alex Johnson, Sam Lee, Priya Patel"
-                aria-label="Student name"
+                placeholder={t('e.g. Alex Johnson, Sam Lee, Priya Patel')}
+                aria-label={t('Student name')}
                 disabled={!activeClassId}
                 className="h-9 text-base/relaxed placeholder:text-base/relaxed placeholder:text-muted-foreground/70"
               />
@@ -473,11 +526,11 @@ function StudentFields({
                 type="submit"
                 disabled={!activeClassId}
                 className="h-9 text-base font-semibold">
-                Add Student
+                {t('Add Student')}
               </Button>
             </div>
             <FieldDescription className="text-base/relaxed text-muted-foreground/70">
-              Students are added to the selected class.
+              {t('Students are added to the selected class.')}
             </FieldDescription>
             {studentError ? <FieldError>{studentError}</FieldError> : null}
           </FieldContent>
@@ -485,7 +538,7 @@ function StudentFields({
       </form>
       <Field>
         <FieldLabel htmlFor="student-import" className="text-lg/relaxed">
-          Import students from .txt
+          {t('Import students from .txt')}
         </FieldLabel>
         <FieldContent className="gap-2">
           <Input
@@ -497,10 +550,14 @@ function StudentFields({
             className="h-10 max-w-full text-base/relaxed file:my-1 file:mr-5 file:cursor-pointer file:rounded-md file:border-accent/50 file:bg-accent/10 file:px-5 file:text-base/relaxed file:text-muted-foreground/70"
           />
           <FieldDescription className="text-base/relaxed text-muted-foreground/70">
-            This import adds students only to the currently selected class.
+            {t(
+              'This import adds students only to the currently selected class.'
+            )}
           </FieldDescription>
           <FieldDescription className="text-base/relaxed text-muted-foreground/70">
-            `.txt` format: comma-separated student names for the selected class.
+            {t(
+              '`.txt` format: comma-separated student names for the selected class.'
+            )}
           </FieldDescription>
           <pre className="rounded-md border border-border/60 bg-muted/20 p-3 text-xs whitespace-pre-wrap text-muted-foreground">
             {`Alex Johnson, Sam Lee, Priya Patel`}
@@ -528,6 +585,8 @@ export default function StudentForm({
 }: {
   skeleton: React.ReactNode;
 }) {
+  const { t } = useCopy();
+
   const { state } = useAppStore();
 
   const activeClassId = state.persisted.activeClassId;
@@ -556,11 +615,12 @@ export default function StudentForm({
       />
       <CardHeader className="px-6 xl:px-8">
         <CardTitle className="text-xl font-bold tracking-tight">
-          Classes and Students
+          {t('Classes and Students')}
         </CardTitle>
         <CardDescription className="text-base/relaxed">
-          Create classes first, then add or import students into the selected
-          class.
+          {t(
+            'Create classes first, then add or import students into the selected class.'
+          )}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-5 px-6 text-base/relaxed xl:gap-6 xl:px-8">
@@ -569,7 +629,7 @@ export default function StudentForm({
           studentCount={studentsInActiveClass.length}
         />
         <ClassFields />
-        <FieldSeparator>Students</FieldSeparator>
+        <FieldSeparator>{t('Students')}</FieldSeparator>
         <StudentFields
           key={activeClassId}
           activeClass={activeClass}

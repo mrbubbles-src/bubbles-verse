@@ -4,8 +4,11 @@ import React from 'react';
 
 import GeneratorCard from '@/components/generator/generator-card';
 import GeneratorCardSkeleton from '@/components/loading/generator-card-skeleton';
+import { getCopy } from '@/i18n/server';
 
-export const metadata = metadataFor('generator');
+export async function generateMetadata() {
+  return metadataFor('generator', (await getCopy()).language);
+}
 
 /**
  * Renders the random student generator workflow.

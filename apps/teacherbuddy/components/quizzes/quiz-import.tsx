@@ -21,6 +21,7 @@ import {
 import { Input } from '@bubbles/ui/shadcn/input';
 
 import { useAppStore } from '@/context/app-store';
+import { useCopy } from '@/i18n/client';
 
 type InputChangeEvent = Parameters<
   NonNullable<React.ComponentProps<'input'>['onChange']>
@@ -36,6 +37,8 @@ export function QuizImport({
   setImportNotice: (notice: string | null) => void;
   onDraft: (draft: ImportedQuizDraft, questions: Question[]) => void;
 }) {
+  const { t } = useCopy();
+
   const { actions } = useAppStore();
   const [importError, setImportError] = useState<string | null>(null);
   /**
@@ -50,16 +53,18 @@ export function QuizImport({
       if (!selection) return;
       const result = parseQuizImportPayload(selection.text);
       if (result.status === 'invalid-json') {
-        const message =
-          'Invalid JSON file. Please check the format and try again.';
+        const message = t(
+          'Invalid JSON file. Please check the format and try again.'
+        );
         setImportError(message);
         setImportNotice(null);
         toast.error(message);
         return;
       }
       if (result.status === 'invalid-schema') {
-        const message =
-          'Import must match quiz objects with title and questions[{prompt,answer}].';
+        const message = t(
+          'Import must match quiz objects with title and questions[{prompt,answer}].'
+        );
         setImportError(message);
         setImportNotice(null);
         toast.error(message);
@@ -74,7 +79,10 @@ export function QuizImport({
           }));
           actions.createQuiz(draft.title, nextQuestions, draft.description);
         }
-        const message = `Saved ${result.drafts.length} quizzes from file. The last imported quiz is selected.`;
+        const message = t(
+          'Saved {0} quizzes from file. The last imported quiz is selected.',
+          result.drafts.length
+        );
         setImportError(null);
         setImportNotice(message);
         toast.success(message);
@@ -83,7 +91,7 @@ export function QuizImport({
 
       const singleDraft = result.drafts[0];
       if (!singleDraft) {
-        const message = 'Import did not contain a valid quiz draft.';
+        const message = t('Import did not contain a valid quiz draft.');
         setImportError(message);
         setImportNotice(null);
         toast.error(message);
@@ -99,11 +107,17 @@ export function QuizImport({
 
       onDraft(singleDraft, importedQuestions);
       setImportError(null);
-      const draftMessage = `Loaded ${importedQuestions.length} question${importedQuestions.length === 1 ? '' : 's'} into the draft. Click "Save Quiz" to keep it.`;
+      const draftMessage = t(
+        'Loaded {0} into the draft. Click "Save Quiz" to keep it.',
+        t(
+          importedQuestions.length === 1 ? '{0} question' : '{0} questions',
+          importedQuestions.length
+        )
+      );
       setImportNotice(draftMessage);
-      toast.success('Loaded quiz into draft. Not saved yet.');
+      toast.success(t('Loaded quiz into draft. Not saved yet.'));
     } catch {
-      const message = 'Could not read the file. Please try again.';
+      const message = t('Could not read the file. Please try again.');
       setImportError(message);
       setImportNotice(null);
       toast.error(message);
@@ -113,10 +127,10 @@ export function QuizImport({
   return (
     <>
       {' '}
-      <FieldSeparator>Import</FieldSeparator>
+      <FieldSeparator>{t('Import')}</FieldSeparator>
       <Field>
         <FieldLabel htmlFor="quiz-import-file" className="text-lg/relaxed">
-          Import quiz from JSON
+          {t('Import quiz from JSON')}
         </FieldLabel>
         <FieldContent className="gap-2">
           <Input
@@ -127,11 +141,16 @@ export function QuizImport({
             className="h-10 max-w-full text-base/relaxed file:my-1 file:mr-5 file:cursor-pointer file:rounded-md file:border-accent/50 file:bg-accent/10 file:px-5 file:text-base/relaxed file:text-muted-foreground/70"
           />
           <FieldDescription className="text-base/relaxed text-muted-foreground/70">
-            Import one quiz object or an array of quiz objects. Each quiz needs{' '}
-            <code>title</code>, optional <code>description</code>, and{' '}
-            <code>questions</code> with <code>prompt</code> and{' '}
-            <code>answer</code>. Single quiz files load into your draft (not
-            saved until you click Save Quiz). Arrays save quizzes right away.
+            {t(
+              'Import one quiz object or an array of quiz objects. Each quiz needs'
+            )}{' '}
+            <code>title</code>
+            {t(', optional')} <code>description</code>
+            {t(', and')} <code>questions</code> {t('with')} <code>prompt</code>{' '}
+            {t('and')} <code>answer</code>
+            {t(
+              '. Single quiz files load into your draft (not saved until you click Save Quiz). Arrays save quizzes right away.'
+            )}
           </FieldDescription>
           <pre className="overflow-x-auto rounded-md border border-border/60 bg-background/40 p-3 text-sm/relaxed text-foreground">
             {`{
