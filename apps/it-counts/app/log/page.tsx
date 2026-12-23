@@ -1,4 +1,8 @@
+import { metadataFor } from '@/lib/social';
+
 import Link from 'next/link';
+
+export const metadata = metadataFor('log');
 
 /**
  * Keeps the legacy `/log` route friendly while dashboard logging now happens

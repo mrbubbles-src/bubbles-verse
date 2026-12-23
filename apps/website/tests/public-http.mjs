@@ -81,7 +81,7 @@ test('robots and sitemap agree with the requested release mode', async () => {
   }
 });
 
-test('the text index links both profiles and uses a real social card', async () => {
+test('the text index links both profiles and the manifest icon exists', async () => {
   const index = await read('/llms.txt');
   assert.match(index.headers.get('content-type'), /^text\/plain/);
   assert.match(index.text, /^# Manuel Fahrenholz · MrBubbles\n\n> /);
@@ -91,6 +91,30 @@ test('the text index links both profiles and uses a real social card', async () 
     head: true,
   });
   assert.match(icon.headers.get('content-type'), /^image\/png/);
+});
+
+test('the public cards and stable signature addresses serve real PNGs without cookies', async () => {
+  for (const [path, width, height] of [
+    ['/api/og/de', 1200, 630],
+    ['/api/og/en', 1200, 630],
+    ['/srcicon.png', 128, 128],
+    ['/logo-og.png', undefined, 192],
+  ]) {
+    const response = await fetch(new URL(path, origin), {
+      redirect: 'manual',
+      headers: { accept: 'image/png' },
+    });
+    assert.equal(response.status, 200, path);
+    assert.equal(response.headers.has('set-cookie'), false);
+    assert.match(response.headers.get('content-type'), /^image\/png/);
+    const bytes = new DataView(await response.arrayBuffer());
+    assert.equal(bytes.getUint32(0), 0x89504e47);
+    assert.equal(bytes.getUint32(4), 0x0d0a1a0a);
+    if (width) assert.equal(bytes.getUint32(16), width);
+    else assert.ok(bytes.getUint32(16) > height);
+    assert.equal(bytes.getUint32(20), height);
+  }
+  await read('/api/og/fr', 'image/png', { status: 404 });
 });
 
 test('ordinary crawler requests can read the profile without login, cookies or scripts', async () => {
@@ -171,10 +195,18 @@ for (const lang of languages) {
         doc.querySelector('meta[property="og:url"]').content,
         canonical
       );
-      assert.ok(
-        doc
-          .querySelector('meta[property="og:image"]')
-          .content.startsWith(site + '/')
+      const card = site + '/api/og/' + lang;
+      assert.equal(
+        doc.querySelector('meta[property="og:image"]').content,
+        card
+      );
+      assert.equal(
+        doc.querySelector('meta[name="twitter:image"]').content,
+        card
+      );
+      assert.equal(
+        doc.querySelector('meta[name="twitter:card"]').content,
+        'summary_large_image'
       );
       const schema = JSON.parse(
         doc.querySelector('script[type="application/ld+json"]').textContent

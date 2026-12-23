@@ -1,5 +1,6 @@
 import type { NextConfig } from 'next';
 
+import { withSocialCards } from '@bubbles/social-cards/prepare';
 import createMDX from '@next/mdx';
 
 const nextConfig: NextConfig = {
@@ -8,7 +9,7 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_CLOUDINARY_PRIVATE_CDN:
       process.env.NEXT_PUBLIC_CLOUDINARY_PRIVATE_CDN === 'true' ? 'true' : '',
   },
-  transpilePackages: ['@bubbles/ui'],
+  transpilePackages: ['@bubbles/social-cards', '@bubbles/ui'],
   pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
   reactStrictMode: true,
   poweredByHeader: false,
@@ -24,4 +25,6 @@ const withMDX = createMDX({
   // Add markdown plugins here, as desired
   extension: /\.mdx?$/,
 });
-export default withMDX(nextConfig);
+export default withSocialCards(withMDX(nextConfig), {
+  mascot: 'public/images/vaulty.png',
+});

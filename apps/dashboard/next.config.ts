@@ -1,5 +1,7 @@
 import type { NextConfig } from 'next';
 
+import { withSocialCards } from '@bubbles/social-cards/prepare';
+
 const nextConfig: NextConfig = {
   // next-cloudinary passes this string to a truthiness check, where even "false" opts in.
   env: {
@@ -16,6 +18,7 @@ const nextConfig: NextConfig = {
     },
   },
   transpilePackages: [
+    '@bubbles/social-cards',
     '@bubbles/ai',
     '@bubbles/ai-ui',
     '@bubbles/cloudinary',
@@ -28,4 +31,6 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
 };
 
-export default nextConfig;
+export default withSocialCards(nextConfig, {
+  mascot: 'public/images/icon/bubbles-verse-dashboard-icon.png',
+});

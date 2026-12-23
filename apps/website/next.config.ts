@@ -1,5 +1,7 @@
 import type { NextConfig } from 'next';
 
+import { withSocialCards } from '@bubbles/social-cards/prepare';
+
 const nextConfig: NextConfig = {
   // Keep the floating page navigation clear in local previews.
   devIndicators: false,
@@ -10,9 +12,15 @@ const nextConfig: NextConfig = {
   transpilePackages: [
     '@bubbles/ui',
     '@bubbles/footer',
+    '@bubbles/social-cards',
     '@bubbles/theme',
     '@bubbles/website-content',
   ],
 };
 
-export default nextConfig;
+export default withSocialCards(nextConfig, {
+  portrait: 'public/images/manuel.jpg',
+  skyline: 'public/images/koeln-abend.webp',
+  logo: 'public/images/bubbles-logo-full.webp',
+  icon: 'public/images/bubbles-icon.webp',
+});

@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 
+import { metadataFor } from '@/lib/social';
+
 import { Geist, Geist_Mono } from 'next/font/google';
 import { cookies } from 'next/headers';
 
@@ -28,30 +30,11 @@ const geistMono = Geist_Mono({
 const metadataBase = resolveSiteUrl();
 
 export const metadata: Metadata = {
+  ...metadataFor(''),
   metadataBase,
   title: {
     template: '%s | TeacherBuddy',
     default: 'TeacherBuddy — Free Classroom Tools for Teachers',
-  },
-  description:
-    'Manage students, run quizzes, and organize class activities in one place.',
-  openGraph: {
-    siteName: 'TeacherBuddy',
-    images: [
-      {
-        url: '/api/og',
-        width: 1200,
-        height: 630,
-        alt: 'TeacherBuddy — free classroom management dashboard',
-      },
-    ],
-    type: 'website',
-    locale: 'en_GB',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    images: ['/api/og'],
-    creator: '@_MstrBubbles',
   },
   other: { 'apple-mobile-web-app-title': 'TeacherBuddy' },
 };

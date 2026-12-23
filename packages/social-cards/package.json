@@ -1,0 +1,31 @@
+{
+  "name": "@bubbles/social-cards",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    "./prepare": "./src/prepare.ts",
+    "./metadata": "./src/metadata.ts",
+    "./render": "./src/render.tsx"
+  },
+  "scripts": {
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest"
+  },
+  "dependencies": {
+    "next": "catalog:",
+    "react": "catalog:",
+    "server-only": "^0.0.1",
+    "sharp": "0.35.6"
+  },
+  "devDependencies": {
+    "@bubbles/eslint-config": "workspace:*",
+    "@bubbles/typescript-config": "workspace:*",
+    "@types/node": "catalog:node-types",
+    "@types/react": "catalog:",
+    "eslint": "catalog:tooling",
+    "typescript": "catalog:tooling",
+    "vitest": "catalog:testing"
+  }
+}

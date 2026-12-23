@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 
+import { metadataFor } from '@/lib/social';
+
 import './it-counts.css';
 
 import { Footer } from '@bubbles/footer';
@@ -22,34 +24,12 @@ const metadataBase =
     : new URL('https://it-counts.mrbubbles-src.dev');
 
 export const metadata: Metadata = {
+  ...metadataFor(''),
   title: {
     default: 'It Counts',
     template: '%s · It Counts',
   },
-  description:
-    'Track your movement and watch your level grow — one walk at a time.',
   metadataBase,
-  openGraph: {
-    siteName: 'It Counts',
-    title: 'It Counts',
-    description:
-      'Track your movement and watch your level grow — one walk at a time.',
-    images: [
-      {
-        url: '/api/og',
-        width: 1200,
-        height: 630,
-        alt: 'It Counts — walk, log, level up',
-      },
-    ],
-    type: 'website',
-    locale: 'en_GB',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    images: ['/api/og'],
-    creator: '@_MstrBubbles',
-  },
   manifest: '/manifest.json',
   icons: {
     icon: '/icon1.png',

@@ -4,7 +4,7 @@ import type { Language } from '@/data/languages';
 import type { Dictionary } from '@/i18n/dictionaries';
 import type { Metadata } from 'next';
 
-import { pageMetadata, paths } from '@/data/languages';
+import { pageMetadata, paths, profileImage } from '@/data/languages';
 import { profile, profileTitle, siteUrl } from '@/data/profile';
 
 /** Opt in only at release. A preview must stay out of search even with inherited settings. */
@@ -25,14 +25,7 @@ export function profileMetadata(
   const { description, footer } = dictionary;
   const metadata = pageMetadata(language, 'home', footer);
   const home = paths[language].home;
-  const images = [
-    {
-      url: siteUrl('/web-app-manifest-512x512.png'),
-      width: 512,
-      height: 512,
-      alt: profile.alias,
-    },
-  ];
+  const images = [profileImage(language)];
   return {
     ...metadata,
     robots: { index: indexingEnabled(), follow: true },
@@ -52,7 +45,12 @@ export function profileMetadata(
       description,
       images,
     },
-    twitter: { card: 'summary', title: profileTitle, description, images },
+    twitter: {
+      card: 'summary_large_image',
+      title: profileTitle,
+      description,
+      images,
+    },
   };
 }
 

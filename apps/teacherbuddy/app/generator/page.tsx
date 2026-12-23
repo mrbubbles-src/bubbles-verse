@@ -1,15 +1,11 @@
-import React from 'react';
+import { metadataFor } from '@/lib/social';
 
-import { Metadata } from 'next';
+import React from 'react';
 
 import GeneratorCard from '@/components/generator/generator-card';
 import GeneratorCardSkeleton from '@/components/loading/generator-card-skeleton';
 
-export const metadata: Metadata = {
-  title: 'Student Generator',
-  description:
-    'Randomly pick students from your roster without repeats — perfect for fair participation in class.',
-};
+export const metadata = metadataFor('generator');
 
 /**
  * Renders the random student generator workflow.
@@ -17,7 +13,7 @@ export const metadata: Metadata = {
  */
 export default function Page() {
   return (
-    <div className="max-w-6xl mx-auto">
+    <div className="mx-auto max-w-6xl">
       <GeneratorCard skeleton={<GeneratorCardSkeleton />} />
     </div>
   );

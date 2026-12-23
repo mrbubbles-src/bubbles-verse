@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Build a Dotty link preview for each named page using only public copy and a local image.
+
 ### Fixed
 
 - Link to the English privacy notice for local activity storage and offline access from the shared footer.

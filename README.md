@@ -99,7 +99,8 @@ packages/
   @bubbles/ui               Shared components, globals.css, hooks, utilities
   @bubbles/ai-ui            Model and reasoning selection, local ChatGPT connection UI
   @bubbles/theme            Shared ThemeProvider, ThemeToggle, transitions
-  @bubbles/footer           Shared footer surface for app-level legal/footer links
+  @bubbles/footer           Shared footer and links to the central app notices
+  @bubbles/social-cards     Local artwork, metadata and link previews from next/og
   @bubbles/website-content  Project copy limits shared by Dashboard and Website
   @bubbles/eslint-config    Flat ESLint presets
   @bubbles/typescript-config Shared tsconfig bases

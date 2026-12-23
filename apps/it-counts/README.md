@@ -13,14 +13,14 @@
 
 ## Routes
 
-| Route | Purpose |
-| ----- | ------- |
-| `/` | Dashboard with hero, level state, CTA, and inline logging flow |
-| `/history` | Logged entries grouped by week and day |
-| `/about` | Product explanation, XP tiers, level rules |
-| `/level-up` | Celebration and next-level handoff |
-| `/log` | Legacy fallback that points back to dashboard logging |
-| `/api/og` | Dynamic Open Graph image |
+| Route                       | Purpose                                                                                                                                         |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                         | Dashboard with hero, level state, CTA, and inline logging flow                                                                                  |
+| `/history`                  | Logged entries grouped by week and day                                                                                                          |
+| `/about`                    | Product explanation, XP tiers, level rules                                                                                                      |
+| `/level-up`                 | Celebration and next-level handoff                                                                                                              |
+| `/log`                      | Legacy fallback that points back to dashboard logging                                                                                           |
+| `/api/og`, `/api/og/<page>` | [Link previews](../../packages/social-cards/README.md) with Dotty and public copy from `lib/social.ts`. Local activity and levels stay private. |
 
 ## Run locally
 

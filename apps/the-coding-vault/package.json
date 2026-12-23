@@ -16,6 +16,7 @@
     "@bubbles/database-access": "workspace:*",
     "@bubbles/footer": "workspace:*",
     "@bubbles/markdown-renderer": "workspace:*",
+    "@bubbles/social-cards": "workspace:*",
     "@bubbles/ui": "workspace:*",
     "@calumk/editorjs-codecup": "^1.3.0",
     "@coolbytes/editorjs-delimiter": "^1.0.4",

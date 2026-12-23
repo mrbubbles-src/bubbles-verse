@@ -2,7 +2,7 @@
 
 ## Vaulty
 
-The knowledge keeper has three exports in `public/images/`. Use `homelogo.png` for the full wordmark, `vaulty.png` for the character with the journal and key, and `icon.png` for small spaces. The two sidebars share `VaultBrand`. The app icons use the simplified face. The social preview at `/api/og` embeds the local wordmark at build time.
+The knowledge keeper has three exports in `public/images/`. Use `homelogo.png` for the full wordmark, `vaulty.png` for the character with the journal and key, and `icon.png` for small spaces. The two sidebars share `VaultBrand`. The app icons use the simplified face. [Link previews](../../packages/social-cards/README.md) at `/api/og` and `/api/og/vault` use Vaulty. A public entry has its own image at `/api/og/vault/<slug>`. Every article request checks publication and returns 404 for drafts, withdrawn content and unknown paths. Admin views keep the generic image.
 
 Knowledge / CMS-style application: **Next.js 16**, shared **`@bubbles/markdown-renderer`** + **MDX**, **Editor.js**, **Drizzle ORM**, **PostgreSQL** (often via Supabase or any hosted Postgres), **JWT** auth (**jose**), **bcryptjs**, **Cloudinary** media, and shared **`@bubbles/ui`**.
 

@@ -1,17 +1,13 @@
-import type { Metadata } from 'next';
-
 import { LEVEL_DEFINITIONS } from '@/lib/levels';
+import { metadataFor } from '@/lib/social';
 import { XP_TIERS } from '@/lib/xp';
 
 import MainWrapper from '@/components/global/main-wrapper';
 
-export const metadata: Metadata = {
-  title: 'About',
-};
+export const metadata = metadataFor('about');
 
 /**
  * About page explaining the It Counts concept, XP system, and level rules.
- * Also hosts the footer with legal links (moved from the dashboard).
  */
 export default function AboutPage() {
   return (
@@ -19,7 +15,7 @@ export default function AboutPage() {
       <section className="flex flex-col gap-3">
         <h1 className="font-heading text-2xl font-extrabold tracking-tight">
           About It Counts{' '}
-          <span className="text-xs text-muted-foreground/70 ">(v1.0.0)</span>
+          <span className="text-xs text-muted-foreground/70">(v1.0.0)</span>
         </h1>
         <p className="text-sm/relaxed text-muted-foreground">
           It Counts is a walking and movement tracker built around a simple

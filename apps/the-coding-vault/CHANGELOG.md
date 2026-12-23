@@ -10,13 +10,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Show Vaulty in link previews and check publication before sharing a specific article title and description.
+
 - Read published Dashboard articles through environment-specific, read-only roles. Support nested article paths and keep drafts and withdrawn articles out of the navigation.
 
 ### Fixed
 
 - Wrap long entry headings and sidebar links on narrow screens. Scroll wide tables independently and close the mobile drawer on navigation.
 
-- Reuse shared images and checklists in older articles, make author profiles keyboard accessible and refresh sidebar account details after tab changes. Validate the public metadata origin and provide a text fallback for the social preview.
+- Reuse shared images and checklists in older articles, make author profiles keyboard accessible and refresh sidebar account details after tab changes. Validate the public metadata origin.
 - Make error reports optional, share both retry screens and omit free-form details from Discord notifications. Show success only after confirmed delivery.
 - Use the verified session when saving Vault entries. Validate EditorJS data, omit debug queries and limit public navigation to published entries.
 - Use the shared Cloudinary CDN unless a dedicated distribution is explicitly enabled at build time.

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 import { getVaultMetadataBase } from '@/lib/metadata';
+import { home, vaultMetadata } from '@/lib/social';
 
 import { Fira_Code, Fira_Mono, Montserrat, Poppins } from 'next/font/google';
 import { cookies } from 'next/headers';
@@ -41,22 +42,8 @@ const poppins = Poppins({
 
 export const metadata: Metadata = {
   metadataBase: getVaultMetadataBase(),
-  title: 'The Coding Vault',
-  description: 'Work in progress. Stay tuned.',
-  openGraph: {
-    title: 'The Coding Vault',
-    description: 'Work in progress. Stay tuned.',
-    images: [
-      {
-        url: '/api/og',
-        width: 1200,
-        height: 630,
-        alt: 'The Coding Vault Hero',
-      },
-    ],
-    type: 'website',
-    locale: 'de_DE',
-  },
+  ...vaultMetadata(home),
+  robots: { index: false, follow: false },
   other: {
     'apple-mobile-web-app-title': 'The Coding Vault',
   },

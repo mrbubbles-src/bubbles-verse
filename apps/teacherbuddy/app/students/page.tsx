@@ -1,15 +1,11 @@
-import { Metadata } from 'next';
+import { metadataFor } from '@/lib/social';
 
 import StudentFormSkeleton from '@/components/loading/student-form-skeleton';
 import StudentTableSkeleton from '@/components/loading/student-table-skeleton';
 import StudentForm from '@/components/students/student-form';
 import StudentTable from '@/components/students/student-table';
 
-export const metadata: Metadata = {
-  title: 'Student Management',
-  description:
-    'Add students, mark absences, and keep your class roster organised — all from one simple dashboard.',
-};
+export const metadata = metadataFor('students');
 
 /**
  * Renders the student management route with roster form and table.

@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { isLegalApp, legalApps, privacyPath } from '@bubbles/footer/legal';
 
 import { Privacy } from '@/components/legal/privacy';
-import { legalPageFor, paths } from '@/data/languages';
+import { legalPageFor, noticeMetadata, paths } from '@/data/languages';
 import { getDictionary, routeLanguage } from '@/i18n/dictionaries';
 
 type AppNoticeProps = PageProps<'/[lang]/[slug]/[app]'>;
@@ -31,9 +31,11 @@ export async function generateMetadata({
   const { language, app } = await resolveNotice(params);
   const { footer } = await getDictionary(language);
   return {
-    title: footer.privacy + ' · ' + legalApps[app],
-    description: footer.privacy + ' · ' + legalApps[app],
-    robots: { index: false },
+    ...noticeMetadata(
+      language,
+      footer.privacy + ' · ' + legalApps[app],
+      privacyPath(language, app)
+    ),
     alternates: {
       canonical: privacyPath(language, app),
       languages: {

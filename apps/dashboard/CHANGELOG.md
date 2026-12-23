@@ -41,6 +41,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Use a single static Orbit preview for shared links without rendering account or editorial data.
+
 - Show the shared legal notice and Dashboard privacy link before and after sign-in.
 
 - Preview owner-requested translations between German and English before replacing selected fields in a website draft. Edit the portrait city and country in both languages.

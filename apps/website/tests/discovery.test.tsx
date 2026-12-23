@@ -236,6 +236,19 @@ describe('published profile', () => {
         'text/markdown': home + '.md',
       });
       expect(metadata.openGraph?.url).toBe(siteUrl(home));
+      const images = [
+        {
+          url: siteUrl(`/api/og/${language}`),
+          width: 1200,
+          height: 630,
+          type: 'image/png',
+        },
+      ];
+      expect(metadata.openGraph).toMatchObject({ images });
+      expect(metadata.twitter).toMatchObject({
+        card: 'summary_large_image',
+        images,
+      });
       expect(metadata.other).toEqual({ 'is-agentic-site-type': 'content' });
       const hostile = copy.description + '</script><img src=x>&';
       const serialized = profileJsonLd(language, hostile);

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 import { getVaultMetadataBase } from '@/lib/metadata';
+import { home, vaultMetadata } from '@/lib/social';
 
 import { Fira_Code, Fira_Mono, Montserrat, Poppins } from 'next/font/google';
 import { cookies } from 'next/headers';
@@ -44,29 +45,7 @@ const poppins = Poppins({
 
 export const metadata: Metadata = {
   metadataBase: getVaultMetadataBase(),
-  title: 'The Coding Vault',
-  description: 'Ein Ort für alle deine Coding-Fragen!',
-  openGraph: {
-    title: 'The Coding Vault',
-    description: 'Ein Ort für alle deine Coding-Fragen!',
-    images: [
-      {
-        url: 'https://thecodingvault.mrbubbles-src.dev/api/og',
-        width: 1200,
-        height: 630,
-        alt: 'The Coding Vault Logo',
-      },
-    ],
-    type: 'website',
-    locale: 'de_DE',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'The Coding Vault',
-    description: 'Ein Ort für alle deine Coding-Fragen!',
-    images: ['https://thecodingvault.mrbubbles-src.dev/api/og'],
-    creator: '@_MstrBubbles',
-  },
+  ...vaultMetadata(home),
   other: { 'apple-mobile-web-app-title': 'thecodingvault.mrbubbles-src.dev' },
 };
 

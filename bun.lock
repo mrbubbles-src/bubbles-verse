@@ -28,6 +28,7 @@
         "@bubbles/footer": "workspace:*",
         "@bubbles/markdown-editor": "workspace:*",
         "@bubbles/markdown-renderer": "workspace:*",
+        "@bubbles/social-cards": "workspace:*",
         "@bubbles/supabase-access": "workspace:*",
         "@bubbles/theme": "workspace:*",
         "@bubbles/ui": "workspace:*",
@@ -69,6 +70,7 @@
       "version": "1.0.2",
       "dependencies": {
         "@bubbles/footer": "workspace:*",
+        "@bubbles/social-cards": "workspace:*",
         "@bubbles/theme": "workspace:*",
         "@bubbles/ui": "workspace:*",
         "next": "catalog:",
@@ -102,6 +104,7 @@
       "version": "1.2.0",
       "dependencies": {
         "@bubbles/footer": "workspace:*",
+        "@bubbles/social-cards": "workspace:*",
         "@bubbles/theme": "workspace:*",
         "@bubbles/ui": "workspace:*",
         "class-variance-authority": "catalog:ui-runtime",
@@ -137,6 +140,7 @@
         "@bubbles/database-access": "workspace:*",
         "@bubbles/footer": "workspace:*",
         "@bubbles/markdown-renderer": "workspace:*",
+        "@bubbles/social-cards": "workspace:*",
         "@bubbles/ui": "workspace:*",
         "@calumk/editorjs-codecup": "^1.3.0",
         "@coolbytes/editorjs-delimiter": "^1.0.4",
@@ -211,6 +215,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@bubbles/footer": "workspace:*",
+        "@bubbles/social-cards": "workspace:*",
         "@bubbles/theme": "workspace:*",
         "@bubbles/ui": "workspace:*",
         "@bubbles/website-content": "workspace:*",
@@ -421,6 +426,25 @@
         "eslint": "catalog:tooling",
         "jsdom": "catalog:testing",
         "react-dom": "catalog:",
+        "typescript": "catalog:tooling",
+        "vitest": "catalog:testing",
+      },
+    },
+    "packages/social-cards": {
+      "name": "@bubbles/social-cards",
+      "version": "0.1.0",
+      "dependencies": {
+        "next": "catalog:",
+        "react": "catalog:",
+        "server-only": "^0.0.1",
+        "sharp": "0.35.6",
+      },
+      "devDependencies": {
+        "@bubbles/eslint-config": "workspace:*",
+        "@bubbles/typescript-config": "workspace:*",
+        "@types/node": "catalog:node-types",
+        "@types/react": "catalog:",
+        "eslint": "catalog:tooling",
         "typescript": "catalog:tooling",
         "vitest": "catalog:testing",
       },
@@ -712,6 +736,8 @@
     "@bubbles/markdown-editor": ["@bubbles/markdown-editor@workspace:packages/markdown-editor"],
 
     "@bubbles/markdown-renderer": ["@bubbles/markdown-renderer@workspace:packages/markdown-renderer"],
+
+    "@bubbles/social-cards": ["@bubbles/social-cards@workspace:packages/social-cards"],
 
     "@bubbles/supabase-access": ["@bubbles/supabase-access@workspace:packages/supabase-access"],
 

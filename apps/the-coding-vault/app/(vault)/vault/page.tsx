@@ -1,3 +1,7 @@
+import { library, vaultMetadata } from '@/lib/social';
+
+export const metadata = vaultMetadata(library, []);
+
 const VaultPage = () => {
   return (
     <div>

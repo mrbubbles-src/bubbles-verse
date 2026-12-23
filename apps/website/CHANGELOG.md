@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Erzeuge die Linkbilder auf Deutsch und Englisch mit `next/og`. Liefere die aktuellen Logos unter den bisherigen PNG-Adressen der Mail-Signatur aus.
+
 - Nenne alle fünf aktiven Apps im Impressum. Zeige pro App passende Datenschutztexte in beiden Sprachen und verwende die gemeinsame Fußzeile.
 
 - Übernimm Ort und Land unter dem Porträt sowie im Markdown aus der jeweiligen Sprachfassung. Die Anschrift im Impressum bleibt separat.

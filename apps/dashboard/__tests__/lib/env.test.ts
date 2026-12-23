@@ -49,7 +49,8 @@ describe('Cloudinary build settings', () => {
     ['true', 'true'],
   ])('exposes a public switch for %s', async (value, expected) => {
     vi.stubEnv('NEXT_PUBLIC_CLOUDINARY_PRIVATE_CDN', value);
-    const { default: config } = await import('../../next.config');
+    const { default: configure } = await import('../../next.config');
+    const config = await configure('phase-test');
     expect(config.env?.NEXT_PUBLIC_CLOUDINARY_PRIVATE_CDN).toBe(expected);
   });
 });

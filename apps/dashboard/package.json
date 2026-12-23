@@ -21,6 +21,7 @@
     "@bubbles/footer": "workspace:*",
     "@bubbles/markdown-editor": "workspace:*",
     "@bubbles/markdown-renderer": "workspace:*",
+    "@bubbles/social-cards": "workspace:*",
     "@bubbles/supabase-access": "workspace:*",
     "@bubbles/theme": "workspace:*",
     "@bubbles/ui": "workspace:*",

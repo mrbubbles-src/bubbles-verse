@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@bubbles/footer": "workspace:*",
+    "@bubbles/social-cards": "workspace:*",
     "@bubbles/theme": "workspace:*",
     "@bubbles/ui": "workspace:*",
     "class-variance-authority": "catalog:ui-runtime",

@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@bubbles/footer": "workspace:*",
+    "@bubbles/social-cards": "workspace:*",
     "@bubbles/theme": "workspace:*",
     "@bubbles/ui": "workspace:*",
     "@bubbles/website-content": "workspace:*",

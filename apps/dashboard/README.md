@@ -88,7 +88,8 @@ The Drizzle/Postgres client is cached process-wide so local Next.js HMR does not
 
 - `@bubbles/ui` - shared globals, fonts, shadcn-style primitives, utilities
 - `@bubbles/theme` - shared theme provider and theming behavior
-- `@bubbles/footer` - shared footer package available for app-shell use
+- `@bubbles/footer` - shared legal and privacy links on the login screen and in the app shell
+- [`@bubbles/social-cards`](../../packages/social-cards/README.md) - `/api/og` shows Orbit. The same public image covers login and all private routes without access to the current session or any stored content.
 - `@bubbles/website-content` - shared project description limits and visible character counts
 - `@bubbles/eslint-config` - shared lint configuration
 - `@bubbles/typescript-config` - shared TypeScript baseline

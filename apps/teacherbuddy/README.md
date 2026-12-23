@@ -112,7 +112,7 @@ teacherbuddy/
 - **Server components**: Dashboard cards are server-rendered; feature pages are client-driven.
 - **Shared app shell**: `components/app-shell.tsx` now composes `@bubbles/ui/components/bubbles-sidebar-layout` with an injected `@bubbles/ui/components/bubbles-app-header`, so TeacherBuddy keeps route-specific breadcrumbs, subtitle copy, help trigger, timer controls, and theme toggles app-local.
 - **Collapsed navigation**: When the shared sidebar is collapsed, TeacherBuddy now renders a clean icon-only rail instead of partially visible labels.
-- **Shared footer**: Root layout now renders `@bubbles/footer` with TeacherBuddy-specific legal links and source attribution.
+- The shared footer links to the legal notice and classroom privacy information. The dashboard links to the source.
 - **Type guards**: `lib/type-guards.ts` validates persisted data from `localStorage`.
 
 **Developer documentation:** [docs/README.md](docs/README.md) (index of all guides).
@@ -126,7 +126,7 @@ No environment variables are required for local development.
 - **Persistence**: All app data is stored in the browser under `localStorage` with keys prefixed by `teacherbuddy:`.
 - **React Compiler**: Enabled by default. To disable, set `NEXT_DISABLE_REACT_COMPILER=1` (see `next.config.ts`).
 - **Metadata base URL (optional)**: Set `NEXT_PUBLIC_SITE_URL` so canonical, Open Graph, and Twitter metadata URLs resolve to your production domain.
-- **Open Graph image**: The app serves a generated OG image through `app/api/og/route.ts` (`/api/og`) using `next/og`.
+- [Link previews](../../packages/social-cards/README.md) use Buddy and public text from `lib/social.ts`. The app serves `/api/og` and one image per registered tool, such as `/api/og/quizzes`. The renderer has no access to the browser’s classroom data.
 
 ---
 

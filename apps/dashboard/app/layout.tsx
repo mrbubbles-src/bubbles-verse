@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 
+import { brand, dashboard, dashboardOrigin } from '@/lib/social';
+
+import { socialMetadata } from '@bubbles/social-cards/metadata';
 import { ThemeProvider } from '@bubbles/theme';
 import { firaCode, montserrat, poppins } from '@bubbles/ui/fonts';
 import { Toaster } from '@bubbles/ui/shadcn/sonner';
@@ -8,11 +11,13 @@ import '@bubbles/ui/globals.css';
 import './dashboard.css';
 
 export const metadata: Metadata = {
+  ...socialMetadata({ name: brand.name, copy: dashboard, language: 'de' }),
+  metadataBase: dashboardOrigin(),
+  robots: { index: false, follow: false },
   title: {
-    default: 'BubbleVerse Dashboard',
-    template: '%s | BubbleVerse Dashboard',
+    default: 'Bubbles-Verse Dashboard',
+    template: '%s | Bubbles-Verse Dashboard',
   },
-  description: 'Shared dashboard app scaffold for the Bubbles Verse monorepo.',
 };
 
 /**
@@ -31,13 +36,13 @@ export default function RootLayout({
 }) {
   return (
     <html
-      lang="en"
+      lang="de"
       suppressHydrationWarning
       className={`${montserrat.variable} ${poppins.variable} ${firaCode.variable} antialiased`}>
       <head>
         <meta
           name="apple-mobile-web-app-title"
-          content="BubbleVerse Dashboard"
+          content="Bubbles-Verse Dashboard"
         />
       </head>
       <body>

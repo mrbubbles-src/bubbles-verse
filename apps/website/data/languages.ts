@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 
 import { legalPaths } from '@bubbles/footer/legal';
+import { previewImage } from '@bubbles/social-cards/metadata';
 
-import { profile, profileTitle } from '@/data/profile';
+import { profile, profileTitle, siteUrl } from '@/data/profile';
 
 export const languages = ['de', 'en'] as const;
 export type Language = (typeof languages)[number];
@@ -29,6 +30,32 @@ export function legalPageFor(language: Language, slug: string) {
   );
 }
 
+export function profileImage(language: Language) {
+  return previewImage(siteUrl(`/api/og/${language}`), profileTitle);
+}
+
+/** Legal documents share the profile picture, never a contact block or phone number. */
+export function noticeMetadata(
+  language: Language,
+  title: string,
+  url: string
+): Metadata {
+  const shared = { title, images: [profileImage(language)] };
+  return {
+    title,
+    description: title,
+    robots: { index: false },
+    openGraph: {
+      ...shared,
+      url,
+      type: 'website',
+      siteName: profile.alias,
+      locale: language === 'de' ? 'de_DE' : 'en_GB',
+    },
+    twitter: { ...shared, card: 'summary_large_image' },
+  };
+}
+
 /** Pairs equivalent pages in both languages and keeps the legal drafts out of search. */
 export function pageMetadata(
   language: Language,
@@ -38,10 +65,11 @@ export function pageMetadata(
   return {
     ...(page === 'home'
       ? { title: profileTitle }
-      : {
-          title: `${titles[page]} · ${profile.name}`,
-          robots: { index: false },
-        }),
+      : noticeMetadata(
+          language,
+          `${titles[page]} · ${profile.name}`,
+          paths[language][page]
+        )),
     alternates: {
       canonical: paths[language][page],
       languages: {
