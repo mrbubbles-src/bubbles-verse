@@ -212,8 +212,9 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
+  const value = React.useMemo(() => ({ state, actions }), [state, actions]);
   return (
-    <AppStoreContext.Provider value={{ state, actions }}>
+    <AppStoreContext.Provider value={value}>
       {children}
     </AppStoreContext.Provider>
   );

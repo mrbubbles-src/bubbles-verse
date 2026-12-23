@@ -74,11 +74,11 @@ const Loading = () => {
         className="drop-shadow motion-safe:animate-pulse"
       />
       <div className="max-w-full text-left font-code text-sm text-muted-foreground">
-        {visibleLines.map((line, i) => (
+        {visibleLines.map((line) => (
           <p
-            key={`${i}-${label(line)}`}
+            key={line}
             className="font-semibold wrap-anywhere whitespace-pre-wrap text-accent-foreground">
-            {line}
+            {label(line)}
           </p>
         ))}
         {visibleLines.length < logLines.length && (

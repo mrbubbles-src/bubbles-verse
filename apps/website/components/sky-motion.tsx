@@ -6,6 +6,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -40,16 +41,15 @@ const SkySettings = createContext({
 export function SkyMotionProvider({ children }: { children: ReactNode }) {
   const [paused, setPaused] = useState(false);
   const resting = useSyncExternalStore(subscribe, shouldRest, () => false);
-  return (
-    <SkySettings.Provider
-      value={{
-        paused,
-        resting,
-        toggle: () => setPaused((current) => !current),
-      }}>
-      {children}
-    </SkySettings.Provider>
+  const value = useMemo(
+    () => ({
+      paused,
+      resting,
+      toggle: () => setPaused((current) => !current),
+    }),
+    [paused, resting]
   );
+  return <SkySettings.Provider value={value}>{children}</SkySettings.Provider>;
 }
 
 /** Suspend offscreen scenes, optionally waiting until a drawing has cleared the viewport edge. */

@@ -51,9 +51,10 @@ import { LogoutButton } from '@/components/ui/user-logout';
 import { getCopy } from '@/i18n/server';
 
 const AdminSidebar = async () => {
-  const { t, href } = await getCopy();
-
-  const result = await getCurrentUser();
+  const [{ t, href }, result] = await Promise.all([
+    getCopy(),
+    getCurrentUser(),
+  ]);
   if ('error' in result) return null;
   const loggedInUser = result.user;
 

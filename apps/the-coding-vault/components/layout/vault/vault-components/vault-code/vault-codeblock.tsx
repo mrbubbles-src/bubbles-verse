@@ -12,12 +12,10 @@ export default async function VaultCodeBlock({
   code,
   language = 'plaintext',
 }: Props) {
-  const { t } = await getCopy();
-
-  const html = await codeToHtml(code, {
-    lang: language,
-    theme: 'one-dark-pro',
-  });
+  const [{ t }, html] = await Promise.all([
+    getCopy(),
+    codeToHtml(code, { lang: language, theme: 'one-dark-pro' }),
+  ]);
 
   // Extract the actual code from the <code> block
   const match = html.match(/<code[^>]*>([\s\S]*?)<\/code>/);

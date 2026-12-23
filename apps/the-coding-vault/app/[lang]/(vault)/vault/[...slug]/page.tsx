@@ -19,9 +19,10 @@ export async function generateMetadata({
   params: Promise<{ slug: string[] }>;
 }) {
   const { slug } = await params;
-  const entry = await getVaultEntryBySlug(slug.join('/'));
-
-  const { language } = await getCopy();
+  const [entry, { language }] = await Promise.all([
+    getVaultEntryBySlug(slug.join('/')),
+    getCopy(),
+  ]);
   const copy = articleCopy(entry, language);
   if (!copy) notFound();
   return vaultMetadata(copy, slug, language);
