@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Localize controls for alerts, code, images and links with the app language.
+
 - Keep standalone custom blocks out of paragraphs so browser parsing preserves the server markup. Keep text and links inline.
 
 - Limit Cloudinary blur previews to small JPEGs. Keep the image accessible on failed preview requests, preserve duplicate checklist rows on insert and isolate embedded pens from provider storage.

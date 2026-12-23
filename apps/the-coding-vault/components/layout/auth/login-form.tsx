@@ -13,11 +13,14 @@ import { Input } from '@bubbles/ui/shadcn/input';
 import { SubmitHandler, useForm } from 'react-hook-form';
 
 import Spinner from '@/components/ui/loading/spinner';
+import { useCopy } from '@/i18n/client';
 import { IInputs } from '@/types/types';
 
 /** Show a local login error without printing sensitive responses in the browser. */
 
 const LoginForm = () => {
+  const { t, href, language } = useCopy();
+
   const form = useForm<IInputs>({
     defaultValues: { username: '', password: '' },
   });
@@ -32,21 +35,24 @@ const LoginForm = () => {
     try {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Vault-Language': language,
+        },
         body: JSON.stringify(data),
       });
       if (res.ok && res.redirected) {
-        window.location.assign('/admin/dashboard');
+        window.location.assign(href('/admin/dashboard'));
         return;
       }
       setError('root', {
         message:
           res.status === 401
-            ? 'Benutzername oder Passwort ist falsch.'
-            : 'Anmeldung zurzeit nicht möglich.',
+            ? t('Benutzername oder Passwort ist falsch.')
+            : t('Anmeldung zurzeit nicht möglich.'),
       });
     } catch {
-      setError('root', { message: 'Anmeldung zurzeit nicht möglich.' });
+      setError('root', { message: t('Anmeldung zurzeit nicht möglich.') });
     }
   };
 
@@ -60,9 +66,9 @@ const LoginForm = () => {
           name="username"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-lg">Username</FormLabel>
+              <FormLabel className="text-lg">{t('Benutzername')}</FormLabel>
               <FormControl>
-                <Input placeholder="Username" {...field} />
+                <Input placeholder={t('Benutzername')} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -73,9 +79,9 @@ const LoginForm = () => {
           name="password"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-lg">Passwort</FormLabel>
+              <FormLabel className="text-lg">{t('Passwort')}</FormLabel>
               <FormControl>
-                <Input type="password" placeholder="Passwort" {...field} />
+                <Input type="password" placeholder={t('Passwort')} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -89,10 +95,10 @@ const LoginForm = () => {
           {isSubmitting ? (
             <span className="flex items-center gap-2">
               <Spinner />
-              <span>Logging in...</span>
+              <span>{t('Anmeldung läuft…')}</span>
             </span>
           ) : (
-            'Login'
+            t('Anmelden')
           )}
         </Button>
       </form>

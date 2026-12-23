@@ -22,6 +22,7 @@ function readAppFile(...segments) {
 test('vault entry page uses the shared markdown renderer package', () => {
   const pageSource = readAppFile(
     'app',
+    '[lang]',
     '(vault)',
     'vault',
     '[...slug]',
@@ -49,7 +50,7 @@ test('vault entry page uses the shared markdown renderer package', () => {
 });
 
 test('vault layout imports renderer.css before app globals consume its vars', () => {
-  const layoutSource = readAppFile('app', '(vault)', 'layout.tsx');
+  const layoutSource = readAppFile('app', '[lang]', '(vault)', 'layout.tsx');
 
   expect(layoutSource).toContain(
     "import '@bubbles/markdown-renderer/styles/renderer';"

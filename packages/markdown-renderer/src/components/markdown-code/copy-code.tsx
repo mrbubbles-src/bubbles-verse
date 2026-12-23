@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 
+import { useLanguage } from '@bubbles/ui/components/language-provider';
 import {
   Copy01Icon,
   HugeiconsIcon,
@@ -27,6 +28,7 @@ type CopyCodeProps = {
  * @returns Icon-only button with clipboard and success feedback states.
  */
 export function CopyCode({ code, className }: CopyCodeProps) {
+  const en = useLanguage('de') === 'en';
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -71,7 +73,7 @@ export function CopyCode({ code, className }: CopyCodeProps) {
             onClick={handleCopy}
             disabled={copied}
             aria-live="polite"
-            aria-label="Kopiere Code">
+            aria-label={en ? 'Copy code' : 'Kopiere Code'}>
             <span className="absolute inset-0 flex items-center justify-center opacity-100 transition-opacity duration-200 ease-in-out">
               <HugeiconsIcon
                 icon={Copy01Icon}
@@ -81,7 +83,9 @@ export function CopyCode({ code, className }: CopyCodeProps) {
                   copied ? 'scale-0 opacity-0' : 'scale-100 opacity-100'
                 )}
               />
-              <span className="sr-only">Copy Code</span>
+              <span className="sr-only">
+                {en ? 'Copy code' : 'Code kopieren'}
+              </span>
             </span>
             <span
               className={cn(
@@ -96,13 +100,21 @@ export function CopyCode({ code, className }: CopyCodeProps) {
                   copied ? 'scale-100 opacity-100' : 'scale-0 opacity-0'
                 )}
               />
-              <span className="sr-only">Code copied</span>
+              <span className="sr-only">
+                {en ? 'Code copied' : 'Code kopiert'}
+              </span>
             </span>
           </Button>
         }
       />
       <TooltipContent side="left">
-        {copied ? 'Code kopiert' : 'Code kopieren'}
+        {copied
+          ? en
+            ? 'Code copied'
+            : 'Code kopiert'
+          : en
+            ? 'Copy code'
+            : 'Code kopieren'}
       </TooltipContent>
     </Tooltip>
   );

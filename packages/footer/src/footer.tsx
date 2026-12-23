@@ -1,3 +1,4 @@
+import type { Route } from 'next';
 import type { StaticImageData } from 'next/image';
 
 import Image from 'next/image';
@@ -78,7 +79,7 @@ export function Footer({
                 <span key={link.href}>
                   {index > 0 && ' · '}
                   {link.external === false ? (
-                    <Link href={link.href} prefetch={false}>
+                    <Link href={link.href as Route} prefetch={false}>
                       {link.label}
                     </Link>
                   ) : (

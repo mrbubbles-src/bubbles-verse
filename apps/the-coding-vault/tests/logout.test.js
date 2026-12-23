@@ -29,7 +29,7 @@ afterEach(() => {
 /** Capture the shared menu's action without opening a session or reaching the network. */
 function mountLogout() {
   globalThis.window = { location: { replace } };
-  expect(renderToStaticMarkup(createElement(LogoutButton))).toBe('Logout');
+  expect(renderToStaticMarkup(createElement(LogoutButton))).toBe('Abmelden');
   return spyOn(globalThis, 'fetch');
 }
 
@@ -42,7 +42,7 @@ test('posts the logout before starting a fresh page', async () => {
     method: 'POST',
     redirect: 'error',
   });
-  expect(replace).toHaveBeenCalledWith('/');
+  expect(replace).toHaveBeenCalledWith('/de');
   expect(error).not.toHaveBeenCalled();
 });
 

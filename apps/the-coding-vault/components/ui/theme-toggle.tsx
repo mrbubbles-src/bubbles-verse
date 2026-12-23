@@ -10,7 +10,11 @@ import {
 } from '@bubbles/ui/shadcn/dropdown-menu';
 import { useTheme } from 'next-themes';
 
+import { useCopy } from '@/i18n/client';
+
 export function ThemeToggle() {
+  const { t } = useCopy();
+
   const { setTheme } = useTheme();
 
   return (
@@ -27,23 +31,23 @@ export function ThemeToggle() {
           strokeWidth={2}
           className="absolute h-[1.2rem] w-[1.2rem] scale-0 rotate-90 motion-safe:transition-transform dark:scale-100 dark:rotate-0"
         />
-        <span className="sr-only">Toggle theme</span>
+        <span className="sr-only">{t('Design wechseln')}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem
           className="cursor-pointer"
           onClick={() => setTheme('light')}>
-          Light
+          {t('Hell')}
         </DropdownMenuItem>
         <DropdownMenuItem
           className="cursor-pointer"
           onClick={() => setTheme('dark')}>
-          Dark
+          {t('Dunkel')}
         </DropdownMenuItem>
         <DropdownMenuItem
           className="cursor-pointer"
           onClick={() => setTheme('system')}>
-          System
+          {t('System')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

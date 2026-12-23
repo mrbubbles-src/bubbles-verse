@@ -1,3 +1,6 @@
+'use client';
+
+import { useLanguage } from '@bubbles/ui/components/language-provider';
 import { getCldImageUrl } from 'next-cloudinary';
 
 import type { MarkdownImageProps } from './markdown-image';
@@ -14,12 +17,14 @@ export function MarkdownPreviewImage({
   height,
   blurDataURL,
 }: MarkdownImageProps & { blurDataURL?: string }) {
+  const en = useLanguage('de') === 'en';
   const directUrl = url && isSafeMarkdownUrl(url, true) ? url : undefined;
   if (!directUrl && !public_id) return null;
   const imageHref =
     directUrl || (public_id && getCldImageUrl({ src: public_id }));
   const description = caption || original_filename;
-  const alt = description || 'Abbildung zum Artikel';
+  const alt =
+    description || (en ? 'Article illustration' : 'Abbildung zum Artikel');
   const imageProps = {
     width,
     height,
@@ -52,7 +57,9 @@ export function MarkdownPreviewImage({
           />
         )}
         <span className="sr-only">
-          In voller Größe in einem neuen Tab öffnen
+          {en
+            ? 'Open full-size image in a new tab'
+            : 'In voller Größe in einem neuen Tab öffnen'}
         </span>
       </a>
       <figcaption className="mt-2 text-center text-sm text-muted-foreground">
@@ -62,7 +69,9 @@ export function MarkdownPreviewImage({
             <br />
           </>
         )}
-        <span aria-hidden="true">Bild in voller Größe öffnen</span>
+        <span aria-hidden="true">
+          {en ? 'Open full-size image' : 'Bild in voller Größe öffnen'}
+        </span>
       </figcaption>
     </figure>
   );

@@ -1,3 +1,5 @@
+'use client';
+
 import type { IAuthorInfo } from '@/types/types';
 
 import {
@@ -8,9 +10,12 @@ import {
 
 import VaultAuthorAvatar from '@/components/layout/vault/vault-author/vault-author-avatar';
 import VaultAuthorSocials from '@/components/layout/vault/vault-author/vault-author-socials';
+import { useCopy } from '@/i18n/client';
 
 /** Display the published profile and only the contact links the author supplied. */
 const VaultAuthorCard = ({ author }: { author: IAuthorInfo }) => {
+  const { t } = useCopy();
+
   return (
     <article className="flex w-full items-center gap-4 rounded-md bg-sidebar p-4 text-pretty shadow-md">
       <VaultAuthorAvatar
@@ -32,7 +37,7 @@ const VaultAuthorCard = ({ author }: { author: IAuthorInfo }) => {
                 }
               />
               <TooltipContent className="TooltipContent z-[1001] max-w-[20rem] font-bold text-pretty md:max-w-full">
-                Hast du Fragen? Schick mir doch einfach eine E-Mail!
+                {t('Hast du Fragen? Schick mir doch einfach eine E-Mail!')}
               </TooltipContent>
             </Tooltip>
           )}

@@ -26,6 +26,7 @@ import {
 
 import { VaultBrand } from '@/components/layout/general/vault-brand';
 import VaultSidebarEntryLink from '@/components/layout/vault/sidebar/vault-sidebar-entry-link';
+import { getCopy } from '@/i18n/server';
 import { ICategories } from '@/types/types';
 import { SidebarIconTrigger } from './sidebar-icon-trigger';
 import VaultSidebarFooter from './vault-sidebar-footer';
@@ -35,6 +36,8 @@ const VaultSidebar = async ({
 }: {
   categories: Array<ICategories>;
 }) => {
+  const { t, href } = await getCopy();
+
   return (
     <Sidebar collapsible="icon" variant="floating">
       {/* ? Header Start */}
@@ -43,13 +46,13 @@ const VaultSidebar = async ({
           <SidebarMenuItem>
             <SidebarMenuButton
               size="lg"
-              tooltip="Zurück zum Vault-Eingang"
+              tooltip={t('Zurück zum Vault-Eingang')}
               className="h-auto min-h-8 py-1"
               render={
                 <Link
-                  href="/"
+                  href={{ pathname: href() }}
                   prefetch={false}
-                  aria-label="Zurück zum Vault-Eingang"
+                  aria-label={t('Zurück zum Vault-Eingang')}
                   className="cursor-pointer"
                 />
               }>

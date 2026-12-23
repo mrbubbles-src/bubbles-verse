@@ -1,7 +1,10 @@
+import type { Language } from '@bubbles/ui/lib/languages';
+
 import { cache } from 'react';
 
 import { redirect } from 'next/navigation';
 
+import { localPath } from '@bubbles/ui/lib/languages';
 import { JWTPayload, jwtVerify, SignJWT } from 'jose';
 
 import { IJWT, TRole, TUserResult } from '@/types/types';
@@ -75,24 +78,27 @@ const getCurrentUser = cache(async (): Promise<TUserResult> => {
   }
 });
 
-const authGuard = async (): Promise<IJWT & JWTPayload> => {
+const authGuard = async (
+  language: Language = 'de'
+): Promise<IJWT & JWTPayload> => {
   const result = await getCurrentUser();
   if ('error' in result) {
-    redirect('/admin/login');
+    redirect(localPath(language, '/admin/login'));
   }
   return result.user;
 };
 
 const multiRoleGuard = async (
-  allowedRoles: TRole[]
+  allowedRoles: TRole[],
+  language: Language
 ): Promise<IJWT & JWTPayload> => {
   const result = await getCurrentUser();
   if ('error' in result) {
-    redirect('/admin/login');
+    redirect(localPath(language, '/admin/login'));
   }
 
   if (!allowedRoles.includes(result.user.role)) {
-    redirect('/admin/login');
+    redirect(localPath(language, '/admin/login'));
   }
 
   return result.user;

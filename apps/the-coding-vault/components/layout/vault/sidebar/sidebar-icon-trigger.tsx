@@ -2,7 +2,7 @@
 
 import type { IconProp } from '@fortawesome/fontawesome-svg-core';
 
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { cn } from '@/lib/utils';
 
 import { Button } from '@bubbles/ui/shadcn/button';
 import { useSidebar } from '@bubbles/ui/shadcn/sidebar';
@@ -11,8 +11,9 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@bubbles/ui/shadcn/tooltip';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
-import { cn } from '@/lib/utils';
+import { useCopy } from '@/i18n/client';
 
 type SidebarIconTriggerProps = React.ComponentProps<typeof Button> & {
   categoryName: string;
@@ -30,6 +31,8 @@ export function SidebarIconTrigger({
   iconToUse,
   ...props
 }: SidebarIconTriggerProps) {
+  const { t } = useCopy();
+
   const { toggleSidebar, state } = useSidebar();
 
   return (
@@ -52,7 +55,7 @@ export function SidebarIconTrigger({
             }}
             {...props}>
             <FontAwesomeIcon icon={iconToUse} size="2xl" />
-            <span className="sr-only">Toggle Sidebar</span>
+            <span className="sr-only">{t('Seitenleiste umschalten')}</span>
           </Button>
         }
       />

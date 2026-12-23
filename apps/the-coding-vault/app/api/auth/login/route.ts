@@ -6,6 +6,7 @@ import {
 
 import { NextResponse } from 'next/server';
 
+import { isLanguage, localPath } from '@bubbles/ui/lib/languages';
 import bcrypt from 'bcryptjs';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
@@ -52,8 +53,13 @@ export async function POST(req: Request) {
       role: user.role,
     });
 
+    const language = req.headers.get('x-vault-language');
+    const dashboard = '/admin/dashboard';
     const response = NextResponse.redirect(
-      new URL('/admin/dashboard', req.url),
+      new URL(
+        isLanguage(language) ? localPath(language, dashboard) : dashboard,
+        req.url
+      ),
       303
     );
 

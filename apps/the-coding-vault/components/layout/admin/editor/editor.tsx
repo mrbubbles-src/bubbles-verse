@@ -19,6 +19,7 @@ import EditorJSInlineHotkey from 'editorjs-inline-hotkey';
 import ToggleBlock from 'editorjs-toggle-block';
 
 import EditorForm from '@/components/layout/admin/editor/editor-form';
+import { useCopy } from '@/i18n/client';
 import { ICategories } from '@/types/types';
 
 const Editor = ({
@@ -28,6 +29,8 @@ const Editor = ({
   maxOrder: number;
   categories: ICategories[];
 }) => {
+  const { t } = useCopy();
+
   const editorRef = useRef<EditorJS | null>(null);
 
   useEffect(() => {
@@ -38,7 +41,7 @@ const Editor = ({
           class: Header as unknown as ToolConstructable,
           inlineToolbar: true,
           config: {
-            placeholder: 'Enter a heading',
+            placeholder: t('Überschrift eingeben'),
             levels: [1, 2, 3],
             defaultLevel: 2,
           },
@@ -76,7 +79,7 @@ const Editor = ({
               python: 'Python',
               regex: 'RegEx',
               lua: 'Lua',
-              none: 'Plain Text',
+              none: t('Klartext'),
             },
           },
         },
@@ -92,7 +95,7 @@ const Editor = ({
             alertTypes: ['info', 'success', 'warning', 'danger'],
             defaultType: 'info',
             defaultAlign: 'left',
-            messagePlaceholder: 'Enter something',
+            messagePlaceholder: t('Text eingeben'),
           },
         },
         quote: {
@@ -100,8 +103,8 @@ const Editor = ({
           inlineToolbar: true,
           shortcut: 'CMD+SHIFT+O',
           config: {
-            quotePlaceholder: 'Enter a quote',
-            captionPlaceholder: "Quote's author",
+            quotePlaceholder: t('Zitat eingeben'),
+            captionPlaceholder: t('Quelle des Zitats'),
           },
         },
         table: {
@@ -171,7 +174,7 @@ const Editor = ({
         })
         .catch((e) => console.error('EditorJS cleanup failed:', e));
     };
-  }, []);
+  }, [t]);
 
   const editorOutput = async () => {
     if (!editorRef.current) return;

@@ -68,7 +68,7 @@ export function MarkdownEmbed({ embed, caption }: MarkdownEmbedProps) {
     <div className="mx-auto mb-4 aspect-video w-full max-w-3xl">
       <iframe
         src={player.src}
-        title={caption || 'Embedded Video'}
+        title={caption || 'Video'}
         allow="autoplay; encrypted-media; picture-in-picture"
         sandbox={player.sandbox}
         loading="lazy"

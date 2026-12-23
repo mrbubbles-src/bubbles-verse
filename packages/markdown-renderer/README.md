@@ -1,5 +1,7 @@
 # @bubbles/markdown-renderer
 
+Wrap the article or preview in the shared `LanguageProvider` to select German or English for its controls. Author text, image captions and code stay as written.
+
 Shared MDX building blocks, runtime rendering, and renderer-only CSS for bubbles-verse apps.
 
 The package now prefers explicit safety and reference parity for:

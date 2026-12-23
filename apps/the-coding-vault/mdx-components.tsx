@@ -2,6 +2,7 @@ import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 
 import { defaultComponents } from '@bubbles/markdown-renderer';
 
+import { getCopy } from '@/i18n/server';
 import VaultAlerts from './components/layout/vault/vault-components/vault-alerts';
 import VaultCodeBlock from './components/layout/vault/vault-components/vault-code/vault-codeblock';
 import VaultDetailsToggle from './components/layout/vault/vault-components/vault-details-toggle';
@@ -16,15 +17,18 @@ type AnchorProps = ComponentPropsWithoutRef<'a'>;
  */
 const components = {
   ...defaultComponents,
-  table: (props: ComponentPropsWithoutRef<'table'>) => (
-    <div
-      role="region"
-      aria-label="Tabelle"
-      tabIndex={0}
-      className="w-full max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring">
-      <defaultComponents.table {...props} />
-    </div>
-  ),
+  table: async (props: ComponentPropsWithoutRef<'table'>) => {
+    const { t } = await getCopy();
+    return (
+      <div
+        role="region"
+        aria-label={t('Tabelle')}
+        tabIndex={0}
+        className="w-full max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring">
+        <defaultComponents.table {...props} />
+      </div>
+    );
+  },
   a: ({ href, children, ...props }: AnchorProps) =>
     href ? (
       <VaultLink href={href} {...props}>

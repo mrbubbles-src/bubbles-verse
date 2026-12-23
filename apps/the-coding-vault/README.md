@@ -1,5 +1,9 @@
 # The Coding Vault (`apps/the-coding-vault`)
 
+## Languages and articles
+
+Open `/de/vault` or `/en/vault`. Bare links keep their slug and use the browser language. The language changes the controls, date labels and fallback copy. Published articles keep their original content, title and description in both languages. The public page and `/api/og/{lang}/vault/{slug}` read the same publication state. A missing or private post shows a not-found page with no indexing and its image returns HTTP 404.
+
 ## Vaulty
 
 The knowledge keeper has three exports in `public/images/`. Use `homelogo.png` for the full wordmark, `vaulty.png` for the character with the journal and key, and `icon.png` for small spaces. The two sidebars share `VaultBrand`. The app icons use the simplified face. [Link previews](../../packages/social-cards/README.md) at `/api/og` and `/api/og/vault` use Vaulty. A public entry has its own image at `/api/og/vault/<slug>`. Every article request checks publication and returns 404 for drafts, withdrawn content and unknown paths. Admin views keep the generic image.

@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Translate the public and legacy admin interface, redirects, dates and previews into German and English.
+
 - Use the shared footer with the Vault privacy notice on the public and legacy admin layouts.
 
 ### Added

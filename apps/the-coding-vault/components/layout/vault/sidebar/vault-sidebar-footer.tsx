@@ -28,9 +28,12 @@ import {
 } from '@bubbles/ui/shadcn/sidebar';
 
 import { LogoutButton } from '@/components/ui/user-logout';
+import { useCopy } from '@/i18n/client';
 
 /** Keep the static sidebar anonymous until the browser has confirmed the session. */
 const VaultSidebarFooter = () => {
+  const { t, href } = useCopy();
+
   const username = useSyncExternalStore(
     subscribeToSidebarSession,
     readSidebarUsername,
@@ -54,8 +57,13 @@ const VaultSidebarFooter = () => {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem
-                render={<Link href="/admin/dashboard" prefetch={false} />}>
-                Admin Panel
+                render={
+                  <Link
+                    href={{ pathname: href('/admin/dashboard') }}
+                    prefetch={false}
+                  />
+                }>
+                {t('Verwaltung')}
               </DropdownMenuItem>
               <LogoutButton />
             </DropdownMenuContent>
