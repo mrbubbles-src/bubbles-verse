@@ -122,17 +122,17 @@ export function publishedWebsite(stage: ProjectStage, locale: ProjectLocale) {
   return db.transaction(
     async (tx) => {
       const area = await reader(tx, stage);
-      const { career, mascots } = await publicSections(tx, area, stage, locale);
+      const sections = await publicSections(tx, area, stage, locale);
       const rows = await tx.execute(
         sql`select id,published from ${area.projects} where published is not null order by (published->>'order')::integer,id`
       );
       const projects = Array.from(rows, (row) => {
         const draft = parseDraft(stage, row.published);
-        if (projectIssue(draft, mascots))
+        if (projectIssue(draft, sections.mascots))
           throw new ProjectError('Veröffentlichte Daten sind unvollständig.');
         return localizeProject(projectId.parse(row.id), draft, locale);
       });
-      return { projects, career, mascots };
+      return { projects, ...sections };
     },
     { isolationLevel: 'repeatable read', accessMode: 'read only' }
   );

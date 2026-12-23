@@ -15,7 +15,7 @@ begin
     other:=case when stage='dev' then 'prod' else 'dev' end;
     reader:='bv_site_'||stage||'_reader';
     writer:='bv_site_'||stage||'_writer';
-    foreach topic in array array['career','mascots'] loop
+    foreach topic in array array['career','mascots','texts'] loop
       target:=to_regclass(area||'.'||topic);
       if not exists (select from pg_class where oid=target and relrowsecurity)
         or not has_column_privilege(reader,target,'id','select')

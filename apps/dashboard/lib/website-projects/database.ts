@@ -22,12 +22,14 @@ export function tables(stage: ProjectStage) {
       projects: sql`website_dev.projects`,
       career: sql`website_dev.career`,
       mascots: sql`website_dev.mascots`,
+      texts: sql`website_dev.texts`,
     };
   if (stage === 'production')
     return {
       projects: sql`website_prod.projects`,
       career: sql`website_prod.career`,
       mascots: sql`website_prod.mascots`,
+      texts: sql`website_prod.texts`,
     };
   throw new ProjectError('Umgebung fehlt.', 403);
 }

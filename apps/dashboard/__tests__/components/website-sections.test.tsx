@@ -58,6 +58,44 @@ beforeEach(() => vi.stubGlobal('fetch', fetcher.mockReset()));
 afterEach(() => vi.unstubAllGlobals());
 
 describe('website section editor', () => {
+  it('starts with the real homepage copy and saves a bilingual draft without publishing', async () => {
+    const user = mount('texts');
+    expect(input('Begrüßung')).toHaveValue('Hey, ich bin');
+    edit('Kurzvorstellung', 'Mein eigener Einstieg.');
+    await user.click(button('Englisch'));
+    expect(input('Kurzvorstellung')).not.toHaveValue('Mein eigener Einstieg.');
+    edit('Einleitung zum Bubbles-Verse', 'Meet my little helpers.');
+    await user.click(button('Deutsch'));
+    expect(input('Kurzvorstellung')).toHaveValue('Mein eigener Einstieg.');
+    expect(fetcher).not.toHaveBeenCalled();
+    fetcher.mockImplementationOnce(async (_url, init) =>
+      Response.json({
+        record: {
+          id: 'intro',
+          revision: 1,
+          publishedRevision: null,
+          draft: JSON.parse(init.body).draft,
+        },
+      })
+    );
+    await user.click(button('Entwurf speichern'));
+    await screen.findByText('Entwurf gespeichert');
+    expect(payload(0)).toMatchObject({
+      section: 'texts',
+      action: 'create',
+      draft: {
+        kind: 'intro',
+        order: 1,
+        copy: {
+          de: { hero: 'Mein eigener Einstieg.' },
+          en: { family: 'Meet my little helpers.' },
+        },
+      },
+    });
+    await user.click(button('Veröffentlichen'));
+    expect(dialog().getByText(/auf Deutsch und Englisch/)).toBeVisible();
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
   it('keeps new milestone periods independent and publishes both languages only after saving and confirming', async () => {
     const user = mount('career');
     await user.click(button('Neue Station'));

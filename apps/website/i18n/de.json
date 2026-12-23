@@ -18,8 +18,6 @@
     "theme": "Farbmodus wechseln"
   },
   "intro": {
-    "greeting": "Hey, ich bin",
-    "text": "Schön, dich kennenzulernen! Im Netz bin ich als MrBubbles unterwegs. Ich entwickle kleine Helfer für den Alltag und bringe anderen das Programmieren bei.",
     "projects": "Meine Projekte",
     "portrait": "Porträt von Manuel Fahrenholz",
     "city": "Köln",
@@ -46,7 +44,6 @@
   },
   "mascots": {
     "heading": "Das Bubbles-Verse",
-    "intro": "Mit dem Logo für TeacherBuddy war ich zum ersten Mal so richtig zufrieden. Seitdem haben meine kleinen Helfer alle ein bisschen was von Buddy. Für mich sind sie Geschwister.",
     "tabs": "Die Maskottchen"
   },
   "career": {

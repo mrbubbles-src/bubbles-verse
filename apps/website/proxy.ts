@@ -91,6 +91,12 @@ export function proxy(request: NextRequest) {
   const [, lang, slug, more] = pathname.split('/');
   if (isLanguage(lang) && slug && !more) {
     // Legal drafts keep a single HTML source and no separate machine-readable copy.
+    if (
+      process.env.NODE_ENV === 'development' &&
+      slug === 'empty-preview' &&
+      format !== 'markdown'
+    )
+      return NextResponse.next();
     if (legalPageFor(lang, slug)) return NextResponse.next();
     if (format !== 'markdown')
       return NextResponse.rewrite(new URL('/404', request.url), {

@@ -5,6 +5,7 @@ import type { Section } from '@bubbles/website-content/sections';
 
 import { useEffect, useState } from 'react';
 
+import { HelpTip } from '@bubbles/ui/components/text-hint';
 import { ArrowLeft01Icon, HugeiconsIcon } from '@bubbles/ui/lib/hugeicons';
 import { cn } from '@bubbles/ui/lib/utils';
 import {
@@ -57,6 +58,10 @@ export function PublicationActions<T extends Version>({
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
   const [confirm, ask] = useState<Confirmation>();
+  const home = section === 'texts';
+  const withdrawLabel = home
+    ? 'Standardtexte wiederherstellen'
+    : 'Von Website nehmen';
   const visible = record?.publishedRevision != null;
   const local = stage === 'development';
   const backLabel = section === 'projects' ? 'Projekte' : 'Zurück';
@@ -68,7 +73,9 @@ export function PublicationActions<T extends Version>({
     : current
       ? 'Veröffentlicht'
       : !record
-        ? 'Neuer Entwurf'
+        ? home
+          ? 'Die Website verwendet die Standardtexte.'
+          : 'Neuer Entwurf'
         : visible
           ? 'Entwurf gespeichert. Die bisherige Fassung ist weiter sichtbar.'
           : 'Entwurf gespeichert';
@@ -156,21 +163,26 @@ export function PublicationActions<T extends Version>({
   const action = leave
     ? 'Änderungen verwerfen'
     : withdrawing
-      ? 'Von Website nehmen'
+      ? withdrawLabel
       : 'Veröffentlichen';
   return (
     <>
       {visible && (
         <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
-          <span>
+          <span className="inline-flex items-center gap-1">
             {local ? 'Auf der lokalen Website sichtbar' : 'Öffentlich sichtbar'}
+            <HelpTip label="Veröffentlichung erklären">
+              {home
+                ? 'Beim Wiederherstellen siehst du die ursprünglichen Texte. Dein Entwurf bleibt gespeichert.'
+                : 'Beim Zurückziehen verschwindet der Eintrag in beiden Sprachen. Du kannst den Entwurf später erneut veröffentlichen.'}
+            </HelpTip>
           </span>
           <Button
             type="button"
             variant="outline"
             disabled={busy || changed}
             onClick={() => ask('withdraw')}>
-            Von Website nehmen
+            {withdrawLabel}
           </Button>
         </div>
       )}
@@ -203,14 +215,16 @@ export function PublicationActions<T extends Version>({
           </div>
         )}
         <div className="grid grid-cols-[auto_1fr_auto] items-center gap-x-1 gap-y-1 sm:gap-x-4">
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={busy}
-            onClick={() => (changed ? ask('leave') : onBack())}>
-            <HugeiconsIcon icon={ArrowLeft01Icon} data-icon="inline-start" />
-            {backLabel}
-          </Button>
+          {!home && (
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={busy}
+              onClick={() => (changed ? ask('leave') : onBack())}>
+              <HugeiconsIcon icon={ArrowLeft01Icon} data-icon="inline-start" />
+              {backLabel}
+            </Button>
+          )}
           <div
             role="status"
             className="col-span-3 row-start-1 min-w-0 px-1 text-sm leading-snug text-muted-foreground sm:col-span-1 sm:col-start-2">
@@ -255,11 +269,15 @@ export function PublicationActions<T extends Version>({
                 {leave
                   ? 'Deine ungespeicherten Eingaben gehen verloren.'
                   : withdrawing
-                    ? '„' +
-                      title +
-                      '“ verschwindet in beiden Sprachen von ' +
-                      target +
-                      '. Der Entwurf bleibt erhalten.'
+                    ? home
+                      ? 'Auf ' +
+                        target +
+                        ' stehen wieder die ursprünglichen Texte beider Sprachen. Dein Entwurf bleibt erhalten.'
+                      : '„' +
+                        title +
+                        '“ verschwindet in beiden Sprachen von ' +
+                        target +
+                        '. Der Entwurf bleibt erhalten.'
                     : '„' +
                       title +
                       '“ erscheint auf ' +

@@ -1,10 +1,11 @@
-# Website career and mascots
+# Homepage copy, career and mascots
 
-These owner-only editors use the [same environment and publishing settings](website-projects.md#runtime-setup) as projects. Both require the Dashboard connection. No AI or personal OpenAI account is involved.
+These owner-only editors use the [same environment and publishing settings](website-projects.md#runtime-setup) as projects. All require the Dashboard connection. No AI or personal OpenAI account is involved.
 
 ## Editing
 
-- **Website → Werdegang** at `/website/career` supports **Beruf oder Ausbildung** with up to 12 roles and **Persönliche Station** without an employer. A role can include a start, an optional end and a default expanded state. Use `YYYY` or `MM.YYYY`. The time label shown on the collapsed row is translated separately.
+- **Website → Startseitentexte** at `/website/texts` edits the greeting, introduction and Bubbles-Verse preface. The first draft starts from [shared defaults](../../../../packages/website-content/src/home-copy.ts). **Standardtexte wiederherstellen** withdraws the published copy and retains the draft. The family preface appears with the first published mascot.
+- **Website → Werdegang** at `/website/career` supports **Beruf oder Ausbildung** with up to 12 roles and **Persönliche Station** without an employer. A role can include a start, an optional end and a default expanded state. Use `YYYY` or `MM.YYYY`. The time label shown on the collapsed row is translated separately. **Aktuelle Station hervorheben** colors the icon. It does not expand or reorder a station. For separate education and job entries at the same organization, add two stations and select different markers.
 - **Website → Maskottchen** at `/website/mascots` manages the name, picture, quote and story. Choosing a picture uploads it immediately to the environment's Cloudinary folder under `website/mascots`. The delivery URL is public even for a draft. Removing a reference keeps the original file.
 - Switch between **Deutsch** and **Englisch** to edit the translated fields. Lower order numbers appear first with the stable ID breaking ties. The first public mascot is selected by default. Names can change without breaking direct links.
 - Save a draft before publishing. Both translations must be complete to publish. A newer draft leaves the old publication visible. **Von Website nehmen** keeps the draft. A conflict leaves the local inputs intact. Keep a copy of unsaved text before reloading a newer revision.
@@ -19,4 +20,6 @@ Projects may reference a published mascot by ID. Publishing a project locks the 
 
 [0012](../../drizzle/0012_website_career_and_mascots.sql) adds `career` and `mascots` to both Website schemas with separate draft and published snapshots. Development and production start independently. A migration does not copy local examples into production. Run the [history check](database-migrations.md), [grants check](../../__tests__/drizzle/website-sections.sql) and [transactional scenario](../../__tests__/drizzle/website-section-scenario.sql). The Website reader can see only the ID and published snapshot for visible entries.
 
-For recovery, pause writes and preserve all versions and media. Restore a compatible Dashboard and Website together. Prefer a corrective migration. Before isolating either table, check for new entries, changes, dependencies and linked projects. Preserve both migration logs.
+[0013](../../drizzle/0013_website_home_texts.sql) adds a single bilingual row per Website schema in `texts` (ID `home`). The [transactional check](../../__tests__/drizzle/website-home-texts.sql) covers permissions and publishing. Apply the migration before updating the Dashboard. Deploy the Website reader that accepts the optional field before publishing any text.
+
+For recovery, pause writes and preserve all versions and media. Restore a compatible Dashboard and Website together. Prefer a corrective migration. Before isolating a table, check for new entries, changes, dependencies and linked projects. Preserve both migration logs.

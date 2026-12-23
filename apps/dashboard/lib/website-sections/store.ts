@@ -133,7 +133,7 @@ export function changeSection(
       const data = JSON.stringify(draft);
       query =
         action.action === 'create'
-          ? sql`insert into ${table}(draft) values(${data}::text::jsonb) returning ${fields}`
+          ? sql`insert into ${table}(draft) values(${data}::text::jsonb) on conflict do nothing returning ${fields}`
           : sql`update ${table} set revision=revision+1,draft=${data}::text::jsonb,updated_at=now()
           where id=${action.id} and revision=${action.revision} and draft->>'kind'=${draft.kind} returning ${fields}`;
     } else {
@@ -184,7 +184,14 @@ export async function publicSections(
     draft.kind === 'mascot' ? [localizeMascot(id, draft, locale)] : []
   );
   const career = (await published('career')).flatMap(({ id, draft }) =>
-    draft.kind !== 'mascot' ? [localizeCareer(id, draft, locale)] : []
+    draft.kind === 'organization' || draft.kind === 'milestone'
+      ? [localizeCareer(id, draft, locale)]
+      : []
   );
-  return { mascots, career };
+  const home = (await published('texts'))[0]?.draft;
+  return {
+    mascots,
+    career,
+    ...(home?.kind === 'intro' && { texts: home.copy[locale] }),
+  };
 }

@@ -276,6 +276,7 @@ nav .moving-label,
 }
 
 .intro-copy {
+  overflow-wrap: anywhere;
   display: contents;
 }
 

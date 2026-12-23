@@ -2,16 +2,18 @@
 
 ## Datenquellen
 
-Die URL legt die Sprache fest. Die Bedienoberfläche kommt aus `i18n/de.json` oder `i18n/en.json`. [getWebsiteContent](../../data/website-content.ts) liefert unabhängig davon die drei Listen für Projekte, Maskottchen und Werdegang. Die Redaktion läuft über [Projekte](../../../dashboard/docs/development/website-projects.md) sowie [Werdegang und Maskottchen](../../../dashboard/docs/development/website-sections.md) im Dashboard.
+Die URL legt die Sprache fest. Die Bedienoberfläche kommt aus `i18n/de.json` oder `i18n/en.json`. [getWebsiteContent](../../data/website-content.ts) liefert unabhängig davon die drei Listen für Projekte, Maskottchen und Werdegang. Die Redaktion läuft über [Projekte](../../../dashboard/docs/development/website-projects.md) sowie [Startseitentexte, Werdegang und Maskottchen](../../../dashboard/docs/development/website-sections.md) im Dashboard.
 
 Mit `WEBSITE_PROJECTS_ENABLED=1` ist das Dashboard die Quelle aller drei Listen. Eine leere Liste blendet ihren Abschnitt und die dazugehörigen Navigationslinks aus. Bei einem fehlgeschlagenen Abruf erscheinen keine redaktionellen Inhalte aus Beispieldateien. Die statischen Bereiche bleiben sichtbar. Nach zehn Sekunden kann der nächste Abruf die Daten erneut anfragen. Nur eine lokale Entwicklung oder ein Test ohne aktivierte Verbindung verwendet gebündelte Beispiele. Produktion und Vercel-Previews zeigen diese nie.
+
+Unter `/website/texts` bearbeitest du die Begrüßung vor „Manuel.“, deine Kurzvorstellung und den Einstieg zum Bubbles-Verse. Die Website verwendet ohne Veröffentlichung die [Standardtexte](../../../../packages/website-content/src/home-copy.ts). Die Einleitung zum Bubbles-Verse bleibt ausgeblendet, solange kein Maskottchen veröffentlicht ist. Die Vorschau unter `/de/empty-preview` oder `/en/empty-preview` zeigt diesen Ausgangszustand nur im lokalen Dev-Server und liest keine Entwürfe.
 
 ## Veröffentlichen ohne erneutes Deployment
 
 Beide Apps laufen eigenständig. Hinterlege die Werte aus [der Beispielkonfiguration](../../.env.example) pro Umgebung. Die Website erhält nur den gemeinsamen Serverschlüssel der jeweiligen Umgebung und den öffentlichen Cloudnamen. Datenbankzugang und Cloudinary-Signatur bleiben im Dashboard.
 
 1. Das Dashboard speichert die gemeinsamen Felder und beide Sprachfassungen im Entwurf. Die Website sieht bis zur ausdrücklichen Veröffentlichung weiterhin den vorherigen Stand.
-2. [Der Server](../../data/published-content.ts) ruft über `GET /api/website/projects?lang=de|en` die drei veröffentlichten Listen einer Sprache in einem gemeinsamen Datenbankstand ab. Er prüft Sprache, Umgebung, Datenform und Bildquelle. Lokale Entwicklung nutzt `website_dev`, Vercel Production nutzt `website_prod`. Weder Browser noch Preview bestimmen den Bereich.
+2. [Der Server](../../data/published-content.ts) ruft über `GET /api/website/projects?lang=de|en` die drei veröffentlichten Listen und die optionalen Startseitentexte einer Sprache in einem gemeinsamen Datenbankstand ab. Er prüft Sprache, Umgebung, Datenform und Bildquelle. Lokale Entwicklung nutzt `website_dev`, Vercel Production nutzt `website_prod`. Weder Browser noch Preview bestimmen den Bereich.
 3. Das Dashboard veröffentlicht beide Sprachfassungen zusammen oder zieht sie zurück. Es benachrichtigt danach den [festen Endpunkt](../../app/api/projects/revalidate/route.ts). Dieser prüft Schlüssel und Umgebung und verwirft den Cache für `website:content`. Der nächste Abruf von HTML oder Markdown holt den neuen Stand.
 4. Bei einer fehlgeschlagenen Benachrichtigung kann das Dashboard die Aktualisierung erneut anstoßen. Regulär prüft die Website den Stand nach 300 Sekunden und verwirft den Cache nach 3600 Sekunden.
 

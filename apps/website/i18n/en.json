@@ -18,8 +18,6 @@
     "theme": "Change theme"
   },
   "intro": {
-    "greeting": "Hey, I’m",
-    "text": "Nice to meet you! I go by MrBubbles online. I build little tools that make everyday life easier, and I teach people how to code.",
     "projects": "My projects",
     "portrait": "Portrait of Manuel Fahrenholz",
     "city": "Cologne",
@@ -46,7 +44,6 @@
   },
   "mascots": {
     "heading": "The Bubbles-Verse",
-    "intro": "TeacherBuddy was the first logo I was really happy with. Ever since then, every little helper I’ve made has had a bit of Buddy in them. I think of them as siblings.",
     "tabs": "The mascots"
   },
   "career": {

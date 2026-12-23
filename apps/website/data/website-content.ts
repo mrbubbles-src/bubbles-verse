@@ -4,6 +4,7 @@ import type { CareerEntry } from '@/data/career';
 import type { Language } from '@/data/languages';
 import type { Mascot } from '@/data/mascots';
 import type { WebsiteProject } from '@/data/projects';
+import type { HomeCopy } from '@bubbles/website-content/home-copy';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
@@ -14,6 +15,7 @@ import { publishedContent } from '@/data/published-content';
 
 /** Public, ordered records in one language. Never pass draft or editor data to the page. */
 export interface WebsiteContent {
+  texts?: HomeCopy;
   projects: WebsiteProject[];
   mascots: Mascot[];
   career: CareerEntry[];

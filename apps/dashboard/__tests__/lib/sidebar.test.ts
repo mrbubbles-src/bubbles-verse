@@ -29,6 +29,7 @@ describe('dashboard sidebar helpers', () => {
         section.items.map((item) => item.href)
       );
       for (const path of [
+        '/website/texts',
         '/website/project-texts',
         '/website/career',
         '/website/mascots',

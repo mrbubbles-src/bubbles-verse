@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import type { ProjectLocale, ProjectStage } from './projects';
+import { homeCopy, publicHomeCopy } from './home-copy';
 import {
   projectId,
   projectLanguages,
@@ -10,7 +11,7 @@ import {
   webDestination,
 } from './projects';
 
-export const section = z.enum(['career', 'mascots']);
+export const section = z.enum(['career', 'mascots', 'texts']);
 export type Section = z.infer<typeof section>;
 
 export const mascotFolder = (stage: ProjectStage) =>
@@ -68,6 +69,11 @@ function uniqueIds(entries: readonly { id: string }[]) {
 
 export const roleDraft = position.extend({ copy: bilingual(roleCopy) });
 export const sectionDraft = z.discriminatedUnion('kind', [
+  z.strictObject({
+    kind: z.literal('intro'),
+    order: z.literal(1),
+    copy: bilingual(homeCopy),
+  }),
   organization.extend({
     kind: z.literal('organization'),
     order,
@@ -86,7 +92,10 @@ export const sectionDraft = z.discriminatedUnion('kind', [
   }),
 ]);
 export type SectionDraft = z.infer<typeof sectionDraft>;
-export type CareerDraft = Exclude<SectionDraft, { kind: 'mascot' }>;
+export type CareerDraft = Extract<
+  SectionDraft,
+  { kind: 'milestone' | 'organization' }
+>;
 export type MascotDraft = Extract<SectionDraft, { kind: 'mascot' }>;
 export type PositionDraft = z.infer<typeof roleDraft>;
 
@@ -121,7 +130,9 @@ export const publicCareer = z.union([
 ]);
 
 export function belongsTo(section: Section, draft: SectionDraft) {
-  return (section === 'mascots') === (draft.kind === 'mascot');
+  if (draft.kind === 'intro') return section === 'texts';
+  if (draft.kind === 'mascot') return section === 'mascots';
+  return section === 'career';
 }
 
 function dateKey(value: string, end = false) {
@@ -142,7 +153,10 @@ export function sectionIssue(draft: SectionDraft) {
   }
   for (const language of projectLanguages) {
     const locale = language === 'de' ? 'Deutsch' : 'Englisch';
-    if (draft.kind === 'mascot') {
+    if (draft.kind === 'intro') {
+      if (!publicHomeCopy.safeParse(draft.copy[language]).success)
+        return 'Ergänze die Startseitentexte auf ' + locale + '.';
+    } else if (draft.kind === 'mascot') {
       const { line, story } = draft.copy[language];
       if (!line || !story)
         return 'Ergänze Zitat und Geschichte auf ' + locale + '.';
@@ -210,11 +224,12 @@ export function parsePublication(
   language: ProjectLocale,
   cloud?: string
 ) {
-  const { projects, career, mascots } = z
+  const { projects, career, mascots, texts } = z
     .strictObject({
       language: z.literal(language),
       stage: z.literal(stage),
       projects: publicProject.array(),
+      texts: publicHomeCopy.optional(),
       career: publicCareer.array(),
       mascots: publicMascot.array(),
     })
@@ -231,5 +246,5 @@ export function parsePublication(
     projects.some((p) => p.image && !validProjectImage(p.image, stage, cloud))
   )
     throw new Error('Unexpected image host or project area');
-  return { projects, career, mascots };
+  return { projects, career, mascots, ...(texts && { texts }) };
 }

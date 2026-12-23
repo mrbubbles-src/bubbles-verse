@@ -8,7 +8,9 @@ import { Projects } from '@/components/projects/projects';
 import { careerFor } from '@/data/career';
 import { mascotsFor } from '@/data/mascots';
 import { projectsFor } from '@/data/projects';
-import de from '@/i18n/de.json';
+import { getDictionary } from '@/i18n/dictionaries';
+
+const de = await getDictionary('de');
 
 const mascots = mascotsFor('de');
 const projects = projectsFor('de');

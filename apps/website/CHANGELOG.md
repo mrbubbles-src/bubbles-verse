@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Zeige veröffentlichte Startseitentexte aus dem Dashboard und biete lokal unter `/{de,en}/empty-preview` eine Vorschau ohne redaktionelle Inhalte an.
+
 - Werdegang, Maskottchen und Projekte kommen gemeinsam aus dem Dashboard. Website und Markdown zeigen dieselbe Sprachfassung. Gehostete Instanzen ohne Verbindung blenden die Bereiche aus.
 - Der lokale Entwicklungsserver akzeptiert die automatische Aktualisierung von `website.mrbubbles.test`.
 

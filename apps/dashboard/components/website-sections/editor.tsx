@@ -16,9 +16,11 @@ import {
   FieldLabel,
 } from '@bubbles/ui/shadcn/field';
 import { Input } from '@bubbles/ui/shadcn/input';
+import { defaultHomeTexts } from '@bubbles/website-content/home-copy';
 import { sectionDraft, sectionIssue } from '@bubbles/website-content/sections';
 
 import { CareerFields, newPosition } from './career-fields';
+import { HomeFields, HomePreview } from './home-fields';
 import { WebsiteImageUpload } from './image-upload';
 import { MascotArtwork, MascotFields } from './mascot-fields';
 import { PublicationActions } from './publication-actions';
@@ -35,6 +37,7 @@ type Props = {
 };
 
 function blank(kind: Props['kind'], order: number): SectionDraft {
+  if (kind === 'intro') return { kind, order: 1, copy: defaultHomeTexts };
   if (kind === 'mascot') {
     const text = { line: '', story: '' };
     return {
@@ -59,6 +62,7 @@ function blank(kind: Props['kind'], order: number): SectionDraft {
 }
 
 function title(draft: SectionDraft, language: ProjectLocale) {
+  if (draft.kind === 'intro') return 'Startseitentexte';
   if (draft.kind === 'mascot') return draft.name;
   if (draft.kind === 'organization') return draft.companyName;
   return draft.copy[language].title;
@@ -95,6 +99,8 @@ function Preview({
   const empty = de
     ? 'Hier erscheint dein Text.'
     : 'Your text will appear here.';
+  if (draft.kind === 'intro')
+    return <HomePreview draft={draft} language={language} />;
   const label = title(draft, language);
   if (draft.kind === 'mascot')
     return (
@@ -183,11 +189,14 @@ export function SectionEditor({
     JSON.stringify(sectionDraft.safeParse(baseline).data ?? baseline);
   const issue = parsed.success ? sectionIssue(parsed.data) : incomplete(draft);
   const mascot = kind === 'mascot';
-  const sectionName = mascot
-    ? 'Maskottchen'
-    : kind === 'milestone'
-      ? 'Persönliche Station'
-      : 'Beruf oder Ausbildung';
+  const home = kind === 'intro';
+  const sectionName = home
+    ? 'Startseite und Bubbles-Verse'
+    : mascot
+      ? 'Maskottchen'
+      : kind === 'milestone'
+        ? 'Persönliche Station'
+        : 'Beruf oder Ausbildung';
   const name = title(draft, 'de') || title(draft, 'en') || sectionName;
   return (
     <section className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-6">
@@ -197,11 +206,13 @@ export function SectionEditor({
             ref={heading}
             tabIndex={-1}
             className="scroll-mt-32 font-heading text-2xl font-semibold tracking-tight wrap-anywhere outline-none sm:text-3xl">
-            {record
-              ? title(record.draft, 'de') || sectionName
-              : mascot
-                ? 'Neues Maskottchen'
-                : 'Neue Station'}
+            {home
+              ? 'Startseitentexte'
+              : record
+                ? title(record.draft, 'de') || sectionName
+                : mascot
+                  ? 'Neues Maskottchen'
+                  : 'Neue Station'}
           </h1>
           <p className="text-sm text-muted-foreground">
             {stage === 'development' ? 'Entwicklung' : 'Produktion'} ·{' '}
@@ -233,31 +244,35 @@ export function SectionEditor({
           {sectionName} auf {language === 'de' ? 'Deutsch' : 'Englisch'}
         </legend>
         <FieldGroup className="min-w-0">
-          {draft.kind === 'mascot' ? (
+          {draft.kind === 'intro' ? (
+            <HomeFields draft={draft} language={language} change={setDraft} />
+          ) : draft.kind === 'mascot' ? (
             <MascotFields draft={draft} language={language} change={setDraft} />
           ) : (
             <CareerFields draft={draft} language={language} change={setDraft} />
           )}
-          <Field>
-            <FieldLabel htmlFor="website-order">Reihenfolge</FieldLabel>
-            <Input
-              id="website-order"
-              type="number"
-              inputMode="numeric"
-              min={1}
-              max={9999}
-              value={draft.order || ''}
-              onChange={(e) =>
-                setDraft({ ...draft, order: Number(e.target.value) })
-              }
-            />
-            <FieldDescription>
-              Kleinere Zahlen stehen weiter vorne.
-              {mascot
-                ? ' Das erste Maskottchen ist beim Laden ausgewählt.'
-                : ''}
-            </FieldDescription>
-          </Field>
+          {draft.kind !== 'intro' && (
+            <Field>
+              <FieldLabel htmlFor="website-order">Reihenfolge</FieldLabel>
+              <Input
+                id="website-order"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={9999}
+                value={draft.order || ''}
+                onChange={(e) =>
+                  setDraft({ ...draft, order: Number(e.target.value) })
+                }
+              />
+              <FieldDescription>
+                Kleinere Zahlen stehen weiter vorne.
+                {mascot
+                  ? ' Das erste Maskottchen ist beim Laden ausgewählt.'
+                  : ''}
+              </FieldDescription>
+            </Field>
+          )}
         </FieldGroup>
         <div className="dashboard-studio-panel min-w-0 space-y-5 p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
@@ -267,6 +282,15 @@ export function SectionEditor({
             </span>
           </div>
           <Preview draft={draft} language={language} website={website} />
+          {home && stage === 'development' && (
+            <a
+              className="inline-flex text-sm font-medium underline underline-offset-4"
+              href={website + '/' + language + '/empty-preview'}
+              target="_blank"
+              rel="noopener noreferrer">
+              Ersten Start ohne Inhalte ansehen
+            </a>
+          )}
           {draft.kind === 'mascot' && (
             <WebsiteImageUpload
               target="mascots"
@@ -279,7 +303,7 @@ export function SectionEditor({
         </div>
       </fieldset>
       <PublicationActions
-        section={mascot ? 'mascots' : 'career'}
+        section={home ? 'texts' : mascot ? 'mascots' : 'career'}
         stage={stage}
         record={record}
         busy={busy}
@@ -290,8 +314,9 @@ export function SectionEditor({
           website +
           '/' +
           language +
-          '#' +
-          (mascot ? (record?.id ?? 'bubbles-verse') : 'werdegang')
+          (home
+            ? ''
+            : '#' + (mascot ? (record?.id ?? 'bubbles-verse') : 'werdegang'))
         }
         title={name}
         issue={issue}

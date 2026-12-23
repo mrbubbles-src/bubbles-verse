@@ -26,10 +26,12 @@ export function HomePage({
   dictionary,
   content,
   referenceIntro,
+  emptyPreview,
 }: {
   language: Language;
   dictionary: Dictionary;
   content: WebsiteContent;
+  emptyPreview?: boolean;
   referenceIntro?: Dictionary['intro'];
 }) {
   const { intro, navigation } = dictionary;
@@ -43,6 +45,7 @@ export function HomePage({
         language={language}
         labels={navigation}
         available={available}
+        emptyPreview={emptyPreview}
       />
       <SkyMotionProvider>
         <main id="inhalt">
@@ -50,11 +53,11 @@ export function HomePage({
             <div className="intro-content wrap">
               <div className="intro-copy">
                 <h1>
-                  {intro.greeting} <br />
+                  {content.texts?.greeting ?? intro.greeting} <br />
                   <span>Manuel.</span>
                 </h1>
                 <p data-measure={referenceIntro?.text}>
-                  <span>{intro.text}</span>
+                  <span>{content.texts?.hero ?? intro.text}</span>
                 </p>
                 <div className="intro-actions">
                   {available.projects && (
@@ -109,7 +112,13 @@ export function HomePage({
             items={content.projects}
             mascots={content.mascots}
           />
-          <MascotFamily labels={dictionary.mascots} items={content.mascots} />
+          <MascotFamily
+            labels={{
+              ...dictionary.mascots,
+              intro: content.texts?.family ?? dictionary.mascots.intro,
+            }}
+            items={content.mascots}
+          />
           {available.career && (
             <div className="wrap">
               <section

@@ -8,7 +8,9 @@ import { GermanNotice } from '@/components/legal/privacy';
 import { MascotFamily } from '@/components/mascot-family';
 import { Contact, SiteFooter } from '@/components/site-footer';
 import { mascotsFor } from '@/data/mascots';
-import de from '@/i18n/de.json';
+import { getDictionary } from '@/i18n/dictionaries';
+
+const de = await getDictionary('de');
 
 const mascots = mascotsFor('de');
 

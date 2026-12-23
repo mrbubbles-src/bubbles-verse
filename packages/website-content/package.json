@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./home-copy": "./src/home-copy.ts",
     "./project-copy": "./src/project-copy.ts",
     "./projects": "./src/projects.ts",
     "./sections": "./src/sections.ts",

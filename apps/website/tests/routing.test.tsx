@@ -12,6 +12,7 @@ import Page from '@/app/[lang]/page';
 import { HomePage } from '@/components/home-page';
 import { SiteDocument } from '@/components/site-document';
 import { legalPageFor, paths } from '@/data/languages';
+import { profileMarkdown } from '@/data/markdown';
 import { getWebsiteContent, visibleSections } from '@/data/website-content';
 import { getDictionary, routeLanguage } from '@/i18n/dictionaries';
 import { config, proxy } from '@/proxy';
@@ -198,6 +199,43 @@ it.each(['de', 'en'] as const)(
     }
   }
 );
+
+it('uses published home texts in HTML and escapes them in the Markdown feed', async () => {
+  const language = 'de';
+  const dictionary = await getDictionary(language);
+  const texts = {
+    greeting: 'Moin!',
+    hero: 'Entwicklung <Köln> #1',
+    family: 'Meine *Helfer*',
+  };
+  const content = { ...(await getWebsiteContent(language)), texts };
+  const stream = await renderToReadableStream(
+    <SiteDocument language={language}>
+      <HomePage language={language} dictionary={dictionary} content={content} />
+    </SiteDocument>
+  );
+  const html = await new Response(stream).text();
+  expect(html).toContain(texts.greeting);
+  expect(html).toContain('Entwicklung &lt;Köln&gt; #1');
+  expect(html).toContain(texts.family);
+  expect(html).not.toContain(dictionary.intro.text);
+  const md = profileMarkdown(language, dictionary, content);
+  expect(md).toContain('Entwicklung \\<Köln\\> \\#1');
+  expect(md).toContain('Meine \\*Helfer\\*');
+});
+it('exposes the empty preview only in development', () => {
+  try {
+    for (const mode of ['production', 'development'] as const) {
+      vi.stubEnv('NODE_ENV', mode);
+      expect(
+        proxy(new NextRequest('https://mrbubbles-src.dev/de/empty-preview'))
+          .status
+      ).toBe(mode === 'development' ? 200 : 404);
+    }
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
 
 it('renders a complete intro and contact section even before the first publication', async () => {
   const dictionary = await getDictionary('de');

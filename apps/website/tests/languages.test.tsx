@@ -10,8 +10,10 @@ import { careerFor } from '@/data/career';
 import { pageMetadata, paths } from '@/data/languages';
 import { mascotsFor } from '@/data/mascots';
 import { projectsFor } from '@/data/projects';
-import de from '@/i18n/de.json';
-import en from '@/i18n/en.json';
+import { getDictionary } from '@/i18n/dictionaries';
+
+const de = await getDictionary('de');
+const en = await getDictionary('en');
 
 vi.mock('next/cache', () => ({ cacheLife: vi.fn() }));
 

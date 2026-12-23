@@ -22,7 +22,15 @@ export default async function Page() {
   const [dictionary, content, reference] = await Promise.all([
     getDictionary(language),
     getWebsiteContent(language, process.env.NODE_ENV === 'development'),
-    language === defaultLanguage ? undefined : getDictionary(defaultLanguage),
+    language === defaultLanguage
+      ? undefined
+      : Promise.all([
+          getDictionary(defaultLanguage),
+          getWebsiteContent(
+            defaultLanguage,
+            process.env.NODE_ENV === 'development'
+          ),
+        ]),
   ]);
   return (
     <>
@@ -36,7 +44,12 @@ export default async function Page() {
         language={language}
         dictionary={dictionary}
         content={content}
-        referenceIntro={reference?.intro}
+        referenceIntro={
+          reference && {
+            ...reference[0].intro,
+            text: reference[1].texts?.hero ?? reference[0].intro.text,
+          }
+        }
       />
     </>
   );

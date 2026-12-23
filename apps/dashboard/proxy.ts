@@ -35,6 +35,7 @@ export const config = {
     '/account',
     '/ai-usage',
     '/profile',
+    '/website/texts',
     '/website/project-texts',
     '/website/career',
     '/website/mascots',

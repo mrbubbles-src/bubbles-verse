@@ -15,7 +15,7 @@ Start with the [Dashboard documentation index](docs/README.md) for the current d
 
 ## Current scope
 
-- [Website career and mascot editors](docs/development/website-sections.md) let the owner add, reorder and publish bilingual entries at `/website/career` and `/website/mascots`.
+- [Website homepage, career and mascot editors](docs/development/website-sections.md) let the owner add, reorder and publish bilingual entries at `/website/texts`, `/website/career` and `/website/mascots`.
 - [Website projects](docs/development/website-projects.md) at `/website/project-texts` let the owner manage bilingual descriptions, images, links, mascots, pin slots and explicit publication. [Optional text suggestions](docs/development/project-texts.md) use the local API by default when configured. Local ChatGPT access requires an explicit selection. Vercel Production requires a dedicated API key and a specific owner.
 - [Private AI usage](docs/development/ai-usage.md) at `/ai-usage` shows token counts, estimated API costs and a separate plan comparison.
 - `/login` starts the owner-only GitHub OAuth flow through Supabase.

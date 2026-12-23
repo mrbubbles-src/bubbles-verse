@@ -149,6 +149,12 @@ export function getDashboardSidebarData(
       title: 'Website',
       items: [
         {
+          id: 'website-texts',
+          title: 'Startseitentexte',
+          href: '/website/texts',
+          icon: Files02Icon,
+        },
+        {
           id: 'website-project-texts',
           title: 'Projekte',
           href: '/website/project-texts',

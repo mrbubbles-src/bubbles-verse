@@ -8,6 +8,7 @@ import { useRef, useState } from 'react';
 
 import Image from 'next/image';
 
+import { OverflowTooltip } from '@bubbles/ui/components/text-hint';
 import {
   Add01Icon,
   ArrowUpRight01Icon,
@@ -66,6 +67,7 @@ function Entry({
   open: () => void;
 }) {
   const { draft } = row;
+  if (draft.kind === 'intro') return null;
   const pencil = (
     <HugeiconsIcon
       icon={PencilEdit01Icon}
@@ -108,39 +110,41 @@ function Entry({
         : Notebook01Icon
     : FavouriteIcon;
   return (
-    <button
-      type="button"
-      aria-label={name + ' bearbeiten'}
-      onClick={open}
-      className="group relative grid w-full min-w-0 cursor-pointer grid-cols-[auto_1fr_auto] items-start gap-x-3 gap-y-1 rounded-lg py-5 text-left outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring sm:gap-x-5 md:grid-cols-[8rem_auto_1fr_auto_auto] md:items-center md:py-7">
-      <span className="col-start-2 text-sm leading-snug font-medium wrap-anywhere text-primary tabular-nums md:col-start-1 md:text-base">
-        {draft.copy.de.periodLabel ||
-          draft.copy.en.periodLabel ||
-          'Ohne Zeitraum'}
-      </span>
-      <span className="relative col-start-1 row-span-3 row-start-1 grid size-10 place-items-center rounded-full bg-primary/10 text-primary md:col-start-2 md:row-span-1 md:size-12">
-        <HugeiconsIcon icon={icon} className="size-5 md:size-6" />
-      </span>
-      <span className="col-start-2 flex min-w-0 flex-col gap-1 md:col-start-3">
-        <span className="font-heading text-lg font-semibold wrap-anywhere group-hover:text-primary sm:text-xl">
-          {name}
+    <OverflowTooltip text={text}>
+      <button
+        type="button"
+        aria-label={name + ' bearbeiten'}
+        onClick={open}
+        className="group relative grid w-full min-w-0 cursor-pointer grid-cols-[auto_1fr_auto] items-start gap-x-3 gap-y-1 rounded-lg py-5 text-left outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring sm:gap-x-5 md:grid-cols-[8rem_auto_1fr_auto_auto] md:items-center md:py-7">
+        <span className="col-start-2 text-sm leading-snug font-medium wrap-anywhere text-primary tabular-nums md:col-start-1 md:text-base">
+          {draft.copy.de.periodLabel ||
+            draft.copy.en.periodLabel ||
+            'Ohne Zeitraum'}
         </span>
-        <span className="line-clamp-2 max-w-xl text-sm leading-relaxed wrap-anywhere text-muted-foreground sm:text-base">
-          {text}
+        <span className="relative col-start-1 row-span-3 row-start-1 grid size-10 place-items-center rounded-full bg-primary/10 text-primary md:col-start-2 md:row-span-1 md:size-12">
+          <HugeiconsIcon icon={icon} className="size-5 md:size-6" />
         </span>
-        {company && draft.positions.length > 1 && (
-          <span className="mt-1 text-sm text-muted-foreground">
-            {draft.positions.length} Rollen
+        <span className="col-start-2 flex min-w-0 flex-col gap-1 md:col-start-3">
+          <span className="font-heading text-lg font-semibold wrap-anywhere group-hover:text-primary sm:text-xl">
+            {name}
           </span>
-        )}
-      </span>
-      <span className="col-start-2 md:col-start-4">
-        <Status row={row} />
-      </span>
-      <span className="col-start-3 row-start-1 self-center md:col-start-5">
-        {pencil}
-      </span>
-    </button>
+          <span className="line-clamp-2 max-w-xl text-sm leading-relaxed wrap-anywhere text-muted-foreground sm:text-base">
+            {text}
+          </span>
+          {company && draft.positions.length > 1 && (
+            <span className="mt-1 text-sm text-muted-foreground">
+              {draft.positions.length} Rollen
+            </span>
+          )}
+        </span>
+        <span className="col-start-2 md:col-start-4">
+          <Status row={row} />
+        </span>
+        <span className="col-start-3 row-start-1 self-center md:col-start-5">
+          {pencil}
+        </span>
+      </button>
+    </OverflowTooltip>
   );
 }
 
@@ -187,6 +191,19 @@ export function SectionWorkspace({ section, initial, website, stage }: Props) {
       heading.current?.scrollIntoView?.({ block: 'start' });
     });
   }
+  if (section === 'texts')
+    return (
+      <SectionEditor
+        kind="intro"
+        stage={stage}
+        website={website}
+        record={records[0]}
+        heading={heading}
+        nextOrder={1}
+        onBack={() => navigate()}
+        onChange={(row) => setRecords([row])}
+      />
+    );
   if (selected)
     return (
       <SectionEditor

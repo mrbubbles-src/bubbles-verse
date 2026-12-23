@@ -62,7 +62,7 @@ export function profileMarkdown(
   const paragraphs = [
     `# ${profileTitle}`,
     `> ${copy.description}`,
-    copy.intro.text,
+    prose(content.texts?.hero ?? copy.intro.text),
     `${copy.intro.city}, ${copy.intro.country} · ${link(copy.navigation.back, pages.home)}`,
   ];
 
@@ -84,7 +84,10 @@ export function profileMarkdown(
   }
 
   if (content.mascots.length) {
-    paragraphs.push(`## ${copy.mascots.heading}`, copy.mascots.intro);
+    paragraphs.push(
+      `## ${copy.mascots.heading}`,
+      prose(content.texts?.family ?? copy.mascots.intro)
+    );
     for (const mascot of content.mascots) {
       paragraphs.push(
         `### ${link(mascot.name, pages.home + '#' + encodeURIComponent(mascot.id))}`,

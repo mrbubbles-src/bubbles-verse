@@ -41,6 +41,7 @@ type Navigation = {
   language: Language;
   labels: Dictionary['navigation'];
   available: VisibleSections;
+  emptyPreview?: boolean;
 };
 
 const sections = [
@@ -55,6 +56,7 @@ function SectionLinks({
   language,
   labels,
   available,
+  emptyPreview,
   onNavigate,
 }: Navigation & {
   onNavigate?: (id: string) => void;
@@ -68,7 +70,7 @@ function SectionLinks({
         .map(({ id, icon: Icon, key }) => (
           <Link
             key={id}
-            href={`${paths[language].home}#${id}`}
+            href={`${paths[language].home}${emptyPreview ? '/empty-preview' : ''}#${id}`}
             onClick={() => onNavigate?.(id)}
             {...underline.itemProps(id)}>
             {onNavigate && <Icon aria-hidden />}
@@ -178,14 +180,16 @@ function languageFragment(page: SitePage) {
 function LanguageLink({
   language,
   page,
+  emptyPreview,
   label,
 }: {
   language: Language;
   page: SitePage;
+  emptyPreview?: boolean;
   label: string;
 }) {
   const target = language === 'de' ? 'en' : 'de';
-  const href = paths[target][page];
+  const href = paths[target][page] + (emptyPreview ? '/empty-preview' : '');
 
   useEffect(() => {
     // Both documents opt in via CSS. Skip unrelated full-page navigations.
@@ -292,6 +296,7 @@ export function SiteHeader({
           <LanguageLink
             language={language}
             page={page}
+            emptyPreview={navigation.emptyPreview}
             label={labels.switchLanguage}
           />
           <SwitchHint label={themeLabel} language={language}>

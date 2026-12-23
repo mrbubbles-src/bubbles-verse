@@ -4,10 +4,12 @@ import type { Language } from '@/data/languages';
 
 import { notFound } from 'next/navigation';
 
+import { defaultHomeTexts } from '@bubbles/website-content/home-copy';
+
 import type german from './de.json';
 import { isLanguage } from '@/data/languages';
 
-export type Dictionary = typeof german;
+export type Dictionary = Awaited<ReturnType<typeof getDictionary>>;
 
 /** Rejects unsupported language segments before selecting a dictionary or loading content. */
 export function routeLanguage(lang: string): Language {
@@ -18,9 +20,15 @@ export function routeLanguage(lang: string): Language {
 const dictionaries = {
   de: () => import('./de.json').then((module) => module.default),
   en: () => import('./en.json').then((module) => module.default),
-} satisfies Record<Language, () => Promise<Dictionary>>;
+} satisfies Record<Language, () => Promise<typeof german>>;
 
 /** Loads static UI copy for a validated route. Only selected strings reach client components. */
-export function getDictionary(language: Language): Promise<Dictionary> {
-  return dictionaries[language]();
+export async function getDictionary(language: Language) {
+  const ui = await dictionaries[language]();
+  const { greeting, hero, family } = defaultHomeTexts[language];
+  return {
+    ...ui,
+    intro: { ...ui.intro, greeting, text: hero },
+    mascots: { ...ui.mascots, intro: family },
+  };
 }

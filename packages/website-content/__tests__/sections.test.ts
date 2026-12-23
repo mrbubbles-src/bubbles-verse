@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { CareerDraft, MascotDraft } from '../src/sections';
+import { defaultHomeTexts } from '../src/home-copy';
 import {
   localizeCareer,
   localizeMascot,
@@ -60,6 +61,24 @@ const snapshot = {
 };
 
 describe('website sections', () => {
+  it('keeps partially translated home copy in the editor and parses only the published locale', () => {
+    const intro = { kind: 'intro', order: 1, copy: defaultHomeTexts } as const;
+    expect(sectionIssue(intro)).toBeUndefined();
+    expect(sectionDraft.safeParse({ ...intro, order: 2 }).success).toBe(false);
+    const en = { ...intro.copy.en, hero: '' };
+    expect(sectionIssue({ ...intro, copy: { ...intro.copy, en } })).toMatch(
+      /Englisch/
+    );
+    const parse = (texts: unknown) =>
+      parsePublication({ ...snapshot, texts }, 'development', 'en');
+    expect(parse(intro.copy.en).texts).toEqual(intro.copy.en);
+    expect(() => parse(en)).toThrow();
+    expect(() => parse(intro.copy)).toThrow();
+    expect(() =>
+      parse({ ...intro.copy.en, greeting: 'a'.repeat(29) })
+    ).toThrow();
+    expect(parse(undefined)).not.toHaveProperty('texts');
+  });
   it('keeps a personal milestone separate from an employer and publishes only the requested translation', () => {
     const draft: CareerDraft = {
       kind: 'milestone',
