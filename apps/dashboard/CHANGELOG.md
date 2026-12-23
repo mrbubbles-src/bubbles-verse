@@ -41,6 +41,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Estimate the owner's remaining API budget by monthly renewal day, with browser-specific adjustments and a separate ChatGPT comparison.
+
 - Let the owner draft, publish or restore both languages of the homepage introduction and mascot preface independently in each Website environment.
 
 - Edit career entries, roles and mascots in German and English. Publish them separately from drafts and validate linked projects on mascot changes.

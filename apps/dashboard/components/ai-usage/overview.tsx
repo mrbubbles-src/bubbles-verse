@@ -1,5 +1,6 @@
 'use client';
 
+import type { Allowance } from '@/lib/ai-usage/allowance';
 import type { RecentUsage, UsageHistory } from '@/lib/ai-usage/history';
 
 import {
@@ -37,6 +38,7 @@ import {
 } from '@bubbles/ui/shadcn/tabs';
 
 import Orbit from '@/public/images/icon/bubbles-verse-dashboard-icon.webp';
+import { CreditBalance } from './credit-balance';
 import { UsageTrend } from './trend';
 
 type Report = ReturnType<typeof summarize>;
@@ -329,7 +331,13 @@ function ReportBody({ data }: { data: Report }) {
   );
 }
 
-export function UsageOverview({ history }: { history: UsageHistory }) {
+export function UsageOverview({
+  history,
+  allowance,
+}: {
+  history: UsageHistory;
+  allowance?: Allowance;
+}) {
   return (
     <section className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-6">
       <header className="flex items-center gap-3 sm:gap-5">
@@ -348,6 +356,7 @@ export function UsageOverview({ history }: { history: UsageHistory }) {
           </p>
         </div>
       </header>
+      <CreditBalance history={history} initial={allowance} />
       <Tabs defaultValue={30} className="min-w-0 gap-4">
         <TabsList aria-label="Zeitraum">
           {periods.map((n) => (

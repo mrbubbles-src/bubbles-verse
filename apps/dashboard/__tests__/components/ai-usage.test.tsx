@@ -1,5 +1,10 @@
 import type { DailyUsage, UsageHistory } from '@/lib/ai-usage/history';
 
+import {
+  billingPeriod,
+  estimateBalance,
+  parseAllowance,
+} from '@/lib/ai-usage/allowance';
 import { projectBudget, summarize } from '@/lib/ai-usage/history';
 
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -57,6 +62,66 @@ const history: UsageHistory = {
 };
 
 describe('AI usage report', () => {
+  it.each([
+    ['2027-01-02', 8, '2026-12-08', '2027-01-08'],
+    ['2027-01-08', 8, '2027-01-08', '2027-02-08'],
+    ['2024-02-29', 31, '2024-02-29', '2024-03-31'],
+    ['2025-03-30', 31, '2025-02-28', '2025-03-31'],
+  ] as const)(
+    'uses calendar boundaries for %s and day %i',
+    (today, day, start, next) => {
+      expect(billingPeriod(today, day)).toEqual({ start, next });
+    }
+  );
+  it('only deducts current API costs and treats missing prices as unknown', () => {
+    const plan = parseAllowance('5,005', '24')!;
+    expect(plan).toEqual({ amount: 5005000000, renewal: 24 });
+    for (const input of ['-2', '0', 'Infinity', '1.0000005'])
+      expect(parseAllowance(input, '1')).toBeUndefined();
+    expect(parseAllowance('5', '32')).toBeUndefined();
+    expect(estimateBalance(history, plan)).toMatchObject({
+      cost: 350000,
+      remaining: 5004650000,
+    });
+    const adjusted = {
+      ...plan,
+      adjustment: { start: '2026-03-24', amount: 6e9 },
+    };
+    expect(estimateBalance(history, adjusted)).toMatchObject({
+      remaining: 0,
+      over: 995350000,
+    });
+    expect(
+      estimateBalance({ ...history, today: '2026-04-24' }, adjusted)
+    ).toMatchObject({ external: 0, cost: 0 });
+    const unknown = { ...event, priced: 0, nanoUsd: null };
+    expect(
+      estimateBalance({ ...history, days: [event, unknown] }, plan)
+    ).toMatchObject({ cost: 350000, remaining: null, unknown: 1 });
+  });
+  it('keeps the configured cycle independent of the chart and persists only manual settings', async () => {
+    const user = userEvent.setup();
+    const view = render(
+      <UsageOverview history={history} allowance={parseAllowance('8', '23')} />
+    );
+    try {
+      expect(screen.getByText('7,9993 $')).toBeVisible();
+      await user.click(screen.getByRole('tab', { name: '7 Tage' }));
+      expect(screen.getByText('7,9993 $')).toBeVisible();
+      await user.click(screen.getByRole('button', { name: 'Budget anpassen' }));
+      fireEvent.change(
+        screen.getByLabelText('Sonstiger API-Verbrauch in US-Dollar'),
+        { target: { value: '2,50' } }
+      );
+      await user.click(screen.getByRole('button', { name: 'Übernehmen' }));
+      expect(screen.getByText('5,4993 $')).toBeVisible();
+      view.unmount();
+      render(<UsageOverview history={history} />);
+      expect(screen.getByText('5,4993 $')).toBeVisible();
+    } finally {
+      localStorage.removeItem('dashboard:api-credit-plan:1');
+    }
+  });
   it('uses inclusive Berlin dates across daylight saving and separates billing sources and tasks', () => {
     const report = summarize(history, 7);
     expect(report.series).toHaveLength(7);

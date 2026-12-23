@@ -17,4 +17,12 @@ The shared [estimator](../../../../packages/ai/src/usage.ts) uses [standard API 
 
 API amounts precede credits and taxes. Personal ChatGPT usage has a separate hypothetical API equivalent. Neither amount reveals a subscription balance. The external account links show provider-side information.
 
+### Optional credit estimate
+
+Configure `DASHBOARD_API_CREDIT_USD` (positive dollar amount) and `DASHBOARD_API_RENEWAL_DAY` (1–31) in the private Dashboard environment, or use **Budget festlegen**. An override applies to this browser only. Enter any untracked spending as a total for the current period. The adjustment expires at the next boundary. No provider settings change.
+
+The estimate uses the Berlin calendar day, starting at midnight on the renewal date or the last day of a shorter month. Only recorded API attempts count, independently of chart filters. A missing price hides the remaining amount. This is a planning amount. The provider may renew at another hour, change future grants or charge other usage. Check the actual balance in [OpenAI billing](https://platform.openai.com/settings/organization/billing/credit-grants).
+
+### Cost per result
+
 The calculator divides the selected budget by cost per usable result for the same app, task, model and source. That cost includes failed attempts. Unknown costs or zero successful results prevent extrapolation. Estimates do not allocate funds, enforce a cap or grant access.

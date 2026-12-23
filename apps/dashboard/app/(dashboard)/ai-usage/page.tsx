@@ -1,3 +1,4 @@
+import { parseAllowance } from '@/lib/ai-usage/allowance';
 import { loadUsageHistory } from '@/lib/ai-usage/store';
 import { requireOwnerSession } from '@/lib/auth/session';
 
@@ -33,5 +34,9 @@ async function UsageHistory() {
         </p>
       </section>
     );
-  return <UsageOverview history={history} />;
+  const allowance = parseAllowance(
+    process.env.DASHBOARD_API_CREDIT_USD ?? '',
+    process.env.DASHBOARD_API_RENEWAL_DAY ?? ''
+  );
+  return <UsageOverview history={history} allowance={allowance} />;
 }
