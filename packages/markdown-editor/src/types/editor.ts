@@ -83,11 +83,7 @@ export type MarkdownEditorInitialData = {
  * forcing the shared editor to understand app-specific domain models.
  */
 export type MarkdownEditorSlugStrategyContextValue =
-  | boolean
-  | number
-  | string
-  | null
-  | undefined;
+  boolean | number | string | null | undefined;
 
 /**
  * App-defined context bag forwarded into the default slug strategy hook.
@@ -118,8 +114,7 @@ export type MarkdownEditorSlugStrategyInput = {
  * the package will normalize and join.
  */
 export type MarkdownEditorSlugStrategyResult =
-  | string
-  | readonly (string | null | undefined)[];
+  string | readonly (string | null | undefined)[];
 
 /**
  * App-provided slug strategy hook for the default metadata form.
@@ -135,8 +130,7 @@ export type MarkdownEditorSlugStrategy = (
  * integrations can provide metadata alongside the content payload.
  */
 export type MarkdownEditorInitialDataInput =
-  | MarkdownEditorContentInput
-  | MarkdownEditorInitialData;
+  MarkdownEditorContentInput | MarkdownEditorInitialData;
 
 /**
  * Payload emitted by the default `EditorForm` submit flow.

@@ -9,40 +9,43 @@ Shared TypeScript compiler configuration profiles for the monorepo. Provides 3 p
 ## Config Profiles
 
 ### base.json
-| Setting | Value |
-|---------|-------|
-| target | ES2022 |
-| module | NodeNext |
-| moduleResolution | NodeNext |
-| moduleDetection | force |
-| strict | true |
-| isolatedModules | true |
-| declaration | true |
-| declarationMap | true |
-| noUncheckedIndexedAccess | true |
-| skipLibCheck | true |
-| resolveJsonModule | true |
-| lib | es2022, DOM, DOM.Iterable |
+
+| Setting                  | Value                     |
+| ------------------------ | ------------------------- |
+| target                   | ES2022                    |
+| module                   | NodeNext                  |
+| moduleResolution         | NodeNext                  |
+| moduleDetection          | force                     |
+| strict                   | true                      |
+| isolatedModules          | true                      |
+| declaration              | true                      |
+| declarationMap           | true                      |
+| noUncheckedIndexedAccess | true                      |
+| skipLibCheck             | true                      |
+| resolveJsonModule        | true                      |
+| lib                      | es2022, DOM, DOM.Iterable |
 
 ### nextjs.json (extends base)
-| Override | Value |
-|----------|-------|
-| module | ESNext |
-| moduleResolution | Bundler |
-| allowJs | true |
-| jsx | preserve |
-| noEmit | true |
-| plugins | [{ name: "next" }] |
+
+| Override         | Value              |
+| ---------------- | ------------------ |
+| module           | ESNext             |
+| moduleResolution | Bundler            |
+| allowJs          | true               |
+| jsx              | preserve           |
+| noEmit           | true               |
+| plugins          | [{ name: "next" }] |
 
 ### react-library.json (extends base)
-| Override | Value |
-|----------|-------|
-| jsx | react-jsx |
+
+| Override | Value     |
+| -------- | --------- |
+| jsx      | react-jsx |
 
 ## Consumers
 
-| Config | Used by |
-|--------|---------|
-| base.json | Root tsconfig |
-| nextjs.json | portfolio, teacherbuddy, the-coding-vault |
-| react-library.json | @bubbles/ui |
+| Config             | Used by                                   |
+| ------------------ | ----------------------------------------- |
+| base.json          | Root tsconfig                             |
+| nextjs.json        | portfolio, teacherbuddy, the-coding-vault |
+| react-library.json | @bubbles/ui                               |

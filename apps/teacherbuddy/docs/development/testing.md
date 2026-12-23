@@ -12,26 +12,27 @@ TeacherBuddy uses [Vitest](https://vitest.dev/) as the test runner with [React T
 export default defineConfig({
   plugins: [react()],
   test: {
-    environment: "jsdom",
+    environment: 'jsdom',
     globals: true,
-    setupFiles: ["./vitest.setup.ts"],
-    include: ["**/*.test.{ts,tsx}"],
+    setupFiles: ['./vitest.setup.ts'],
+    include: ['**/*.test.{ts,tsx}'],
     coverage: {
-      reporter: ["text", "html"],
-      include: ["lib/**", "hooks/**", "context/**"],
+      reporter: ['text', 'html'],
+      include: ['lib/**', 'hooks/**', 'context/**'],
     },
   },
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./"),
+      '@': path.resolve(__dirname, './'),
     },
   },
-})
+});
 ```
 
 ### vitest.setup.ts
 
 The setup file configures:
+
 - `@testing-library/jest-dom` matchers
 - Automatic cleanup after each test
 - localStorage mock with spied methods
@@ -43,38 +44,38 @@ The setup file configures:
 
 Pure function tests with no React dependencies.
 
-| File | Tests | Description |
-|------|-------|-------------|
-| `type-guards.test.ts` | 85 | Validates all type guard functions with valid/invalid inputs |
-| `students.test.ts` | 28 | Tests name normalization, key generation, formatting |
-| `storage.test.ts` | 38 | Tests localStorage operations, data migration, validation |
+| File                  | Tests | Description                                                  |
+| --------------------- | ----- | ------------------------------------------------------------ |
+| `type-guards.test.ts` | 85    | Validates all type guard functions with valid/invalid inputs |
+| `students.test.ts`    | 28    | Tests name normalization, key generation, formatting         |
+| `storage.test.ts`     | 38    | Tests localStorage operations, data migration, validation    |
 
 ### Hook Tests (hooks/)
 
 Tests for custom React hooks using `renderHook`.
 
-| File | Tests | Description |
-|------|-------|-------------|
-| `use-timer.test.ts` | 28 | Timer state, countdown, persistence, alert thresholds |
-| `use-copy-to-clipboard.test.ts` | 11 | Clipboard operations, state management, reset behavior |
+| File                            | Tests | Description                                            |
+| ------------------------------- | ----- | ------------------------------------------------------ |
+| `use-timer.test.ts`             | 28    | Timer state, countdown, persistence, alert thresholds  |
+| `use-copy-to-clipboard.test.ts` | 11    | Clipboard operations, state management, reset behavior |
 
 ### Integration Tests (context/)
 
 Tests for the app reducer through the AppStoreProvider.
 
-| File | Tests | Description |
-|------|-------|-------------|
-| `app-reducer.test.ts` | 39 | All reducer actions: students, quizzes, generator, breakout groups |
+| File                  | Tests | Description                                                        |
+| --------------------- | ----- | ------------------------------------------------------------------ |
+| `app-reducer.test.ts` | 39    | All reducer actions: students, quizzes, generator, breakout groups |
 
 ### Component Tests (components/)
 
 Integration tests for React components with user interactions.
 
-| File | Tests | Description |
-|------|-------|-------------|
-| `student-form.test.tsx` | 8 | Form submission, validation, error states |
-| `quiz-selector.test.tsx` | 10 | Selection, disabled states, dropdown behavior |
-| `page-info-dialog.test.tsx` | — | PageInfoDialog: help modal, tabs, page selection (in `components/utility/__tests__/`) |
+| File                        | Tests | Description                                                                           |
+| --------------------------- | ----- | ------------------------------------------------------------------------------------- |
+| `student-form.test.tsx`     | 8     | Form submission, validation, error states                                             |
+| `quiz-selector.test.tsx`    | 10    | Selection, disabled states, dropdown behavior                                         |
+| `page-info-dialog.test.tsx` | —     | PageInfoDialog: help modal, tabs, page selection (in `components/utility/__tests__/`) |
 
 ## Running Tests
 
@@ -120,39 +121,39 @@ it("renders with app state", () => {
 ### Testing Hooks
 
 ```typescript
-import { renderHook, act } from "@testing-library/react"
+import { act, renderHook } from '@testing-library/react';
 
-it("updates state", () => {
-  const { result } = renderHook(() => useMyHook())
+it('updates state', () => {
+  const { result } = renderHook(() => useMyHook());
 
   act(() => {
-    result.current.doSomething()
-  })
+    result.current.doSomething();
+  });
 
-  expect(result.current.value).toBe(expected)
-})
+  expect(result.current.value).toBe(expected);
+});
 ```
 
 ### Testing with Fake Timers
 
 ```typescript
 beforeEach(() => {
-  vi.useFakeTimers()
-})
+  vi.useFakeTimers();
+});
 
 afterEach(() => {
-  vi.useRealTimers()
-})
+  vi.useRealTimers();
+});
 
-it("handles time-based logic", async () => {
+it('handles time-based logic', async () => {
   // ...setup
 
   await act(async () => {
-    vi.advanceTimersByTime(1000)
-  })
+    vi.advanceTimersByTime(1000);
+  });
 
   // ...assertions
-})
+});
 ```
 
 ### Testing localStorage
@@ -161,31 +162,32 @@ The localStorage mock is automatically available and spied:
 
 ```typescript
 beforeEach(() => {
-  localStorage.clear()
-  vi.clearAllMocks()
-})
+  localStorage.clear();
+  vi.clearAllMocks();
+});
 
-it("saves to localStorage", () => {
+it('saves to localStorage', () => {
   // ...action that saves
 
   expect(localStorage.setItem).toHaveBeenCalledWith(
-    "teacherbuddy:key",
+    'teacherbuddy:key',
     expect.any(String)
-  )
-})
+  );
+});
 ```
 
 ## Coverage
 
 Target coverage for core directories:
 
-| Directory | Target | Current |
-|-----------|--------|---------|
-| `lib/` | >80% | ~86% |
-| `context/` | >80% | ~92% |
-| `hooks/` | >60% | ~53% (core hooks at 80-100%) |
+| Directory  | Target | Current                      |
+| ---------- | ------ | ---------------------------- |
+| `lib/`     | >80%   | ~86%                         |
+| `context/` | >80%   | ~92%                         |
+| `hooks/`   | >60%   | ~53% (core hooks at 80-100%) |
 
 Files with lower coverage are typically:
+
 - Browser-dependent hooks (`use-mobile.ts`)
 - Theme utilities (`use-theme.ts`, `theme-provider.tsx`)
 - View transition helpers

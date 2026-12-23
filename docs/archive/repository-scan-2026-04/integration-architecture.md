@@ -26,13 +26,13 @@ app/package tooling --> @bubbles/eslint-config
 
 ## Shared package roles
 
-| Package | Role |
-| ------- | ---- |
-| `@bubbles/ui` | shared components, styles, fonts, utilities |
-| `@bubbles/theme` | theming, theme toggle, transitions |
-| `@bubbles/footer` | shared footer rendering surface |
-| `@bubbles/eslint-config` | lint presets |
-| `@bubbles/typescript-config` | TS compiler baselines |
+| Package                      | Role                                        |
+| ---------------------------- | ------------------------------------------- |
+| `@bubbles/ui`                | shared components, styles, fonts, utilities |
+| `@bubbles/theme`             | theming, theme toggle, transitions          |
+| `@bubbles/footer`            | shared footer rendering surface             |
+| `@bubbles/eslint-config`     | lint presets                                |
+| `@bubbles/typescript-config` | TS compiler baselines                       |
 
 ## App integration patterns
 
@@ -60,9 +60,9 @@ app/package tooling --> @bubbles/eslint-config
 
 ## External integrations by app
 
-| App | External services |
-| --- | ----------------- |
-| `it-counts` | browser storage, installable PWA shell |
-| `portfolio` | Resend, Cloudflare Turnstile, Vercel |
-| `teacherbuddy` | browser storage, Vercel |
+| App                | External services                       |
+| ------------------ | --------------------------------------- |
+| `it-counts`        | browser storage, installable PWA shell  |
+| `portfolio`        | Resend, Cloudflare Turnstile, Vercel    |
+| `teacherbuddy`     | browser storage, Vercel                 |
 | `the-coding-vault` | PostgreSQL, Cloudinary, Discord, Vercel |

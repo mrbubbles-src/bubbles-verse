@@ -10,30 +10,30 @@ Duplicating `compilerOptions` in an app makes drift inevitable; extend instead.
 
 ## `base.json` highlights
 
-| Option | Rationale |
-| ------ | ---------- |
-| `strict: true` | Non-negotiable for new code in this repo. |
-| `noUncheckedIndexedAccess: true` | Catches `obj[k]` undefined paths — noisy at first but prevents prod crashes. |
-| `module` / `moduleResolution: NodeNext` | Correct for packages/tools; Next profile overrides for bundler. |
-| `declaration` + `declarationMap` | Libraries emit types for consumers; Next apps use `noEmit` from `nextjs.json`. |
-| `isolatedModules: true` | Matches SWC / Babel assumptions. |
+| Option                                  | Rationale                                                                      |
+| --------------------------------------- | ------------------------------------------------------------------------------ |
+| `strict: true`                          | Non-negotiable for new code in this repo.                                      |
+| `noUncheckedIndexedAccess: true`        | Catches `obj[k]` undefined paths — noisy at first but prevents prod crashes.   |
+| `module` / `moduleResolution: NodeNext` | Correct for packages/tools; Next profile overrides for bundler.                |
+| `declaration` + `declarationMap`        | Libraries emit types for consumers; Next apps use `noEmit` from `nextjs.json`. |
+| `isolatedModules: true`                 | Matches SWC / Babel assumptions.                                               |
 
 ## `nextjs.json` highlights
 
-| Option | Rationale |
-| ------ | ---------- |
-| `plugins: [{ "name": "next" }]` | Typed routes and Next-aware diagnostics. |
-| `module: ESNext`, `moduleResolution: Bundler` | Matches Next’s bundler graph. |
-| `jsx: preserve` | Next compiles JSX. |
-| `allowJs: true` | Occasionally needed for config/migrations in app code. |
-| `noEmit: true` | Next handles output; `tsc` is for checking only. |
+| Option                                        | Rationale                                              |
+| --------------------------------------------- | ------------------------------------------------------ |
+| `plugins: [{ "name": "next" }]`               | Typed routes and Next-aware diagnostics.               |
+| `module: ESNext`, `moduleResolution: Bundler` | Matches Next’s bundler graph.                          |
+| `jsx: preserve`                               | Next compiles JSX.                                     |
+| `allowJs: true`                               | Occasionally needed for config/migrations in app code. |
+| `noEmit: true`                                | Next handles output; `tsc` is for checking only.       |
 
 ## `react-library.json` highlights
 
-| Option | Rationale |
-| ------ | ---------- |
-| `jsx: react-jsx` | Classic automatic runtime for libraries **not** using Next’s pipeline. |
-| Inherits `NodeNext` from base | Good default for dual ESM/CJS interop at package boundaries. |
+| Option                        | Rationale                                                              |
+| ----------------------------- | ---------------------------------------------------------------------- |
+| `jsx: react-jsx`              | Classic automatic runtime for libraries **not** using Next’s pipeline. |
+| Inherits `NodeNext` from base | Good default for dual ESM/CJS interop at package boundaries.           |
 
 If a library must match Next’s resolver exactly for tests only, consider a **test-specific** `tsconfig` that extends `react-library.json` and overrides `moduleResolution` — do not change the shared default unless all libraries agree.
 
@@ -45,8 +45,8 @@ If a library must match Next’s resolver exactly for tests only, consider a **t
 
 ## Common errors
 
-| Error | Likely fix |
-| ----- | ----------- |
-| Cannot find module `@/…` | Add/fix `paths` in **that** app’s tsconfig, not in `typescript-config`. |
-| Next plugin not running | `extends` must be `nextjs.json`, include `.next/types` if using typed routes. |
-| JSX namespace errors in UI package | Ensure package uses `react-library.json` or sets `"jsx": "react-jsx"`. |
+| Error                              | Likely fix                                                                    |
+| ---------------------------------- | ----------------------------------------------------------------------------- |
+| Cannot find module `@/…`           | Add/fix `paths` in **that** app’s tsconfig, not in `typescript-config`.       |
+| Next plugin not running            | `extends` must be `nextjs.json`, include `.next/types` if using typed routes. |
+| JSX namespace errors in UI package | Ensure package uses `react-library.json` or sets `"jsx": "react-jsx"`.        |

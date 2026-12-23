@@ -37,7 +37,7 @@ describe('MarkdownLink', () => {
     const { container } = render(
       <MarkdownLink href="https://example.com">
         <a href="https://nested.example.com">External docs</a>
-      </MarkdownLink>,
+      </MarkdownLink>
     );
 
     const anchors = container.querySelectorAll('a');
@@ -49,7 +49,7 @@ describe('MarkdownLink', () => {
 
   it('renders plain children when href is missing', () => {
     const { container } = render(
-      <MarkdownLink href={undefined}>No target</MarkdownLink>,
+      <MarkdownLink href={undefined}>No target</MarkdownLink>
     );
 
     expect(container.querySelector('a')).toBeNull();
@@ -61,13 +61,13 @@ describe('MarkdownLink', () => {
 
     expect(screen.getByRole('link')).toHaveAttribute(
       'href',
-      'mailto:test@example.com',
+      'mailto:test@example.com'
     );
   });
 
   it('neutralizes unsafe protocol links', () => {
     const { container } = render(
-      <MarkdownLink href="javascript:alert(1)">Unsafe</MarkdownLink>,
+      <MarkdownLink href="javascript:alert(1)">Unsafe</MarkdownLink>
     );
 
     expect(container.querySelector('a')).toBeNull();

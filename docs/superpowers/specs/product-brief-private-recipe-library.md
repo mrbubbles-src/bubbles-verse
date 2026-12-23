@@ -1,8 +1,8 @@
 ---
-title: "Product Brief: Private Recipe Library"
-status: "work-in-progress"
-created: "2026-08-10"
-updated: "2026-08-10"
+title: 'Product Brief: Private Recipe Library'
+status: 'work-in-progress'
+created: '2026-08-10'
+updated: '2026-08-10'
 inputs:
   - user-delegated scope
 ---
@@ -33,12 +33,12 @@ Provider selection, project boundaries, storage layout, database schema, Row Lev
 
 Access is login-protected. Owner Manuel deliberately grants read and write permissions to individual people after they have logged in; no account receives library access merely by existing.
 
-| Role | Intended permissions |
-| --- | --- |
-| Owner (Manuel) | Grants and revokes read/write access; can view, edit, moderate, approve, or reject every recipe and submission. |
-| Approved reader | Can view only recipes and submissions they are authorized to see. |
-| Approved contributor | Has reader access plus permission to submit recipes; may edit only recipes they uploaded. |
-| Pending contributor submission | The uploader and Owner can see it; other members cannot until it is approved. |
+| Role                           | Intended permissions                                                                                            |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| Owner (Manuel)                 | Grants and revokes read/write access; can view, edit, moderate, approve, or reject every recipe and submission. |
+| Approved reader                | Can view only recipes and submissions they are authorized to see.                                               |
+| Approved contributor           | Has reader access plus permission to submit recipes; may edit only recipes they uploaded.                       |
+| Pending contributor submission | The uploader and Owner can see it; other members cannot until it is approved.                                   |
 
 The exact role model, invitation flow, and whether read and write permissions are represented independently are open decisions.
 

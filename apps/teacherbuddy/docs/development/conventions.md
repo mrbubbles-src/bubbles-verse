@@ -19,27 +19,27 @@ Code and documentation conventions for TeacherBuddy. Follow these when adding or
 
 ## Naming
 
-| Kind | Convention | Example |
-|------|------------|---------|
-| Components | PascalCase | `StudentForm.tsx`, `QuizPlayCard.tsx` |
-| Hooks | camelCase, `use` prefix | `use-timer.ts`, `use-copy-to-clipboard.ts` |
-| Utilities | camelCase | `storage.ts`, `students.ts` |
-| Test files | Same name + `.test` | `storage.test.ts`, `student-form.test.tsx` |
-| Route folders | kebab-case | `breakout-rooms`, `quizzes` |
+| Kind          | Convention              | Example                                    |
+| ------------- | ----------------------- | ------------------------------------------ |
+| Components    | PascalCase              | `StudentForm.tsx`, `QuizPlayCard.tsx`      |
+| Hooks         | camelCase, `use` prefix | `use-timer.ts`, `use-copy-to-clipboard.ts` |
+| Utilities     | camelCase               | `storage.ts`, `students.ts`                |
+| Test files    | Same name + `.test`     | `storage.test.ts`, `student-form.test.tsx` |
+| Route folders | kebab-case              | `breakout-rooms`, `quizzes`                |
 
 ## File and Folder Placement
 
-| Type | Location |
-|------|----------|
-| Route pages | `app/[feature]/page.tsx` |
-| Feature components | `components/[feature]/` |
-| Shared UI | `components/ui/` |
-| Global state | `context/app-store.tsx` |
-| Persistence | `lib/storage.ts` |
-| Types | `lib/models.ts` |
-| Type guards | `lib/type-guards.ts` |
-| Custom hooks | `hooks/` |
-| Tests | `__tests__/` next to source |
+| Type               | Location                    |
+| ------------------ | --------------------------- |
+| Route pages        | `app/[feature]/page.tsx`    |
+| Feature components | `components/[feature]/`     |
+| Shared UI          | `components/ui/`            |
+| Global state       | `context/app-store.tsx`     |
+| Persistence        | `lib/storage.ts`            |
+| Types              | `lib/models.ts`             |
+| Type guards        | `lib/type-guards.ts`        |
+| Custom hooks       | `hooks/`                    |
+| Tests              | `__tests__/` next to source |
 
 ## Client vs Server
 

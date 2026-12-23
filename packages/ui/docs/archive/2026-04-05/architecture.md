@@ -8,18 +8,18 @@ Shared design system package providing 26 shadcn-style components built on Base 
 
 ## Technology Stack
 
-| Category | Technology | Version |
-|----------|-----------|---------|
-| UI Primitives | @base-ui/react | 1.3.0 |
-| Icons | @hugeicons/react + core-free-icons | 1.1.6 / 4.0.0 |
-| Styling | Tailwind CSS v4 | 4.1.18 |
-| Variants | class-variance-authority (CVA) | 0.7.1 |
-| Utilities | clsx + tailwind-merge | 2.1.1 / 3.5.0 |
-| Forms | react-hook-form | 7.68.0 |
-| Validation | Zod | 3.25.76 |
-| Notifications | Sonner | 2.0.7 |
-| Themes | next-themes | 0.4.6 |
-| Animation | tw-animate-css | 1.4.0 |
+| Category      | Technology                         | Version       |
+| ------------- | ---------------------------------- | ------------- |
+| UI Primitives | @base-ui/react                     | 1.3.0         |
+| Icons         | @hugeicons/react + core-free-icons | 1.1.6 / 4.0.0 |
+| Styling       | Tailwind CSS v4                    | 4.1.18        |
+| Variants      | class-variance-authority (CVA)     | 0.7.1         |
+| Utilities     | clsx + tailwind-merge              | 2.1.1 / 3.5.0 |
+| Forms         | react-hook-form                    | 7.68.0        |
+| Validation    | Zod                                | 3.25.76       |
+| Notifications | Sonner                             | 2.0.7         |
+| Themes        | next-themes                        | 0.4.6         |
+| Animation     | tw-animate-css                     | 1.4.0         |
 
 ## Package Exports
 
@@ -35,48 +35,53 @@ Shared design system package providing 26 shadcn-style components built on Base 
 ## Component Inventory (26 shadcn components)
 
 ### Dialog/Overlay
-| Component | Variants | Key Features |
-|-----------|----------|--------------|
-| AlertDialog | size: default/sm | Confirmation dialogs with overlay blur |
-| Dialog | — | Modal with optional close button |
-| Sheet | side: top/right/bottom/left | Off-canvas drawer |
-| Popover | — | Floating panel with arrow |
+
+| Component   | Variants                    | Key Features                           |
+| ----------- | --------------------------- | -------------------------------------- |
+| AlertDialog | size: default/sm            | Confirmation dialogs with overlay blur |
+| Dialog      | —                           | Modal with optional close button       |
+| Sheet       | side: top/right/bottom/left | Off-canvas drawer                      |
+| Popover     | —                           | Floating panel with arrow              |
 
 ### Form/Input
-| Component | Variants | Key Features |
-|-----------|----------|--------------|
-| Button | variant: 6, size: 7 | Primary action component |
-| Input | — | Text input with aria-invalid styling |
-| Textarea | — | Multi-line with field-sizing |
-| Checkbox | — | Hugeicons tick icon |
-| Select | size: sm/default | Scroll arrows, value display |
-| Combobox | — | Search + chips mode + anchor ref |
-| InputGroup | align: 4 directions | Addon groups (button, text, input) |
-| Field | orientation: 3 modes | Labels, descriptions, errors |
-| Form | — | react-hook-form wrapper with ARIA |
-| Label | — | Basic accessible label |
+
+| Component  | Variants             | Key Features                         |
+| ---------- | -------------------- | ------------------------------------ |
+| Button     | variant: 6, size: 7  | Primary action component             |
+| Input      | —                    | Text input with aria-invalid styling |
+| Textarea   | —                    | Multi-line with field-sizing         |
+| Checkbox   | —                    | Hugeicons tick icon                  |
+| Select     | size: sm/default     | Scroll arrows, value display         |
+| Combobox   | —                    | Search + chips mode + anchor ref     |
+| InputGroup | align: 4 directions  | Addon groups (button, text, input)   |
+| Field      | orientation: 3 modes | Labels, descriptions, errors         |
+| Form       | —                    | react-hook-form wrapper with ARIA    |
+| Label      | —                    | Basic accessible label               |
 
 ### Navigation
-| Component | Variants | Key Features |
-|-----------|----------|--------------|
-| NavigationMenu | — | Trigger with animated arrow, viewport |
-| Tabs | variant: default/line | Horizontal/vertical with indicator |
-| DropdownMenu | variant: default/destructive | Checkbox/radio items, submenus |
-| Sidebar | variant: 3, collapsible: 3 | Full context management, keyboard shortcut, responsive sheet |
+
+| Component      | Variants                     | Key Features                                                 |
+| -------------- | ---------------------------- | ------------------------------------------------------------ |
+| NavigationMenu | —                            | Trigger with animated arrow, viewport                        |
+| Tabs           | variant: default/line        | Horizontal/vertical with indicator                           |
+| DropdownMenu   | variant: default/destructive | Checkbox/radio items, submenus                               |
+| Sidebar        | variant: 3, collapsible: 3   | Full context management, keyboard shortcut, responsive sheet |
 
 ### Display
-| Component | Variants | Key Features |
-|-----------|----------|--------------|
-| Avatar | size: 3 | Image + fallback + badge + group |
-| Badge | variant: 6 | CVA-managed variants |
-| Card | size: default/sm | Header/footer/content composition |
-| Separator | orientation: 2 | Horizontal/vertical rule |
-| Skeleton | — | Animated pulse placeholder |
-| Tooltip | — | Floating with arrow + delay |
+
+| Component | Variants         | Key Features                      |
+| --------- | ---------------- | --------------------------------- |
+| Avatar    | size: 3          | Image + fallback + badge + group  |
+| Badge     | variant: 6       | CVA-managed variants              |
+| Card      | size: default/sm | Header/footer/content composition |
+| Separator | orientation: 2   | Horizontal/vertical rule          |
+| Skeleton  | —                | Animated pulse placeholder        |
+| Tooltip   | —                | Floating with arrow + delay       |
 
 ### Notification
-| Component | Key Features |
-|-----------|--------------|
+
+| Component        | Key Features                                  |
+| ---------------- | --------------------------------------------- |
 | Sonner (Toaster) | Theme-aware toasts with Hugeicon custom icons |
 
 ## Architectural Patterns
@@ -90,16 +95,16 @@ Shared design system package providing 26 shadcn-style components built on Base 
 
 ## Utilities
 
-| Export | Purpose |
-|--------|---------|
-| `cn()` | clsx + tailwind-merge for conflict-free class merging |
-| `hugeicons` | Re-exports 48+ icon components |
-| `toast` | Sonner toast function |
+| Export      | Purpose                                               |
+| ----------- | ----------------------------------------------------- |
+| `cn()`      | clsx + tailwind-merge for conflict-free class merging |
+| `hugeicons` | Re-exports 48+ icon components                        |
+| `toast`     | Sonner toast function                                 |
 
 ## Hook
 
-| Hook | Returns | Purpose |
-|------|---------|---------|
+| Hook            | Returns | Purpose                       |
+| --------------- | ------- | ----------------------------- |
 | `useIsMobile()` | boolean | Media query detection (768px) |
 
 ## TypeScript Config

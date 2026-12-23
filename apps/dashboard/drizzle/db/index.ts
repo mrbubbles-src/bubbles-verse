@@ -8,8 +8,7 @@ import * as schema from './schema';
 
 declare global {
   var __dashboardDbClient:
-    | ReturnType<typeof createDashboardDbClient>
-    | undefined;
+    ReturnType<typeof createDashboardDbClient> | undefined;
 }
 
 /**

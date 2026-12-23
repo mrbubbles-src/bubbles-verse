@@ -5,10 +5,7 @@ export {
   previewComponents,
   useMDXComponents,
 } from './default-components';
-export {
-  MdxRenderer,
-  type MdxRendererProps,
-} from './mdx-renderer';
+export { MdxRenderer, type MdxRendererProps } from './mdx-renderer';
 export {
   MarkdownAlerts,
   type MarkdownAlertsProps,

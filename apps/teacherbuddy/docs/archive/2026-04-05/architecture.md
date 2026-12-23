@@ -8,17 +8,17 @@ Classroom tools app for teachers: student management, random name picker, quiz b
 
 ## Technology Stack
 
-| Category | Technology | Version |
-|----------|-----------|---------|
-| Framework | Next.js (App Router) | 16.1.6 |
-| Runtime | React | 19.2.4 |
-| Language | TypeScript | 5.9.3 |
-| Styling | Tailwind CSS v4 | 4.1.18 |
-| UI Library | @bubbles/ui (shadcn) | workspace |
-| Themes | next-themes | 0.4.6 |
-| Testing | Vitest + React Testing Library | 4.0.18 |
-| Coverage | @vitest/coverage-v8 | 4.0.18 |
-| Package Manager | Bun | 1.3.11 |
+| Category        | Technology                     | Version   |
+| --------------- | ------------------------------ | --------- |
+| Framework       | Next.js (App Router)           | 16.1.6    |
+| Runtime         | React                          | 19.2.4    |
+| Language        | TypeScript                     | 5.9.3     |
+| Styling         | Tailwind CSS v4                | 4.1.18    |
+| UI Library      | @bubbles/ui (shadcn)           | workspace |
+| Themes          | next-themes                    | 0.4.6     |
+| Testing         | Vitest + React Testing Library | 4.0.18    |
+| Coverage        | @vitest/coverage-v8            | 4.0.18    |
+| Package Manager | Bun                            | 1.3.11    |
 
 ## Architecture Pattern
 
@@ -73,6 +73,7 @@ AppState {
 **Reducer:** 26 action types covering class/student/quiz/project/breakout CRUD + generator/play session state.
 
 **Key behaviors:**
+
 - Cascading deletes (class removal → students/projects/groups cleanup)
 - Deduplication by normalized name
 - Sorted quiz index (newest first)
@@ -80,6 +81,7 @@ AppState {
 - Hydration gate (`isHydrated`) prevents flash of empty state
 
 ### Hook: `useAppStore()`
+
 Returns `{ state, actions }` with memoized action creators. All IDs generated via `crypto.randomUUID()`.
 
 ## Data Models
@@ -98,29 +100,29 @@ BreakoutGroups { classId, groupSize, groupIds: string[][], createdAt }
 
 **Library:** `lib/storage.ts` — localStorage abstraction with type-safe load/save functions.
 
-| Key | Data |
-|-----|------|
-| `teacherbuddy:classes` | Classroom[] |
-| `teacherbuddy:active-class` | string |
-| `teacherbuddy:students` | Student[] |
-| `teacherbuddy:quiz-index` | QuizIndexEntry[] |
-| `teacherbuddy:quiz:{id}` | Individual Quiz objects |
-| `teacherbuddy:project-lists` | ProjectList[] |
-| `teacherbuddy:breakout-groups` | Record<classId, BreakoutGroups> |
-| `teacherbuddy:timer` | PersistedTimerState |
-| `teacherbuddy:timer-favorites` | number[] |
-| `teacherbuddy:privacy-notice-acknowledged` | "1" |
+| Key                                        | Data                            |
+| ------------------------------------------ | ------------------------------- |
+| `teacherbuddy:classes`                     | Classroom[]                     |
+| `teacherbuddy:active-class`                | string                          |
+| `teacherbuddy:students`                    | Student[]                       |
+| `teacherbuddy:quiz-index`                  | QuizIndexEntry[]                |
+| `teacherbuddy:quiz:{id}`                   | Individual Quiz objects         |
+| `teacherbuddy:project-lists`               | ProjectList[]                   |
+| `teacherbuddy:breakout-groups`             | Record<classId, BreakoutGroups> |
+| `teacherbuddy:timer`                       | PersistedTimerState             |
+| `teacherbuddy:timer-favorites`             | number[]                        |
+| `teacherbuddy:privacy-notice-acknowledged` | "1"                             |
 
 **Hydration:** `loadPersistedState()` handles legacy format migration, orphan cleanup, and default class creation.
 
 ## Custom Hooks
 
-| Hook | Purpose | Persistence |
-|------|---------|-------------|
-| `useTimer()` | Countdown timer with alerts | localStorage |
-| `useStudentGenerator()` | Legacy random name picker | localStorage |
-| `useCopyToClipboard()` | Clipboard API wrapper | None |
-| `useTheme()` | Theme access via context | next-themes |
+| Hook                    | Purpose                     | Persistence  |
+| ----------------------- | --------------------------- | ------------ |
+| `useTimer()`            | Countdown timer with alerts | localStorage |
+| `useStudentGenerator()` | Legacy random name picker   | localStorage |
+| `useCopyToClipboard()`  | Clipboard API wrapper       | None         |
+| `useTheme()`            | Theme access via context    | next-themes  |
 
 ## API Design
 
@@ -152,12 +154,14 @@ AppShell
 **Framework:** Vitest 4.0 + React Testing Library + jsdom
 
 **Setup:**
+
 - `vitest.setup.ts`: Mocks localStorage (in-memory) + `crypto.randomUUID()`
 - `__tests__/test-utils.tsx`: `renderWithProvider()` wrapping AppStoreProvider
 
 **Coverage targets:** `lib/`, `hooks/`, `context/`
 
 **Test files (13):**
+
 - Reducer tests (app-reducer)
 - Utility tests (classes, students, storage, type-guards)
 - Hook tests (use-timer, use-copy-to-clipboard)

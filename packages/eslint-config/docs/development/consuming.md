@@ -2,11 +2,11 @@
 
 ## Choosing a preset
 
-| You are building… | Use |
-| ----------------- | --- |
-| A Next.js app in `apps/*` | `next-js` |
-| A reusable React package (design system, headless helpers) | `react-internal` |
-| Node/CLI tooling with TS only | `base` (+ add globals for `node` or `vitest` in your local `eslint.config`) |
+| You are building…                                          | Use                                                                         |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------- |
+| A Next.js app in `apps/*`                                  | `next-js`                                                                   |
+| A reusable React package (design system, headless helpers) | `react-internal`                                                            |
+| Node/CLI tooling with TS only                              | `base` (+ add globals for `node` or `vitest` in your local `eslint.config`) |
 
 **Do not** import `next-js` inside pure libraries — it pulls Next-specific plugins and globals you do not need.
 
