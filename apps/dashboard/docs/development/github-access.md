@@ -13,6 +13,14 @@ Disabling an invitation preserves its binding. Deleting the invitation removes t
 
 Dashboard logout signs out of Supabase. GitHub may still recognize the browser and authorize a subsequent sign-in without another password prompt.
 
+## Future passkeys
+
+Keep the existing GitHub path until a second method has been tested with a separate invited account. The current binding requires an OAuth session and a verified GitHub identity. A passkey session alone is insufficient. Neither a profile field nor possession of a passkey grants membership.
+
+- [Supabase passkeys](https://supabase.com/docs/guides/auth/passkeys) require client opt-in and a confirmed account. Finalize the relying party ID and trusted HTTPS origins before enrollment. Use a separate test environment with localhost or HTTPS. Plain HTTP on a custom local hostname is unsuitable.
+- Require recent verification for enrollment and recovery. Confirm whether the selected integration provides step-up verification for write actions. Verify the actual session method server-side and continue checking the pinned account, invitation and app role. Test a revoked membership, lost device, second credential, recovery and last-owner lockout before enforcing anything.
+- Before adding email/password accounts, configure password strength, signup restrictions, throttling and recovery. [Leaked password protection](https://supabase.com/docs/guides/auth/password-security) requires Pro or higher. These settings are shared across schemas in one Supabase project.
+
 ## Setup and verification
 
 Apply [migration 0006](../../drizzle/0006_pin_dashboard_github_identities.sql) before updating the app. It requires the Supabase Auth schema and roles. It pins existing verified, enabled accounts and leaves other invitations pending. The server uses the trusted Postgres connection. Client roles cannot read or write the binding table.

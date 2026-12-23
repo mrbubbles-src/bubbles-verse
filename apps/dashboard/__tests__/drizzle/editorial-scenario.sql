@@ -76,7 +76,7 @@ begin
 
     if can_check_guest then
       set local role anon;
-      if exists(select from public.profiles where id=profile_id)
+      if has_any_column_privilege(current_user,'public.profiles','select')
         or exists(select from public.published_author_profiles where id=profile_id) <> should_publish
         or exists(select from public.profile_social_links where "profileId"=profile_id) <> should_publish
       then raise exception 'Unexpected guest view for %',scope; end if;

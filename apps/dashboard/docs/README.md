@@ -16,6 +16,7 @@ The [app README](../README.md) covers setup and the current product surface. Thi
 
 ## Delivery notes
 
+- [Migration history, permissions and recovery](development/database-migrations.md)
 - [GitHub identity binding and role checks](development/github-access.md)
 - [Website projects and publishing](development/website-projects.md)
 - [Project texts, local ChatGPT and API setup](development/project-texts.md)

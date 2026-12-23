@@ -1,6 +1,6 @@
 # Dashboard
 
-`dashboard` is the new shared dashboard app inside the Bubbles Verse monorepo. At the moment it is intentionally still a scaffold: the app shell, workspace wiring, and shared package integration are in place so feature work can start on a clean base.
+The Dashboard manages Bubbles-Verse content, editorial permissions and the owner's optional AI tools. See [migration history and access checks](docs/development/database-migrations.md) before making database changes.
 
 ## Stack
 

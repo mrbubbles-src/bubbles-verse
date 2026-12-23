@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Security
 
+- Restrict direct API roles to scoped reads on shared Dashboard tables. Verify the isolated Dashboard migration history with `bun run db:check`.
+
 - Keep Vault and Blog articles, tags and taxonomy inside their app and environment. Show the selected Vault environment in the editor, route new media to its folder and restrict public author cards to production publications.
 
 - Serve public author cards through an invoker view and a restricted reader that cannot access profile emails, login IDs or article bodies. Keep the owner editor on its existing authenticated path.

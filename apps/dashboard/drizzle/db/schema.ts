@@ -131,7 +131,7 @@ export const dashboardGithubAllowlist = privateSchema.table(
     note: text(),
     userRole: text('user_role').notNull().default('owner'),
     dashboardAccess: boolean('dashboard_access').notNull().default(true),
-    createdAt: timestamp('created_at', { mode: 'string', precision: 3 })
+    createdAt: timestamp('created_at', { mode: 'string', withTimezone: true })
       .defaultNow()
       .notNull(),
   },
