@@ -4,6 +4,8 @@ export type RoutePath =
   | '/account'
   | '/ai-usage'
   | '/website/project-texts'
+  | '/website/career'
+  | '/website/mascots'
   | '/vault'
   | '/vault/categories'
   | '/vault/entries'
@@ -70,6 +72,14 @@ export const ROUTE_PAGE_META_BY_PATH: Record<RoutePath, DashboardPageInfo> = {
   '/profile': {
     title: 'Autorenprofil',
     description: 'Pflege die Daten für Autorenansicht, Bio und Links.',
+  },
+  '/website/career': {
+    title: 'Werdegang',
+    description: 'Stationen und Rollen',
+  },
+  '/website/mascots': {
+    title: 'Maskottchen',
+    description: 'Die Bubbles-Verse-Familie',
   },
   '/website/project-texts': {
     title: 'Projekte',

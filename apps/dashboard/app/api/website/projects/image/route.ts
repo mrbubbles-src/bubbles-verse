@@ -5,15 +5,25 @@ import {
   projectFolder,
   validProjectImage,
 } from '@bubbles/website-content/projects';
+import {
+  mascotFolder,
+  validMascotImage,
+} from '@bubbles/website-content/sections';
 
 export async function POST(request: Request) {
   try {
     const access = await projectAccess(request);
     if (access.status !== 200)
       return projectReply({ error: 'Zugriff verweigert.' }, access.status);
-    const image = await uploadCover(request, projectFolder(access.stage));
+    const target = new URL(request.url).searchParams.get('target');
+    if (target !== null && target !== 'mascots')
+      return projectReply({ error: 'Unbekannter Bildbereich.' }, 400);
+    const folder = target === 'mascots' ? mascotFolder : projectFolder;
+    const validImage =
+      target === 'mascots' ? validMascotImage : validProjectImage;
+    const image = await uploadCover(request, folder(access.stage));
     if (
-      !validProjectImage(
+      !validImage(
         image.url,
         access.stage,
         process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME

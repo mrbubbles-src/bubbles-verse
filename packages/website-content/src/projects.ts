@@ -3,12 +3,7 @@ import { z } from 'zod';
 import { mascotMention, measureProjectCopy } from './project-copy';
 
 export type ProjectStage = 'development' | 'production';
-export const mascotNames = {
-  buddy: 'Buddy',
-  vaulty: 'Vaulty',
-  dotty: 'Dotty',
-  dashboard: 'Orbit',
-} as const;
+export type MascotOptions = readonly { id: string; name: string }[];
 export const projectLanguages = ['de', 'en'] as const;
 export type ProjectLocale = (typeof projectLanguages)[number];
 export const projectId = z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/);
@@ -41,13 +36,17 @@ export function validProjectImage(
   cloud?: string
 ) {
   if (imagePaths.has(src)) return true;
+  return validWebsiteAsset(src, projectFolder(stage), cloud);
+}
+
+export function validWebsiteAsset(src: string, folder: string, cloud?: string) {
   if (!cloud || !/^[-\w]+$/.test(cloud)) return false;
   const base = 'https://res.cloudinary.com/' + cloud + '/image/upload/';
   if (!src.startsWith(base)) return false;
   const versioned = src.slice(base.length);
   if (!/^v[1-9]\d*\//.test(versioned)) return false;
   const path = versioned.slice(versioned.indexOf('/') + 1);
-  const prefix = projectFolder(stage) + '/';
+  const prefix = folder + '/';
   return (
     path.startsWith(prefix) &&
     /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\.webp$/.test(
@@ -76,9 +75,7 @@ const fields = z.strictObject({
     .refine((v) => webDestination(v, true))
     .optional(),
   pin: z.int().min(1).max(4).optional(),
-  mascotId: z
-    .enum(Object.keys(mascotNames) as (keyof typeof mascotNames)[])
-    .optional(),
+  mascotId: projectId.optional(),
 });
 
 export const projectDraft = fields.extend({
@@ -94,8 +91,14 @@ export const publicProject = fields.extend({
 });
 export type PublicProject = z.infer<typeof publicProject>;
 
-export function projectIssue(project: ProjectDraft) {
-  const name = project.mascotId ? mascotNames[project.mascotId] : project.title;
+export function projectIssue(
+  project: ProjectDraft,
+  mascots: MascotOptions = []
+) {
+  const sibling = mascots.find(({ id }) => id === project.mascotId);
+  if (project.mascotId && !sibling)
+    return 'Wähle ein veröffentlichtes Maskottchen aus oder löse die Verknüpfung.';
+  const name = sibling?.name ?? project.title;
   for (const lang of projectLanguages) {
     const label = lang === 'de' ? 'Deutsch' : 'Englisch';
     for (const field of ['featuredDescription', 'shortDescription'] as const) {

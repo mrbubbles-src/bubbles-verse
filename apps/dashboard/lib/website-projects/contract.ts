@@ -21,5 +21,3 @@ export const projectRecord = z.strictObject({
   publishedPin: z.int().nullable(),
 });
 export type ProjectRecord = z.infer<typeof projectRecord>;
-export type MutationResult =
-  { record: ProjectRecord; refreshPending?: boolean } | { error: string };

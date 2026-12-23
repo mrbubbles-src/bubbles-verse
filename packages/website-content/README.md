@@ -6,6 +6,8 @@ The [Dashboard editor](../../apps/dashboard/docs/development/project-texts.md) a
 
 The `/projects` entrypoint validates bilingual drafts separately from publication. It limits pins to slots 1 through 4, keeps image, links and mascot references optional and projects only one locale at a time. New Cloudinary covers must match the configured cloud and environment folder.
 
+The `/sections` entrypoint validates [career entries and mascots](../../apps/dashboard/docs/development/website-sections.md). `sectionIssue` checks both translations before publication. `parsePublication` accepts one stage and locale, rejects internal fields, duplicate IDs, broken mascot references and incorrect media paths. Project copy checks use published mascot names supplied by the editor.
+
 The server-only `/sync` entrypoint requires `WEBSITE_PROJECTS_ENABLED=1` and a supported [server environment](../database-access/README.md). It checks the shared bearer credential and target origin, and refuses redirects. The [Dashboard setup](../../apps/dashboard/docs/development/website-projects.md) describes the two server configurations.
 
-Run `bun run test --run` in this workspace to check both limits, combined Unicode characters and mascot expansion.
+Run `bun run test --run` in this workspace to check description limits, Unicode characters, role periods, translations and publication boundaries.

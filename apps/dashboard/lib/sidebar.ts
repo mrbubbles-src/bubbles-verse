@@ -16,7 +16,9 @@ import {
   BookOpen01Icon,
   Cancel01Icon,
   DashboardSquare01Icon,
+  FavouriteIcon,
   Files02Icon,
+  Notebook01Icon,
   PencilEdit01Icon,
   SparklesIcon,
   TagsIcon,
@@ -152,6 +154,18 @@ export function getDashboardSidebarData(
           href: '/website/project-texts',
           icon: PencilEdit01Icon,
         },
+        {
+          id: 'website-career',
+          title: 'Werdegang',
+          href: '/website/career',
+          icon: Notebook01Icon,
+        },
+        {
+          id: 'website-mascots',
+          title: 'Maskottchen',
+          href: '/website/mascots',
+          icon: FavouriteIcon,
+        },
       ],
     });
   }
@@ -234,7 +248,7 @@ export function getDashboardBreadcrumbs(pathname: string): BubblesBreadcrumb[] {
     return [{ label: 'Dashboard', href: '/' }, { label: currentPage.title }];
   }
 
-  if (routePath === '/website/project-texts') {
+  if (routePath.startsWith('/website/')) {
     return [
       { label: 'Dashboard', href: '/' },
       { label: 'Website' },

@@ -2,18 +2,17 @@ import {
   dashboardProjectStage,
   projectAccess,
   projectReply,
+  readWebsiteEdit,
+  refreshWebsite,
 } from '@/lib/website-projects/access';
 import { editProject } from '@/lib/website-projects/contract';
 import {
   changeProject,
   ProjectError,
-  publishedProjects,
+  publishedWebsite,
 } from '@/lib/website-projects/store';
 
-import {
-  acceptsProjectSync,
-  syncProjects,
-} from '@bubbles/website-content/sync';
+import { acceptsProjectSync } from '@bubbles/website-content/sync';
 
 /** Only the paired Website can request the public projection for its runtime. */
 export async function GET(request: Request) {
@@ -29,7 +28,7 @@ export async function GET(request: Request) {
     return projectReply({
       language,
       stage,
-      projects: await publishedProjects(stage, language),
+      ...(await publishedWebsite(stage, language)),
     });
   } catch {
     return projectReply({}, 503);
@@ -41,21 +40,15 @@ export async function POST(request: Request) {
     const access = await projectAccess(request);
     if (access.status !== 200)
       return projectReply({ error: 'Zugriff verweigert.' }, access.status);
+    const body = await readWebsiteEdit(request, 32768);
+    const refresh = () => refreshWebsite(access.stage);
     if (
-      request.headers.get('content-type')?.split(';')[0] !==
-        'application/json' ||
-      Number(request.headers.get('content-length')) > 32768
-    )
-      return projectReply({ error: 'Ungültige Projektdaten.' }, 400);
-    const body = await request.json().catch(() => null);
-    const refresh = async () =>
-      syncProjects(
-        access.stage,
-        process.env.WEBSITE_ORIGIN,
-        process.env.WEBSITE_SYNC_SECRET,
-        'refresh'
-      );
-    if (body?.action === 'refresh' && Object.keys(body).length === 1) {
+      body &&
+      typeof body === 'object' &&
+      'action' in body &&
+      body.action === 'refresh' &&
+      Object.keys(body).length === 1
+    ) {
       await refresh();
       return projectReply({ refreshed: true });
     }

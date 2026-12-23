@@ -21,6 +21,7 @@ import {
 } from '@bubbles/ui/components/shadcn/collapsible';
 import { Separator } from '@bubbles/ui/components/shadcn/separator';
 import { cn } from '@bubbles/ui/lib/utils';
+import { webDestination } from '@bubbles/website-content/projects';
 import { differenceInMonths, parse } from 'date-fns';
 import {
   BriefcaseBusinessIcon,
@@ -278,16 +279,27 @@ export function ExperiencePositionItem({
         {position.description && (
           <Prose className="pt-2 pl-9">
             <ReactMarkdown
+              skipHtml
+              allowedElements={[
+                'p',
+                'em',
+                'strong',
+                'ul',
+                'ol',
+                'li',
+                'a',
+                'code',
+                'br',
+              ]}
               components={{
-                a: ({ href, children }) => (
-                  <a
-                    href={href}
-                    {...(href && /^https?:\/\//i.test(href)
-                      ? { target: '_blank', rel: 'noopener noreferrer' }
-                      : {})}>
-                    {children}
-                  </a>
-                ),
+                a: ({ href, children }) =>
+                  !href || !webDestination(href) ? (
+                    <>{children}</>
+                  ) : (
+                    <a href={href} target="_blank" rel="noopener noreferrer">
+                      {children}
+                    </a>
+                  ),
               }}>
               {position.description}
             </ReactMarkdown>

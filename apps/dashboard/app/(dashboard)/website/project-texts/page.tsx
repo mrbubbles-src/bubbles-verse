@@ -3,7 +3,10 @@ import {
   ownerUsageRuntime,
   projectTextSources,
 } from '@/lib/project-texts/access';
-import { dashboardProjectStage } from '@/lib/website-projects/access';
+import {
+  dashboardProjectStage,
+  websiteOrigin,
+} from '@/lib/website-projects/access';
 import { listProjects } from '@/lib/website-projects/store';
 
 import { Suspense } from 'react';
@@ -30,15 +33,8 @@ async function OwnerProjects() {
   );
   const stage = dashboardProjectStage(requestHeaders);
   if (!stage) return <ProjectTextEditor sources={sources} />;
-  const site = URL.parse(process.env.WEBSITE_ORIGIN ?? '');
-  const ready =
-    site &&
-    site.origin === process.env.WEBSITE_ORIGIN &&
-    (process.env.WEBSITE_SYNC_SECRET?.length ?? 0) >= 32 &&
-    (stage === 'development'
-      ? site.origin === 'http://website.mrbubbles.test:3000'
-      : site.protocol === 'https:');
-  if (!ready)
+  const site = websiteOrigin(stage);
+  if (!site)
     return (
       <p role="alert">
         Prüfe die Website-Adresse und die Verbindung zwischen Dashboard und
@@ -55,9 +51,10 @@ async function OwnerProjects() {
   return (
     <ProjectWorkspace
       sources={sources}
-      initial={records}
+      initial={records.records}
+      mascots={records.mascots}
       stage={stage}
-      website={site.origin}
+      website={site}
     />
   );
 }

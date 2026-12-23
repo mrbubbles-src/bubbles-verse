@@ -23,7 +23,6 @@ import { Button } from '@bubbles/ui/shadcn/button';
 import { Field, FieldDescription, FieldLabel } from '@bubbles/ui/shadcn/field';
 import { Input } from '@bubbles/ui/shadcn/input';
 import { Textarea } from '@bubbles/ui/shadcn/textarea';
-import { mascotNames } from '@bubbles/website-content/projects';
 
 import { ProjectActions } from '@/components/website-projects/project-actions';
 import { ProjectDetails } from '@/components/website-projects/project-details';
@@ -69,6 +68,8 @@ export function ProjectTextEditor({
   const busy = working || uploading || saving;
   const { title, copy: copies } = data;
   const draft = copies[language];
+  const mascots = workspace?.mascots ?? [];
+  const mascotName = mascots.find((item) => item.id === data.mascotId)?.name;
   function change(patch: Partial<ProjectDraft>) {
     setData((previous) => ({ ...previous, ...patch }));
   }
@@ -161,7 +162,7 @@ export function ProjectTextEditor({
       <CopyField
         key={language + '-featured'}
         title={title}
-        mascot={data.mascotId ? mascotNames[data.mascotId] : undefined}
+        mascot={mascotName}
         name="featuredDescription"
         value={draft.featuredDescription}
         change={(value) => update('featuredDescription', value)}
@@ -169,7 +170,7 @@ export function ProjectTextEditor({
       <CopyField
         key={language + '-short'}
         title={title}
-        mascot={data.mascotId ? mascotNames[data.mascotId] : undefined}
+        mascot={mascotName}
         name="shortDescription"
         value={draft.shortDescription}
         change={(value) => update('shortDescription', value)}
@@ -210,6 +211,7 @@ export function ProjectTextEditor({
             )}
             {fields}
             <ProjectDetails
+              mascots={mascots}
               draft={data}
               change={change}
               id={workspace.record?.id}
@@ -218,6 +220,7 @@ export function ProjectTextEditor({
           </div>
           <div className="min-w-0 xl:top-24 xl:[@media(min-height:60rem)]:sticky">
             <ProjectMedia
+              mascotName={mascotName}
               draft={data}
               language={language}
               website={workspace.website}

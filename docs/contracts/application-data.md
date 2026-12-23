@@ -8,7 +8,7 @@ Choose one stable lower-case app name with underscores. Append `_dev` and `_prod
 
 | Area                                         | Data owner    | Current storage                                                                    |
 | -------------------------------------------- | ------------- | ---------------------------------------------------------------------------------- |
-| Website projects                             | Website       | `website_dev.projects`, `website_prod.projects`                                    |
+| Website projects, career entries and mascots | Website       | `website_dev` and `website_prod` each contain `projects`, `career` and `mascots`   |
 | User identities and authorization            | Shared access | Supabase Auth and private Dashboard access tables                                  |
 | AI usage                                     | Owner         | `private.ai_usage_events` with its existing environment and source rules           |
 | Profiles, social links and editorial modules | Dashboard     | Existing `public` tables with RLS and a limited public author view                 |

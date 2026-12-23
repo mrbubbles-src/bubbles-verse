@@ -14,7 +14,7 @@ Die HTML-Startseiten enthalten bereits beim ersten Abruf die Vorstellung, veröf
 
 [profileMarkdown](../../data/markdown.ts) verwendet dieselben Übersetzungen, Projektplätze, Maskottchen und Stationen wie die HTML-Seite. Texte in Tabs und aufklappbaren Rollen stehen vollständig zur Verfügung. Beispielprojekte, Dekoration und Schalter entfallen. Links zu den Rechtstexten führen zur jeweiligen HTML-Quelle. Beide Rechtstexte bleiben als Entwürfe auf `noindex`. Das schützt die Seiten nicht vor direktem Zugriff. Vor Veröffentlichung müssen die Angaben und die öffentliche Sichtbarkeit der Kontaktdaten geprüft werden.
 
-Bei der [späteren Dashboard-Anbindung](dashboard-content.md) versorgt `getWebsiteContent` beide Darstellungen. Bei redaktionellen Änderungen das Datum in `app/sitemap.ts` nachführen. Nach Umstellung auf die Datenbank soll die letzte Änderung je Sprache aus dem Veröffentlichungsstand kommen.
+Der [Dashboard-Abruf](dashboard-content.md) versorgt beide Darstellungen über `getWebsiteContent`. Das Datum in `app/sitemap.ts` bezieht sich weiterhin auf die letzte manuell erfasste Änderung. Vor der Suchfreigabe nachführen. Für eine automatische Aktualisierung von `lastModified` fehlt ein gemeinsamer Zeitstempel, der auch zurückgezogene Einträge berücksichtigt.
 
 ## HTTP und Caching
 

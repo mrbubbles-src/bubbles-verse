@@ -23,12 +23,17 @@ describe('dashboard sidebar helpers', () => {
     ]);
   });
 
-  it('only shows project texts to the owner', () => {
+  it('only shows Website editors to the owner', () => {
     for (const role of ['owner', 'editor', 'guest_author'] as const) {
       const links = getDashboardSidebarData(role).sections.flatMap((section) =>
         section.items.map((item) => item.href)
       );
-      expect(links.includes('/website/project-texts')).toBe(role === 'owner');
+      for (const path of [
+        '/website/project-texts',
+        '/website/career',
+        '/website/mascots',
+      ])
+        expect(links.includes(path)).toBe(role === 'owner');
     }
     expect(getDashboardBreadcrumbs('/website/project-texts')).toEqual([
       { label: 'Dashboard', href: '/' },

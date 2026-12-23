@@ -5,7 +5,7 @@ Open **Website → Projekte** at `/website/project-texts` as the owner. The rout
 ## Editing
 
 1. Open a row or choose **Neues Projekt**. The preview follows the selected language and placement. Live and GitHub links are optional and independent. Use HTTPS for both.
-2. Enter both the long and short text in each language. Select a mascot to render and link `{mascot}`. [Orbit](project-texts.md) can suggest text on request. Only chosen fields go into the draft.
+2. Enter both the long and short text in each language. Choose a [published mascot](website-sections.md) to render and link `{mascot}`. [Orbit](project-texts.md) can suggest text on request. Only chosen fields go into the draft.
 3. Choose an optional JPEG, PNG or WebP of up to 4 MiB and 24 megapixels. Selection immediately sends it to Cloudinary. Add alternative text in both languages before publishing new uploads. Removing an image only detaches its URL. Anyone with a Cloudinary delivery URL can view the image, even while the project is a draft.
 4. Save the draft, then explicitly publish both languages together. A draft can be incomplete. A published slot from 1 to 4 can belong to only one project. To free it, move its current project into **Weitere Projekte** and publish the change. The remaining projects use their numeric sort order, then ID.
 5. **Von Website nehmen** removes the published snapshot and keeps the draft. Confirm the target site in the dialog. If the Website cannot refresh, retry **Website aktualisieren** without publishing twice.
@@ -28,7 +28,7 @@ Only a local development server on the configured host or Vercel Production can 
 
 [0008](../../drizzle/0008_separate_website_projects.sql) creates `website_dev.projects` and `website_prod.projects` in one Supabase database. Check both using the Table Editor's schema selector and [SQL assertions](../../__tests__/drizzle/website-projects.sql). Each schema has an independent reader and writer, selected with `SET LOCAL ROLE`. The writer cannot delete rows. The reader can see only IDs and published projections. RLS and grants prevent cross-schema access by these roles. Privileged database administration remains shared.
 
-The protected API uses optimistic revisions. A conflicting save returns a conflict without discarding the local text. Publication copies the saved draft and increments its revision atomically. The Website reads one language via a signed-in server request using the shared bearer credential. A separate POST invalidates its fixed cache tag after commit. See [the Website contract](../../../website/docs/contracts/dashboard-content.md).
+The protected API uses optimistic revisions. A conflicting save returns a conflict without discarding the local text. Publication copies the saved draft and increments its revision atomically. The Website reads projects, mascots and career entries for one language in a single consistent snapshot. The server request uses the shared bearer credential. A separate POST invalidates its fixed cache tag after commit. See [the Website contract](../../../website/docs/contracts/dashboard-content.md).
 
 Development uploads use `bubbles-verse/development/website/projects`. Production uses `bubbles-verse/production/website/projects`. The [Cloudinary package](../../../../packages/cloudinary/README.md) retains the original EditorJS path.
 
@@ -36,4 +36,4 @@ Development uploads use `bubbles-verse/development/website/projects`. Production
 
 Production starts empty. Before enabling the production Website feed, populate and review production separately through its Dashboard. Development publication never promotes records. Check both languages, cover origins, slot assignments, HTML and Markdown. A deliberately empty feed hides the section.
 
-On failure, stop writes and preserve the tables. Restore the last compatible application version or fix the pairing. Disabling the feed reactivates bundled content, which can include a previously withdrawn item. Review it first. To retire these schemas, check for dependants and stored records, revoke the scoped grants and archive populated schemas. Never clear shared Supabase or Cloudinary data as a reset.
+On failure, stop writes and preserve the tables. Restore the last compatible application version or fix the pairing. Hosted builds hide the editorial sections when the feed is disabled. Local development without the feed uses the bundled examples. To retire these schemas, check for dependants and stored records, revoke the scoped grants and archive populated schemas. Never clear shared Supabase or Cloudinary data as a reset.

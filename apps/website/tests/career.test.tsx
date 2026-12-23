@@ -2,13 +2,39 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 
-import { WorkExperience } from '@/components/career/work-experience';
+import {
+  ExperiencePositionItem,
+  WorkExperience,
+} from '@/components/career/work-experience';
 import { careerFor } from '@/data/career';
 import de from '@/i18n/de.json';
 
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+});
+
+it('allows HTTPS role links and omits embedded images and untrusted links from published Markdown', async () => {
+  const { container } = render(
+    <ExperiencePositionItem
+      language="de"
+      labels={de.career}
+      position={{
+        id: 'role',
+        title: 'Kurs',
+        employmentPeriod: {},
+        isExpanded: true,
+        description:
+          '**Köln** [Kurs](https://example.test/course) [ohne TLS](http://example.test) [fremder Zugang](https://name@example.test) ![Pixel](https://example.test/image.png) <img src="/tracker">',
+      }}
+    />
+  );
+  expect(await screen.findByText('Köln')).toBeVisible();
+  expect(screen.getAllByRole('link')).toHaveLength(1);
+  const link = screen.getByRole('link', { name: 'Kurs' });
+  expect(link).toHaveAttribute('target', '_blank');
+  expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  expect(container.querySelector('img')).toBeNull();
 });
 
 it('limits the timeline to three closed summaries through expansions, reflow and a fourth entry', async () => {

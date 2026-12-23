@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Werdegang, Maskottchen und Projekte kommen gemeinsam aus dem Dashboard. Website und Markdown zeigen dieselbe Sprachfassung. Gehostete Instanzen ohne Verbindung blenden die Bereiche aus.
+- Der lokale Entwicklungsserver akzeptiert die automatische Aktualisierung von `website.mrbubbles.test`.
+
 - Die Website lädt freigegebene Projekte auf Deutsch und Englisch aus dem passenden Dashboard. Nach Freigabe und Rücknahme aktualisieren sich HTML und Markdown ohne neues Deployment.
 
 - Website und Dashboard teilen sich die Prüfung für angepinnte und weitere Projekte. Die veröffentlichten Inhalte bleiben unverändert.

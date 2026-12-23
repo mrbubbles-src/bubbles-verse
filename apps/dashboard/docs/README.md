@@ -19,6 +19,7 @@ The [app README](../README.md) covers setup and the current product surface. Thi
 - [Migration history, permissions and recovery](development/database-migrations.md)
 - [GitHub identity binding and role checks](development/github-access.md)
 - [Website projects and publishing](development/website-projects.md)
+- [Career and mascots](development/website-sections.md)
 - [Project texts, local ChatGPT and API setup](development/project-texts.md)
 - [Public author cards and access checks](development/author-cards.md)
 - [Vault and Blog schemas, publishing and recovery](development/vault-environments.md)

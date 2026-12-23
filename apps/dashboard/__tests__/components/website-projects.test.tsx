@@ -150,6 +150,35 @@ describe('project management', () => {
     await user.click(button('Abbrechen'));
     expect(input('Projektname')).toHaveValue('Winterhimmel');
   });
+  it('links published mascots by stable ID and uses the current name in the preview', async () => {
+    const user = userEvent.setup();
+    const draft = {
+      ...sample.draft,
+      mascotId: 'mascot-12',
+      copy: {
+        ...sample.draft.copy,
+        de: {
+          ...sample.draft.copy.de,
+          featuredDescription: 'Mit {mascot} unterm Sternenhimmel.',
+        },
+      },
+    };
+    render(
+      <ProjectWorkspace
+        initial={[{ ...sample, draft }]}
+        stage="development"
+        sources={[]}
+        website={website}
+        mascots={[{ id: 'mascot-12', name: 'Lumo' }]}
+      />
+    );
+    await user.click(button('Nachtkarte bearbeiten'));
+    expect(
+      screen.getByRole('combobox', { name: 'Maskottchen' })
+    ).toHaveTextContent('Lumo');
+    expect(screen.getByText('Mit Lumo unterm Sternenhimmel.')).toBeVisible();
+    expect(fetcher).not.toHaveBeenCalled();
+  });
   it('changes image references only, keeps uploads separate and requests alt text in each language', async () => {
     const user = mount([
       {

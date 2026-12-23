@@ -6,26 +6,22 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { POST as upload } from '@/app/api/website/projects/image/route';
 import { GET, POST } from '@/app/api/website/projects/route';
+import { POST as editSection } from '@/app/api/website/sections/route';
 
-const { authorize, change, read, uploadCover } = vi.hoisted(() => ({
+const { authorize, change, section, read, uploadCover } = vi.hoisted(() => ({
   authorize: vi.fn(),
   change: vi.fn(),
+  section: vi.fn(),
   read: vi.fn(),
   uploadCover: vi.fn(),
 }));
 vi.mock('@/lib/auth/session', () => ({ checkDashboardAccess: authorize }));
-vi.mock('@/lib/website-projects/store', () => ({
+vi.mock('@/lib/website-projects/store', async () => ({
   changeProject: change,
-  publishedProjects: read,
-  ProjectError: class extends Error {
-    constructor(
-      message: string,
-      readonly status: number
-    ) {
-      super(message);
-    }
-  },
+  publishedWebsite: read,
+  ProjectError: (await import('@/lib/website-projects/database')).ProjectError,
 }));
+vi.mock('@/lib/website-sections/store', () => ({ changeSection: section }));
 vi.mock('@bubbles/cloudinary/images', () => ({
   uploadCover,
   ImageInputError: class extends Error {},
@@ -72,8 +68,13 @@ function setup(origin = dev) {
   vi.stubEnv('VERCEL_TARGET_ENV', '');
   vi.stubEnv('VERCEL_URL', '');
 }
-function post(body: unknown, extra: Record<string, string> = {}, origin = dev) {
-  return new Request(origin + '/api/website/projects', {
+function post(
+  body: unknown,
+  extra: Record<string, string> = {},
+  origin = dev,
+  path = 'projects'
+) {
+  return new Request(origin + '/api/website/' + path, {
     method: 'POST',
     headers: {
       host: new URL(origin).host,
@@ -203,6 +204,122 @@ describe('project owner routes', () => {
   });
 });
 
+describe('owner editing of career entries and mascots', () => {
+  const request = (body: unknown, headers?: Record<string, string>) =>
+    post(body, headers, dev, 'sections');
+  const create = {
+    section: 'mascots',
+    action: 'create',
+    draft: {
+      kind: 'mascot',
+      name: 'Dotty',
+      order: 2,
+      copy: { de: { line: '', story: '' }, en: { line: '', story: '' } },
+    },
+  };
+  const publish = {
+    action: 'publish',
+    section: 'career',
+    id: 'dci',
+    revision: 2,
+  };
+  it('checks origin, stage, active session and the owner role before writing', async () => {
+    expect(
+      (await editSection(request(create, { origin: website }))).status
+    ).toBe(403);
+    vi.stubEnv('VERCEL_ENV', 'preview');
+    expect((await editSection(request(publish))).status).toBe(403);
+    expect(authorize).not.toHaveBeenCalled();
+    setup();
+    authorize.mockResolvedValueOnce({ status: 401 });
+    expect((await editSection(request(publish))).status).toBe(401);
+    authorize.mockResolvedValueOnce({
+      status: 200,
+      session: { accessEntry: { dashboardAccess: true, userRole: 'editor' } },
+    });
+    expect((await editSection(request(create))).status).toBe(403);
+    expect(section).not.toHaveBeenCalled();
+  });
+  it('rejects pasted revisions, stage overrides, wrong content types and invalid payloads', async () => {
+    for (const body of [
+      { ...create, section: 'career' },
+      { ...publish, section: 'projects' },
+      { ...create, stage: 'production' },
+      { ...publish, revision: 0 },
+      { ...publish, draft: create.draft },
+      { ...publish, action: 'drop' },
+      { ...create, action: 'save' },
+      { ...create, draft: { ...create.draft, name: 'a'.repeat(196609) } },
+    ])
+      expect((await editSection(request(body))).status).toBe(400);
+    expect(
+      (await editSection(request(create, { 'content-type': 'text/plain' })))
+        .status
+    ).toBe(400);
+    expect(
+      (await editSection(request(create, { 'content-length': '196609' })))
+        .status
+    ).toBe(400);
+    expect(section).not.toHaveBeenCalled();
+    const record = {
+      draft: create.draft,
+      id: 'dotty',
+      revision: 1,
+      publishedRevision: null,
+    };
+    section.mockResolvedValueOnce(record);
+    const res = await editSection(request(create));
+    expect(await res.json()).toEqual({ record });
+    expect(res.headers.get('cache-control')).toContain('no-store');
+    expect(section).toHaveBeenCalledWith('development', owner, create);
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+  it('updates both languages after a successful publish or withdrawal and keeps the revision if refresh fails', async () => {
+    section.mockRejectedValueOnce(new ProjectError('Stand veraltet', 409));
+    expect((await editSection(request(publish))).status).toBe(409);
+    section.mockRejectedValueOnce(new Error('private database details'));
+    const failed = await editSection(request(publish));
+    expect(failed.status).toBe(503);
+    expect(await failed.text()).not.toContain('database');
+    expect(fetcher).not.toHaveBeenCalled();
+    const record = { id: 'dci', revision: 3, publishedRevision: 3 };
+    section.mockResolvedValueOnce(record);
+    fetcher.mockRejectedValueOnce(new Error('offline'));
+    expect(await (await editSection(request(publish))).json()).toEqual({
+      record,
+      refreshPending: true,
+    });
+    const hidden = { id: 'dci', revision: 4, publishedRevision: null };
+    section.mockResolvedValueOnce(hidden);
+    expect(
+      await (
+        await editSection(
+          request({ ...publish, action: 'withdraw', revision: 3 })
+        )
+      ).json()
+    ).toEqual({ record: hidden, refreshPending: false });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+  it('reserves the separate upload folder for mascot artwork', async () => {
+    const asset = (target: string) =>
+      post({}, {}, dev, 'projects/image?target=' + target);
+    expect((await upload(asset('production'))).status).toBe(400);
+    expect(uploadCover).not.toHaveBeenCalled();
+    expect((await upload(asset('mascots'))).status).toBe(502);
+    const req = asset('mascots');
+    uploadCover.mockResolvedValueOnce({
+      url: image.replace('/projects/', '/mascots/'),
+      width: 64,
+      height: 64,
+    });
+    expect((await upload(req)).status).toBe(200);
+    expect(uploadCover).toHaveBeenLastCalledWith(
+      req,
+      'bubbles-verse/development/website/mascots'
+    );
+  });
+});
+
 describe('paired Website reader', () => {
   it('requires the matching stage, secret and language, returning only the requested projection', async () => {
     for (const request of [
@@ -212,12 +329,18 @@ describe('paired Website reader', () => {
       expect((await GET(request)).status).toBe(403);
     expect((await GET(get('fr'))).status).toBe(400);
     expect(read).not.toHaveBeenCalled();
-    read.mockResolvedValue([{ title: 'Published' }]);
+    read.mockResolvedValue({
+      projects: [{ title: 'Published' }],
+      career: [],
+      mascots: [],
+    });
     const res = await GET(get('en'));
     expect(await res.json()).toEqual({
       language: 'en',
       stage: 'development',
       projects: [{ title: 'Published' }],
+      career: [],
+      mascots: [],
     });
     expect(res.headers.get('cache-control')).toContain('no-store');
     expect(read).toHaveBeenCalledWith('development', 'en');

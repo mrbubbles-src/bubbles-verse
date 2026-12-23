@@ -2,7 +2,10 @@
 
 import type { ProjectTextSource } from '@/lib/project-texts/contract';
 import type { ProjectRecord } from '@/lib/website-projects/contract';
-import type { ProjectStage } from '@bubbles/website-content/projects';
+import type {
+  MascotOptions,
+  ProjectStage,
+} from '@bubbles/website-content/projects';
 
 import { useRef, useState } from 'react';
 
@@ -22,12 +25,13 @@ import { ProjectCover } from './project-media';
 
 interface Props {
   initial: ProjectRecord[];
+  mascots?: MascotOptions;
   sources: readonly ProjectTextSource[];
   stage: ProjectStage;
   website: string;
 }
 
-export type EditingProject = Pick<Props, 'stage' | 'website'> & {
+export type EditingProject = Pick<Props, 'stage' | 'website' | 'mascots'> & {
   record?: ProjectRecord;
   rows: ProjectRecord[];
   onChange: (result: ProjectRecord) => void;
@@ -109,7 +113,13 @@ function ProjectRow({
 }
 
 /** Keep the tab's last confirmed record, including the revision used to detect conflicting edits. */
-export function ProjectWorkspace({ initial, sources, stage, website }: Props) {
+export function ProjectWorkspace({
+  initial,
+  sources,
+  stage,
+  website,
+  mascots,
+}: Props) {
   const [rows, setRows] = useState(initial);
   const [selected, select] = useState<string | null>();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -127,6 +137,7 @@ export function ProjectWorkspace({ initial, sources, stage, website }: Props) {
         sources={sources}
         workspace={{
           stage,
+          mascots,
           website,
           rows,
           record: rows.find((item) => item.id === selected),

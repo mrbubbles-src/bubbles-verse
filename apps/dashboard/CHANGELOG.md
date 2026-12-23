@@ -39,6 +39,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Edit career entries, roles and mascots in German and English. Publish them separately from drafts and validate linked projects on mascot changes.
+
 - Manage bilingual Website projects, preview covers and links, assign four optional pin slots and publish or withdraw without a redeploy. Keep development, production and public snapshots separate. Use the Node runtime for Next.js to load the native image decoder consistently under Bun workspaces.
 
 - Track owner-only AI usage in private Supabase storage and show costs, tokens and budget projections by source, feature and model. Keep prompts and responses out of the report.

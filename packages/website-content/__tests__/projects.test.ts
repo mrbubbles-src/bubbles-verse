@@ -65,9 +65,18 @@ describe('project content', () => {
       },
     };
     expect(projectIssue(withMention)).toMatch(/Maskottchen/);
-    expect(projectIssue({ ...withMention, mascotId: 'buddy' })).toBeUndefined();
+    const family = [{ id: 'buddy', name: 'Buddy' }];
+    expect(projectIssue({ ...withMention, mascotId: 'buddy' })).toMatch(
+      /Maskottchen/
+    );
     expect(
-      projectIssue({ ...withMention, mascotId: 'buddy', title: 'z'.repeat(47) })
+      projectIssue({ ...withMention, mascotId: 'buddy' }, family)
+    ).toBeUndefined();
+    expect(
+      projectIssue(
+        { ...withMention, mascotId: 'buddy', title: 'z'.repeat(47) },
+        family
+      )
     ).toMatch(/Deutsch/);
     for (const pin of [0, 5, 1.5, '1'])
       expect(projectDraft.safeParse({ ...demo, pin }).success).toBe(false);

@@ -6,6 +6,7 @@
   "exports": {
     "./project-copy": "./src/project-copy.ts",
     "./projects": "./src/projects.ts",
+    "./sections": "./src/sections.ts",
     "./sync": "./src/sync.ts"
   },
   "scripts": {

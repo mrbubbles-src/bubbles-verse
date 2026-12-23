@@ -3,8 +3,10 @@ import { cacheLife, revalidateTag } from 'next/cache';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { POST } from '@/app/api/projects/revalidate/route';
+import { careerFor } from '@/data/career';
+import { mascotsFor } from '@/data/mascots';
 import { projectsFor } from '@/data/projects';
-import { publishedProjects } from '@/data/published-projects';
+import { publishedContent } from '@/data/published-content';
 import { getWebsiteContent, visibleSections } from '@/data/website-content';
 
 vi.mock('next/cache', () => ({
@@ -17,7 +19,13 @@ const key = 'a'.repeat(48);
 const fetcher = vi.fn();
 const [sample] = projectsFor('en');
 const item = { ...sample, alt: '' };
-const data = { stage: 'development', language: 'en', projects: [item] };
+const data = {
+  stage: 'development',
+  language: 'en',
+  projects: [item],
+  career: careerFor('en'),
+  mascots: mascotsFor('en'),
+};
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -60,6 +68,39 @@ describe('editorial project source', () => {
       contact: true,
     });
   });
+  it('uses the supplied stories, keeps withdrawals empty and never serves samples in production', async () => {
+    const mascots = [
+      { ...mascotsFor('en')[0], id: 'mascot-storm', name: 'Storm' },
+    ];
+    fetcher.mockResolvedValueOnce(
+      Response.json({ ...data, career: [], projects: [], mascots })
+    );
+    expect(await getWebsiteContent('en')).toEqual({
+      career: [],
+      projects: [],
+      mascots,
+    });
+    vi.stubEnv('WEBSITE_PROJECTS_ENABLED', '');
+    vi.stubEnv('NODE_ENV', 'production');
+    expect(await getWebsiteContent('en')).toEqual({
+      career: [],
+      projects: [],
+      mascots: [],
+    });
+  });
+  it.each(['VERCEL', 'VERCEL_ENV', 'VERCEL_TARGET_ENV', 'VERCEL_URL'])(
+    'does not serve local examples when only %s identifies a hosting target',
+    async (flag) => {
+      vi.stubEnv('WEBSITE_PROJECTS_ENABLED', '');
+      vi.stubEnv(flag, 'preview');
+      expect(await getWebsiteContent('de', true)).toEqual({
+        projects: [],
+        mascots: [],
+        career: [],
+      });
+      expect(fetcher).not.toHaveBeenCalled();
+    }
+  );
   it('never restores withdrawn projects on errors or misconfigured previews', async () => {
     fetcher.mockRejectedValueOnce(new Error('offline'));
     expect((await getWebsiteContent('de')).projects).toEqual([]);
@@ -75,6 +116,15 @@ describe('editorial project source', () => {
   it('rejects stale-language, other-environment, draft and untrusted image data', async () => {
     for (const bad of [
       { ...data, language: 'de' },
+      {
+        ...data,
+        mascots: [
+          { ...data.mascots[0], image: 'https://bad.example/file.png' },
+        ],
+      },
+      { ...data, career: [{ ...data.career[0], draft: {} }] },
+      { ...data, projects: [{ ...item, mascotId: 'missing' }] },
+      { ...data, draft: 'hidden' },
       { ...data, stage: 'production' },
       { ...data, projects: [{ ...item, draft: {} }] },
       {
@@ -83,7 +133,7 @@ describe('editorial project source', () => {
       },
     ]) {
       fetcher.mockResolvedValueOnce(Response.json(bad));
-      await expect(publishedProjects('en')).rejects.toThrow();
+      await expect(publishedContent('en')).rejects.toThrow();
     }
   });
   it('accepts only authenticated invalidation for its own environment and a fixed tag', async () => {

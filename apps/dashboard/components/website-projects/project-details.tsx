@@ -1,5 +1,8 @@
 import type { ProjectRecord } from '@/lib/website-projects/contract';
-import type { ProjectDraft } from '@bubbles/website-content/projects';
+import type {
+  MascotOptions,
+  ProjectDraft,
+} from '@bubbles/website-content/projects';
 
 import { Field, FieldDescription, FieldLabel } from '@bubbles/ui/shadcn/field';
 import { Input } from '@bubbles/ui/shadcn/input';
@@ -11,17 +14,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@bubbles/ui/shadcn/select';
-import { mascotNames, webDestination } from '@bubbles/website-content/projects';
+import { webDestination } from '@bubbles/website-content/projects';
 
 interface Props {
   draft: ProjectDraft;
+  mascots: MascotOptions;
   rows: ProjectRecord[];
   id?: string;
   change: (patch: Partial<ProjectDraft>) => void;
 }
 
-export function ProjectDetails({ draft, rows, id, change }: Props) {
+export function ProjectDetails({ draft, rows, id, change, mascots }: Props) {
   const { pin, order, mascotId } = draft;
+  const selected = mascots.find((m) => m.id === mascotId);
   const slots = [1, 2, 3, 4].map((position) => ({
     position,
     occupied: rows.find(
@@ -93,21 +98,18 @@ export function ProjectDetails({ draft, rows, id, change }: Props) {
           value={mascotId ?? 'none'}
           onValueChange={(value) =>
             change({
-              mascotId:
-                value && Object.hasOwn(mascotNames, value)
-                  ? (value as keyof typeof mascotNames)
-                  : undefined,
+              mascotId: mascots.find((item) => item.id === value)?.id,
             })
           }>
           <SelectTrigger id="project-mascot" className="w-full">
             <SelectValue>
-              {mascotId ? mascotNames[mascotId] : 'Keins'}
+              {mascotId ? (selected?.name ?? 'Nicht veröffentlicht') : 'Keins'}
             </SelectValue>
           </SelectTrigger>
           <SelectContent align="start">
             <SelectGroup>
               <SelectItem value="none">Keins</SelectItem>
-              {Object.entries(mascotNames).map(([key, name]) => (
+              {mascots.map(({ id: key, name }) => (
                 <SelectItem key={key} value={key}>
                   {name}
                 </SelectItem>
@@ -115,10 +117,9 @@ export function ProjectDetails({ draft, rows, id, change }: Props) {
             </SelectGroup>
           </SelectContent>
         </Select>
-        {mascotId && (
+        {selected && (
           <FieldDescription>
-            Mit <code>{'{mascot}'}</code> verlinkst du {mascotNames[mascotId]}{' '}
-            im Text.
+            Mit <code>{'{mascot}'}</code> verlinkst du {selected.name} im Text.
           </FieldDescription>
         )}
       </Field>
