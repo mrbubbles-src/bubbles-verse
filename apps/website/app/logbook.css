@@ -229,8 +229,7 @@ span.station-marker {
   margin-top: 0.3rem;
 }
 
-#kontakt,
-.site-footer {
+#kontakt {
   background: var(--paper);
 }
 
@@ -260,29 +259,9 @@ span.station-marker {
   translate: 0 20%;
 }
 
-.site-footer > div {
-  width: min(calc(100% - 2 * var(--gutter)), var(--page-width));
-  max-width: none;
-  flex-direction: row;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  color: var(--muted-foreground);
-  padding: 1.5rem max(1rem, 5rem - var(--gutter)) 1.5rem 0;
-  text-align: left;
-  line-height: 2.25;
-}
-
-.site-footer a {
-  white-space: nowrap;
-}
-
-.site-footer > div > div {
-  text-align: left;
-  font-size: clamp(0.79rem, 3.7vw, 0.875rem);
-}
-
-.site-footer > div > p {
-  text-wrap: balance;
+.site-footer {
+  --footer-clearance: max(1rem, 5rem - var(--gutter));
+  --footer-highlight: var(--accent);
 }
 
 .mail-link {

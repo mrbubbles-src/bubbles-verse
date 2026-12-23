@@ -6,15 +6,15 @@ Bubbles-Verse uses one Supabase project. For every new app with server-side data
 
 Choose one stable lower-case app name with underscores. Append `_dev` and `_prod` to it. Use the same short table names in both schemas. For example, `website_dev.projects` and `website_prod.projects` belong to the Website even though their editor runs in the Dashboard. Keep the two schemas adjacent in alphabetical lists. Create a pair when an app needs persistent server data. Local-only apps do not need empty tables.
 
-| Area                                         | Data owner    | Current storage                                                                    |
-| -------------------------------------------- | ------------- | ---------------------------------------------------------------------------------- |
-| Website projects, career entries and mascots | Website       | `website_dev` and `website_prod` each contain `projects`, `career` and `mascots`   |
-| User identities and authorization            | Shared access | Supabase Auth and private Dashboard access tables                                  |
-| AI usage                                     | Owner         | `private.ai_usage_events` with its existing environment and source rules           |
-| Profiles, social links and editorial modules | Dashboard     | Existing `public` tables with RLS and a limited public author view                 |
-| Coding Vault                                 | Vault         | `coding_vault_dev`, `coding_vault_prod` for articles, tags, entries and categories |
-| Blog                                         | Blog          | `blog_dev`, `blog_prod` for articles and tags. The module is inactive.             |
-| Bubblophy                                    | Bubblophy     | Existing `public.bubblophy_*` tables remain in place                               |
+| Area                                                | Data owner    | Current storage                                                                           |
+| --------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------- |
+| Website texts, projects, career entries and mascots | Website       | `website_dev` and `website_prod` each contain `texts`, `projects`, `career` and `mascots` |
+| User identities and authorization                   | Shared access | Supabase Auth and private Dashboard access tables                                         |
+| AI usage                                            | Owner         | `private.ai_usage_events` with its existing environment and source rules                  |
+| Profiles, social links and editorial modules        | Dashboard     | Existing `public` tables with RLS and a limited public author view                        |
+| Coding Vault                                        | Vault         | `coding_vault_dev`, `coding_vault_prod` for articles, tags, entries and categories        |
+| Blog                                                | Blog          | `blog_dev`, `blog_prod` for articles and tags. The module is inactive.                    |
+| Bubblophy                                           | Bubblophy     | Existing `public.bubblophy_*` tables remain in place                                      |
 
 ## Rules for new server-backed features
 

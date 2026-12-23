@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Link to the English privacy notice for local activity storage and offline access from the shared footer.
+
 - Wait for local XP before deciding whether to show the level-up page. Show one session message even if React replays the first mount.
 - Follow the mobile keyboard only while logging, share timestamp formatting, and tolerate invalid public URL settings.
 

@@ -9,7 +9,6 @@ import { faGithub, faLinkedin } from '@fortawesome/free-brands-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { ArrowUpRight, Mail } from 'lucide-react';
 
-import { paths } from '@/data/languages';
 import { profile } from '@/data/profile';
 import { BackToTop } from './back-to-top';
 import { LogbookSketch } from './logbook-sketch';
@@ -29,34 +28,7 @@ export async function SiteFooter({
 
   return (
     <>
-      <Footer
-        className="site-footer"
-        hideCatppuccinCredit
-        author={profile.name}
-        authorHref={profile.github}
-        links={[
-          {
-            label: labels.imprint,
-            href: paths[language].imprint,
-            external: false,
-          },
-          {
-            label: labels.privacy,
-            href: paths[language].privacy,
-            external: false,
-          },
-        ]}>
-        <p>
-          {labels.credit}{' '}
-          <a
-            href="https://github.com/catppuccin/catppuccin"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="touch-hitbox font-medium text-primary">
-            Catppuccin
-          </a>
-        </p>
-      </Footer>
+      <Footer className="site-footer" app="website" language={language} />
       <BackToTop label={labels.top} />
     </>
   );

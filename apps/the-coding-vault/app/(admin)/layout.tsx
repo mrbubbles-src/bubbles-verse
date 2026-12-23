@@ -5,11 +5,11 @@ import { getVaultMetadataBase } from '@/lib/metadata';
 import { Fira_Code, Fira_Mono, Montserrat, Poppins } from 'next/font/google';
 import { cookies } from 'next/headers';
 
+import { Footer } from '@bubbles/footer';
 import { SidebarProvider } from '@bubbles/ui/shadcn/sidebar';
 import { Toaster } from '@bubbles/ui/shadcn/sonner';
 
 import AdminSidebar from '@/components/layout/admin/sidebar/admin-sidebar';
-import Footer from '@/components/layout/general/footer';
 import Navbar from '@/components/layout/general/navbar';
 import { ThemeProvider } from '@/context/theme-provider';
 
@@ -85,7 +85,7 @@ export default async function RootLayout({
               <main className="flex flex-1 flex-col px-1 pt-2 md:px-0">
                 {children}
               </main>
-              <Footer />
+              <Footer app="the-coding-vault" />
             </div>
           </SidebarProvider>
           <Toaster richColors position="top-right" />

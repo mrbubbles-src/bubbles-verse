@@ -275,6 +275,15 @@ export default function DashboardCards() {
           );
         })}
       </div>
+      <p className="text-center text-sm text-muted-foreground">
+        <a
+          href="https://github.com/mrbubbles-src/teacherbuddy"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline underline-offset-4">
+          TeacherBuddy source code
+        </a>
+      </p>
     </div>
   );
 }

@@ -259,12 +259,7 @@ export default function AppShell({
       }>
       <div className="flex min-h-dvh flex-1 flex-col">
         <main className="dashboard-main">{children}</main>
-        <Footer
-          author="mrbubbles-src"
-          authorHref="https://mrbubbles-src.dev"
-          hideCatppuccinCredit
-          className="mx-auto w-full max-w-[112rem] px-4 sm:px-5 lg:px-7 xl:px-9 2xl:px-10"
-        />
+        <Footer app="dashboard" />
       </div>
     </BubblesSidebarLayout>
   );

@@ -4,6 +4,7 @@ import type { Language } from '@/data/languages';
 
 import { notFound } from 'next/navigation';
 
+import { footerLabels } from '@bubbles/footer/legal';
 import { defaultHomeTexts } from '@bubbles/website-content/home-copy';
 
 import type german from './de.json';
@@ -28,6 +29,7 @@ export async function getDictionary(language: Language) {
   const { greeting, hero, family, city, country } = defaultHomeTexts[language];
   return {
     ...ui,
+    footer: { ...footerLabels[language], ...ui.footer },
     intro: { ...ui.intro, greeting, text: hero, city, country },
     mascots: { ...ui.mascots, intro: family },
   };

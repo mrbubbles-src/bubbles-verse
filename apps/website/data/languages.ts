@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 
+import { legalPaths } from '@bubbles/footer/legal';
+
 import { profile, profileTitle } from '@/data/profile';
 
 export const languages = ['de', 'en'] as const;
@@ -13,8 +15,8 @@ export function isLanguage(value: string | undefined): value is Language {
 
 /** Explicit locale paths always take priority over browser preferences. */
 export const paths = {
-  de: { home: '/de', imprint: '/de/impressum', privacy: '/de/datenschutz' },
-  en: { home: '/en', imprint: '/en/legal-notice', privacy: '/en/privacy' },
+  de: { home: '/de', ...legalPaths.de },
+  en: { home: '/en', ...legalPaths.en },
 } as const;
 
 export type SitePage = keyof typeof paths.de;

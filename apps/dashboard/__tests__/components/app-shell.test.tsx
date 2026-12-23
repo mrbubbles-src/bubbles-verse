@@ -81,6 +81,12 @@ describe('AppShell', () => {
       </AppShell>
     );
 
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+    expect(screen.getByRole('contentinfo')).toHaveTextContent('Impressum');
+    expect(screen.getByRole('link', { name: 'Datenschutz' })).toHaveAttribute(
+      'href',
+      'https://mrbubbles-src.dev/de/datenschutz/dashboard'
+    );
     expect(
       screen.getAllByRole('link', { name: 'Dashboard' }).length
     ).toBeGreaterThan(0);

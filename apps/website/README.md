@@ -45,7 +45,7 @@ Die [Hinweise zu Markdown, Suchfreigabe und HTTP-Prüfung](docs/contracts/public
 
 ## Kontakt und Veröffentlichung
 
-`@bubbles/footer` verlinkt auf die rechtlichen Seiten der gewählten Sprache. Die deutschen Pfade verwenden auch die anderen Apps. Das Impressum enthält die für die Vorschau bestätigte Adresse und Telefonnummer aus der bisherigen Website. Vor Veröffentlichung die Kontaktdaten nochmals prüfen und beide Datenschutzentwürfe um das tatsächliche Hosting, die Empfänger, Rechtsgrundlagen und Speicherfristen ergänzen. Die Texte sind keine rechtliche Freigabe.
+Das [Footer-Paket](../../packages/footer/README.md) verbindet alle aktiven Apps mit dem gemeinsamen Impressum und ihren Datenschutzhinweisen. Die Website veröffentlicht pro App `/de/datenschutz/<app>` und `/en/privacy/<app>`. Der Sprachwechsel behält die App bei. Die Angaben aus dem bisherigen Impressum sind für die Vorschau bestätigt. Vor jeder neuen App und bei neuen Datenflüssen die [Freigabe-Checkliste](../../docs/contracts/app-notices.md) durchgehen.
 
 ## Darstellung
 

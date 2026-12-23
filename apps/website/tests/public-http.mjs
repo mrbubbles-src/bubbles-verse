@@ -255,6 +255,31 @@ for (const lang of languages) {
         );
         assert.equal(doc.querySelector('link[type="text/markdown"]'), null);
       }
+      const prefix = lang === 'de' ? '/datenschutz/' : '/privacy/';
+      for (const app of [
+        'teacherbuddy',
+        'it-counts',
+        'the-coding-vault',
+        'dashboard',
+      ]) {
+        const url = path + prefix + app;
+        const response = await read(url, 'text/html');
+        const doc = new JSDOM(response.text).window.document;
+        assert.match(
+          doc.querySelector('meta[name="robots"]').content,
+          /noindex/
+        );
+        assert.equal(
+          doc.querySelector('link[rel="canonical"]').href,
+          site + url
+        );
+        assert.equal(doc.querySelectorAll('main').length, 1);
+        assert.doesNotMatch(
+          doc.querySelector('article').textContent,
+          /Turnstile/
+        );
+      }
+      await read(path + prefix + 'unknown', 'text/html', { status: 404 });
       await read(path + '/missing', 'text/html', { status: 404 });
       const result = await read(path + '/missing', 'text/markdown', {
         status: 404,

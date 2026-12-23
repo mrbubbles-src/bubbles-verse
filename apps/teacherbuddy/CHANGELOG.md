@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Use the shared website footer. Link directly to the classroom privacy notice, keep the hint clear of the footer and move the source link to the dashboard.
+
 - Separated roster updates and shared state helpers from the provider. The store hook, action names and saved class data are unchanged.
 
 ### Fixed

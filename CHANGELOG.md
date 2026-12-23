@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Give all five active apps the same footer, one legal notice and direct links to bilingual privacy information for each app. Document the [pre-release review](docs/contracts/app-notices.md).
+
 - Separate the Coding Vault and Blog by app and environment. The Dashboard edits the selected Vault, the public app reads its published articles and only production publications activate public author cards.
 
 - Define [separate app schemas for development and production](docs/contracts/application-data.md) and connect Dashboard publishing to the Website. Share the signed Cloudinary upload code with the existing Markdown editor.

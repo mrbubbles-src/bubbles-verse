@@ -11,7 +11,6 @@ import Header from '@/components/global/header';
 import { LogEntrySheet } from '@/components/logging/log-entry-sheet';
 import { ServiceWorkerRegistration } from '@/components/shared/service-worker-registration';
 import { StoreHydrator } from '@/components/shared/store-hydrator';
-import { FOOTER_LINKS } from '@/constants/footer-links';
 
 const configuredSite = URL.parse(process.env.NEXT_PUBLIC_SITE_URL ?? '');
 const metadataBase =
@@ -90,7 +89,7 @@ export default function RootLayout({
             <Header />
             {children}
             <BottomNav />
-            <Footer links={FOOTER_LINKS} className="mx-auto w-full max-w-md" />
+            <Footer app="it-counts" language="en" />
             <LogEntrySheet />
           </div>
         </ThemeProvider>

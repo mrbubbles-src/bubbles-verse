@@ -1,5 +1,7 @@
 # Onboarding
 
+Creating a new app? Follow the [privacy and legal notice checklist](../contracts/app-notices.md) before publishing it.
+
 ## 1. Clone and tool versions
 
 ```bash

@@ -125,7 +125,7 @@ Dependency rule: apps may depend on packages; packages must not import app code.
 - `website` runs without environment variables.
 - `the-coding-vault` uses server-side integrations and environment variables.
 - `teacherbuddy` and `it-counts` both ship Vitest suites, but their state models differ: reducer/context vs Zustand stores.
-- Shared UI, theme, and footer concerns live in packages, not in app-local component folders.
+- Use the shared UI, theme and [footer](packages/footer/README.md). Before publishing a new app, [register its legal and privacy notices](docs/contracts/app-notices.md).
 - Story files in `_bmad-output/implementation-artifacts/` should explicitly tell implementers to follow `AGENTS.md`.
 
 ## Common issues

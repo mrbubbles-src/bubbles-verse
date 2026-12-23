@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { WorkExperience } from '@/components/career/work-experience';
-import { GermanNotice } from '@/components/legal/privacy';
+import { PrivacyNotice } from '@/components/legal/privacy';
 import { MascotFamily } from '@/components/mascot-family';
 import { Contact, SiteFooter } from '@/components/site-footer';
 import { mascotsFor } from '@/data/mascots';
@@ -106,7 +106,7 @@ it('opens external websites separately and keeps legal routes, email and page an
   const user = userEvent.setup();
   render(
     <>
-      <GermanNotice />
+      <PrivacyNotice language="de" />
       <Contact heading={de.contact} />
       <WorkExperience
         language="de"
@@ -136,7 +136,18 @@ it('opens external websites separately and keeps legal routes, email and page an
   const links = screen.getAllByRole('link');
   expect(
     links.filter((a) => a.getAttribute('href')?.startsWith('https:'))
-  ).toHaveLength(5);
+  ).toHaveLength(8);
+  for (const [label, url] of [
+    ['Vercel Inc.', 'https://vercel.com/legal/dpa'],
+    ['Cloudinary', 'https://cloudinary.com/privacy'],
+    ['Apple iCloud Mail', 'https://www.apple.com/de/legal/privacy/de-ww/'],
+    ['LDI NRW', 'https://www.ldi.nrw.de/'],
+  ] as const) {
+    expect(screen.getByRole('link', { name: label })).toHaveAttribute(
+      'href',
+      url
+    );
+  }
   for (const a of links) {
     if (a.getAttribute('href')?.startsWith('https:')) {
       expect(a).toHaveAttribute('target', '_blank');

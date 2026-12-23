@@ -14,7 +14,6 @@ import { Toaster } from '@bubbles/ui/shadcn/sonner';
 import AppShell from '@/components/app-shell';
 import PrivacyNotice from '@/components/privacy-notice';
 import { AppStoreProvider } from '@/context/app-store';
-import Logo from '@/public/images/teacherbuddy-logo.png';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -110,36 +109,7 @@ export default async function RootLayout({
           <AppStoreProvider>
             <AppShell
               defaultSidebarOpen={defaultSidebarOpen}
-              footer={
-                <Footer
-                  image={{
-                    src: Logo,
-                    alt: 'TeacherBuddy logo — classroom tools for teachers',
-                    width: 895,
-                    height: 372,
-                  }}
-                  links={[
-                    {
-                      label: 'Privacy Policy',
-                      href: 'https://mrbubbles-src.dev/de/impressum',
-                    },
-                    {
-                      label: 'Legal Notice',
-                      href: 'https://mrbubbles-src.dev/de/datenschutz',
-                    },
-                  ]}>
-                  <p className="text-center">
-                    Source code:{' '}
-                    <a
-                      href="https://github.com/mrbubbles-src/teacherbuddy"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="touch-hitbox text-primary hover:text-primary/70">
-                      TeacherBuddy
-                    </a>
-                  </p>
-                </Footer>
-              }>
+              footer={<Footer app="teacherbuddy" language="en" />}>
               {children}
             </AppShell>
             <PrivacyNotice />

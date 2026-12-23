@@ -68,7 +68,7 @@ export default function LoginPage() {
   const isPending = pending || status === 'redirecting';
 
   return (
-    <main className="flex min-h-dvh items-center justify-center px-6 py-16">
+    <main className="flex flex-1 items-center justify-center px-6 py-16">
       <div className="space-y-6 text-center">
         <div className="space-y-2">
           <p className="text-sm font-medium tracking-[0.3em] text-muted-foreground uppercase">

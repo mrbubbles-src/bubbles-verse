@@ -14,6 +14,8 @@ The [generated repository knowledge index](archive/repository-scan-2026-04/index
 
 ## Cross-cutting references
 
+- [Legal and privacy notices before releasing an app](contracts/app-notices.md)
+
 - [Supabase schemas by app and environment](contracts/application-data.md)
 - [Markdown package reference review](contracts/markdown-packages-reference-review-2026-04-13.md)
 - [Markdown package remediation plan](contracts/markdown-packages-remediation-plan-2026-04-13.md)

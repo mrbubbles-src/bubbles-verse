@@ -164,13 +164,7 @@ button:focus-visible {
 }
 
 /* Text and underline travel together. Ordinary link colors remain in forced-colors mode. */
-:is(
-  .text-link,
-  .mail-link,
-  .site-footer a,
-  .compact .project-links a,
-  .moving-label
-) {
+:is(.text-link, .mail-link, .compact .project-links a, .moving-label) {
   position: relative;
   text-decoration: none;
 

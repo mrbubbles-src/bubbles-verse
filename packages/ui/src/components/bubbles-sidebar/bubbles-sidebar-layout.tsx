@@ -99,7 +99,7 @@ export function BubblesSidebarLayout({
         ) : null}
         <SidebarRail />
       </Sidebar>
-      <SidebarInset className={classNames?.sidebarInset}>
+      <SidebarInset as="div" className={classNames?.sidebarInset}>
         {header}
         <div
           className={cn('flex min-h-0 flex-1 flex-col', classNames?.content)}>

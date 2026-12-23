@@ -3,6 +3,7 @@ import type { NextRequest } from 'next/server';
 
 import { NextResponse } from 'next/server';
 
+import { isLegalApp } from '@bubbles/footer/legal';
 import Negotiator from 'negotiator';
 
 import {
@@ -88,7 +89,21 @@ export function proxy(request: NextRequest) {
     });
   }
 
-  const [, lang, slug, more] = pathname.split('/');
+  const [, lang, slug, more, ...tail] = pathname.split('/');
+  if (isLanguage(lang) && slug && more) {
+    if (
+      !tail.length &&
+      legalPageFor(lang, slug) === 'privacy' &&
+      isLegalApp(more)
+    )
+      return NextResponse.next();
+    if (legalPageFor(lang, slug) && format !== 'markdown') {
+      return NextResponse.rewrite(new URL('/404', request.url), {
+        status: 404,
+        headers: documentHeaders,
+      });
+    }
+  }
   if (isLanguage(lang) && slug && !more) {
     // Legal drafts keep a single HTML source and no separate machine-readable copy.
     if (

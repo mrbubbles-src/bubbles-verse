@@ -3,6 +3,7 @@
 import type { Language, SitePage } from '@/data/languages';
 import type { VisibleSections } from '@/data/website-content';
 import type { Dictionary } from '@/i18n/dictionaries';
+import type { LegalApp } from '@bubbles/footer/legal';
 import type { ReactElement } from 'react';
 
 import { useEffect, useRef, useState } from 'react';
@@ -10,6 +11,7 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 
+import { privacyPath } from '@bubbles/footer/legal';
 import { startVt, useTheme } from '@bubbles/theme';
 import { Button } from '@bubbles/ui/shadcn/button';
 import {
@@ -180,16 +182,21 @@ function languageFragment(page: SitePage) {
 function LanguageLink({
   language,
   page,
+  privacyApp,
   emptyPreview,
   label,
 }: {
   language: Language;
   page: SitePage;
+  privacyApp?: LegalApp;
   emptyPreview?: boolean;
   label: string;
 }) {
   const target = language === 'de' ? 'en' : 'de';
-  const href = paths[target][page] + (emptyPreview ? '/empty-preview' : '');
+  const href =
+    page === 'privacy'
+      ? privacyPath(target, privacyApp)
+      : paths[target][page] + (emptyPreview ? '/empty-preview' : '');
 
   useEffect(() => {
     // Both documents opt in via CSS. Skip unrelated full-page navigations.
@@ -239,8 +246,9 @@ function LanguageLink({
 /** Provides in-page navigation and a persistent choice of Cologne by day or night. */
 export function SiteHeader({
   page = 'home',
+  privacyApp,
   ...navigation
-}: Navigation & { page?: SitePage }) {
+}: Navigation & { page?: SitePage; privacyApp?: LegalApp }) {
   const { language, labels } = navigation;
   const header = useRef<HTMLElement>(null);
   const { isHydrated, resolvedTheme, setTheme } = useTheme();
@@ -296,6 +304,7 @@ export function SiteHeader({
           <LanguageLink
             language={language}
             page={page}
+            privacyApp={privacyApp}
             emptyPreview={navigation.emptyPreview}
             label={labels.switchLanguage}
           />
