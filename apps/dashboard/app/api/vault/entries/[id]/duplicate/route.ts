@@ -3,8 +3,10 @@ import { checkDashboardAccess } from '@/lib/auth/session';
 import { DASHBOARD_CACHE_TAGS } from '@/lib/cache/tags';
 import { duplicateVaultEntry } from '@/lib/vault/entries';
 
-import { revalidatePath, revalidateTag } from 'next/cache';
+import { revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
+
+import { revalidateDashboardPath } from '@/i18n/destination';
 
 type DuplicateVaultEntryRouteProps = {
   params: Promise<{
@@ -57,10 +59,10 @@ export async function POST(
       );
     }
 
-    revalidatePath('/vault');
-    revalidatePath('/vault/entries');
-    revalidatePath(`/vault/entries/${id}`);
-    revalidatePath(`/vault/entries/${duplicatedEntry.id}`);
+    revalidateDashboardPath('/vault');
+    revalidateDashboardPath('/vault/entries');
+    revalidateDashboardPath(`/vault/entries/${id}`);
+    revalidateDashboardPath(`/vault/entries/${duplicatedEntry.id}`);
     revalidateTag(DASHBOARD_CACHE_TAGS.home, { expire: 0 });
     revalidateTag(DASHBOARD_CACHE_TAGS.profile(user.id), { expire: 0 });
     revalidateTag(DASHBOARD_CACHE_TAGS.vaultEntries, { expire: 0 });

@@ -72,6 +72,48 @@ describe('GET /auth/callback', () => {
     );
   });
 
+  it.each([
+    ['de', '/de'],
+    ['en', '/en'],
+    ['zz', '/'],
+  ])(
+    'restores a valid %s language hint once after sign-in',
+    async (hint, path) => {
+      exchangeCodeForSessionMock.mockResolvedValue({
+        data: {
+          user: createGithubUser('owner'),
+          session: { access_token: 'test' },
+        },
+        error: null,
+      });
+      const request = new NextRequest(
+        'http://dashboard.mrbubbles.test:3004/auth/callback?code=example',
+        { headers: { cookie: 'bv-login-lang=' + hint } }
+      );
+      const response = await GET(request);
+      expect(response.headers.get('location')).toBe(
+        'http://dashboard.mrbubbles.test:3004' + path
+      );
+      expect(response.cookies.get('bv-login-lang')).toMatchObject({
+        value: '',
+        path: '/auth/callback',
+        maxAge: 0,
+      });
+    }
+  );
+
+  it('returns to the same login page after an incomplete callback', async () => {
+    const response = await GET(
+      new NextRequest('http://dashboard.mrbubbles.test:3004/auth/callback', {
+        headers: { cookie: 'bv-login-lang=en' },
+      })
+    );
+    expect(response.headers.get('location')).toBe(
+      'http://dashboard.mrbubbles.test:3004/en/login?error=server_error'
+    );
+    expect(exchangeCodeForSessionMock).not.toHaveBeenCalled();
+  });
+
   it('refreshes claims once after binding a new invitation', async () => {
     bindDashboardLogin.mockResolvedValue(true);
     exchangeCodeForSessionMock.mockResolvedValue({

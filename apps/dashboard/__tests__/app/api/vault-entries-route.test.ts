@@ -121,8 +121,10 @@ describe('POST /api/vault/entries', () => {
 
     expect(response.status).toBe(201);
     expect(createVaultEntryMock).toHaveBeenCalled();
-    expect(revalidatePathMock).toHaveBeenCalledWith('/vault/entries');
-    expect(revalidatePathMock).toHaveBeenCalledWith('/vault/entries/new');
+    expect(revalidatePathMock).toHaveBeenCalledWith('/de/vault/entries');
+    expect(revalidatePathMock).toHaveBeenCalledWith('/en/vault/entries');
+    expect(revalidatePathMock).toHaveBeenCalledWith('/de/vault/entries/new');
+    expect(revalidatePathMock).toHaveBeenCalledWith('/en/vault/entries/new');
     expect(revalidateTagMock).toHaveBeenCalledWith('dashboard:home', {
       expire: 0,
     });

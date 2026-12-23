@@ -1,12 +1,19 @@
-import type { ProjectDraft } from '@bubbles/website-content/projects';
+'use client';
+
+import type {
+  ProjectDraft,
+  ProjectLocale,
+} from '@bubbles/website-content/projects';
 
 import { projectDraft, projectIssue } from '@bubbles/website-content/projects';
 
 import type { EditingProject } from './workspace';
 import { PublicationActions } from '@/components/website-sections/publication-actions';
+import { useCopy } from '@/i18n/client';
 
 type Props = {
   workspace: EditingProject;
+  language: ProjectLocale;
   draft: ProjectDraft;
   initial: ProjectDraft;
   busy: boolean;
@@ -22,11 +29,14 @@ function saveHint(draft: ProjectDraft) {
 
 export function ProjectActions({
   workspace,
+  language,
   draft,
   initial,
   busy,
   setSaving,
 }: Props) {
+  const { t } = useCopy();
+
   const { record, rows, onChange, stage, onBack } = workspace;
   const parsed = projectDraft.safeParse(draft);
   const baseline = record?.draft ?? initial;
@@ -44,7 +54,7 @@ export function ProjectActions({
   const issue = !parsed.success
     ? saveHint(draft)
     : occupied
-      ? 'Dieser Platz ist belegt. Wähle eine andere Platzierung.'
+      ? t('Dieser Platz ist belegt. Wähle eine andere Platzierung.')
       : projectIssue(parsed.data, workspace.mascots);
   return (
     <PublicationActions
@@ -59,7 +69,7 @@ export function ProjectActions({
       issue={issue}
       busy={busy}
       setSaving={setSaving}
-      websiteHref={workspace.website + '/de#projekte'}
+      websiteHref={workspace.website + '/' + language + '#projekte'}
     />
   );
 }

@@ -16,6 +16,7 @@ import {
   MarkdownEditor,
 } from '@bubbles/markdown-editor';
 
+import { useCopy } from '@/i18n/client';
 import { useVaultEntryDraft } from './use-vault-entry-draft';
 
 import '@bubbles/markdown-editor/styles/editor';
@@ -68,6 +69,8 @@ export function VaultEntryEditor({
   initialData,
   mode = 'create',
 }: VaultEntryEditorProps) {
+  const { t, href, label } = useCopy();
+
   const router = useRouter();
   const {
     selectedCategoryId,
@@ -111,7 +114,7 @@ export function VaultEntryEditor({
   /** Keep the open draft if validation, transport or the server rejects the save. */
   async function handleSuccess(payload: MarkdownEditorSubmitData) {
     if (!selectedCategoryId) {
-      toast.error('Bitte wähle zuerst eine Vault-Kategorie.');
+      toast.error(t('Bitte wähle zuerst eine Vault-Kategorie.'));
       throw new Error('Missing Vault category.');
     }
 
@@ -125,14 +128,14 @@ export function VaultEntryEditor({
               id: initialData.id,
               ...save,
             })
-          : 'Der zu bearbeitende Eintrag fehlt.';
+          : t('Der zu bearbeitende Eintrag fehlt.');
     if (message) {
-      toast.error(message);
+      toast.error(label(message));
       throw new Error(message);
     }
 
     router.push(
-      getVaultEntryFeedbackHref(mode === 'edit' ? 'updated' : 'created')
+      href(getVaultEntryFeedbackHref(mode === 'edit' ? 'updated' : 'created'))
     );
     router.refresh();
   }
@@ -141,19 +144,19 @@ export function VaultEntryEditor({
     return (
       <section className="flex flex-col gap-4 rounded-[2rem] border border-dashed border-border/60 bg-background/70 px-5 py-8 shadow-sm shadow-black/5 sm:px-6">
         <h2 className="text-2xl font-semibold tracking-tight text-balance">
-          Erst eine Kategorie anlegen
+          {t('Erst eine Kategorie anlegen')}
         </h2>
         <p className="max-w-2xl text-sm text-pretty text-muted-foreground sm:text-base">
-          Für neue Vault-Einträge brauchen wir zuerst mindestens eine
-          Oberkategorie oder Unterkategorie. Danach kann der Editor den Slug
-          direkt aus dem Kategorienpfad ableiten.
+          {t(
+            'Für neue Vault-Einträge brauchen wir zuerst mindestens eine Oberkategorie oder Unterkategorie. Danach kann der Editor den Slug direkt aus dem Kategorienpfad ableiten.'
+          )}
         </p>
         <div>
           <Button
-            render={<Link href="/vault/categories" />}
+            render={<Link href={href('/vault/categories')} />}
             nativeButton={false}
             className="rounded-full px-5">
-            Zu den Kategorien
+            {t('Zu den Kategorien')}
           </Button>
         </div>
       </section>
@@ -165,23 +168,26 @@ export function VaultEntryEditor({
       <AlertDialog open={showConflict}>
         <AlertDialogContent size="sm">
           <AlertDialogHeader>
-            <AlertDialogTitle>Aktuellen Entwurf ersetzen?</AlertDialogTitle>
+            <AlertDialogTitle>
+              {t('Aktuellen Entwurf ersetzen?')}
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              Du hast gerade noch einen lokalen Entwurf für{' '}
-              <strong>{draftConflict?.label}</strong> offen. Wenn du hier
-              weitermachst, wird dieser Entwurf verworfen und durch die neue
-              Bearbeitung ersetzt.
+              {t('Du hast gerade noch einen lokalen Entwurf für')}{' '}
+              <strong>{draftConflict && label(draftConflict.label)}</strong>{' '}
+              {t(
+                'offen. Wenn du hier weitermachst, wird dieser Entwurf verworfen und durch die neue Bearbeitung ersetzt.'
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel onClick={handleKeepExistingDraft}>
-              {mode === 'create' ? 'Weiter bearbeiten' : 'Zum Entwurf'}
+              {mode === 'create' ? t('Weiter bearbeiten') : t('Zum Entwurf')}
             </AlertDialogCancel>
             <AlertDialogAction
               type="button"
               variant="destructive"
               onClick={handleReplaceDraft}>
-              {mode === 'create' ? 'Neu beginnen' : 'Ersetzen'}
+              {mode === 'create' ? t('Neu beginnen') : t('Ersetzen')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -229,6 +235,8 @@ function VaultEntryHeader({
   selectedCategory: VaultEntryCategoryOption | null;
   onSelect: (categoryId: string) => void;
 }) {
+  const { t, href, label } = useCopy();
+
   const statusLabel = getVaultEntryStatusLabel(
     mode === 'edit' ? initialData?.status : 'unpublished'
   );
@@ -238,7 +246,7 @@ function VaultEntryHeader({
       <div className="min-w-0 space-y-4">
         <div className="space-y-2">
           <p className="text-xs font-semibold tracking-[0.24em] text-muted-foreground uppercase">
-            {mode === 'edit' ? 'Eintrag bearbeiten' : 'Eintrag'}
+            {mode === 'edit' ? t('Eintrag bearbeiten') : t('Eintrag')}
           </p>
           {mode === 'edit' && initialData ? (
             <div className="space-y-1">
@@ -248,7 +256,7 @@ function VaultEntryHeader({
             </div>
           ) : (
             <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-              Neuer Eintrag
+              {t('Neuer Eintrag')}
             </h1>
           )}
         </div>
@@ -256,21 +264,21 @@ function VaultEntryHeader({
         <div className="flex flex-wrap items-center gap-3">
           <Badge
             variant={statusLabel === 'Veröffentlicht' ? 'published' : 'draft'}>
-            {statusLabel}
+            {label(statusLabel)}
           </Badge>
           <div className="flex items-center gap-2">
             <span className="text-sm font-medium text-muted-foreground">
-              Kategorie
+              {t('Kategorie')}
             </span>
             <Select
               value={selectedCategory?.id ?? ''}
               onValueChange={(value) => onSelect(value ?? '')}>
               <SelectTrigger
                 id="vault-entry-category"
-                aria-label="Kategorie"
+                aria-label={t('Kategorie')}
                 className="h-9 w-auto min-w-56 rounded-full bg-transparent px-3 text-sm shadow-none">
-                <SelectValue placeholder="Kategorie wählen">
-                  {selectedCategory?.label ?? 'Kategorie wählen'}
+                <SelectValue placeholder={t('Kategorie wählen')}>
+                  {selectedCategory?.label ?? t('Kategorie wählen')}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent align="start">
@@ -289,11 +297,13 @@ function VaultEntryHeader({
 
       <div className="flex items-center gap-2">
         <Button
-          render={<Link href={previewHref} target="_blank" rel="noreferrer" />}
+          render={
+            <Link href={href(previewHref)} target="_blank" rel="noreferrer" />
+          }
           nativeButton={false}
           type="button"
           variant="outline">
-          Vorschau
+          {t('Vorschau')}
         </Button>
       </div>
     </header>

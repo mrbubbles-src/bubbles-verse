@@ -6,6 +6,7 @@ import type {
   VaultEntryListPagination,
 } from '@/lib/vault/entries';
 
+import { formatDashboardDate } from '@/lib/dashboard/dates';
 import { mutateVaultEntry } from '@/lib/vault/entry-mutations';
 
 import { useState } from 'react';
@@ -44,6 +45,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@bubbles/ui/shadcn/tooltip';
+
+import { useCopy } from '@/i18n/client';
 
 type VaultEntryListProps = {
   entries: VaultEntryListItem[];
@@ -102,8 +105,15 @@ export function VaultEntryList({
   entries,
   filters,
   pagination,
-  emptyState = 'Noch keine Vault-Einträge. Lege deinen ersten Eintrag an und er taucht hier direkt in der Redaktionsliste auf.',
+  emptyState: suppliedEmptyState,
 }: VaultEntryListProps) {
+  const { t, href, label, language } = useCopy();
+  const emptyState =
+    suppliedEmptyState ??
+    t(
+      'Noch keine Vault-Einträge. Lege deinen ersten Eintrag an und er taucht hier direkt in der Redaktionsliste auf.'
+    );
+
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -120,7 +130,7 @@ export function VaultEntryList({
     const error = await mutateVaultEntry({ mode: 'delete', id: entry.id });
     setDeletingEntryId(null);
     if (error) {
-      toast.error(error);
+      toast.error(label(error));
       return;
     }
     const nextParams = new URLSearchParams(searchParams.toString());
@@ -131,10 +141,12 @@ export function VaultEntryList({
 
   function handlePageSizeChange(pageSize: string) {
     router.push(
-      buildVaultEntriesHref(filters, {
-        page: 1,
-        pageSize: Number(pageSize) as VaultEntryListFilters['pageSize'],
-      })
+      href(
+        buildVaultEntriesHref(filters, {
+          page: 1,
+          pageSize: Number(pageSize) as VaultEntryListFilters['pageSize'],
+        })
+      )
     );
   }
 
@@ -152,19 +164,19 @@ export function VaultEntryList({
             <ManagementTableHeader>
               <ManagementTableHeaderRow>
                 <ManagementTableHead className="px-0 py-4 pr-4">
-                  Titel
+                  {t('Titel')}
                 </ManagementTableHead>
                 <ManagementTableHead className="w-[18%] px-0 py-4 pr-4">
-                  Kategorie
+                  {t('Kategorie')}
                 </ManagementTableHead>
                 <ManagementTableHead className="w-[12%] px-0 py-4 pr-4">
                   Status
                 </ManagementTableHead>
                 <ManagementTableHead className="w-[16%] px-0 py-4 pr-4">
-                  Zuletzt bearbeitet
+                  {t('Zuletzt bearbeitet')}
                 </ManagementTableHead>
                 <ManagementTableHead className="w-40 px-0 py-4 text-right whitespace-nowrap">
-                  Aktionen
+                  {t('Aktionen')}
                 </ManagementTableHead>
               </ManagementTableHeaderRow>
             </ManagementTableHeader>
@@ -174,7 +186,7 @@ export function VaultEntryList({
                   <ManagementTableCell className="px-0 py-5 pr-4">
                     <div className="min-w-0">
                       <Link
-                        href={`/vault/entries/${entry.id}`}
+                        href={href(`/vault/entries/${entry.id}`)}
                         className="text-lg font-medium tracking-tight underline-offset-4 hover:underline sm:text-xl">
                         {entry.title}
                       </Link>
@@ -195,7 +207,7 @@ export function VaultEntryList({
                         </div>
                       ) : (
                         <p className="mt-1.5 text-base text-muted-foreground">
-                          Keine Beschreibung.
+                          {t('Keine Beschreibung.')}
                         </p>
                       )}
                     </div>
@@ -209,12 +221,18 @@ export function VaultEntryList({
                         entry.status === 'published' ? 'published' : 'draft'
                       }>
                       {entry.status === 'published'
-                        ? 'Veröffentlicht'
-                        : 'Entwurf'}
+                        ? t('Veröffentlicht')
+                        : t('Entwurf')}
                     </Badge>
                   </ManagementTableCell>
                   <ManagementTableCell className="px-0 py-5 pr-4 whitespace-nowrap text-muted-foreground">
-                    {entry.updatedAtLabel}
+                    {language === 'de'
+                      ? entry.updatedAtLabel
+                      : formatDashboardDate(
+                          entry.updatedAt,
+                          'timestamp',
+                          language
+                        )}
                   </ManagementTableCell>
                   <ManagementTableCell className="px-0 py-5 whitespace-nowrap">
                     <div className="flex items-center justify-end gap-1">
@@ -223,11 +241,13 @@ export function VaultEntryList({
                           render={
                             <ManagementActionButton
                               render={
-                                <Link href={`/vault/entries/${entry.id}`} />
+                                <Link
+                                  href={href(`/vault/entries/${entry.id}`)}
+                                />
                               }
                               nativeButton={false}
                               tone="edit"
-                              aria-label="Eintrag bearbeiten"
+                              aria-label={t('Eintrag bearbeiten')}
                             />
                           }>
                           <HugeiconsIcon
@@ -235,7 +255,7 @@ export function VaultEntryList({
                             strokeWidth={2}
                           />
                         </TooltipTrigger>
-                        <TooltipContent>Bearbeiten</TooltipContent>
+                        <TooltipContent>{t('Bearbeiten')}</TooltipContent>
                       </Tooltip>
 
                       <Tooltip>
@@ -245,15 +265,15 @@ export function VaultEntryList({
                               <ManagementActionButton
                                 render={
                                   <a
-                                    href={entry.previewHref}
+                                    href={href(entry.previewHref)}
                                     target="_blank"
                                     rel="noreferrer"
-                                    aria-label="Vorschau öffnen"
+                                    aria-label={t('Vorschau öffnen')}
                                   />
                                 }
                                 nativeButton={false}
                                 tone="preview"
-                                aria-label="Vorschau öffnen"
+                                aria-label={t('Vorschau öffnen')}
                               />
                             }>
                             <HugeiconsIcon
@@ -267,7 +287,7 @@ export function VaultEntryList({
                               <ManagementActionButton
                                 type="button"
                                 tone="preview"
-                                aria-label="Vorschau öffnen"
+                                aria-label={t('Vorschau öffnen')}
                                 disabled
                               />
                             }>
@@ -279,8 +299,8 @@ export function VaultEntryList({
                         )}
                         <TooltipContent>
                           {entry.previewHref
-                            ? 'Vorschau'
-                            : 'Vorschau wird separat integriert'}
+                            ? t('Vorschau')
+                            : t('Vorschau wird separat integriert')}
                         </TooltipContent>
                       </Tooltip>
 
@@ -292,7 +312,7 @@ export function VaultEntryList({
                               <ManagementActionButton
                                 tone="delete"
                                 type="button"
-                                aria-label="Eintrag löschen"
+                                aria-label={t('Eintrag löschen')}
                                 disabled={deletingEntryId === entry.id}>
                                 <HugeiconsIcon
                                   icon={Delete02Icon}
@@ -302,48 +322,50 @@ export function VaultEntryList({
                             }
                             firstStep={{
                               alertSize: 'sm',
-                              title: 'Eintrag löschen?',
+                              title: t('Eintrag löschen?'),
                               description: (
                                 <>
-                                  Möchtest du{' '}
+                                  {t('Möchtest du')}{' '}
                                   <span className="font-medium text-foreground">
                                     {entry.title}
                                   </span>{' '}
-                                  wirklich aus dem Vault entfernen?
+                                  {t('wirklich aus dem Vault entfernen?')}
                                 </>
                               ),
-                              confirmLabel: 'Löschen',
+                              confirmLabel: t('Löschen'),
                             }}
                             secondStep={{
                               alertSize: 'sm',
-                              title: 'Wirklich endgültig löschen?',
+                              title: t('Wirklich endgültig löschen?'),
                               description: (
                                 <>
-                                  Der Eintrag{' '}
+                                  {t('Der Eintrag')}{' '}
                                   <span className="font-medium text-foreground">
                                     {entry.title}
                                   </span>{' '}
-                                  wird dauerhaft entfernt.
+                                  {t('wird dauerhaft entfernt.')}
                                 </>
                               ),
                               children: (
                                 <AlertDialogFooter>
-                                  <AlertDialogCancel>Zurück</AlertDialogCancel>
+                                  <AlertDialogCancel>
+                                    {t('Zurück')}
+                                  </AlertDialogCancel>
                                   <Button
                                     type="button"
                                     variant="destructive"
                                     onClick={() => handleDeleteConfirmed(entry)}
                                     disabled={deletingEntryId === entry.id}>
                                     {deletingEntryId === entry.id
-                                      ? 'Lösche…'
-                                      : 'Ja, löschen'}
+                                      ? t('Lösche…')
+                                      : t('Ja, löschen')}
                                   </Button>
                                 </AlertDialogFooter>
                               ),
                             }}
                           />
                         </TooltipTrigger>
-                        <TooltipContent>Löschen</TooltipContent>
+                        <TooltipContent>{t('Löschen')}</TooltipContent>
                       </Tooltip>
                     </div>
                   </ManagementTableCell>
@@ -357,10 +379,16 @@ export function VaultEntryList({
           <Pagination
             page={pagination.page}
             totalPages={pagination.totalPages}
-            label={`Seite ${pagination.page} von ${pagination.totalPages}`}
-            getPageHref={(page) => buildVaultEntriesHref(filters, { page })}
+            label={t(
+              'Seite {0} von {1}',
+              pagination.page,
+              pagination.totalPages
+            )}
+            getPageHref={(page) =>
+              href(buildVaultEntriesHref(filters, { page }))
+            }
             pageSize={pagination.pageSize}
-            pageSizeLabel="Items pro Seite"
+            pageSizeLabel={t('Items pro Seite')}
             pageSizeOptions={pagination.pageSizeOptions}
             onPageSizeChange={(pageSize) =>
               handlePageSizeChange(String(pageSize))

@@ -9,7 +9,7 @@ import {
   parseAllowance,
   parseMoney,
 } from '@/lib/ai-usage/allowance';
-import { formatCost } from '@/lib/ai-usage/history';
+import { usageFormats } from '@/lib/ai-usage/history';
 
 import { useState, useSyncExternalStore } from 'react';
 
@@ -20,6 +20,8 @@ import { Input } from '@bubbles/ui/shadcn/input';
 import { Progress } from '@bubbles/ui/shadcn/progress';
 import { z } from 'zod';
 
+import { useCopy } from '@/i18n/client';
+
 const storageKey = 'dashboard:api-credit-plan:1';
 const money = z.number().int().min(0).max(1e14);
 const settings = z.object({
@@ -27,12 +29,6 @@ const settings = z.object({
   renewal: z.number().int().min(1).max(31),
   adjustment: z.object({ start: z.iso.date(), amount: money }).optional(),
 });
-const dateFormatter = new Intl.DateTimeFormat('de-DE', {
-  dateStyle: 'medium',
-  timeZone: 'UTC',
-});
-const date = (value: string) =>
-  dateFormatter.format(new Date(value + 'T00:00:00Z'));
 function load() {
   try {
     return localStorage.getItem(storageKey);
@@ -56,7 +52,6 @@ function savedPlan(value: string | null) {
     return;
   }
 }
-const dollars = (value: number) => String(value / 1e9).replace('.', ',');
 
 function EditPlan({
   plan,
@@ -67,6 +62,9 @@ function EditPlan({
   today: string;
   finish: (plan?: Plan) => void;
 }) {
+  const { t, language } = useCopy();
+  const { date, dollars } = usageFormats[language];
+
   const [amount, setAmount] = useState(plan ? dollars(plan.amount) : '');
   const [day, setDay] = useState(plan ? String(plan.renewal) : '');
   const [extra, setExtra] = useState(() =>
@@ -88,7 +86,9 @@ function EditPlan({
       }}>
       <div className="grid gap-3 sm:grid-cols-3">
         <Field className="gap-1">
-          <FieldLabel htmlFor="plan-amount">Planbudget in US-Dollar</FieldLabel>
+          <FieldLabel htmlFor="plan-amount">
+            {t('Planbudget in US-Dollar')}
+          </FieldLabel>
           <Input
             id="plan-amount"
             inputMode="decimal"
@@ -97,7 +97,9 @@ function EditPlan({
           />
         </Field>
         <Field className="gap-1">
-          <FieldLabel htmlFor="plan-day">Monatlicher Stichtag</FieldLabel>
+          <FieldLabel htmlFor="plan-day">
+            {t('Monatlicher Stichtag')}
+          </FieldLabel>
           <Input
             id="plan-day"
             type="number"
@@ -109,7 +111,7 @@ function EditPlan({
         </Field>
         <Field className="gap-1">
           <FieldLabel htmlFor="plan-extra">
-            Sonstiger API-Verbrauch in US-Dollar
+            {t('Sonstiger API-Verbrauch in US-Dollar')}
           </FieldLabel>
           <Input
             id="plan-extra"
@@ -120,27 +122,28 @@ function EditPlan({
         </Field>
       </div>
       <p className="text-sm text-muted-foreground">
-        Änderungen bleiben in diesem Browser. Trage unter „Sonstiger
-        API-Verbrauch“ nur Ausgaben außerhalb des Verlaufs{' '}
-        {start && 'seit dem ' + date(start) + ' '}ein. Dieser Betrag beginnt am
-        Stichtag wieder bei null.
+        {t(
+          'Änderungen bleiben in diesem Browser. Trage unter „Sonstiger API-Verbrauch“ nur Ausgaben außerhalb des Verlaufs{0} ein. Dieser Betrag beginnt am Stichtag wieder bei null.',
+          start ? t(' seit dem {0}', date(start)) : ''
+        )}
       </p>
       {(!config || external === null) && (
         <p role="alert" className="text-sm">
-          Gib ein positives Budget, einen Tag von 1 bis 31 und gültige Beträge
-          mit bis zu sechs Nachkommastellen ein.
+          {t(
+            'Gib ein positives Budget, einen Tag von 1 bis 31 und gültige Beträge mit bis zu sechs Nachkommastellen ein.'
+          )}
         </p>
       )}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={!config || external === null} size="sm">
-          Übernehmen
+          {t('Übernehmen')}
         </Button>
         <Button
           type="button"
           variant="ghost"
           size="sm"
           onClick={() => finish()}>
-          Abbrechen
+          {t('Abbrechen')}
         </Button>
       </div>
     </form>
@@ -154,6 +157,9 @@ export function CreditBalance({
   history: UsageHistory;
   initial?: Allowance;
 }) {
+  const { t, language } = useCopy();
+  const { date, formatCost } = usageFormats[language];
+
   const stored = useSyncExternalStore(subscribe, load, () => null);
   const [temporary, setTemporary] = useState<Plan>();
   const [editing, edit] = useState(false);
@@ -178,13 +184,12 @@ export function CreditBalance({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1">
           <h2 id="usage-credits" className="text-lg font-semibold">
-            API-Planbudget
+            {t('API-Planbudget')}
           </h2>
-          <HelpTip label="Berechnung erklären">
-            Vom Planbudget ziehe ich die geschätzten API-Kosten im Verlauf und
-            deinen Nachtrag ab. Der Stichtag beginnt um Mitternacht in Berlin.
-            Bei kurzen Monaten gilt der letzte Tag. Die ChatGPT-Nutzung zählt
-            separat.
+          <HelpTip label={t('Berechnung erklären')}>
+            {t(
+              'Vom Planbudget ziehe ich die geschätzten API-Kosten im Verlauf und deinen Nachtrag ab. Der Stichtag beginnt um Mitternacht in Berlin. Bei kurzen Monaten gilt der letzte Tag. Die ChatGPT-Nutzung zählt separat.'
+            )}
           </HelpTip>
         </div>
         {!editing && (
@@ -193,7 +198,7 @@ export function CreditBalance({
             type="button"
             size="sm"
             onClick={() => edit(true)}>
-            {plan ? 'Budget anpassen' : 'Budget festlegen'}
+            {plan ? t('Budget anpassen') : t('Budget festlegen')}
           </Button>
         )}
       </div>
@@ -202,68 +207,85 @@ export function CreditBalance({
           <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 tabular-nums">
             <div>
               <div className="text-sm text-muted-foreground">
-                Geschätzter Rest
+                {t('Geschätzter Rest')}
               </div>
               <p className="flex flex-wrap items-baseline gap-x-2">
                 <strong className="text-2xl font-semibold wrap-anywhere sm:text-3xl">
                   {balance.remaining === null
-                    ? 'Unbekannt'
+                    ? t('Unbekannt')
                     : formatCost(balance.remaining)}
                 </strong>
-                <span>von {formatCost(plan.amount)}</span>
+                <span>
+                  {t('von')} {formatCost(plan.amount)}
+                </span>
               </p>
             </div>
             <div className="text-sm leading-6">
               <div>
-                Erfasst seit {date(balance.start)} · {formatCost(balance.cost)}
+                {t('Erfasst seit')} {date(balance.start)} ·{' '}
+                {formatCost(balance.cost)}
               </div>
               {balance.external > 0 && (
-                <div>Nachgetragen · {formatCost(balance.external)}</div>
+                <div>
+                  {t('Nachgetragen ·')} {formatCost(balance.external)}
+                </div>
               )}
               <div className="text-muted-foreground">
-                Nächster Stichtag am {date(balance.next)}
+                {t('Nächster Stichtag am')} {date(balance.next)}
               </div>
             </div>
           </div>
           {balance.remaining !== null ? (
             <Progress
               value={(balance.remaining / plan.amount) * 100}
-              aria-label="Anteil des verbleibenden API-Planbudgets"
+              aria-label={t('Anteil des verbleibenden API-Planbudgets')}
             />
           ) : (
             <p className="text-sm">
-              Für {balance.unknown}{' '}
-              {balance.unknown === 1 ? 'Anfrage fehlt' : 'Anfragen fehlt'} der
-              Preis. Der erfasste Betrag enthält nur bekannte Kosten.
+              {balance.unknown === 1
+                ? t(
+                    'Für {0} Anfrage fehlt der Preis. Der erfasste Betrag enthält nur bekannte Kosten.',
+                    balance.unknown
+                  )
+                : t(
+                    'Für {0} Anfragen fehlt der Preis. Der erfasste Betrag enthält nur bekannte Kosten.',
+                    balance.unknown
+                  )}
             </p>
           )}
           {balance.over > 0 && (
             <p className="text-sm font-medium">
-              Das Budget ist um mindestens {formatCost(balance.over)}{' '}
-              überschritten.
+              {t(
+                'Das Budget ist um mindestens {0} überschritten.',
+                formatCost(balance.over)
+              )}
             </p>
           )}
         </>
       ) : (
         <p className="text-sm">
-          Lege Betrag und Stichtag fest, um den geschätzten Rest zu sehen.
+          {t(
+            'Lege Betrag und Stichtag fest, um den geschätzten Rest zu sehen.'
+          )}
         </p>
       )}
       <p className="text-sm leading-relaxed text-muted-foreground">
-        Schätzung aus deinem Verlauf und deinen Angaben. Das Budget stoppt keine
-        Anfragen.{' '}
+        {t(
+          'Schätzung aus deinem Verlauf und deinen Angaben. Das Budget stoppt keine Anfragen.'
+        )}{' '}
         <a
           className="underline underline-offset-4"
           href="https://platform.openai.com/settings/organization/billing/credit-grants"
           rel="noopener noreferrer"
           target="_blank">
-          Guthaben bei OpenAI prüfen
+          {t('Guthaben bei OpenAI prüfen')}
         </a>
       </p>
       {temporary && (
         <p role="alert">
-          Browserspeicher nicht verfügbar. Die Änderung gilt nur bis zum
-          Neuladen.
+          {t(
+            'Browserspeicher nicht verfügbar. Die Änderung gilt nur bis zum Neuladen.'
+          )}
         </p>
       )}
       {editing && (

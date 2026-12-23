@@ -6,8 +6,10 @@ import {
   parseCreateVaultEntryRequest,
 } from '@/lib/vault/entries';
 
-import { revalidatePath, revalidateTag } from 'next/cache';
+import { revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
+
+import { revalidateDashboardPath } from '@/i18n/destination';
 
 /**
  * Persists a new Vault entry for the current authenticated dashboard editor.
@@ -64,8 +66,8 @@ export async function POST(request: Request) {
       );
     }
 
-    revalidatePath('/vault/entries');
-    revalidatePath('/vault/entries/new');
+    revalidateDashboardPath('/vault/entries');
+    revalidateDashboardPath('/vault/entries/new');
     revalidateTag(DASHBOARD_CACHE_TAGS.home, { expire: 0 });
     revalidateTag(DASHBOARD_CACHE_TAGS.profile(user.id), { expire: 0 });
     revalidateTag(DASHBOARD_CACHE_TAGS.vaultEntries, { expire: 0 });

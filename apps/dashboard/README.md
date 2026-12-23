@@ -13,6 +13,12 @@ The Dashboard manages Bubbles-Verse content, editorial permissions and the owner
 
 Start with the [Dashboard documentation index](docs/README.md) for the current design direction, implementation notes, and reference assets.
 
+## Languages
+
+Page paths below are relative to `/de` or `/en`. The proxy forwards older page links using the browser preference, with German as the fallback. The language switch keeps filters and fragments. The selected interface language is independent of the selected website text, and never translates stored content. A full language switch reloads the route. Save any unsaved fields first.
+
+Use `getCopy()` in Server Components and `useCopy()` in client components. German interface text is the source for [English copy](i18n/en.json). Use `href` for ordinary pages. Keep `/auth` and `/api` paths unchanged. Server Actions only use the validated language hint to prefix app-owned destinations. Refresh both localized paths when changing shared data.
+
 ## Current scope
 
 - [Website homepage, career and mascot editors](docs/development/website-sections.md) let the owner add, reorder and publish bilingual entries at `/website/texts`, `/website/career` and `/website/mascots`.
@@ -143,7 +149,7 @@ The home feed, access table and Vault lists use German dates in `Europe/Berlin` 
 - The request-time allowlist read logs slow development timings and retries one transient Postgres statement timeout before surfacing the auth error.
 - The sidebar submits a same-origin form to `POST /auth/logout`. It keeps the existing global Supabase sign-out. The optional form field `next` accepts a local dashboard path, including query and fragment. Invalid destinations return to `/login` on the configured origin. URL parameters cannot start a sign-out or supply this destination.
 - A GET rechecks dashboard access. Only a confirmed denial clears the current session locally so a revoked account can sign in again. Valid sessions, prefetches and HEAD requests are left alone.
-- GitHub OAuth returns to `/auth/callback`, where the PKCE auth code is exchanged for the dashboard session cookie before redirecting to `/`.
+- GitHub OAuth returns to `/auth/callback`, where the PKCE auth code is exchanged for the dashboard session cookie before returning to the localized home. On sign-in only, the host-only cookie `bv-login-lang` carries `de` or `en` for up to ten minutes at `/auth/callback`. The callback clears it. Missing or invalid values fall back to ordinary language negotiation. Permissions are checked independently.
 - `requireDashboardSession()` remains the authoritative secure check and logs out stale or unauthorized sessions on the server.
 - `requireOwnerSession()` builds on top of that DB-backed session check and protects owner-only routes like `/account`.
 - Server checks reject missing provider identities. Editable profile fields only affect presentation.

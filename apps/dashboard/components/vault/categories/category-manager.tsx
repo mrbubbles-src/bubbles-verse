@@ -30,9 +30,10 @@ import {
   SelectValue,
 } from '@bubbles/ui/shadcn/select';
 
-import { createVaultCategoryAction } from '@/app/(dashboard)/vault/categories/actions';
+import { createVaultCategoryAction } from '@/app/[lang]/(dashboard)/vault/categories/actions';
 import { CategoryDialog } from '@/components/vault/categories/category-dialog';
 import { CategoryTreeList } from '@/components/vault/categories/category-tree-list';
+import { useCopy } from '@/i18n/client';
 
 type CategoryManagerProps = {
   categories: VaultCategoryTreeNode[];
@@ -47,15 +48,17 @@ export function CategoryManager({
   categories,
   parentOptions,
 }: CategoryManagerProps) {
+  const { t } = useCopy();
+
   const [query, setQuery] = useState('');
   const [levelFilter, setLevelFilter] =
     useState<VaultCategoryTreeLevelFilter>('all');
   const levelFilterLabel =
     levelFilter === 'top-level'
-      ? 'Nur Oberkategorien'
+      ? t('Nur Oberkategorien')
       : levelFilter === 'children'
-        ? 'Nur Unterkategorien'
-        : 'Alle Ebenen';
+        ? t('Nur Unterkategorien')
+        : t('Alle Ebenen');
   const summary = getVaultCategoryTreeSummary(categories);
   const filteredCategories = filterVaultCategoryTree(categories, {
     query,
@@ -67,23 +70,26 @@ export function CategoryManager({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-            Kategorien
+            {t('Kategorien')}
           </h1>
           <p className="text-sm text-muted-foreground">
-            {summary.total} {summary.total === 1 ? 'Kategorie' : 'Kategorien'} ·{' '}
+            {summary.total}{' '}
+            {summary.total === 1 ? t('Kategorie') : t('Kategorien')} ·{' '}
             {summary.topLevel}{' '}
-            {summary.topLevel === 1 ? 'Oberkategorie' : 'Oberkategorien'} ·{' '}
-            {summary.child}{' '}
-            {summary.child === 1 ? 'Unterkategorie' : 'Unterkategorien'}
+            {summary.topLevel === 1 ? t('Oberkategorie') : t('Oberkategorien')}{' '}
+            · {summary.child}{' '}
+            {summary.child === 1 ? t('Unterkategorie') : t('Unterkategorien')}
           </p>
         </div>
 
         <CategoryDialog
           action={createVaultCategoryAction}
           dialogId="vault-category-create"
-          title="Neue Kategorie"
-          description="Lege eine neue Oberkategorie oder direkte Unterkategorie an."
-          submitLabel="Kategorie anlegen"
+          title={t('Neue Kategorie')}
+          description={t(
+            'Lege eine neue Oberkategorie oder direkte Unterkategorie an.'
+          )}
+          submitLabel={t('Kategorie anlegen')}
           parentOptions={parentOptions}
           trigger={
             <Button type="button" className="w-full sm:w-auto">
@@ -92,7 +98,7 @@ export function CategoryManager({
                 strokeWidth={2}
                 data-icon="inline-start"
               />
-              Neue Kategorie
+              {t('Neue Kategorie')}
             </Button>
           }
         />
@@ -101,20 +107,20 @@ export function CategoryManager({
       <div className="py-4 sm:py-5">
         <FieldGroup className="grid gap-3 md:grid-cols-[minmax(0,1.2fr)_minmax(12rem,0.7fr)] md:items-end">
           <Field>
-            <FieldLabel htmlFor="vault-category-query">Suche</FieldLabel>
+            <FieldLabel htmlFor="vault-category-query">{t('Suche')}</FieldLabel>
             <FieldContent>
               <Input
                 id="vault-category-query"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Nach Name oder Beschreibung suchen"
+                placeholder={t('Nach Name oder Beschreibung suchen')}
               />
             </FieldContent>
           </Field>
 
           <Field>
             <FieldLabel htmlFor="vault-category-level-filter">
-              Filter
+              {t('Filter')}
             </FieldLabel>
             <FieldContent>
               <Select
@@ -130,12 +136,12 @@ export function CategoryManager({
                 </SelectTrigger>
                 <SelectContent align="start">
                   <SelectGroup>
-                    <SelectItem value="all">Alle Ebenen</SelectItem>
+                    <SelectItem value="all">{t('Alle Ebenen')}</SelectItem>
                     <SelectItem value="top-level">
-                      Nur Oberkategorien
+                      {t('Nur Oberkategorien')}
                     </SelectItem>
                     <SelectItem value="children">
-                      Nur Unterkategorien
+                      {t('Nur Unterkategorien')}
                     </SelectItem>
                   </SelectGroup>
                 </SelectContent>
@@ -150,7 +156,9 @@ export function CategoryManager({
         parentOptions={parentOptions}
         emptyState={
           query || levelFilter !== 'all'
-            ? 'Keine Kategorien passen gerade zu dieser Suche oder diesem Filter.'
+            ? t(
+                'Keine Kategorien passen gerade zu dieser Suche oder diesem Filter.'
+              )
             : undefined
         }
       />

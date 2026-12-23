@@ -1,3 +1,5 @@
+'use client';
+
 import type { ProjectLocale } from '@bubbles/website-content/projects';
 import type { MascotDraft } from '@bubbles/website-content/sections';
 
@@ -10,6 +12,8 @@ import { Field, FieldGroup, FieldLabel } from '@bubbles/ui/shadcn/field';
 import { Input } from '@bubbles/ui/shadcn/input';
 import { Textarea } from '@bubbles/ui/shadcn/textarea';
 
+import { useCopy } from '@/i18n/client';
+
 export function MascotArtwork({
   image,
   website,
@@ -17,12 +21,14 @@ export function MascotArtwork({
   image?: string;
   website: string;
 }) {
+  const { t } = useCopy();
+
   const [failed, setFailed] = useState<string>();
   if (!image || failed === image)
     return (
       <span className="flex flex-col items-center gap-2 text-sm text-muted-foreground">
         <HugeiconsIcon icon={FavouriteIcon} className="size-8" />
-        {image ? 'Bild nicht verfügbar' : 'Noch kein Bild'}
+        {image ? t('Bild nicht verfügbar') : t('Noch kein Bild')}
       </span>
     );
   return (
@@ -46,6 +52,8 @@ export function MascotFields({
   language: ProjectLocale;
   change: (draft: MascotDraft) => void;
 }) {
+  const { t } = useCopy();
+
   const copy = draft.copy[language];
   function update(patch: Partial<typeof copy>) {
     change({
@@ -61,12 +69,12 @@ export function MascotFields({
           id="mascot-name"
           value={draft.name}
           maxLength={32}
-          placeholder="Name des Maskottchens"
+          placeholder={t('Name des Maskottchens')}
           onChange={(e) => change({ ...draft, name: e.target.value })}
         />
       </Field>
       <Field>
-        <FieldLabel htmlFor="mascot-line">Zitat</FieldLabel>
+        <FieldLabel htmlFor="mascot-line">{t('Zitat')}</FieldLabel>
         <Input
           id="mascot-line"
           lang={language}
@@ -81,7 +89,7 @@ export function MascotFields({
         />
       </Field>
       <Field>
-        <FieldLabel htmlFor="mascot-story">Geschichte</FieldLabel>
+        <FieldLabel htmlFor="mascot-story">{t('Geschichte')}</FieldLabel>
         <Textarea
           id="mascot-story"
           lang={language}

@@ -109,8 +109,14 @@ describe('PATCH /api/vault/entries/[id]', () => {
 
     expect(response.status).toBe(200);
     expect(updateVaultEntryMock).toHaveBeenCalled();
-    expect(revalidatePathMock).toHaveBeenCalledWith('/vault/entries');
-    expect(revalidatePathMock).toHaveBeenCalledWith('/vault/entries/entry-id');
+    expect(revalidatePathMock).toHaveBeenCalledWith('/de/vault/entries');
+    expect(revalidatePathMock).toHaveBeenCalledWith('/en/vault/entries');
+    expect(revalidatePathMock).toHaveBeenCalledWith(
+      '/de/vault/entries/entry-id'
+    );
+    expect(revalidatePathMock).toHaveBeenCalledWith(
+      '/en/vault/entries/entry-id'
+    );
     expect(revalidateTagMock).toHaveBeenCalledWith('dashboard:home', {
       expire: 0,
     });
@@ -156,9 +162,16 @@ describe('PATCH /api/vault/entries/[id]', () => {
 
     expect(response.status).toBe(204);
     expect(deleteVaultEntryMock).toHaveBeenCalledWith('entry-id');
-    expect(revalidatePathMock).toHaveBeenCalledWith('/vault');
-    expect(revalidatePathMock).toHaveBeenCalledWith('/vault/entries');
-    expect(revalidatePathMock).toHaveBeenCalledWith('/vault/entries/entry-id');
+    expect(revalidatePathMock).toHaveBeenCalledWith('/de/vault');
+    expect(revalidatePathMock).toHaveBeenCalledWith('/en/vault');
+    expect(revalidatePathMock).toHaveBeenCalledWith('/de/vault/entries');
+    expect(revalidatePathMock).toHaveBeenCalledWith('/en/vault/entries');
+    expect(revalidatePathMock).toHaveBeenCalledWith(
+      '/de/vault/entries/entry-id'
+    );
+    expect(revalidatePathMock).toHaveBeenCalledWith(
+      '/en/vault/entries/entry-id'
+    );
     expect(revalidateTagMock).toHaveBeenCalledWith('dashboard:home', {
       expire: 0,
     });

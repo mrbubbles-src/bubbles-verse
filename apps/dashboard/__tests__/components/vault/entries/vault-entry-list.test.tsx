@@ -10,7 +10,7 @@ const fetchMock = vi.fn();
 vi.stubGlobal('fetch', fetchMock);
 
 vi.mock('next/navigation', () => ({
-  usePathname: () => '/vault/entries',
+  usePathname: () => '/de/vault/entries',
   useRouter: () => ({
     push: routerPushMock,
     refresh: routerRefreshMock,
@@ -82,7 +82,7 @@ describe('VaultEntryList', () => {
     expect(screen.getByText('Veröffentlicht')).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Vorschau öffnen' })
-    ).toHaveAttribute('href', '/vault/preview/entry-1');
+    ).toHaveAttribute('href', '/de/vault/preview/entry-1');
     expect(
       screen.getByRole('button', { name: 'Eintrag löschen' })
     ).not.toHaveAttribute('title');
@@ -127,7 +127,7 @@ describe('VaultEntryList', () => {
     expect(screen.getByText('Seite 2 von 3')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Zurück' })).toHaveAttribute(
       'href',
-      '/vault/entries?query=React'
+      '/de/vault/entries?query=React'
     );
     expect(screen.getByRole('button', { name: 'Seite 2' })).toBeDisabled();
   });
@@ -189,7 +189,7 @@ describe('VaultEntryList', () => {
     });
 
     expect(routerPushMock).toHaveBeenCalledWith(
-      '/vault/entries?query=React&page=2&entry=deleted'
+      '/de/vault/entries?query=React&page=2&entry=deleted'
     );
     expect(routerRefreshMock).toHaveBeenCalled();
   });

@@ -27,6 +27,7 @@ import { Textarea } from '@bubbles/ui/shadcn/textarea';
 import { ProjectActions } from '@/components/website-projects/project-actions';
 import { ProjectDetails } from '@/components/website-projects/project-details';
 import { ProjectMedia } from '@/components/website-projects/project-media';
+import { useCopy } from '@/i18n/client';
 import Orbit from '@/public/images/icon/bubbles-verse-dashboard-icon.webp';
 import { CopyField } from './copy-field';
 import { OrbitPanel } from './suggestions';
@@ -57,6 +58,8 @@ export function ProjectTextEditor({
   sources: readonly ProjectTextSource[];
   workspace?: EditingProject;
 }) {
+  const { t } = useCopy();
+
   const [initial] = useState(
     () => workspace?.record?.draft ?? emptyProject(workspace)
   );
@@ -87,7 +90,7 @@ export function ProjectTextEditor({
     <div
       className="inline-flex shrink-0 gap-1 rounded-lg bg-card p-1"
       role="group"
-      aria-label="Textsprache">
+      aria-label={t('Textsprache')}>
       {(['de', 'en'] as const).map((lang) => (
         <Button
           key={lang}
@@ -97,7 +100,7 @@ export function ProjectTextEditor({
           disabled={busy}
           onClick={() => setLanguage(lang)}
           aria-pressed={language === lang}>
-          {lang === 'de' ? 'Deutsch' : 'Englisch'}
+          {lang === 'de' ? t('Deutsch') : t('Englisch')}
         </Button>
       ))}
     </div>
@@ -105,11 +108,11 @@ export function ProjectTextEditor({
   const name = (
     <Field>
       <FieldLabel htmlFor="project-title" className="text-base">
-        Projektname
+        {t('Projektname')}
       </FieldLabel>
       <Input
         id="project-title"
-        placeholder="z. B. It Counts"
+        placeholder={t('z. B. It Counts')}
         value={title}
         disabled={busy}
         maxLength={projectInputLimits.title}
@@ -123,22 +126,26 @@ export function ProjectTextEditor({
       {' '}
       <Field>
         <FieldLabel htmlFor="project-notes" className="text-base">
-          Stichpunkte
+          {t('Stichpunkte')}
         </FieldLabel>
         <Textarea
           id="project-notes"
           className="min-h-32 resize-y p-3 leading-relaxed md:text-base"
           rows={4}
           maxLength={projectInputLimits.notes}
-          placeholder="Ich wollte, dass auch ein kurzer Spaziergang zählt. Dotty macht dabei Mut."
+          placeholder={t(
+            'Ich wollte, dass auch ein kurzer Spaziergang zählt. Dotty macht dabei Mut.'
+          )}
           value={notes}
           disabled={busy}
           onChange={(e) => setNotes(e.target.value)}
         />
         <FieldDescription>
           {workspace
-            ? 'Die Notizen bleiben nach dem Speichern des Projekts nur in diesem Tab.'
-            : 'Für beide Sprachen verwendest du dieselben Notizen.'}
+            ? t(
+                'Die Notizen bleiben nach dem Speichern des Projekts nur in diesem Tab.'
+              )
+            : t('Für beide Sprachen verwendest du dieselben Notizen.')}
         </FieldDescription>
       </Field>
     </>
@@ -192,12 +199,12 @@ export function ProjectTextEditor({
               ref={headingRef}
               tabIndex={-1}
               className="scroll-mt-32 font-heading text-2xl font-semibold tracking-tight outline-none sm:text-3xl">
-              {workspace.record ? 'Projekt bearbeiten' : 'Neues Projekt'}
+              {workspace.record ? t('Projekt bearbeiten') : t('Neues Projekt')}
             </h1>
             <p className="text-sm text-muted-foreground">
               {workspace.stage === 'development'
-                ? 'Entwicklung · Nur auf deiner lokalen Website'
-                : 'Produktion · Öffentliche Website'}
+                ? t('Entwicklung · Nur auf deiner lokalen Website')
+                : t('Produktion · Öffentliche Website')}
             </p>
           </div>
           {languages}
@@ -230,6 +237,7 @@ export function ProjectTextEditor({
           </div>
         </fieldset>
         <ProjectActions
+          language={language}
           workspace={{
             ...workspace,
             onChange: (record) => {
@@ -250,10 +258,10 @@ export function ProjectTextEditor({
       <header className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
         <div className="space-y-2">
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-            Projekttexte
+            {t('Projekttexte')}
           </h1>
           <p className="max-w-prose text-pretty text-muted-foreground">
-            Eine ausführliche und eine kurze Fassung für deine Website.
+            {t('Eine ausführliche und eine kurze Fassung für deine Website.')}
           </p>
         </div>
         {languages}
@@ -268,9 +276,11 @@ export function ProjectTextEditor({
               className="size-16 shrink-0 object-contain sm:size-20"
             />
             <div className="space-y-1">
-              <h2 className="text-xl font-semibold">Deine Idee</h2>
+              <h2 className="text-xl font-semibold">{t('Deine Idee')}</h2>
               <p className="max-w-prose text-pretty text-muted-foreground">
-                Was hast du gebaut und wofür? Ein paar Stichpunkte reichen.
+                {t(
+                  'Was hast du gebaut und wofür? Ein paar Stichpunkte reichen.'
+                )}
               </p>
             </div>
           </div>
@@ -285,19 +295,21 @@ export function ProjectTextEditor({
                 icon={PencilEdit01Icon}
                 className="size-5 shrink-0 text-primary"
               />
-              {title.trim() || 'Dein Entwurf'}
+              {title.trim() || t('Dein Entwurf')}
             </h2>
             <span className="font-medium text-primary">
-              {language === 'de' ? 'Deutsch' : 'Englisch'}
+              {language === 'de' ? t('Deutsch') : t('Englisch')}
             </span>
           </div>
           <p className="text-pretty text-muted-foreground">
-            Beim Sprachwechsel bleiben beide Fassungen erhalten.
+            {t('Beim Sprachwechsel bleiben beide Fassungen erhalten.')}
           </p>
 
           {fields}
           <p className="text-sm text-muted-foreground">
-            Nur in diesem Tab. Kopiere deine Texte, bevor du die Seite verlässt.
+            {t(
+              'Nur in diesem Tab. Kopiere deine Texte, bevor du die Seite verlässt.'
+            )}
           </p>
         </section>
       </div>

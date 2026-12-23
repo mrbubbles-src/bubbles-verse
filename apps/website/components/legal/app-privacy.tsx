@@ -106,8 +106,8 @@ function Dashboard({ de }: { de: boolean }) {
       </p>
       <p>
         {de
-          ? 'Sitzungscookies halten dich angemeldet, bis du dich abmeldest oder die Sitzung abläuft oder widerrufen wird. Konto und Rechte bleiben für die Dauer der Zugangsverwaltung gespeichert. Entwürfe und veröffentlichte Inhalte liegen bis zu ihrer Löschung in der Datenbank. Für temporäre Entwürfe und Budgeteinstellungen nutze ich zusätzlich den lokalen Browserspeicher.'
-          : 'Session cookies keep you signed in until you sign out or the session expires or is revoked. Account and permission records are kept for as long as needed to manage access. Drafts and published content remain in the database until deleted. Temporary drafts and budget preferences also use browser storage.'}
+          ? 'Beim Start der Anmeldung merkt sich ein Cookie für höchstens zehn Minuten die gewählte Sprache, damit du in derselben Sprache zurückkommst. Sitzungscookies halten dich angemeldet, bis du dich abmeldest oder die Sitzung abläuft oder widerrufen wird. Konto und Rechte bleiben für die Dauer der Zugangsverwaltung gespeichert. Entwürfe und veröffentlichte Inhalte liegen bis zu ihrer Löschung in der Datenbank. Für temporäre Entwürfe und Budgeteinstellungen nutze ich zusätzlich den lokalen Browserspeicher.'
+          : 'When you start signing in, a cookie remembers your chosen language for up to ten minutes so you can return in the same language. Session cookies keep you signed in until you sign out or the session expires or is revoked. Account and permission records are kept for as long as needed to manage access. Drafts and published content remain in the database until deleted. Temporary drafts and budget preferences also use browser storage.'}
       </p>
       <h3>{de ? 'Optionale Textassistenz' : 'Optional writing assistance'}</h3>
       <p>

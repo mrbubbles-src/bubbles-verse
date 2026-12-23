@@ -10,6 +10,8 @@ import { cache } from 'react';
 
 import { redirect } from 'next/navigation';
 
+import { dashboardDestination } from '@/i18n/destination';
+
 export type DashboardSession = {
   user: User;
   accessEntry: DashboardAccessEntry;
@@ -53,7 +55,11 @@ const getDashboardSession = cache(async () => {
   const result = await checkDashboardAccess();
 
   if (result.status !== 200) {
-    redirect(result.status === 401 ? '/login' : '/auth/logout');
+    redirect(
+      await dashboardDestination(
+        result.status === 401 ? '/login' : '/auth/logout'
+      )
+    );
   }
 
   return result.session;
@@ -80,7 +86,7 @@ export async function requireDashboardManagerSession() {
   const session = await getDashboardSession();
 
   if (!canManageDashboardVault(session.accessEntry.userRole)) {
-    redirect('/');
+    redirect(await dashboardDestination('/'));
     throw new Error('Dashboard manager access required.');
   }
 
@@ -97,7 +103,7 @@ export async function requireOwnerSession() {
   const session = await getDashboardSession();
 
   if (session.accessEntry.userRole !== 'owner') {
-    redirect('/');
+    redirect(await dashboardDestination('/'));
     throw new Error('Owner access required.');
   }
 

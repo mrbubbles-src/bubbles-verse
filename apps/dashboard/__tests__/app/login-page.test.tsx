@@ -4,7 +4,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import LoginPage from '@/app/login/page';
+import LoginPage from '@/app/[lang]/login/page';
 
 const signInWithOAuthMock = vi.fn();
 const getPublicDashboardEnvMock = vi.fn();
@@ -14,6 +14,7 @@ const replaceStateMock =
     (data: string | null, unused: string, url?: string | URL | null) => void
   >();
 
+vi.mock('next/navigation', () => ({ usePathname: () => '/de/login' }));
 vi.mock('@/lib/env', () => ({
   getPublicDashboardEnv: () => getPublicDashboardEnvMock(),
 }));

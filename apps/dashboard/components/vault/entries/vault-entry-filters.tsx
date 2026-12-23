@@ -24,11 +24,7 @@ import {
   SelectValue,
 } from '@bubbles/ui/shadcn/select';
 
-const statuses = {
-  all: 'Alle Status',
-  draft: 'Nur Entwürfe',
-  published: 'Nur veröffentlicht',
-} satisfies Record<VaultEntryListFilters['status'], string>;
+import { useCopy } from '@/i18n/client';
 
 type VaultEntryFiltersProps = {
   categories: VaultEntryCategoryOption[];
@@ -45,8 +41,15 @@ export function VaultEntryFilters({
   categories,
   filters,
 }: VaultEntryFiltersProps) {
+  const { t, href } = useCopy();
+  const statuses = {
+    all: t('Alle Status'),
+    draft: t('Nur Entwürfe'),
+    published: t('Nur veröffentlicht'),
+  } satisfies Record<VaultEntryListFilters['status'], string>;
+
   const categoryItems = [
-    { value: 'all', label: 'Alle Kategorien' },
+    { value: 'all', label: t('Alle Kategorien') },
     ...categories.map((category) => ({
       value: category.id,
       label: category.label,
@@ -59,19 +62,19 @@ export function VaultEntryFilters({
   ]);
 
   return (
-    <form key={key} action="/vault/entries" className="py-4 sm:py-5">
+    <form key={key} action={href('/vault/entries')} className="py-4 sm:py-5">
       <input type="hidden" name="page" value="1" />
       <input type="hidden" name="pageSize" value={String(filters.pageSize)} />
 
       <FieldGroup className="grid gap-3 md:grid-cols-[minmax(0,1.25fr)_minmax(12rem,0.75fr)_minmax(12rem,0.9fr)_auto] md:items-end">
         <Field>
-          <FieldLabel htmlFor="vault-entry-query">Suche</FieldLabel>
+          <FieldLabel htmlFor="vault-entry-query">{t('Suche')}</FieldLabel>
           <FieldContent>
             <Input
               id="vault-entry-query"
               name="query"
               defaultValue={filters.query}
-              placeholder="Nach Titel suchen"
+              placeholder={t('Nach Titel suchen')}
             />
           </FieldContent>
         </Field>
@@ -101,7 +104,7 @@ export function VaultEntryFilters({
 
         <Field>
           <FieldLabel htmlFor="vault-entry-category-filter">
-            Kategorie
+            {t('Kategorie')}
           </FieldLabel>
           <FieldContent>
             <Select
@@ -128,13 +131,13 @@ export function VaultEntryFilters({
 
         <div className="flex items-center gap-2 md:justify-end">
           <Button type="submit" variant="outline">
-            Anwenden
+            {t('Anwenden')}
           </Button>
           <Button
-            render={<Link href="/vault/entries" />}
+            render={<Link href={href('/vault/entries')} />}
             nativeButton={false}
             variant="ghost">
-            Zurücksetzen
+            {t('Zurücksetzen')}
           </Button>
         </div>
       </FieldGroup>

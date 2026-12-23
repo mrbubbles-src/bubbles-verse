@@ -1,13 +1,15 @@
+'use client';
+
 import type { UsageReceipt } from '@bubbles/ai/usage';
 
-import {
-  formatCost,
-  formatTokens,
-  modelName,
-  sourceName,
-} from '@/lib/ai-usage/history';
+import { modelName, sourceName, usageFormats } from '@/lib/ai-usage/history';
+
+import { useCopy } from '@/i18n/client';
 
 export function LastRequest({ usage }: { usage: UsageReceipt }) {
+  const { t, language } = useCopy();
+  const { formatCost, formatTokens } = usageFormats[language];
+
   const {
     source,
     model,
@@ -23,39 +25,40 @@ export function LastRequest({ usage }: { usage: UsageReceipt }) {
     write30m === null || write12h === null ? null : write30m + write12h;
   return (
     <section
-      aria-label="Letzte KI-Anfrage"
+      aria-label={t('Letzte KI-Anfrage')}
       role="status"
       className="flex flex-col gap-1 rounded-lg bg-muted/50 p-3 text-sm tabular-nums">
       <strong>
-        Letzte Anfrage · {modelName(model)} · {sourceName(source)}
+        {t('Letzte Anfrage ·')} {modelName(model)} · {sourceName(source)}
       </strong>
       {input === null ? (
-        <p>OpenAI hat keine vollständigen Tokenzahlen gemeldet.</p>
+        <p>{t('OpenAI hat keine vollständigen Tokenzahlen gemeldet.')}</p>
       ) : (
         <>
           <p>
-            {formatTokens(input)} Eingabetokens · {formatTokens(output)}{' '}
-            Ausgabetokens
+            {formatTokens(input)} {t('Eingabetokens ·')} {formatTokens(output)}{' '}
+            {t('Ausgabetokens')}
           </p>
           <p className="text-muted-foreground">
-            Davon {formatTokens(cached)} aus dem Cache, {formatTokens(writes)}{' '}
-            in den Cache geschrieben und {formatTokens(reasoning)} Denktokens.
+            {t('Davon')} {formatTokens(cached)} {t('aus dem Cache,')}{' '}
+            {formatTokens(writes)} {t('in den Cache geschrieben und')}{' '}
+            {formatTokens(reasoning)} {t('Denktokens.')}
           </p>
         </>
       )}
       {nanoUsd !== null ? (
         <p>
           {source === 'api'
-            ? 'Geschätzte API-Kosten'
-            : 'API-Vergleich (über ChatGPT genutzt)'}{' '}
+            ? t('Geschätzte API-Kosten')
+            : t('API-Vergleich (über ChatGPT genutzt)')}{' '}
           · <strong>{formatCost(nanoUsd)}</strong>
         </p>
       ) : (
-        <p>Kostenschätzung nicht verfügbar.</p>
+        <p>{t('Kostenschätzung nicht verfügbar.')}</p>
       )}
       {!usage.saved && (
         <p role="alert">
-          Dieser Messwert konnte nicht im Verlauf gespeichert werden.
+          {t('Dieser Messwert konnte nicht im Verlauf gespeichert werden.')}
         </p>
       )}
     </section>

@@ -1,3 +1,5 @@
+'use client';
+
 import type { ProjectLocale } from '@bubbles/website-content/projects';
 import type { SectionDraft } from '@bubbles/website-content/sections';
 
@@ -14,6 +16,8 @@ import {
   homeTextLimits,
 } from '@bubbles/website-content/home-copy';
 
+import { useCopy } from '@/i18n/client';
+
 type HomeDraft = Extract<SectionDraft, { kind: 'intro' }>;
 
 export function HomeFields({
@@ -25,6 +29,8 @@ export function HomeFields({
   language: ProjectLocale;
   change: (draft: HomeDraft) => void;
 }) {
+  const { t } = useCopy();
+
   const copy = { ...defaultHomeTexts[language], ...draft.copy[language] };
   function set(field: keyof typeof copy, value: string) {
     change({
@@ -35,7 +41,7 @@ export function HomeFields({
   return (
     <FieldGroup>
       <Field>
-        <FieldLabel htmlFor="intro-greeting">Begrüßung</FieldLabel>
+        <FieldLabel htmlFor="intro-greeting">{t('Begrüßung')}</FieldLabel>
         <Input
           lang={language}
           id="intro-greeting"
@@ -43,14 +49,16 @@ export function HomeFields({
           maxLength={homeTextLimits.greeting}
           onChange={(event) => set('greeting', event.target.value)}
         />
-        <FieldDescription>Darunter steht dein Name „Manuel.“</FieldDescription>
+        <FieldDescription>
+          {t('Darunter steht dein Name „Manuel.“')}
+        </FieldDescription>
       </Field>
       <div className="space-y-2">
         <div className="grid gap-3 sm:grid-cols-2">
           {(['city', 'country'] as const).map((field) => (
             <Field key={field}>
               <FieldLabel htmlFor={'intro-' + field}>
-                {field === 'city' ? 'Ort' : 'Land'}
+                {field === 'city' ? t('Ort') : t('Land')}
               </FieldLabel>
               <Input
                 id={'intro-' + field}
@@ -63,16 +71,17 @@ export function HomeFields({
           ))}
         </div>
         <FieldDescription>
-          Steht unter deinem Foto. Die Anschrift im Impressum bleibt
-          unverändert.
+          {t(
+            'Steht unter deinem Foto. Die Anschrift im Impressum bleibt unverändert.'
+          )}
         </FieldDescription>
       </div>
       {(['hero', 'family'] as const).map((field) => (
         <Field key={field}>
           <FieldLabel htmlFor={'intro-' + field}>
             {field === 'hero'
-              ? 'Kurzvorstellung'
-              : 'Einleitung zum Bubbles-Verse'}
+              ? t('Kurzvorstellung')
+              : t('Einleitung zum Bubbles-Verse')}
           </FieldLabel>
           <Textarea
             id={'intro-' + field}
@@ -84,8 +93,8 @@ export function HomeFields({
           />
           <FieldDescription>
             {field === 'family' &&
-              'Erscheint mit dem ersten veröffentlichten Maskottchen. '}
-            {copy[field].length} / {homeTextLimits[field]} Zeichen
+              t('Erscheint mit dem ersten veröffentlichten Maskottchen.') + ' '}
+            {copy[field].length} / {homeTextLimits[field]} {t('Zeichen')}
           </FieldDescription>
         </Field>
       ))}

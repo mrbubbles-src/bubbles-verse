@@ -254,8 +254,8 @@ Mehrere Patterns eignen sich für wiederverwendbare Bausteine in `@bubbles/ui`:
 
 Für Editor-Arbeit unter `Einträge`:
 
-- temporärer Punkt `Neuer Eintrag (Draft)`
-- temporärer Punkt `Eintrag bearbeiten (Draft)`
+- temporärer Punkt `Neuer Eintrag (Entwurf)`
+- temporärer Punkt `Eintrag bearbeiten (Entwurf)`
 - beide eingerückt unter `Einträge`
 - beide mit kleinem Schließen-/Löschen-Icon
 

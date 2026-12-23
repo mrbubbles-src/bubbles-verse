@@ -1,3 +1,5 @@
+'use client';
+
 import type { ProjectTextSource } from '@/lib/project-texts/contract';
 import type { SectionRecord } from '@/lib/website-sections/contract';
 import type {
@@ -22,6 +24,7 @@ import { sectionDraft, sectionIssue } from '@bubbles/website-content/sections';
 
 import { OrbitPanel } from '@/components/project-texts/suggestions';
 import { sectionGroups } from '@/components/project-texts/translation';
+import { useCopy } from '@/i18n/client';
 import { CareerFields, newPosition } from './career-fields';
 import { HomeFields, HomePreview } from './home-fields';
 import { WebsiteImageUpload } from './image-upload';
@@ -181,6 +184,8 @@ export function SectionEditor({
   onBack,
   onChange,
 }: Props) {
+  const { t, language: uiLanguage } = useCopy();
+
   const [selectedRole, setSelectedRole] = useState<string>();
   const [initial] = useState(() => record?.draft ?? blank(kind, nextOrder));
   const [draft, setDraft] = useState(initial);
@@ -198,13 +203,21 @@ export function SectionEditor({
   const mascot = kind === 'mascot';
   const home = kind === 'intro';
   const sectionName = home
-    ? 'Startseite und Bubbles-Verse'
+    ? t('Startseite und Bubbles-Verse')
     : mascot
-      ? 'Maskottchen'
+      ? uiLanguage === 'en'
+        ? 'Mascot'
+        : t('Maskottchen')
       : kind === 'milestone'
-        ? 'Persönliche Station'
-        : 'Beruf oder Ausbildung';
-  const name = title(draft, 'de') || title(draft, 'en') || sectionName;
+        ? t('Persönliche Station')
+        : t('Beruf oder Ausbildung');
+  const displayName = (item: SectionDraft) =>
+    home
+      ? t('Startseitentexte')
+      : title(item, uiLanguage) ||
+        title(item, uiLanguage === 'de' ? 'en' : 'de') ||
+        sectionName;
+  const name = displayName(draft);
   return (
     <section className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
@@ -214,22 +227,22 @@ export function SectionEditor({
             tabIndex={-1}
             className="scroll-mt-32 font-heading text-2xl font-semibold tracking-tight wrap-anywhere outline-none sm:text-3xl">
             {home
-              ? 'Startseitentexte'
+              ? t('Startseitentexte')
               : record
-                ? title(record.draft, 'de') || sectionName
+                ? displayName(record.draft)
                 : mascot
-                  ? 'Neues Maskottchen'
-                  : 'Neue Station'}
+                  ? t('Neues Maskottchen')
+                  : t('Neue Station')}
           </h1>
           <p className="text-sm text-muted-foreground">
-            {stage === 'development' ? 'Entwicklung' : 'Produktion'} ·{' '}
+            {stage === 'development' ? t('Entwicklung') : t('Produktion')} ·{' '}
             {sectionName}
           </p>
         </div>
         <div
           className="inline-flex shrink-0 gap-1 rounded-lg bg-card p-1"
           role="group"
-          aria-label="Textsprache">
+          aria-label={t('Textsprache')}>
           {(['de', 'en'] as const).map((lang) => (
             <Button
               type="button"
@@ -239,7 +252,7 @@ export function SectionEditor({
               aria-pressed={language === lang}
               variant={language === lang ? 'default' : 'ghost'}
               onClick={() => setLanguage(lang)}>
-              {lang === 'de' ? 'Deutsch' : 'Englisch'}
+              {lang === 'de' ? t('Deutsch') : t('Englisch')}
             </Button>
           ))}
         </div>
@@ -248,7 +261,8 @@ export function SectionEditor({
         disabled={busy}
         className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start lg:gap-9">
         <legend className="sr-only">
-          {sectionName} auf {language === 'de' ? 'Deutsch' : 'Englisch'}
+          {sectionName} {t('auf')}{' '}
+          {language === 'de' ? t('Deutsch') : t('Englisch')}
         </legend>
         <FieldGroup className="min-w-0">
           {draft.kind === 'intro' ? (
@@ -282,7 +296,9 @@ export function SectionEditor({
           )}
           {draft.kind !== 'intro' && (
             <Field>
-              <FieldLabel htmlFor="website-order">Reihenfolge</FieldLabel>
+              <FieldLabel htmlFor="website-order">
+                {t('Reihenfolge')}
+              </FieldLabel>
               <Input
                 id="website-order"
                 type="number"
@@ -295,9 +311,9 @@ export function SectionEditor({
                 }
               />
               <FieldDescription>
-                Kleinere Zahlen stehen weiter vorne.
+                {t('Kleinere Zahlen stehen weiter vorne.')}
                 {mascot
-                  ? ' Das erste Maskottchen ist beim Laden ausgewählt.'
+                  ? t(' Das erste Maskottchen ist beim Laden ausgewählt.')
                   : ''}
               </FieldDescription>
             </Field>
@@ -305,9 +321,11 @@ export function SectionEditor({
         </FieldGroup>
         <div className="dashboard-studio-panel min-w-0 space-y-5 p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-heading text-lg font-semibold">Vorschau</h2>
+            <h2 className="font-heading text-lg font-semibold">
+              {t('Vorschau')}
+            </h2>
             <span className="text-sm text-muted-foreground">
-              {language === 'de' ? 'Deutsch' : 'Englisch'}
+              {language === 'de' ? t('Deutsch') : t('Englisch')}
             </span>
           </div>
           <Preview draft={draft} language={language} website={website} />
@@ -317,7 +335,7 @@ export function SectionEditor({
               href={website + '/' + language + '/empty-preview'}
               target="_blank"
               rel="noopener noreferrer">
-              Ersten Start ohne Inhalte ansehen
+              {t('Ersten Start ohne Inhalte ansehen')}
             </a>
           )}
           {draft.kind === 'mascot' && (

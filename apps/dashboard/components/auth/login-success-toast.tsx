@@ -6,6 +6,8 @@ import { useEffect } from 'react';
 
 import { toast } from '@bubbles/ui/lib/sonner';
 
+import { useCopy } from '@/i18n/client';
+
 /**
  * Shows a one-time success toast after a real dashboard login round-trip.
  *
@@ -16,10 +18,12 @@ import { toast } from '@bubbles/ui/lib/sonner';
  * @returns `null` because the component only coordinates side effects.
  */
 export function LoginSuccessToast() {
+  const { t } = useCopy();
+
   useEffect(() => {
     if (!consumeDashboardLoginAttempt()) return;
-    toast.success('Erfolgreich angemeldet.');
-  }, []);
+    toast.success(t('Erfolgreich angemeldet.'));
+  }, [t]);
 
   return null;
 }

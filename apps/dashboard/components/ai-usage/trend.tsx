@@ -1,6 +1,8 @@
+'use client';
+
 import type { summarize } from '@/lib/ai-usage/history';
 
-import { formatCost, formatTokens, shortDate } from '@/lib/ai-usage/history';
+import { usageFormats } from '@/lib/ai-usage/history';
 
 import { useState } from 'react';
 
@@ -21,8 +23,10 @@ import {
   SelectValue,
 } from '@bubbles/ui/shadcn/select';
 
+import { useCopy } from '@/i18n/client';
+
 type Series = ReturnType<typeof summarize>['series'];
-const options = [
+const metrics = [
   { value: 'tokens', label: 'Tokens' },
   { value: 'apiCost', label: 'API-Kosten' },
   { value: 'planCost', label: 'API-Vergleich für ChatGPT' },
@@ -30,6 +34,13 @@ const options = [
 
 /** The two money series are mutually exclusive so plan estimates never stack on API spend. */
 export function UsageTrend({ series }: { series: Series }) {
+  const { t, language, label: translate } = useCopy();
+  const { shortDate, formatCost, formatTokens } = usageFormats[language];
+  const options = metrics.map((metric) => ({
+    ...metric,
+    label: translate(metric.label),
+  }));
+
   const [mode, setMode] = useState<(typeof options)[number]['value']>('tokens');
   const [active, select] = useState<number | null>(null);
   const tokens = mode === 'tokens';
@@ -53,14 +64,16 @@ export function UsageTrend({ series }: { series: Series }) {
       : missed && !value(d)
         ? '–'
         : format(value(d));
-    return shortDate(d.day) + ' · ' + amount + (missed ? ' · lückenhaft' : '');
+    return (
+      shortDate(d.day) + ' · ' + amount + (missed ? t(' · lückenhaft') : '')
+    );
   };
   return (
     <Card className="min-w-0">
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <CardTitle>
-            <h2>Tagesverlauf</h2>
+            <h2>{t('Tagesverlauf')}</h2>
           </CardTitle>
           <Select
             items={options}
@@ -73,7 +86,7 @@ export function UsageTrend({ series }: { series: Series }) {
             }}>
             <SelectTrigger
               size="sm"
-              aria-label="Messgröße"
+              aria-label={t('Messgröße')}
               className="max-w-full">
               <SelectValue />
             </SelectTrigger>
@@ -90,23 +103,25 @@ export function UsageTrend({ series }: { series: Series }) {
         </div>
         <CardDescription>
           {tokens
-            ? 'Eingabe und Ausgabe zusammen, einschließlich Denktokens.'
+            ? t('Eingabe und Ausgabe zusammen, einschließlich Denktokens.')
             : plan
-              ? 'So viel hätten die ChatGPT-Anfragen zum API-Standardpreis gekostet.'
-              : 'Geschätzte Kosten der Anfragen über deinen API-Schlüssel.'}
+              ? t(
+                  'So viel hätten die ChatGPT-Anfragen zum API-Standardpreis gekostet.'
+                )
+              : t('Geschätzte Kosten der Anfragen über deinen API-Schlüssel.')}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex min-w-0 flex-col gap-3">
         {!max ? (
           <p className="py-6 text-sm text-muted-foreground">
-            Für diese Auswahl gibt es noch keine Messwerte.
+            {t('Für diese Auswahl gibt es noch keine Messwerte.')}
           </p>
         ) : (
           <>
             <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm tabular-nums">
               <strong>{label(current)}</strong>
               <span className="text-muted-foreground">
-                Höchstwert {format(max)}
+                {t('Höchstwert')} {format(max)}
               </span>
             </div>
             <div className="relative flex h-36 items-end justify-around border-y border-border/70 bg-muted/15">
@@ -149,7 +164,7 @@ export function UsageTrend({ series }: { series: Series }) {
                 min={0}
                 max={series.length - 1}
                 value={index}
-                aria-label="Tag im Verlauf"
+                aria-label={t('Tag im Verlauf')}
                 aria-valuetext={label(current)}
                 onChange={(event) => select(event.currentTarget.valueAsNumber)}
                 onPointerMove={(event) => {
@@ -191,7 +206,7 @@ export function UsageTrend({ series }: { series: Series }) {
                   ChatGPT
                 </span>
               )}
-              <span>Tag per Maus, Wischen oder Pfeiltasten wählen</span>
+              <span>{t('Tag per Maus, Wischen oder Pfeiltasten wählen')}</span>
             </div>
           </>
         )}

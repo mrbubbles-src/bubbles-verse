@@ -38,13 +38,8 @@ import { useFormStatus } from 'react-dom';
 import {
   createDashboardAccessEntryAction,
   updateDashboardAccessEntryAction,
-} from '@/app/(dashboard)/account/actions';
-
-const roleItems = DASHBOARD_ACCESS_ROLE_VALUES.map((value) => ({
-  value,
-  label: formatDashboardAccessRoleLabel(value),
-}));
-const accessItems = { true: 'Aktiv', false: 'Gesperrt' };
+} from '@/app/[lang]/(dashboard)/account/actions';
+import { useCopy } from '@/i18n/client';
 
 type DashboardAccessDialogProps =
   | {
@@ -62,11 +57,13 @@ type DashboardAccessDialogProps =
  * @returns A disabled button while the dialog form is submitting.
  */
 function DashboardAccessSubmitButton({ label }: { label: string }) {
+  const { t } = useCopy();
+
   const { pending } = useFormStatus();
 
   return (
     <Button type="submit" disabled={pending}>
-      {pending ? 'Speichern …' : label}
+      {pending ? t('Speichern …') : label}
     </Button>
   );
 }
@@ -88,10 +85,16 @@ function DashboardAccessMutableFields({
   dashboardAccess: boolean;
   userRole: DashboardAccessRole;
 }) {
+  const { t, label } = useCopy();
+  const roleItems = DASHBOARD_ACCESS_ROLE_VALUES.map((value) => ({
+    value,
+    label: label(formatDashboardAccessRoleLabel(value)),
+  }));
+  const accessItems = { true: t('Aktiv'), false: t('Gesperrt') };
   return (
     <FieldGroup className="grid gap-4 sm:grid-cols-2">
       <Field>
-        <FieldLabel htmlFor={`${idPrefix}-role`}>Rolle</FieldLabel>
+        <FieldLabel htmlFor={`${idPrefix}-role`}>{t('Rolle')}</FieldLabel>
         <FieldContent>
           <Select defaultValue={userRole} name="userRole" items={roleItems}>
             <SelectTrigger id={`${idPrefix}-role`} className="w-full">
@@ -122,8 +125,8 @@ function DashboardAccessMutableFields({
             </SelectTrigger>
             <SelectContent align="start">
               <SelectGroup>
-                <SelectItem value="true">Aktiv</SelectItem>
-                <SelectItem value="false">Gesperrt</SelectItem>
+                <SelectItem value="true">{t('Aktiv')}</SelectItem>
+                <SelectItem value="false">{t('Gesperrt')}</SelectItem>
               </SelectGroup>
             </SelectContent>
           </Select>
@@ -131,19 +134,20 @@ function DashboardAccessMutableFields({
       </Field>
 
       <Field className="sm:col-span-2">
-        <FieldLabel htmlFor={`${idPrefix}-note`}>Notiz</FieldLabel>
+        <FieldLabel htmlFor={`${idPrefix}-note`}>{t('Notiz')}</FieldLabel>
         <FieldContent>
           <Textarea
             id={`${idPrefix}-note`}
             name="note"
             defaultValue={note}
-            placeholder="Optionaler Kontext für dich oder andere Owner."
+            placeholder={t('Optionaler Kontext für dich oder andere Owner.')}
             rows={4}
             className="min-h-28"
           />
           <FieldDescription>
-            Praktisch für redaktionelle Rollen, befristete Zugänge oder interne
-            Hinweise.
+            {t(
+              'Praktisch für redaktionelle Rollen, befristete Zugänge oder interne Hinweise.'
+            )}
           </FieldDescription>
         </FieldContent>
       </Field>
@@ -159,6 +163,8 @@ function AccessIdentity({
   entry?: DashboardAccessEntry;
   idPrefix: string;
 }) {
+  const { t } = useCopy();
+
   if (entry)
     return (
       <>
@@ -172,13 +178,13 @@ function AccessIdentity({
         <dl className="grid gap-3 text-sm sm:grid-cols-2">
           <div className="flex flex-col gap-1">
             <dt className="text-xs font-semibold tracking-[0.24em] text-muted-foreground uppercase">
-              GitHub-Name
+              {t('GitHub-Name')}
             </dt>
             <dd className="font-medium">@{entry.githubUsername}</dd>
           </div>
           <div className="flex flex-col gap-1">
             <dt className="text-xs font-semibold tracking-[0.24em] text-muted-foreground uppercase">
-              E-Mail
+              {t('E-Mail')}
             </dt>
             <dd className="wrap-anywhere">{entry.email}</dd>
           </div>
@@ -189,7 +195,7 @@ function AccessIdentity({
     <FieldGroup className="grid gap-4 sm:grid-cols-2">
       <Field>
         <FieldLabel htmlFor={`${idPrefix}-github-username`}>
-          GitHub-Name
+          {t('GitHub-Name')}
         </FieldLabel>
         <FieldContent>
           <Input
@@ -202,7 +208,7 @@ function AccessIdentity({
       </Field>
 
       <Field>
-        <FieldLabel htmlFor={`${idPrefix}-email`}>E-Mail</FieldLabel>
+        <FieldLabel htmlFor={`${idPrefix}-email`}>{t('E-Mail')}</FieldLabel>
         <FieldContent>
           <Input
             id={`${idPrefix}-email`}
@@ -224,30 +230,36 @@ function AccessIdentity({
  * @returns The action trigger plus the corresponding modal dialog.
  */
 export function DashboardAccessDialog(props: DashboardAccessDialogProps) {
+  const { t } = useCopy();
+
   const [open, setOpen] = useState(false);
   const isCreateDialog = props.mode === 'create';
   const editEntry = props.mode === 'edit' ? props.entry : undefined;
   const submitLabel = isCreateDialog
-    ? 'Zugang freigeben'
-    : 'Änderungen speichern';
+    ? t('Zugang freigeben')
+    : t('Änderungen speichern');
   const idPrefix = useId();
   return (
     <FormDialog
       open={open}
       onOpenChange={setOpen}
       size="md"
-      title={isCreateDialog ? 'Zugang freigeben' : 'Zugang bearbeiten'}
+      title={isCreateDialog ? t('Zugang freigeben') : t('Zugang bearbeiten')}
       description={
         isCreateDialog
-          ? 'Lege genau die GitHub-Identität an, die Supabase beim Login liefern soll.'
-          : 'GitHub-Name und E-Mail bleiben stabil. Rolle, Status und Notiz kannst du hier anpassen.'
+          ? t(
+              'Lege genau die GitHub-Identität an, die Supabase beim Login liefern soll.'
+            )
+          : t(
+              'GitHub-Name und E-Mail bleiben stabil. Rolle, Status und Notiz kannst du hier anpassen.'
+            )
       }
       trigger={
         isCreateDialog ? (
-          <Button type="button">Zugang freigeben</Button>
+          <Button type="button">{t('Zugang freigeben')}</Button>
         ) : (
           <Button type="button" variant="ghost" size="sm">
-            Bearbeiten
+            {t('Bearbeiten')}
           </Button>
         )
       }>
@@ -276,7 +288,7 @@ export function DashboardAccessDialog(props: DashboardAccessDialogProps) {
             type="button"
             variant="outline"
             onClick={() => setOpen(false)}>
-            Abbrechen
+            {t('Abbrechen')}
           </Button>
           <DashboardAccessSubmitButton label={submitLabel} />
         </DialogFooter>

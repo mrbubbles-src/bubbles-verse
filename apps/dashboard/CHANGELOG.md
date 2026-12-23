@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Add German and English routes for sign-in, editorial work, account management and private usage. Preserve filters, content IDs and the OAuth callback, refresh both languages after writes and localize the generic public link preview.
+
 ### Security
 
 - Restrict direct API roles to scoped reads on shared Dashboard tables. Verify the isolated Dashboard migration history with `bun run db:check`.

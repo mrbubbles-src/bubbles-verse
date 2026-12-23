@@ -10,6 +10,8 @@ import { useState } from 'react';
 
 import { Button } from '@bubbles/ui/shadcn/button';
 
+import { useCopy } from '@/i18n/client';
+
 export function Variants({
   variants,
   index,
@@ -27,6 +29,8 @@ export function Variants({
   applyBoth: (choice: ProjectTranslation) => void;
   update: (field: ProjectCopyField, value: string) => void;
 }) {
+  const { t } = useCopy();
+
   const [replacing, confirm] = useState<{
     field: ProjectCopyField | 'both';
     previous: string;
@@ -54,7 +58,7 @@ export function Variants({
       {variants.length > 1 && (
         <div
           role="group"
-          aria-label="Textvariante"
+          aria-label={t('Textvariante')}
           className="flex flex-wrap gap-1">
           {variants.map((item, i) => (
             <Button
@@ -67,7 +71,7 @@ export function Variants({
                 select(i);
                 confirm(null);
               }}>
-              {i === 0 ? 'Variante A' : 'Variante B'}
+              {i === 0 ? t('Variante A') : t('Variante B')}
             </Button>
           ))}
         </div>
@@ -75,7 +79,9 @@ export function Variants({
       {fields.map((field) => {
         const value = choice[field];
         const label =
-          field === 'featuredDescription' ? 'Langen Text' : 'Kurztext';
+          field === 'featuredDescription'
+            ? t('Langen Text übernehmen')
+            : t('Kurztext übernehmen');
         const hasText = draft[field].trim().length > 0;
         const isCurrent = draft[field] === value;
         const warning =
@@ -84,8 +90,8 @@ export function Variants({
           <div key={field} className="space-y-2">
             <p className="text-sm font-semibold text-primary">
               {field === 'featuredDescription'
-                ? 'Angepinnt'
-                : 'Weitere Projekte'}
+                ? t('Angepinnt')
+                : t('Weitere Projekte')}
             </p>
             <p lang={language} className="leading-relaxed wrap-anywhere">
               {value}
@@ -102,21 +108,21 @@ export function Variants({
               <div
                 className="space-y-2"
                 role="group"
-                aria-label="Text ersetzen">
-                <p>Den bisherigen Text in diesem Feld ersetzen?</p>
+                aria-label={t('Text ersetzen')}>
+                <p>{t('Den bisherigen Text in diesem Feld ersetzen?')}</p>
                 <div className="flex flex-wrap gap-2">
                   <Button
                     type="button"
                     size="sm"
                     onClick={() => apply(field, value)}>
-                    Ersetzen
+                    {t('Ersetzen')}
                   </Button>
                   <Button
                     type="button"
                     size="sm"
                     variant="ghost"
                     onClick={() => confirm(null)}>
-                    Behalten
+                    {t('Behalten')}
                   </Button>
                 </div>
               </div>
@@ -131,7 +137,7 @@ export function Variants({
                     ? confirm({ field, previous: draft[field] })
                     : apply(field, value)
                 }>
-                {isCurrent ? 'Übernommen' : label + ' übernehmen'}
+                {isCurrent ? t('Übernommen') : label}
               </Button>
             )}
           </div>
@@ -141,10 +147,11 @@ export function Variants({
         <div
           className="space-y-2"
           role="group"
-          aria-label="Beide Sprachen ersetzen">
+          aria-label={t('Beide Sprachen ersetzen')}>
           <p>
-            Vorhandene Entwürfe auf Deutsch und Englisch durch diese Variante
-            ersetzen?
+            {t(
+              'Vorhandene Entwürfe auf Deutsch und Englisch durch diese Variante ersetzen?'
+            )}
           </p>
           <div className="flex flex-wrap gap-2">
             <Button
@@ -153,10 +160,10 @@ export function Variants({
                 applyBoth(pair);
                 confirm(null);
               }}>
-              Beide ersetzen
+              {t('Beide ersetzen')}
             </Button>
             <Button type="button" variant="ghost" onClick={() => confirm(null)}>
-              Behalten
+              {t('Behalten')}
             </Button>
           </div>
         </div>
@@ -174,8 +181,8 @@ export function Variants({
             }
           }}>
           {differs.length
-            ? 'Beide Sprachen übernehmen'
-            : 'Beide Sprachen übernommen'}
+            ? t('Beide Sprachen übernehmen')
+            : t('Beide Sprachen übernommen')}
         </Button>
       )}
     </div>

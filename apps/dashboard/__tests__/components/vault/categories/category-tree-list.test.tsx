@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { CategoryTreeList } from '@/components/vault/categories/category-tree-list';
 
-vi.mock('@/app/(dashboard)/vault/categories/actions', () => ({
+vi.mock('@/app/[lang]/(dashboard)/vault/categories/actions', () => ({
   createVaultCategoryAction: async () => undefined,
   updateVaultCategoryAction: async () => undefined,
   deleteVaultCategoryAction: async () => undefined,

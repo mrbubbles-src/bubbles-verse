@@ -1,3 +1,5 @@
+'use client';
+
 import type { ProjectLanguage } from '@/lib/project-texts/contract';
 import type {
   TranslatedCopy,
@@ -25,6 +27,8 @@ import {
   SelectValue,
 } from '@bubbles/ui/shadcn/select';
 import { mascotMention } from '@bubbles/website-content/project-copy';
+
+import { useCopy } from '@/i18n/client';
 
 export type TranslationGroup = {
   id: string;
@@ -127,6 +131,8 @@ export function useTranslation(
   groups: TranslationGroup[],
   from: ProjectLanguage
 ) {
+  const { t } = useCopy();
+
   const [selected, select] = useState('');
   const [omitted, omit] = useState<TranslationField[]>([]);
   const group =
@@ -147,16 +153,18 @@ export function useTranslation(
     ...(hasMarker && { mentionLength: group.mentionLength }),
   });
   const issue = !fields.length
-    ? 'Schreib zuerst einen Text in der ausgewählten Sprache.'
+    ? t('Schreib zuerst einen Text in der ausgewählten Sprache.')
     : !chosen.length
-      ? 'Wähle mindestens ein Feld.'
+      ? t('Wähle mindestens ein Feld.')
       : hasMarker && !group.mentionLength
-        ? 'Wähle für den Platzhalter ein Maskottchen aus.'
+        ? t('Wähle für den Platzhalter ein Maskottchen aus.')
         : !parsed.success
-          ? 'Prüfe Länge und Platzhalter deiner Texte.'
+          ? t('Prüfe Länge und Platzhalter deiner Texte.')
           : null;
   const name =
-    from === 'de' ? 'Ins Englische übersetzen' : 'Ins Deutsche übersetzen';
+    from === 'de'
+      ? t('Ins Englische übersetzen')
+      : t('Ins Deutsche übersetzen');
   return {
     groups,
     group,
@@ -187,6 +195,11 @@ export function TranslationPicker({
   selection: Selection;
   busy: boolean;
 }) {
+  const { t, label } = useCopy();
+  const groupName = (group: TranslationGroup) =>
+    group.topic === 'role'
+      ? group.label.replace(/^Rolle /, t('Rolle') + ' ')
+      : label(group.label);
   return (
     <div className="space-y-3">
       {s.groups.length > 1 && (
@@ -195,10 +208,10 @@ export function TranslationPicker({
           disabled={busy}
           onValueChange={(id) => id && s.select(id)}>
           <SelectTrigger
-            aria-label="Bereich übersetzen"
+            aria-label={t('Bereich übersetzen')}
             className="w-full min-w-0 whitespace-normal data-[size=default]:h-auto *:data-[slot=select-value]:line-clamp-none">
             <SelectValue className="min-w-0 wrap-anywhere">
-              {s.group.label}
+              {groupName(s.group)}
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
@@ -208,7 +221,7 @@ export function TranslationPicker({
                   key={group.id}
                   value={group.id}
                   className="pr-7 *:first:min-w-0 *:first:wrap-anywhere *:first:whitespace-normal">
-                  {group.label}
+                  {groupName(group)}
                 </SelectItem>
               ))}
             </SelectGroup>
@@ -218,7 +231,7 @@ export function TranslationPicker({
       {!!s.fields.length && (
         <fieldset className="flex flex-wrap gap-x-5 gap-y-2">
           <legend className="mb-1 text-sm font-medium">
-            Diese Felder übersetzen
+            {t('Diese Felder übersetzen')}
           </legend>
           {s.fields.map((k) => (
             <label key={k} className="flex items-center gap-2 py-1 text-sm">
@@ -227,7 +240,7 @@ export function TranslationPicker({
                 checked={s.chosen.includes(k)}
                 onCheckedChange={(v) => s.toggle(k, v)}
               />
-              {translationLabels[k]}
+              {label(translationLabels[k])}
             </label>
           ))}
         </fieldset>
@@ -248,6 +261,7 @@ export function TranslationPreview({
   apply: () => void;
   busy: boolean;
 }) {
+  const { t, label } = useCopy();
   const current = s.group.copy[s.to];
   const replacing = s.chosen.some(
     (k) => current[k]?.trim() && current[k] !== values[k]
@@ -255,18 +269,18 @@ export function TranslationPreview({
   return (
     <section
       className="space-y-4 rounded-lg border p-4"
-      aria-label="Übersetzung prüfen">
+      aria-label={t('Übersetzung prüfen')}>
       <h4 className="font-semibold">
-        {s.to === 'de' ? 'Deutsche' : 'Englische'} Vorschau
+        {s.to === 'de' ? t('Deutsche') : t('Englische')} {t('Vorschau')}
       </h4>
       {s.chosen.map((k) => (
         <div key={k} className="space-y-1">
           <p className="text-sm font-medium text-primary">
-            {translationLabels[k]}
+            {label(translationLabels[k])}
           </p>
           {current[k] && current[k] !== values[k] && (
             <p className="text-sm text-muted-foreground">
-              Bisher ·{' '}
+              {t('Bisher ·')}{' '}
               <span lang={s.to} className="wrap-anywhere whitespace-pre-line">
                 {current[k]}
               </span>
@@ -278,15 +292,16 @@ export function TranslationPreview({
         </div>
       ))}
       <p className="text-sm text-muted-foreground">
-        Nur die ausgewählten Felder auf {s.to === 'de' ? 'Deutsch' : 'Englisch'}{' '}
-        ändern sich. Du kannst sie vor dem Speichern bearbeiten.
+        {t('Nur die ausgewählten Felder auf')}{' '}
+        {s.to === 'de' ? t('Deutsch') : t('Englisch')}{' '}
+        {t('ändern sich. Du kannst sie vor dem Speichern bearbeiten.')}
       </p>
       <Button
         className="max-w-full whitespace-normal"
         disabled={busy}
         type="button"
         onClick={apply}>
-        {replacing ? 'Zieltexte ersetzen' : 'Übersetzung übernehmen'}
+        {replacing ? t('Zieltexte ersetzen') : t('Übersetzung übernehmen')}
       </Button>
     </section>
   );

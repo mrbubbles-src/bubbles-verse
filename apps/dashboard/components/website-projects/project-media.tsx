@@ -20,6 +20,7 @@ import { measureProjectCopy } from '@bubbles/website-content/project-copy';
 import { webDestination } from '@bubbles/website-content/projects';
 
 import { WebsiteImageUpload } from '@/components/website-sections/image-upload';
+import { useCopy } from '@/i18n/client';
 
 export function ProjectCover({
   image,
@@ -30,13 +31,15 @@ export function ProjectCover({
   website: string;
   alt?: string;
 }) {
+  const { t } = useCopy();
+
   const [failed, setFailed] = useState<string>();
   if (!image || failed === image)
     return (
       <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-sm text-muted-foreground">
         <HugeiconsIcon icon={File01Icon} className="size-6" />
         <span className="sr-only">
-          {image ? 'Bild nicht verfügbar' : 'Kein Bild'}
+          {image ? t('Bild nicht verfügbar') : t('Kein Bild')}
         </span>
       </span>
     );
@@ -72,6 +75,8 @@ export function ProjectMedia({
   uploading,
   onUploading,
 }: Props) {
+  const { t } = useCopy();
+
   const { pin, copy, title, image, alt, live, github } = draft;
   const field = pin ? 'featuredDescription' : 'shortDescription';
   const preview = measureProjectCopy(
@@ -79,13 +84,13 @@ export function ProjectMedia({
     copy[language][field],
     mascotName ?? title
   ).text;
-  const locale = language === 'de' ? 'Deutsch' : 'Englisch';
+  const locale = language === 'de' ? t('Deutsch') : t('Englisch');
   return (
     <div className="dashboard-studio-panel space-y-5 p-4 sm:p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-heading text-lg font-semibold">Vorschau</h2>
+        <h2 className="font-heading text-lg font-semibold">{t('Vorschau')}</h2>
         <span className="text-sm text-muted-foreground">
-          {pin ? 'Platz ' + pin : 'Weitere Projekte'} · {locale}
+          {pin ? t('Platz {0}', pin) : t('Weitere Projekte')} · {locale}
         </span>
       </div>
       <div className="flex flex-col gap-3" lang={language}>
@@ -143,7 +148,7 @@ export function ProjectMedia({
       {image && (
         <Field>
           <FieldLabel htmlFor="project-alt">
-            Alternativtext auf {locale}
+            {t('Alternativtext auf')} {locale}
           </FieldLabel>
           <Input
             id="project-alt"
@@ -161,8 +166,12 @@ export function ProjectMedia({
           />
           <FieldDescription>
             {image.startsWith('https://')
-              ? 'Für neue Bilder vor der Veröffentlichung in beiden Sprachen ausfüllen.'
-              : 'Bei rein dekorativen Bildern kannst du das Feld leer lassen.'}
+              ? t(
+                  'Für neue Bilder vor der Veröffentlichung in beiden Sprachen ausfüllen.'
+                )
+              : t(
+                  'Bei rein dekorativen Bildern kannst du das Feld leer lassen.'
+                )}
           </FieldDescription>
         </Field>
       )}

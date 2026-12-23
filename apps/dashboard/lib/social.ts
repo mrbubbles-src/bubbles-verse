@@ -9,7 +9,7 @@ export const brand = {
 export const dashboard = {
   title: 'Dashboard',
   description: 'Hier laufen die Fäden meiner Apps zusammen.',
-};
+} as const;
 
 export function dashboardOrigin() {
   const url = URL.parse(process.env.NEXT_PUBLIC_APP_URL ?? '');

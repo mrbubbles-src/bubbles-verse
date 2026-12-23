@@ -1,3 +1,5 @@
+'use client';
+
 import type { ProjectCopyField } from '@bubbles/website-content/project-copy';
 
 import { useId, useRef, useState } from 'react';
@@ -7,6 +9,8 @@ import { Button } from '@bubbles/ui/shadcn/button';
 import { Field, FieldDescription, FieldLabel } from '@bubbles/ui/shadcn/field';
 import { Textarea } from '@bubbles/ui/shadcn/textarea';
 import { measureProjectCopy } from '@bubbles/website-content/project-copy';
+
+import { useCopy } from '@/i18n/client';
 
 const labels = {
   featuredDescription: 'Angepinnt',
@@ -26,6 +30,8 @@ export function CopyField({
   value: string;
   change: (v: string) => void;
 }) {
+  const { t, label: translate } = useCopy();
+
   const id = useId();
   const field = useRef<HTMLTextAreaElement>(null);
   const [copyResult, setCopyResult] = useState<{
@@ -46,11 +52,11 @@ export function CopyField({
   const invalid =
     value.length > 0 && (!valid || missingMascot || fallbackTooLong);
   const long = name === 'featuredDescription';
-  const label = labels[name];
+  const label = translate(labels[name]);
   async function copy() {
     try {
       await navigator.clipboard.writeText(value);
-      setCopyResult({ value, message: 'Kopiert' });
+      setCopyResult({ value, message: t('Kopiert') });
     } catch {
       // The local HTTP .test origin has no Clipboard API in a standard browser.
       if (field.current?.value !== value) return;
@@ -58,8 +64,9 @@ export function CopyField({
       field.current.select();
       setCopyResult({
         value,
-        message:
-          'Text markiert. Kopiere ihn über das Menü, mit ⌘C oder Strg+C.',
+        message: t(
+          'Text markiert. Kopiere ihn über das Menü, mit ⌘C oder Strg+C.'
+        ),
       });
     }
   }
@@ -83,8 +90,8 @@ export function CopyField({
         value={value}
         placeholder={
           long
-            ? 'Was macht das Projekt für dich besonders?'
-            : 'Die Kurzfassung für die Projektliste'
+            ? t('Was macht das Projekt für dich besonders?')
+            : t('Die Kurzfassung für die Projektliste')
         }
         onChange={(event) => {
           change(event.target.value);
@@ -101,12 +108,14 @@ export function CopyField({
           className={invalid ? 'text-destructive' : ''}>
           {invalid
             ? missingMascot
-              ? 'Wähle ein Maskottchen oder schreib den Namen aus.'
+              ? t('Wähle ein Maskottchen oder schreib den Namen aus.')
               : fallbackTooLong && valid
-                ? 'Der Text ist mit dem Projektnamen als Ersatz zu lang.'
+                ? t('Der Text ist mit dem Projektnamen als Ersatz zu lang.')
                 : length > limit
-                  ? 'Bitte um ' + (length - limit) + ' Zeichen kürzen.'
-                  : 'Bitte gib einen Text ein.'
+                  ? length - limit === 1
+                    ? t('Bitte um 1 Zeichen kürzen.')
+                    : t('Bitte um {0} Zeichen kürzen.', length - limit)
+                  : t('Bitte gib einen Text ein.')
             : copyResult?.value === value
               ? copyResult.message
               : null}
@@ -118,9 +127,9 @@ export function CopyField({
           size="sm"
           disabled={!valid || invalid}
           onClick={copy}
-          aria-label={label + ' kopieren'}>
+          aria-label={label + t(' kopieren')}>
           <HugeiconsIcon icon={Copy01Icon} data-icon="inline-start" />
-          Kopieren
+          {t('Kopieren')}
         </Button>
       </div>
     </Field>

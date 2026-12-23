@@ -6,6 +6,11 @@ import { getPublicDashboardEnv } from '@/lib/env';
 
 import { NextResponse } from 'next/server';
 
+import {
+  isLanguage,
+  localPath,
+  withoutLanguage,
+} from '@bubbles/ui/lib/languages';
 import { createServerClient } from '@supabase/ssr';
 
 /**
@@ -40,13 +45,20 @@ export async function updateDashboardSession(request: NextRequest) {
       },
     }
   );
-  const login = request.nextUrl.pathname === '/login';
+  const language = request.nextUrl.pathname.split('/')[1];
+  const login = withoutLanguage(request.nextUrl.pathname) === '/login';
   // Only a verified user can trigger the shortcut from /login to /.
   const result = login ? await supabase.auth.getUser().catch(() => null) : null;
   if (!login) await supabase.auth.getClaims().catch(() => null);
   const response =
     result?.data.user && !result.error
-      ? NextResponse.redirect(new URL('/', request.url), { headers })
+      ? NextResponse.redirect(
+          new URL(
+            isLanguage(language) ? localPath(language) : '/',
+            request.url
+          ),
+          { headers }
+        )
       : NextResponse.next({ request, headers });
   for (const { name, value, options } of updates) {
     response.cookies.set(name, value, options);

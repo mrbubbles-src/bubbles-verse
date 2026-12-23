@@ -4,6 +4,8 @@ import { createDashboardServerSupabaseClient } from '@/lib/supabase/server';
 
 import { NextRequest, NextResponse } from 'next/server';
 
+import { isLanguage, localPath } from '@bubbles/ui/lib/languages';
+
 /**
  * Resolves the requested path against the configured dashboard and returns the
  * exact URL used for the redirect, or the login URL for an invalid destination.
@@ -67,11 +69,14 @@ export async function GET(request: NextRequest) {
   )
     return logoutResponse(204);
   const { NEXT_PUBLIC_APP_URL: appUrl } = getPublicDashboardEnv();
+  const language = request.nextUrl.searchParams.get('lang');
+  const target = (path: string) =>
+    new URL(isLanguage(language) ? localPath(language, path) : path, appUrl);
   const access = await checkDashboardAccess();
   if (access.status === 403)
-    return finishLogout(new URL('/login?error=access_denied', appUrl), 'local');
-  return NextResponse.redirect(
-    new URL(access.status === 200 ? '/' : '/login', appUrl),
-    { status: 303, headers: { 'Cache-Control': 'private, no-store' } }
-  );
+    return finishLogout(target('/login?error=access_denied'), 'local');
+  return NextResponse.redirect(target(access.status === 200 ? '/' : '/login'), {
+    status: 303,
+    headers: { 'Cache-Control': 'private, no-store' },
+  });
 }

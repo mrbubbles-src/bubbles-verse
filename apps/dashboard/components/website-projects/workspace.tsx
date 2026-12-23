@@ -20,6 +20,7 @@ import {
 import { Button, buttonVariants } from '@bubbles/ui/shadcn/button';
 
 import { ProjectTextEditor } from '@/components/project-texts/editor';
+import { useCopy } from '@/i18n/client';
 import Orbit from '@/public/images/icon/bubbles-verse-dashboard-icon.webp';
 import { ProjectCover } from './project-media';
 
@@ -54,12 +55,14 @@ function ProjectRow({
   website: string;
   open: () => void;
 }) {
+  const { t, label } = useCopy();
+
   const { title, image } = row.draft;
   const pin = row.publishedPin;
   return (
     <button
       type="button"
-      aria-label={title + ' bearbeiten'}
+      aria-label={title + t(' bearbeiten')}
       onClick={open}
       className={
         'group relative flex min-w-0 cursor-pointer gap-3 rounded-lg text-left outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring ' +
@@ -73,7 +76,7 @@ function ProjectRow({
         <ProjectCover image={image} website={website} />
         {pin && (
           <span className="absolute top-2 left-2 grid size-7 place-items-center rounded-md bg-background/95 text-sm font-semibold text-foreground tabular-nums shadow-sm">
-            <span className="sr-only">Platz </span>
+            <span className="sr-only">{t('Platz')} </span>
             {pin}
           </span>
         )}
@@ -100,14 +103,14 @@ function ProjectRow({
                 ? 'text-primary'
                 : 'text-muted-foreground')
             }>
-            {projectStatus(row)}
+            {label(projectStatus(row))}
             {row.publishedRevision !== null &&
               (row.draft.pin ?? null) !== pin && (
                 <span className="block">
-                  Entwurf ·{' '}
+                  {t('Entwurf ·')}{' '}
                   {row.draft.pin
-                    ? 'Platz ' + row.draft.pin
-                    : 'Weitere Projekte'}
+                    ? t('Platz {0}', row.draft.pin)
+                    : t('Weitere Projekte')}
                 </span>
               )}
           </span>
@@ -129,6 +132,8 @@ export function ProjectWorkspace({
   website,
   mascots,
 }: Props) {
+  const { t, language } = useCopy();
+
   const [rows, setRows] = useState(initial);
   const [selected, select] = useState<string | null>();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -196,19 +201,19 @@ export function ProjectWorkspace({
               ref={heading}
               tabIndex={-1}
               className="scroll-mt-32 font-heading text-3xl font-semibold tracking-tight outline-none sm:text-4xl">
-              Projekte
+              {t('Projekte')}
             </h1>
             <p className="text-sm text-muted-foreground sm:text-base">
               {local
-                ? 'Entwicklung · Nur auf deiner lokalen Website'
-                : 'Produktion · Öffentliche Website'}
+                ? t('Entwicklung · Nur auf deiner lokalen Website')
+                : t('Produktion · Öffentliche Website')}
             </p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <a
             className={buttonVariants({ variant: 'ghost', size: 'lg' })}
-            href={website + '/de#projekte'}
+            href={website + '/' + language + '#projekte'}
             target="_blank"
             rel="noopener noreferrer">
             Website{' '}
@@ -216,7 +221,7 @@ export function ProjectWorkspace({
           </a>
           <Button size="lg" onClick={() => navigate(null)}>
             <HugeiconsIcon icon={Add01Icon} data-icon="inline-start" />
-            Neues Projekt
+            {t('Neues Projekt')}
           </Button>
         </div>
       </header>
@@ -226,10 +231,10 @@ export function ProjectWorkspace({
             <h2
               id="pinned-heading"
               className="font-heading text-xl font-semibold sm:text-2xl">
-              Angepinnt
+              {t('Angepinnt')}
             </h2>
             <span className="text-sm text-muted-foreground tabular-nums">
-              {featured.length} von 4
+              {featured.length} {t('von 4')}
             </span>
           </div>
           {featured.length ? (
@@ -238,7 +243,7 @@ export function ProjectWorkspace({
             </div>
           ) : (
             <p className="text-muted-foreground">
-              Du kannst bis zu vier Projekte hervorheben.
+              {t('Du kannst bis zu vier Projekte hervorheben.')}
             </p>
           )}
         </section>
@@ -248,7 +253,7 @@ export function ProjectWorkspace({
           <h2
             id="other-heading"
             className="font-heading text-xl font-semibold sm:text-2xl">
-            Weitere Projekte
+            {t('Weitere Projekte')}
           </h2>
           <div className="grid gap-2">{others.map(entry)}</div>
         </section>
@@ -258,15 +263,16 @@ export function ProjectWorkspace({
           <h2
             id="draft-heading"
             className="font-heading text-xl font-semibold sm:text-2xl">
-            Entwürfe
+            {t('Entwürfe')}
           </h2>
           <div className="grid gap-2">{drafts.map(entry)}</div>
         </section>
       )}
       {!rows.length && (
         <p className="max-w-prose text-pretty text-muted-foreground">
-          Deine Projektliste ist leer. Lege dein erstes Projekt als Entwurf an
-          und veröffentliche es, sobald beide Sprachen fertig sind.
+          {t(
+            'Deine Projektliste ist leer. Lege dein erstes Projekt als Entwurf an und veröffentliche es, sobald beide Sprachen fertig sind.'
+          )}
         </p>
       )}
     </section>

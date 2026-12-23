@@ -14,6 +14,8 @@ import type { UsageReceipt } from '@bubbles/ai/usage';
 
 import { useRef, useState } from 'react';
 
+import { useCopy } from '@/i18n/client';
+
 type Options = {
   sources: readonly ProjectTextSource[];
   taskKey: string;
@@ -43,6 +45,8 @@ function initialSelection(model?: ProjectModel): ModelSelection {
 
 /** Both editing tasks share an explicit billing source, model and account. */
 export function useOrbit({ sources, taskKey, busy, setBusy }: Options) {
+  const { t, label } = useCopy();
+
   const [source, selectSource] = useState<ProjectTextSource>(sources[0]!);
   const [profile, setProfile] = useState<ChatGPTProfile>();
   const [profiles, setProfiles] = useState<ChatGPTProfile[]>([]);
@@ -126,10 +130,12 @@ export function useOrbit({ sources, taskKey, busy, setBusy }: Options) {
           if (reply.welcome) greet(true);
           if (reply.catalogUnavailable)
             setNotice(
-              'Modelle sind gerade nicht erreichbar. Du kannst die Verbindung trotzdem trennen.'
+              t(
+                'Modelle sind gerade nicht erreichbar. Du kannst die Verbindung trotzdem trennen.'
+              )
             );
           else if (!reply.models.length)
-            setNotice('Für dieses Konto ist gerade kein Modell verfügbar.');
+            setNotice(t('Für dieses Konto ist gerade kein Modell verfügbar.'));
           break;
         case 'authorization':
           if (new URL(reply.url).origin !== 'https://auth.openai.com')
@@ -140,7 +146,15 @@ export function useOrbit({ sources, taskKey, busy, setBusy }: Options) {
           break;
         case 'disconnected':
           setProfile(undefined);
-          setProfiles(reply.profiles);
+          setProfiles(
+            reply.profiles.map((profile) => ({
+              ...profile,
+              label: profile.label.replace(
+                /^Konto (\d+)(?= · |$)/,
+                (_match, id: string) => t('Konto {0}', id)
+              ),
+            }))
+          );
           setModels(null);
           choose({ model: '' });
           save(undefined);
@@ -148,20 +162,26 @@ export function useOrbit({ sources, taskKey, busy, setBusy }: Options) {
             setAuthUrl('');
             setNotice(
               reply.revocationPending
-                ? 'Lokal getrennt. Bitte prüfe den Widerruf in den ChatGPT-Einstellungen.'
+                ? t(
+                    'Lokal getrennt. Bitte prüfe den Widerruf in den ChatGPT-Einstellungen.'
+                  )
                 : profile
-                  ? 'Die Verbindung wurde getrennt.'
-                  : 'Anmeldung abgebrochen.'
+                  ? t('Die Verbindung wurde getrennt.')
+                  : t('Anmeldung abgebrochen.')
             );
             offerUsage(!!reply.revocationPending);
           } else if (authUrl && reply.pending) {
             setNotice(
-              'Die Anmeldung ist noch nicht bestätigt. Bitte schließe sie im anderen Tab ab.'
+              t(
+                'Die Anmeldung ist noch nicht bestätigt. Bitte schließe sie im anderen Tab ab.'
+              )
             );
           } else if (authUrl) {
             setAuthUrl('');
             setNotice(
-              'Die Anmeldung wurde abgebrochen oder ist abgelaufen. Du kannst sie erneut starten.'
+              t(
+                'Die Anmeldung wurde abgebrochen oder ist abgelaufen. Du kannst sie erneut starten.'
+              )
             );
           }
           break;
@@ -175,7 +195,7 @@ export function useOrbit({ sources, taskKey, busy, setBusy }: Options) {
           break;
         case 'error':
           if (reply.usage) setReceipt(reply.usage);
-          setNotice(messages[reply.error]);
+          setNotice(label(messages[reply.error]));
           offerUsage(reply.error === 'limit');
           if (reply.error === 'connection' && input.source === 'chatgpt') {
             setModels(null);
@@ -185,10 +205,10 @@ export function useOrbit({ sources, taskKey, busy, setBusy }: Options) {
           }
           break;
         default:
-          setNotice(messages.request);
+          setNotice(label(messages.request));
       }
     } catch {
-      setNotice(messages.request);
+      setNotice(label(messages.request));
     } finally {
       if (tab && !authorized) tab.close();
       inFlight.current = false;

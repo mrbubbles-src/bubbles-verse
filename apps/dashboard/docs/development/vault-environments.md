@@ -1,6 +1,6 @@
 # Vault and Blog environments
 
-The Dashboard owns the migrations for both apps. The [Vault section](../../app/%28dashboard%29/vault/vault-section.tsx) displays the active environment and streams the page while each route checks the current session. An article can be published in development and still be absent from production. There is no automatic promotion. The Blog has storage and an inactive module, with no editor or public route.
+The Dashboard owns the migrations for both apps. The [Vault section](../../app/%5Blang%5D/%28dashboard%29/vault/vault-section.tsx) displays the active environment and streams the page while each route checks the current session. An article can be published in development and still be absent from production. There is no automatic promotion. The Blog has storage and an inactive module, with no editor or public route.
 
 | App          | Local development  | Vercel Production   | Tables                                                                    |
 | ------------ | ------------------ | ------------------- | ------------------------------------------------------------------------- |

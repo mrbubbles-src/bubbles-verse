@@ -20,6 +20,9 @@ import {
 } from '@bubbles/ui/shadcn/alert-dialog';
 import { Button } from '@bubbles/ui/shadcn/button';
 
+import { useCopy } from '@/i18n/client';
+import { publicationMessage } from '@/i18n/publication';
+
 type Confirmation = 'withdraw' | 'publish' | 'leave';
 type Version = {
   id: string;
@@ -55,31 +58,35 @@ export function PublicationActions<T extends Version>({
   issue,
   changed,
 }: Props<T>) {
+  const { t, language } = useCopy();
+
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
   const [confirm, ask] = useState<Confirmation>();
   const home = section === 'texts';
   const withdrawLabel = home
-    ? 'Standardtexte wiederherstellen'
-    : 'Von Website nehmen';
+    ? t('Standardtexte wiederherstellen')
+    : t('Von Website nehmen');
   const visible = record?.publishedRevision != null;
   const local = stage === 'development';
-  const backLabel = section === 'projects' ? 'Projekte' : 'Zurück';
+  const backLabel = section === 'projects' ? t('Projekte') : t('Zurück');
   const saved = Boolean(record) && !changed;
   const current = visible && record?.publishedRevision === record?.revision;
   const canPublish = saved && !current && !issue && Boolean(validated);
   const status = changed
-    ? 'Ungespeicherte Änderungen'
+    ? t('Ungespeicherte Änderungen')
     : current
-      ? 'Veröffentlicht'
+      ? t('Veröffentlicht')
       : !record
         ? home
-          ? 'Die Website verwendet die Standardtexte.'
-          : 'Neuer Entwurf'
+          ? t('Die Website verwendet die Standardtexte.')
+          : t('Neuer Entwurf')
         : visible
-          ? 'Entwurf gespeichert. Die bisherige Fassung ist weiter sichtbar.'
-          : 'Entwurf gespeichert';
-  const target = local ? 'deiner lokalen Website' : 'der öffentlichen Website';
+          ? t('Entwurf gespeichert. Die bisherige Fassung ist weiter sichtbar.')
+          : t('Entwurf gespeichert');
+  const target = local
+    ? t('deiner lokalen Website')
+    : t('der öffentlichen Website');
 
   useEffect(() => {
     if (!changed && !busy) return;
@@ -116,7 +123,7 @@ export function PublicationActions<T extends Version>({
         | { error: string }
         | { refreshed: true } = await response.json();
       if ('error' in reply) {
-        setError(reply.error);
+        setError(publicationMessage(reply.error, language));
         return;
       }
       if (!response.ok) throw new Error('Request failed');
@@ -129,7 +136,9 @@ export function PublicationActions<T extends Version>({
       onChange(reply.record);
     } catch {
       setError(
-        'Keine Bestätigung vom Dashboard. Sichere deine Eingaben und prüfe den Stand vor einem neuen Versuch.'
+        t(
+          'Keine Bestätigung vom Dashboard. Sichere deine Eingaben und prüfe den Stand vor einem neuen Versuch.'
+        )
       );
     } finally {
       setSaving(false);
@@ -161,20 +170,26 @@ export function PublicationActions<T extends Version>({
   const leave = confirm === 'leave';
   const withdrawing = confirm === 'withdraw';
   const action = leave
-    ? 'Änderungen verwerfen'
+    ? t('Änderungen verwerfen')
     : withdrawing
       ? withdrawLabel
-      : 'Veröffentlichen';
+      : t('Veröffentlichen');
   return (
     <>
       {visible && (
         <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
           <span className="inline-flex items-center gap-1">
-            {local ? 'Auf der lokalen Website sichtbar' : 'Öffentlich sichtbar'}
-            <HelpTip label="Veröffentlichung erklären">
+            {local
+              ? t('Auf der lokalen Website sichtbar')
+              : t('Öffentlich sichtbar')}
+            <HelpTip label={t('Veröffentlichung erklären')}>
               {home
-                ? 'Beim Wiederherstellen siehst du die ursprünglichen Texte. Dein Entwurf bleibt gespeichert.'
-                : 'Beim Zurückziehen verschwindet der Eintrag in beiden Sprachen. Du kannst den Entwurf später erneut veröffentlichen.'}
+                ? t(
+                    'Beim Wiederherstellen siehst du die ursprünglichen Texte. Dein Entwurf bleibt gespeichert.'
+                  )
+                : t(
+                    'Beim Zurückziehen verschwindet der Eintrag in beiden Sprachen. Du kannst den Entwurf später erneut veröffentlichen.'
+                  )}
             </HelpTip>
           </span>
           <Button
@@ -203,14 +218,16 @@ export function PublicationActions<T extends Version>({
             role="status"
             className="flex flex-wrap items-center gap-2 text-sm">
             <span>
-              Gespeichert. Die Website konnte noch nicht aktualisiert werden.
+              {t(
+                'Gespeichert. Die Website konnte noch nicht aktualisiert werden.'
+              )}
             </span>
             <Button
               variant="outline"
               type="button"
               disabled={busy}
               onClick={() => void send({ action: 'refresh' })}>
-              Website aktualisieren
+              {t('Website aktualisieren')}
             </Button>
           </div>
         )}
@@ -229,7 +246,9 @@ export function PublicationActions<T extends Version>({
             role="status"
             className="col-span-3 row-start-1 min-w-0 px-1 text-sm leading-snug text-muted-foreground sm:col-span-1 sm:col-start-2">
             <span className="block font-medium text-foreground">{status}</span>
-            {issue && (!current || changed) && <p>{issue}</p>}
+            {issue && (!current || changed) && (
+              <p>{publicationMessage(issue, language)}</p>
+            )}
           </div>
           {changed || !record ? (
             <Button
@@ -237,7 +256,7 @@ export function PublicationActions<T extends Version>({
               type="button"
               disabled={busy || !changed || !validated}
               onClick={save}>
-              Entwurf speichern
+              {t('Entwurf speichern')}
             </Button>
           ) : !current ? (
             <Button
@@ -245,7 +264,7 @@ export function PublicationActions<T extends Version>({
               className="col-start-3"
               disabled={busy || !canPublish}
               onClick={() => ask('publish')}>
-              Veröffentlichen
+              {t('Veröffentlichen')}
             </Button>
           ) : (
             <a
@@ -253,7 +272,7 @@ export function PublicationActions<T extends Version>({
               href={websiteHref}
               target="_blank"
               rel="noopener noreferrer">
-              Website ansehen
+              {t('Website ansehen')}
             </a>
           )}
         </div>
@@ -267,26 +286,27 @@ export function PublicationActions<T extends Version>({
               <AlertDialogTitle>{action}?</AlertDialogTitle>
               <AlertDialogDescription className="wrap-anywhere">
                 {leave
-                  ? 'Deine ungespeicherten Eingaben gehen verloren.'
+                  ? t('Deine ungespeicherten Eingaben gehen verloren.')
                   : withdrawing
                     ? home
-                      ? 'Auf ' +
-                        target +
-                        ' stehen wieder die ursprünglichen Texte beider Sprachen. Dein Entwurf bleibt erhalten.'
-                      : '„' +
-                        title +
-                        '“ verschwindet in beiden Sprachen von ' +
-                        target +
-                        '. Der Entwurf bleibt erhalten.'
-                    : '„' +
-                      title +
-                      '“ erscheint auf ' +
-                      target +
-                      ' auf Deutsch und Englisch.'}
+                      ? t(
+                          'Auf {0} stehen wieder die ursprünglichen Texte beider Sprachen. Dein Entwurf bleibt erhalten.',
+                          target
+                        )
+                      : t(
+                          '„{0}“ verschwindet in beiden Sprachen von {1}. Der Entwurf bleibt erhalten.',
+                          title,
+                          target
+                        )
+                    : t(
+                        '„{0}“ erscheint auf {1} auf Deutsch und Englisch.',
+                        title,
+                        target
+                      )}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Abbrechen</AlertDialogCancel>
+              <AlertDialogCancel>{t('Abbrechen')}</AlertDialogCancel>
               <AlertDialogAction onClick={proceed}>{action}</AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

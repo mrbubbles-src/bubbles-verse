@@ -11,7 +11,8 @@ import {
 import { Button } from '@bubbles/ui/shadcn/button';
 import { useFormStatus } from 'react-dom';
 
-import { deleteDashboardAccessEntryAction } from '@/app/(dashboard)/account/actions';
+import { deleteDashboardAccessEntryAction } from '@/app/[lang]/(dashboard)/account/actions';
+import { useCopy } from '@/i18n/client';
 
 type DashboardAccessRevokeDialogProps = {
   entry: DashboardAccessEntry;
@@ -23,11 +24,13 @@ type DashboardAccessRevokeDialogProps = {
  * @returns The destructive confirm button inside the final confirmation step.
  */
 function DashboardAccessRevokeSubmitButton() {
+  const { t } = useCopy();
+
   const { pending } = useFormStatus();
 
   return (
     <AlertDialogAction type="submit" variant="destructive" disabled={pending}>
-      {pending ? 'Entziehe …' : 'Jetzt entziehen'}
+      {pending ? t('Entziehe …') : t('Jetzt entziehen')}
     </AlertDialogAction>
   );
 }
@@ -41,30 +44,35 @@ function DashboardAccessRevokeSubmitButton() {
 export function DashboardAccessRevokeDialog({
   entry,
 }: DashboardAccessRevokeDialogProps) {
+  const { t } = useCopy();
+
   return (
     <StagedConfirmDialog
       trigger={
         <Button type="button" variant="destructive" size="sm">
-          Zugang entziehen
+          {t('Zugang entziehen')}
         </Button>
       }
       firstStep={{
         kind: 'dialog',
         dialogSize: 'sm',
-        title: 'Zugang entziehen?',
+        title: t('Zugang entziehen?'),
         description: (
           <>
-            @{entry.githubUsername} verliert den Dashboard-Zugang für{' '}
-            {entry.email}. Die Identität bleibt nur erhalten, wenn du sie später
-            erneut freigibst.
+            @{entry.githubUsername} {t('verliert den Dashboard-Zugang für')}{' '}
+            {entry.email}
+            {t(
+              '. Die Identität bleibt nur erhalten, wenn du sie später erneut freigibst.'
+            )}
           </>
         ),
-        confirmLabel: 'Weiter',
+        confirmLabel: t('Weiter'),
       }}
       secondStep={{
-        title: 'Bist du dir wirklich sicher?',
-        description:
-          'Dieser Schritt entfernt die freigegebene Identität aus der Allowlist. Bereits bestehende Sessions laufen erst mit dem nächsten Login oder Token-Refresh aus.',
+        title: t('Bist du dir wirklich sicher?'),
+        description: t(
+          'Dieser Schritt entfernt die freigegebene Identität aus der Allowlist. Bereits bestehende Sessions laufen erst mit dem nächsten Login oder Token-Refresh aus.'
+        ),
         children: (
           <form action={deleteDashboardAccessEntryAction}>
             <input
@@ -75,7 +83,7 @@ export function DashboardAccessRevokeDialog({
             <input type="hidden" name="email" value={entry.email} />
 
             <AlertDialogFooter>
-              <AlertDialogCancel>Abbrechen</AlertDialogCancel>
+              <AlertDialogCancel>{t('Abbrechen')}</AlertDialogCancel>
               <DashboardAccessRevokeSubmitButton />
             </AlertDialogFooter>
           </form>

@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { DashboardAccessDialog } from '@/components/account/dashboard-access-dialog';
 
-vi.mock('@/app/(dashboard)/account/actions', () => ({
+vi.mock('@/app/[lang]/(dashboard)/account/actions', () => ({
   createDashboardAccessEntryAction: vi.fn(),
   updateDashboardAccessEntryAction: vi.fn(),
 }));

@@ -5,6 +5,12 @@ import { updateDashboardSession } from '@/lib/supabase/proxy';
 import { NextResponse } from 'next/server';
 
 import { getOptimisticSupabaseSession } from '@bubbles/supabase-access/auth';
+import { redirectToLanguage } from '@bubbles/ui/lib/language-routing';
+import {
+  isLanguage,
+  localPath,
+  withoutLanguage,
+} from '@bubbles/ui/lib/languages';
 
 /**
  * Refreshes Supabase cookies before rendering pages. Server authorization
@@ -14,7 +20,11 @@ import { getOptimisticSupabaseSession } from '@bubbles/supabase-access/auth';
  * @returns A redirect response when the route/session combination is invalid.
  */
 export function proxy(request: NextRequest) {
-  const pathname = request.nextUrl.pathname;
+  const language = request.nextUrl.pathname.split('/')[1];
+  if (!isLanguage(language)) return redirectToLanguage(request);
+  const pathname = withoutLanguage(request.nextUrl.pathname);
+  // Only for localized redirects in server actions. Never an identity or permission.
+  request.headers.set('x-bv-dashboard-language', language);
   const { hasSession, response } = getOptimisticSupabaseSession(request);
 
   if (hasSession) {
@@ -22,7 +32,10 @@ export function proxy(request: NextRequest) {
   }
 
   if (pathname !== '/login') {
-    return NextResponse.redirect(new URL('/login', request.url));
+    return NextResponse.redirect(
+      new URL(localPath(language, '/login'), request.url),
+      { headers: { 'Cache-Control': 'private, no-store' } }
+    );
   }
 
   return response;
@@ -46,5 +59,6 @@ export const config = {
     '/vault/entries/:id',
     '/vault/preview/new',
     '/vault/preview/:id',
+    '/:lang(de|en)/:path*',
   ],
 };

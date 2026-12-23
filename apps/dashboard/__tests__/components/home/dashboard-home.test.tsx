@@ -60,7 +60,7 @@ describe('DashboardHome', () => {
     render(<DashboardHome model={modelFor('guest_author')} />);
     const links = screen.getAllByRole('link');
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
-      '/profile',
+      '/de/profile',
     ]);
     expect(links[0]).toHaveAccessibleName(/Profil bearbeiten/);
     expect(screen.queryByText('Async rendering notes')).not.toBeInTheDocument();
@@ -76,16 +76,16 @@ describe('DashboardHome', () => {
     ).toBeInTheDocument();
     expect(
       screen.getAllByRole('link', { name: /Neuer Eintrag/i })[0]
-    ).toHaveAttribute('href', '/vault/entries/new');
+    ).toHaveAttribute('href', '/de/vault/entries/new');
     expect(
       screen.getByRole('heading', { name: 'Weiterarbeiten' })
     ).toBeInTheDocument();
     expect(
       screen.getAllByRole('link', { name: 'Alle ansehen' })[0]
-    ).toHaveAttribute('href', '/vault/entries?status=draft');
+    ).toHaveAttribute('href', '/de/vault/entries?status=draft');
     expect(
       screen.getAllByRole('link', { name: 'Alle ansehen' })[1]
-    ).toHaveAttribute('href', '/vault/entries');
+    ).toHaveAttribute('href', '/de/vault/entries');
     expect(
       screen.queryByText('Profil noch nicht vollständig')
     ).not.toBeInTheDocument();

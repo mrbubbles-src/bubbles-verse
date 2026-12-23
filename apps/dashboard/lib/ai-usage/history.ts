@@ -25,15 +25,42 @@ export type UsageHistory = {
   recent: RecentUsage[];
 };
 
-const dollars = new Intl.NumberFormat('de-DE', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 9,
-});
-const integers = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 });
-export const formatCost = (nanoUsd: number | null) =>
-  nanoUsd === null ? '–' : dollars.format(nanoUsd / 1e9) + ' $';
-export const formatTokens = (value: number | null) =>
-  value === null ? '–' : integers.format(value);
+function formatUsage(locale: string) {
+  const english = locale === 'en-GB';
+  const dateFormatter = new Intl.DateTimeFormat(locale, {
+    dateStyle: 'medium',
+    timeZone: 'UTC',
+  });
+  const dollars = new Intl.NumberFormat(locale, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 9,
+  });
+  const integers = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+  return {
+    formatCost: (nanoUsd: number | null) =>
+      nanoUsd === null
+        ? '–'
+        : english
+          ? '$' + dollars.format(nanoUsd / 1e9)
+          : dollars.format(nanoUsd / 1e9) + ' $',
+    formatTokens: (value: number | null) =>
+      value === null ? '–' : integers.format(value),
+    shortDate: (day: string) =>
+      day.slice(8, 10) +
+      (english ? '/' : '.') +
+      day.slice(5, 7) +
+      (english ? '' : '.'),
+    date: (value: string) =>
+      dateFormatter.format(new Date(value + 'T00:00:00Z')),
+    dollars: (value: number) =>
+      String(value / 1e9).replace('.', english ? '.' : ','),
+  };
+}
+export const usageFormats = {
+  de: formatUsage('de-DE'),
+  en: formatUsage('en-GB'),
+};
+export const { formatCost, formatTokens, shortDate } = usageFormats.de;
 export const sourceName = (source: UsageSource) =>
   source === 'api' ? 'API' : 'ChatGPT';
 const featureNames = new Map([
@@ -54,8 +81,6 @@ export const modelName = (model: string) =>
     (_, version: string, first: string) =>
       'GPT-' + version + ' ' + first.toUpperCase()
   );
-export const shortDate = (day: string) =>
-  day.slice(8, 10) + '.' + day.slice(5, 7) + '.';
 
 function totals() {
   return {

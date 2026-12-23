@@ -7,8 +7,10 @@ import {
   updateVaultEntry,
 } from '@/lib/vault/entries';
 
-import { revalidatePath, revalidateTag } from 'next/cache';
+import { revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
+
+import { revalidateDashboardPath } from '@/i18n/destination';
 
 type UpdateVaultEntryRouteProps = {
   params: Promise<{
@@ -73,8 +75,8 @@ export async function PATCH(
       );
     }
 
-    revalidatePath('/vault/entries');
-    revalidatePath(`/vault/entries/${id}`);
+    revalidateDashboardPath('/vault/entries');
+    revalidateDashboardPath(`/vault/entries/${id}`);
     revalidateTag(DASHBOARD_CACHE_TAGS.home, { expire: 0 });
     revalidateTag(DASHBOARD_CACHE_TAGS.profile(user.id), { expire: 0 });
     revalidateTag(DASHBOARD_CACHE_TAGS.vaultEntries, { expire: 0 });
@@ -148,9 +150,9 @@ export async function DELETE(
     );
   }
 
-  revalidatePath('/vault');
-  revalidatePath('/vault/entries');
-  revalidatePath(`/vault/entries/${id}`);
+  revalidateDashboardPath('/vault');
+  revalidateDashboardPath('/vault/entries');
+  revalidateDashboardPath(`/vault/entries/${id}`);
   revalidateTag(DASHBOARD_CACHE_TAGS.home, { expire: 0 });
   revalidateTag(DASHBOARD_CACHE_TAGS.vaultEntries, { expire: 0 });
   revalidateTag(DASHBOARD_CACHE_TAGS.vaultOverview, { expire: 0 });

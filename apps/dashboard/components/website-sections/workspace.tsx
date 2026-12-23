@@ -29,6 +29,7 @@ import {
   DropdownMenuTrigger,
 } from '@bubbles/ui/shadcn/dropdown-menu';
 
+import { useCopy } from '@/i18n/client';
 import Orbit from '@/public/images/icon/bubbles-verse-dashboard-icon.webp';
 import { SectionEditor } from './editor';
 import { MascotArtwork } from './mascot-fields';
@@ -43,6 +44,8 @@ type Props = {
 type Kind = SectionDraft['kind'];
 
 function Status({ row }: { row: SectionRecord }) {
+  const { t } = useCopy();
+
   const current = row.publishedRevision === row.revision;
   return (
     <span
@@ -51,10 +54,10 @@ function Status({ row }: { row: SectionRecord }) {
         (current ? 'text-muted-foreground' : 'text-primary')
       }>
       {current
-        ? 'Veröffentlicht'
+        ? t('Veröffentlicht')
         : row.publishedRevision
-          ? 'Änderungen im Entwurf'
-          : 'Entwurf'}
+          ? t('Änderungen im Entwurf')
+          : t('Entwurf')}
     </span>
   );
 }
@@ -68,6 +71,8 @@ function Entry({
   website: string;
   open: () => void;
 }) {
+  const { t, language } = useCopy();
+  const fallback = language === 'en' ? 'de' : 'en';
   const { draft } = row;
   if (draft.kind === 'intro') return null;
   const pencil = (
@@ -80,7 +85,7 @@ function Entry({
     return (
       <button
         type="button"
-        aria-label={draft.name + ' bearbeiten'}
+        aria-label={draft.name + t(' bearbeiten')}
         onClick={open}
         className="group flex min-w-0 cursor-pointer flex-col gap-2 rounded-lg text-left outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring">
         <span className="relative mb-2 flex aspect-[5/4] w-full items-center justify-center">
@@ -92,7 +97,7 @@ function Entry({
           {pencil}
         </span>
         <span className="mb-1 flex-1 text-sm leading-relaxed wrap-anywhere sm:text-base">
-          {draft.copy.de.line || draft.copy.en.line}
+          {draft.copy[language].line || draft.copy[fallback].line}
         </span>
         <Status row={row} />
       </button>
@@ -100,10 +105,12 @@ function Entry({
   const company = draft.kind === 'organization';
   const name = company
     ? draft.companyName
-    : draft.copy.de.title || draft.copy.en.title || 'Persönliche Station';
+    : draft.copy[language].title ||
+      draft.copy[fallback].title ||
+      t('Persönliche Station');
   const text = company
-    ? draft.copy.de.summary || draft.copy.en.summary
-    : draft.copy.de.description || draft.copy.en.description;
+    ? draft.copy[language].summary || draft.copy[fallback].summary
+    : draft.copy[language].description || draft.copy[fallback].description;
   const icon = company
     ? draft.marker === 'education'
       ? BookOpen01Icon
@@ -115,13 +122,13 @@ function Entry({
     <OverflowTooltip text={text}>
       <button
         type="button"
-        aria-label={name + ' bearbeiten'}
+        aria-label={name + t(' bearbeiten')}
         onClick={open}
         className="group relative grid w-full min-w-0 cursor-pointer grid-cols-[auto_1fr_auto] items-start gap-x-3 gap-y-1 rounded-lg py-5 text-left outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring sm:gap-x-5 md:grid-cols-[8rem_auto_1fr_auto_auto] md:items-center md:py-7">
         <span className="col-start-2 text-sm leading-snug font-medium wrap-anywhere text-primary tabular-nums md:col-start-1 md:text-base">
-          {draft.copy.de.periodLabel ||
-            draft.copy.en.periodLabel ||
-            'Ohne Zeitraum'}
+          {draft.copy[language].periodLabel ||
+            draft.copy[fallback].periodLabel ||
+            t('Ohne Zeitraum')}
         </span>
         <span className="relative col-start-1 row-span-3 row-start-1 grid size-10 place-items-center rounded-full bg-primary/10 text-primary md:col-start-2 md:row-span-1 md:size-12">
           <HugeiconsIcon icon={icon} className="size-5 md:size-6" />
@@ -135,7 +142,7 @@ function Entry({
           </span>
           {company && draft.positions.length > 1 && (
             <span className="mt-1 text-sm text-muted-foreground">
-              {draft.positions.length} Rollen
+              {draft.positions.length} {t('Rollen')}
             </span>
           )}
         </span>
@@ -187,11 +194,13 @@ export function SectionWorkspace({
   stage,
   sources,
 }: Props) {
+  const { t, language } = useCopy();
+
   const [records, setRecords] = useState(initial);
   const [selected, select] = useState<{ id?: string; kind: Kind }>();
   const heading = useRef<HTMLHeadingElement>(null);
   const mascot = section === 'mascots';
-  const title = mascot ? 'Maskottchen' : 'Werdegang';
+  const title = mascot ? t('Maskottchen') : t('Werdegang');
   function navigate(next?: typeof selected) {
     select(next);
     requestAnimationFrame(() => {
@@ -261,8 +270,8 @@ export function SectionWorkspace({
             </h1>
             <p className="text-sm text-muted-foreground sm:text-base">
               {stage === 'development'
-                ? 'Entwicklung · Nur auf deiner lokalen Website'
-                : 'Produktion · Öffentliche Website'}
+                ? t('Entwicklung · Nur auf deiner lokalen Website')
+                : t('Produktion · Öffentliche Website')}
             </p>
           </div>
         </div>
@@ -270,7 +279,13 @@ export function SectionWorkspace({
           {live.length > 0 && (
             <a
               className={buttonVariants({ variant: 'ghost', size: 'lg' })}
-              href={website + '/de#' + (mascot ? 'bubbles-verse' : 'werdegang')}
+              href={
+                website +
+                '/' +
+                language +
+                '#' +
+                (mascot ? 'bubbles-verse' : 'werdegang')
+              }
               target="_blank"
               rel="noopener noreferrer">
               Website{' '}
@@ -279,22 +294,24 @@ export function SectionWorkspace({
           )}
           {mascot ? (
             <Button size="lg" onClick={() => navigate({ kind: 'mascot' })}>
-              {add}Neues Maskottchen
+              {add}
+              {t('Neues Maskottchen')}
             </Button>
           ) : (
             <DropdownMenu>
               <DropdownMenuTrigger render={<Button size="lg" />}>
-                {add}Neue Station
+                {add}
+                {t('Neue Station')}
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuGroup>
                   <DropdownMenuItem
                     onClick={() => navigate({ kind: 'organization' })}>
-                    Beruf oder Ausbildung
+                    {t('Beruf oder Ausbildung')}
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => navigate({ kind: 'milestone' })}>
-                    Persönliche Station
+                    {t('Persönliche Station')}
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
               </DropdownMenuContent>
@@ -312,14 +329,16 @@ export function SectionWorkspace({
       ) : (
         <p className="text-muted-foreground">
           {mascot
-            ? 'Die ersten Maskottchen erscheinen nach der Veröffentlichung.'
-            : 'Dein Werdegang erscheint mit der ersten veröffentlichten Station.'}
+            ? t('Die ersten Maskottchen erscheinen nach der Veröffentlichung.')
+            : t(
+                'Dein Werdegang erscheint mit der ersten veröffentlichten Station.'
+              )}
         </p>
       )}
       {drafts.length > 0 && (
         <section className="space-y-4">
           <h2 className="font-heading text-xl font-semibold sm:text-2xl">
-            Entwürfe
+            {t('Entwürfe')}
           </h2>
           <Entries
             items={drafts}

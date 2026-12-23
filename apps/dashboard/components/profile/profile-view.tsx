@@ -1,6 +1,10 @@
+'use client';
+
 import type { DashboardProfilePageModel } from '@/lib/profile/profile';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@bubbles/ui/shadcn/avatar';
+
+import { useCopy } from '@/i18n/client';
 
 type ProfileViewProps = {
   model: DashboardProfilePageModel;
@@ -36,6 +40,8 @@ function getProfileInitials(displayName: string) {
  * @returns The flat profile view used before switching into edit mode.
  */
 export function ProfileView({ model }: ProfileViewProps) {
+  const { t } = useCopy();
+
   const socialLinks = Object.entries(model.socialLinks).filter((entry) => {
     const [, href] = entry;
     return href.length > 0;
@@ -63,7 +69,7 @@ export function ProfileView({ model }: ProfileViewProps) {
             <p className="max-w-3xl text-base leading-7 text-pretty text-foreground/80">
               {model.profile.bio?.length
                 ? model.profile.bio
-                : 'Noch keine Bio hinterlegt.'}
+                : t('Noch keine Bio hinterlegt.')}
             </p>
           </div>
 
@@ -83,7 +89,7 @@ export function ProfileView({ model }: ProfileViewProps) {
             </ul>
           ) : (
             <p className="text-sm text-muted-foreground">
-              Noch keine öffentlichen Links hinterlegt.
+              {t('Noch keine öffentlichen Links hinterlegt.')}
             </p>
           )}
         </div>

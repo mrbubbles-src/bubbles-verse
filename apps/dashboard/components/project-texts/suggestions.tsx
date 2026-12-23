@@ -21,6 +21,7 @@ import { Button } from '@bubbles/ui/shadcn/button';
 
 import type { TranslationGroup } from './translation';
 import { LastRequest } from '@/components/ai-usage/last-request';
+import { useCopy } from '@/i18n/client';
 import {
   TranslationPicker,
   TranslationPreview,
@@ -58,6 +59,8 @@ export function OrbitPanel({
   busy,
   setBusy,
 }: Props) {
+  const { t, href } = useCopy();
+
   const [mode, show] = useState<'suggest' | 'translate'>();
   const translating = mode === 'translate';
   const translation = useTranslation(groups, language);
@@ -129,8 +132,8 @@ export function OrbitPanel({
             onClick={() => open('suggest')}>
             <HugeiconsIcon icon={SparklesIcon} data-icon="inline-start" />
             {suggestions.notesInput
-              ? 'Textvorschläge mit Orbit'
-              : 'KI-Vorschläge einblenden'}
+              ? t('Textvorschläge mit Orbit')
+              : t('KI-Vorschläge einblenden')}
           </Button>
         )}
         <Button
@@ -146,12 +149,12 @@ export function OrbitPanel({
 
   return (
     <section
-      aria-label={translating ? 'Mit Orbit übersetzen' : 'KI-Vorschläge'}
+      aria-label={translating ? t('Mit Orbit übersetzen') : t('KI-Vorschläge')}
       className="min-w-0 space-y-4 rounded-lg bg-card/60 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="flex items-center gap-2 font-semibold">
           <HugeiconsIcon icon={SparklesIcon} className="size-5 text-primary" />
-          {translating ? translation.name : 'Vorschläge'}
+          {translating ? translation.name : t('Vorschläge')}
         </h3>
         <Button
           type="button"
@@ -159,7 +162,7 @@ export function OrbitPanel({
           size="sm"
           disabled={busy}
           onClick={() => show(undefined)}>
-          Ausblenden
+          {t('Ausblenden')}
         </Button>
       </div>
       {translating ? (
@@ -170,7 +173,7 @@ export function OrbitPanel({
       {sources.length > 1 && (
         <div
           role="group"
-          aria-label="Abrechnung"
+          aria-label={t('Abrechnung')}
           className="flex flex-wrap gap-1 self-start">
           {sources.map((value) => (
             <Button
@@ -181,7 +184,7 @@ export function OrbitPanel({
               disabled={busy || !!authUrl}
               aria-pressed={source === value}
               onClick={() => changeSource(value)}>
-              {value === 'api' ? 'API-Guthaben' : 'ChatGPT-Abo'}
+              {value === 'api' ? t('API-Guthaben') : t('ChatGPT-Abo')}
             </Button>
           ))}
         </div>
@@ -205,7 +208,7 @@ export function OrbitPanel({
           <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
             {sources.length === 1 && (
               <strong>
-                {local ? 'Dein ChatGPT-Plan' : 'Dein API-Guthaben'}
+                {local ? t('Dein ChatGPT-Plan') : t('Dein API-Guthaben')}
               </strong>
             )}
             {local && <ChatGPTUsageLink />}
@@ -215,21 +218,28 @@ export function OrbitPanel({
           )}
           <p className="text-sm text-muted-foreground">
             {translating
-              ? 'OpenAI erhält nur die ausgewählten Ausgangstexte und die Übersetzungsvorgaben. Du prüfst die Vorschau vor der Übernahme.'
-              : 'Eine Anfrage liefert beide Sprachen. OpenAI erhält nur den Projektnamen, deine Stichpunkte und die Textvorgaben.'}{' '}
+              ? t(
+                  'OpenAI erhält nur die ausgewählten Ausgangstexte und die Übersetzungsvorgaben. Du prüfst die Vorschau vor der Übernahme.'
+                )
+              : t(
+                  'Eine Anfrage liefert beide Sprachen. OpenAI erhält nur den Projektnamen, deine Stichpunkte und die Textvorgaben.'
+                )}{' '}
             {local
-              ? 'Das verbraucht dein ChatGPT-Kontingent.'
-              : 'Die API kann nach Verbrauch der Gutschrift kostenpflichtig sein. Dein ChatGPT-Abo bleibt unberührt.'}
+              ? t('Das verbraucht dein ChatGPT-Kontingent.')
+              : t(
+                  'Die API kann nach Verbrauch der Gutschrift kostenpflichtig sein. Dein ChatGPT-Abo bleibt unberührt.'
+                )}
           </p>
           <p className="text-sm text-muted-foreground">
-            Im privaten Verlauf landen nur Nutzungsdaten wie Modell, Tokenzahlen
-            und Kostenschätzung. Deine Texte werden dort nicht gespeichert.{' '}
+            {t(
+              'Im privaten Verlauf landen nur Nutzungsdaten wie Modell, Tokenzahlen und Kostenschätzung. Deine Texte werden dort nicht gespeichert.'
+            )}{' '}
             <a
               className="underline underline-offset-4"
-              href="/ai-usage"
+              href={href('/ai-usage')}
               target="_blank"
               rel="noopener noreferrer">
-              KI-Verbrauch öffnen
+              {t('KI-Verbrauch öffnen')}
             </a>
           </p>
           <ModelPicker
@@ -251,7 +261,9 @@ export function OrbitPanel({
                 (local && !profile)
               }
               onClick={run}>
-              {translating ? 'Übersetzung anfordern' : 'Vorschläge erstellen'}
+              {translating
+                ? t('Übersetzung anfordern')
+                : t('Vorschläge erstellen')}
             </Button>
             {local && (
               <Button
@@ -266,14 +278,14 @@ export function OrbitPanel({
                     profileId: profile?.id,
                   })
                 }>
-                Verbindung trennen
+                {t('Verbindung trennen')}
               </Button>
             )}
           </div>
         </div>
       )}
       <div role="status" className="space-y-2 text-sm text-muted-foreground">
-        {busy ? 'Einen Moment …' : notice}
+        {busy ? t('Einen Moment …') : notice}
         {!busy && local && manageUsage && (
           <div>
             <ChatGPTUsageLink primary />
@@ -286,7 +298,7 @@ export function OrbitPanel({
               variant="outline"
               size="sm"
               onClick={() => send({ source, action: 'status' })}>
-              Status aktualisieren
+              {t('Status aktualisieren')}
             </Button>
           </div>
         )}

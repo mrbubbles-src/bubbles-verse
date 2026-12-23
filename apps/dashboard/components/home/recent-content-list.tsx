@@ -1,3 +1,5 @@
+'use client';
+
 import { formatDashboardDate } from '@/lib/dashboard/dates';
 
 import Link from 'next/link';
@@ -11,6 +13,8 @@ import {
 } from '@bubbles/ui/lib/hugeicons';
 import { Badge } from '@bubbles/ui/shadcn/badge';
 import { Separator } from '@bubbles/ui/shadcn/separator';
+
+import { useCopy } from '@/i18n/client';
 
 type RecentContentItem = {
   id: string;
@@ -97,6 +101,8 @@ export function RecentContentList({
   showStatus = false,
   variant = 'compact',
 }: RecentContentListProps) {
+  const { href, label, language } = useCopy();
+
   if (items.length === 0) {
     return (
       <p className="py-10 text-base text-muted-foreground">{emptyState}</p>
@@ -125,7 +131,7 @@ export function RecentContentList({
           {index > 0 ? <Separator /> : null}
           <OverflowTooltip text={item.title}>
             <Link
-              href={`/vault/entries/${item.id}`}
+              href={href(`/vault/entries/${item.id}`)}
               className="dashboard-soft-row dashboard-work-row group">
               <span className="dashboard-content-icon">
                 <HugeiconsIcon
@@ -142,11 +148,11 @@ export function RecentContentList({
                     {getRecentContentAppLabel(item)}
                   </span>
                   <span className="dashboard-meta dashboard-work-date whitespace-nowrap tabular-nums">
-                    {formatDashboardDate(item.updatedAt)}
+                    {formatDashboardDate(item.updatedAt, 'timestamp', language)}
                   </span>
                   {showStatus ? (
                     <Badge variant={getRecentStatusMeta(item.status).variant}>
-                      {getRecentStatusMeta(item.status).label}
+                      {label(getRecentStatusMeta(item.status).label)}
                     </Badge>
                   ) : null}
                 </span>
@@ -174,17 +180,19 @@ function RecentContentTableRow({
   showSeparator: boolean;
   showStatus: boolean;
 }) {
+  const { t, href, label, language } = useCopy();
+
   const statusMeta = getRecentStatusMeta(item.status);
   const appLabel = getRecentContentAppLabel(item);
-  const typeLabel = getRecentContentTypeLabel(item);
-  const updatedAt = formatDashboardDate(item.updatedAt, 'table');
+  const typeLabel = label(getRecentContentTypeLabel(item));
+  const updatedAt = formatDashboardDate(item.updatedAt, 'table', language);
 
   return (
     <div>
       {showSeparator ? <Separator /> : null}
       <OverflowTooltip text={item.title}>
         <Link
-          href={`/vault/entries/${item.id}`}
+          href={href(`/vault/entries/${item.id}`)}
           className="dashboard-content-table-row group">
           <div className="flex min-w-0 items-center gap-3">
             <span className="dashboard-content-icon">
@@ -208,11 +216,11 @@ function RecentContentTableRow({
             <Badge
               variant={statusMeta.variant}
               className="dashboard-table-desktop-badge">
-              {statusMeta.label}
+              {label(statusMeta.label)}
             </Badge>
           ) : (
             <span className="dashboard-meta dashboard-table-desktop-cell">
-              Aktiv
+              {t('Aktiv')}
             </span>
           )}
           <span className="dashboard-meta dashboard-table-desktop-cell text-right whitespace-nowrap tabular-nums">
@@ -223,9 +231,11 @@ function RecentContentTableRow({
             <span className="dashboard-meta">{appLabel}</span>
             <span className="dashboard-meta">{typeLabel}</span>
             {showStatus ? (
-              <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
+              <Badge variant={statusMeta.variant}>
+                {label(statusMeta.label)}
+              </Badge>
             ) : (
-              <span className="dashboard-meta">Aktiv</span>
+              <span className="dashboard-meta">{t('Aktiv')}</span>
             )}
             <span className="dashboard-meta whitespace-nowrap tabular-nums">
               {updatedAt}

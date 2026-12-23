@@ -75,8 +75,8 @@ Fokus ist UI/UX, nicht neue Funktionalität.
   Eintragsliste, neuem Eintrag und bearbeitetem Eintrag ermöglichen.
 - Ziel ist, laufende Arbeit kurz unterbrechen und direkt wieder aufnehmen zu können, ohne den Faden zu verlieren.
 - Schlichte Benennung reicht:
-  - `Neuer Eintrag (Draft)`
-  - `Eintrag bearbeiten (Draft)`
+  - `Neuer Eintrag (Entwurf)`
+  - `Eintrag bearbeiten (Entwurf)`
 - Beide temporären Sidebar-Punkte sollen ein kleines Lösch-/Schließen-Icon haben.
 - Diese Aktion entfernt den lokalen Draft aus dem localStorage und schließt den temporären Sidebar-Punkt.
 - Bei bestehenden Einträgen bedeutet das ausdrücklich nur:

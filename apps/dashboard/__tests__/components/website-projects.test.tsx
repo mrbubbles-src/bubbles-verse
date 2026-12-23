@@ -1,5 +1,6 @@
 import type { ProjectRecord } from '@/lib/website-projects/contract';
 
+import { LanguageProvider } from '@bubbles/ui/components/language-provider';
 import { projectDraft } from '@bubbles/website-content/projects';
 import {
   fireEvent,
@@ -67,6 +68,38 @@ afterEach(() => {
 });
 
 describe('project management', () => {
+  it('switches the website preview independently of the English editing interface', async () => {
+    render(
+      <LanguageProvider language="en">
+        <ProjectWorkspace
+          initial={[sample]}
+          stage="development"
+          sources={[]}
+          website={website}
+        />
+      </LanguageProvider>
+    );
+    const user = userEvent.setup();
+    await user.click(button('Nachtkarte – edit'));
+    expect(input('Project name')).toHaveValue('Nachtkarte');
+    expect(input('Other projects')).toHaveValue(
+      sample.draft.copy.de.shortDescription
+    );
+    expect(screen.getByRole('link', { name: 'View website' })).toHaveAttribute(
+      'href',
+      website + '/de#projekte'
+    );
+    await user.click(button('English'));
+    expect(input('Other projects')).toHaveValue(
+      sample.draft.copy.en.shortDescription
+    );
+    expect(screen.getByRole('link', { name: 'View website' })).toHaveAttribute(
+      'href',
+      website + '/en#projekte'
+    );
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
   it('saves manually without AI, retains both languages and publishes only the stored revision after confirmation', async () => {
     const user = mount([]);
     await user.click(button('Neues Projekt'));

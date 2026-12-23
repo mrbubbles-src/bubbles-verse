@@ -1,4 +1,8 @@
+'use client';
+
 import { Skeleton } from '@bubbles/ui/shadcn/skeleton';
+
+import { useCopy } from '@/i18n/client';
 
 /**
  * Renders the shared skeleton block for dashboard route loading states.
@@ -9,10 +13,12 @@ import { Skeleton } from '@bubbles/ui/shadcn/skeleton';
  * @returns Small skeleton stack for the route-state side panel.
  */
 export function DashboardRouteLoadingDetails() {
+  const { t } = useCopy();
+
   return (
     <>
       <p className="text-sm font-semibold tracking-[0.18em] text-muted-foreground uppercase">
-        Was gerade passiert
+        {t('Was gerade passiert')}
       </p>
       <div className="space-y-3">
         <Skeleton className="h-5 w-28 rounded-full" />

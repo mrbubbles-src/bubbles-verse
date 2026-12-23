@@ -44,10 +44,25 @@ describe('proxy', () => {
     serverClient.mockClear();
   });
 
+  it.each(['en', 'de'])(
+    'preserves filters on unprefixed requests before sign-in (%s)',
+    async (lang) => {
+      const req = createRequest('/vault/entries?page=3&q=Orbit');
+      req.headers.set('accept-language', lang);
+      const response = await proxy(req);
+      expect(response.headers.get('location')).toBe(
+        req.nextUrl.origin + '/' + lang + '/vault/entries?page=3&q=Orbit'
+      );
+      expect(response.headers.get('vary')).toMatch(/accept-language/i);
+      expect(response.headers.get('cache-control')).toContain('no-store');
+      expect(serverClient).not.toHaveBeenCalled();
+    }
+  );
+
   it('redirects anonymous protected requests to login without checking Supabase', async () => {
-    const response = await proxy(createRequest('/'));
+    const response = await proxy(createRequest('/en'));
     expect(response.headers.get('location')).toBe(
-      'http://dashboard.mrbubbles.test:3004/login'
+      'http://dashboard.mrbubbles.test:3004/en/login'
     );
     expect(serverClient).not.toHaveBeenCalled();
   });
@@ -71,10 +86,10 @@ describe('proxy', () => {
       return { data: { user: { id: 'local-user' } }, error: null };
     });
     const response = await proxy(
-      createRequest('/login', 'sb-test-auth-token.0=old')
+      createRequest('/en/login', 'sb-test-auth-token.0=old')
     );
     expect(response.headers.get('location')).toBe(
-      'http://dashboard.mrbubbles.test:3004/'
+      'http://dashboard.mrbubbles.test:3004/en'
     );
     expect(response.cookies.get('sb-test-auth-token.0')).toMatchObject({
       value: 'refreshed',
@@ -93,12 +108,14 @@ describe('proxy', () => {
         );
         return { data: { user: null }, error: { message: 'Expired' } };
       });
-      expect((await proxy(createRequest('/', name + '=expired'))).status).toBe(
-        200
-      );
+      expect(
+        (await proxy(createRequest('/de', name + '=expired'))).status
+      ).toBe(200);
       expect(getClaims).toHaveBeenCalledOnce();
       expect(getUser).not.toHaveBeenCalled();
-      const response = await proxy(createRequest('/login', name + '=expired'));
+      const response = await proxy(
+        createRequest('/en/login', name + '=expired')
+      );
       expect(response.headers.get('location')).toBeNull();
       expect(response.cookies.get(name)?.maxAge).toBe(0);
       expect(response.headers.get('cache-control')).toContain('no-store');
@@ -107,7 +124,7 @@ describe('proxy', () => {
 
   it('persists rotated cookies on protected pages and removes stale chunks before rendering', async () => {
     const request = createRequest(
-      '/account',
+      '/de/account',
       'sb-test-auth-token.0=old; sb-test-auth-token.1=old-tail'
     );
     getClaims.mockImplementation(async (cookies: CookieMethodsServer) => {
@@ -145,7 +162,7 @@ describe('proxy', () => {
   it('keeps login reachable and preserves cookies when auth is unavailable', async () => {
     getUser.mockRejectedValue(new Error('Unavailable'));
     const response = await proxy(
-      createRequest('/login', 'sb-test-auth-token=old')
+      createRequest('/en/login', 'sb-test-auth-token=old')
     );
     expect(response.status).toBe(200);
     expect(response.headers.has('location')).toBe(false);
@@ -153,11 +170,22 @@ describe('proxy', () => {
   });
 
   it('allows public login requests and malformed cookie names without calling Supabase', async () => {
-    expect((await proxy(createRequest('/login'))).status).toBe(200);
+    expect((await proxy(createRequest('/en/login'))).status).toBe(200);
     expect(
-      (await proxy(createRequest('/login', 'sb-test-auth-token.invalid=x')))
+      (await proxy(createRequest('/en/login', 'sb-test-auth-token.invalid=x')))
         .status
     ).toBe(200);
+    expect(serverClient).not.toHaveBeenCalled();
+  });
+
+  it('keeps filters on a legacy URL and negotiates before checking the session', async () => {
+    const request = createRequest('/vault/entries?page=3');
+    request.headers.set('accept-language', 'en-GB,de;q=0.8');
+    const response = await proxy(request);
+    expect(response.headers.get('location')).toBe(
+      'http://dashboard.mrbubbles.test:3004/en/vault/entries?page=3'
+    );
+    expect(response.headers.get('cache-control')).toContain('no-store');
     expect(serverClient).not.toHaveBeenCalled();
   });
 
@@ -179,6 +207,7 @@ describe('proxy', () => {
       '/vault/entries/:id',
       '/vault/preview/new',
       '/vault/preview/:id',
+      '/:lang(de|en)/:path*',
     ]);
   });
 });

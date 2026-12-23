@@ -21,6 +21,8 @@ import {
   peekEditDraft,
 } from '@bubbles/markdown-editor';
 
+import { useCopy } from '@/i18n/client';
+
 type VaultEntryDraftConflict = {
   href: '/vault/entries/new' | `/vault/entries/${string}`;
   label: 'Neuer Eintrag' | 'Eintrag bearbeiten';
@@ -122,6 +124,8 @@ export function useVaultEntryDraft(
   mode: 'create' | 'edit',
   initialData?: VaultEntryInitialData
 ) {
+  const { href } = useCopy();
+
   const router = useRouter();
   const searchParams = useSearchParams();
   const defaultCategoryId =
@@ -216,7 +220,7 @@ export function useVaultEntryDraft(
       dispatchDraftConflict({ type: 'resolve', currentHref: currentDraftHref });
       return;
     }
-    router.push(draftConflict.href);
+    router.push(href(draftConflict.href));
   }
 
   const checked = draftConflictState.checkedHref === currentDraftHref;

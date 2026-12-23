@@ -84,11 +84,21 @@ describe('POST /api/vault/entries/[id]/duplicate', () => {
 
     expect(response.status).toBe(201);
     expect(duplicateVaultEntryMock).toHaveBeenCalled();
-    expect(revalidatePathMock).toHaveBeenCalledWith('/vault');
-    expect(revalidatePathMock).toHaveBeenCalledWith('/vault/entries');
-    expect(revalidatePathMock).toHaveBeenCalledWith('/vault/entries/entry-id');
+    expect(revalidatePathMock).toHaveBeenCalledWith('/de/vault');
+    expect(revalidatePathMock).toHaveBeenCalledWith('/en/vault');
+    expect(revalidatePathMock).toHaveBeenCalledWith('/de/vault/entries');
+    expect(revalidatePathMock).toHaveBeenCalledWith('/en/vault/entries');
     expect(revalidatePathMock).toHaveBeenCalledWith(
-      '/vault/entries/duplicate-id'
+      '/de/vault/entries/entry-id'
+    );
+    expect(revalidatePathMock).toHaveBeenCalledWith(
+      '/en/vault/entries/entry-id'
+    );
+    expect(revalidatePathMock).toHaveBeenCalledWith(
+      '/de/vault/entries/duplicate-id'
+    );
+    expect(revalidatePathMock).toHaveBeenCalledWith(
+      '/en/vault/entries/duplicate-id'
     );
     expect(revalidateTagMock).toHaveBeenCalledWith('dashboard:home', {
       expire: 0,

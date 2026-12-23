@@ -81,8 +81,8 @@ describe('dashboard sidebar helpers', () => {
     expect(entriesItem?.children).toBeUndefined();
     expect(draftsItem?.title).toBe('Entwürfe');
     expect(draftsItem?.children?.map((item) => item.title)).toEqual([
-      'Neuer Eintrag (Draft)',
-      'Eintrag bearbeiten (Draft)',
+      'Neuer Eintrag (Entwurf)',
+      'Eintrag bearbeiten (Entwurf)',
     ]);
     expect(draftsItem?.children?.every((item) => item.action)).toBe(true);
     expect(draftsItem?.children?.[0]?.action?.className).toContain('ring-0');

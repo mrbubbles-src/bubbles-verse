@@ -1,3 +1,5 @@
+'use client';
+
 import type { ProjectLocale } from '@bubbles/website-content/projects';
 import type {
   CareerDraft,
@@ -43,6 +45,8 @@ import {
 } from '@bubbles/ui/shadcn/select';
 import { Textarea } from '@bubbles/ui/shadcn/textarea';
 
+import { useCopy } from '@/i18n/client';
+
 type Organization = Extract<CareerDraft, { kind: 'organization' }>;
 type Props<T extends CareerDraft = CareerDraft> = {
   draft: T;
@@ -72,6 +76,8 @@ function RoleFields({
   selected,
   select,
 }: Props<Organization>) {
+  const { t } = useCopy();
+
   const [deleting, ask] = useState(false);
   const items = draft.positions;
   const index = Math.max(
@@ -112,18 +118,18 @@ function RoleFields({
     role.copy[language].title ||
     role.copy.de.title ||
     role.copy.en.title ||
-    'Rolle ' + (n + 1);
+    t('Rolle {0}', n + 1);
   return (
     <FieldGroup>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-heading text-xl font-semibold">Rollen</h2>
+        <h2 className="font-heading text-xl font-semibold">{t('Rollen')}</h2>
         <Button
           type="button"
           variant="outline"
           disabled={items.length >= 12}
           onClick={add}>
           <HugeiconsIcon icon={Add01Icon} data-icon="inline-start" />
-          Rolle hinzufügen
+          {t('Rolle hinzufügen')}
         </Button>
       </div>
       {items.length > 1 && (
@@ -134,7 +140,7 @@ function RoleFields({
               if (id) select(id);
             }}>
             <SelectTrigger
-              aria-label="Rolle bearbeiten"
+              aria-label={t('Rolle bearbeiten')}
               className="min-w-0 flex-1 basis-44 whitespace-normal data-[size=default]:h-auto *:data-[slot=select-value]:line-clamp-none">
               <SelectValue className="min-w-0 wrap-anywhere">
                 {index + 1}. {title(position, index)}
@@ -156,7 +162,7 @@ function RoleFields({
           <div className="flex gap-1">
             <Button
               type="button"
-              aria-label="Rolle nach oben"
+              aria-label={t('Rolle nach oben')}
               variant="ghost"
               size="icon"
               disabled={index === 0}
@@ -165,7 +171,7 @@ function RoleFields({
             </Button>
             <Button
               type="button"
-              aria-label="Rolle nach unten"
+              aria-label={t('Rolle nach unten')}
               variant="ghost"
               size="icon"
               disabled={index === items.length - 1}
@@ -174,7 +180,7 @@ function RoleFields({
             </Button>
             <Button
               type="button"
-              aria-label="Rolle entfernen"
+              aria-label={t('Rolle entfernen')}
               variant="ghost"
               size="icon"
               onClick={() => ask(true)}>
@@ -184,7 +190,7 @@ function RoleFields({
         </div>
       )}
       <Field>
-        <FieldLabel htmlFor="role-title">Rollenbezeichnung</FieldLabel>
+        <FieldLabel htmlFor="role-title">{t('Rollenbezeichnung')}</FieldLabel>
         <Input
           id="role-title"
           value={copy.title}
@@ -204,12 +210,12 @@ function RoleFields({
         {(['start', 'end'] as const).map((part) => (
           <Field key={part}>
             <FieldLabel htmlFor={'role-' + part}>
-              {part === 'start' ? 'Von' : 'Bis'}
+              {part === 'start' ? t('Von') : t('Bis')}
             </FieldLabel>
             <Input
               id={'role-' + part}
               value={position.employmentPeriod[part] ?? ''}
-              placeholder={part === 'start' ? 'MM.JJJJ' : 'Heute'}
+              placeholder={part === 'start' ? t('MM.JJJJ') : t('Heute')}
               maxLength={7}
               onChange={(e) =>
                 update({
@@ -223,12 +229,13 @@ function RoleFields({
           </Field>
         ))}
         <FieldDescription className="col-span-2">
-          Jahr oder Monat und Jahr, z. B. 2022 oder 09.2022. Bei laufenden
-          Rollen bleibt „Bis“ leer.
+          {t(
+            'Jahr oder Monat und Jahr, z. B. 2022 oder 09.2022. Bei laufenden Rollen bleibt „Bis“ leer.'
+          )}
         </FieldDescription>
       </FieldGroup>
       <Field>
-        <FieldLabel htmlFor="role-description">Beschreibung</FieldLabel>
+        <FieldLabel htmlFor="role-description">{t('Beschreibung')}</FieldLabel>
         <Textarea
           id="role-description"
           lang={language}
@@ -252,23 +259,24 @@ function RoleFields({
           onCheckedChange={(v) => update({ isExpanded: v })}
         />
         <FieldLabel htmlFor="role-expanded">
-          Beschreibung beim Öffnen der Station anzeigen
+          {t('Beschreibung beim Öffnen der Station anzeigen')}
         </FieldLabel>
       </Field>
       <AlertDialog open={deleting} onOpenChange={ask}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Rolle entfernen?</AlertDialogTitle>
+            <AlertDialogTitle>{t('Rolle entfernen?')}</AlertDialogTitle>
             <AlertDialogDescription>
-              „{title(position, index)}“ wird in beiden Sprachen aus deinem
-              Entwurf entfernt. Die Website ändert sich erst beim
-              Veröffentlichen.
+              „{title(position, index)}
+              {t(
+                '“ wird in beiden Sprachen aus deinem Entwurf entfernt. Die Website ändert sich erst beim Veröffentlichen.'
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Abbrechen</AlertDialogCancel>
+            <AlertDialogCancel>{t('Abbrechen')}</AlertDialogCancel>
             <AlertDialogAction onClick={remove}>
-              Rolle entfernen
+              {t('Rolle entfernen')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -284,9 +292,13 @@ export function CareerFields({
   selected,
   select,
 }: Props) {
+  const { t } = useCopy();
+
   const period = (
     <Field>
-      <FieldLabel htmlFor="career-period">Zeitraum auf der Website</FieldLabel>
+      <FieldLabel htmlFor="career-period">
+        {t('Zeitraum auf der Website')}
+      </FieldLabel>
       <Input
         id="career-period"
         maxLength={48}
@@ -312,7 +324,7 @@ export function CareerFields({
     return (
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor="milestone-name">Titel</FieldLabel>
+          <FieldLabel htmlFor="milestone-name">{t('Titel')}</FieldLabel>
           <Input
             id="milestone-name"
             maxLength={120}
@@ -331,7 +343,7 @@ export function CareerFields({
         </Field>
         {period}
         <Field>
-          <FieldLabel htmlFor="milestone-text">Beschreibung</FieldLabel>
+          <FieldLabel htmlFor="milestone-text">{t('Beschreibung')}</FieldLabel>
           <Textarea
             className="min-h-36"
             id="milestone-text"
@@ -353,12 +365,16 @@ export function CareerFields({
     );
   }
   const text = draft.copy[language];
-  const markers = { work: 'Beruf', startup: 'Gründung', education: 'Bildung' };
+  const markers = {
+    work: t('Beruf'),
+    startup: t('Gründung'),
+    education: t('Bildung'),
+  };
   return (
     <FieldGroup>
       <Field>
         <FieldLabel htmlFor="company-name">
-          Unternehmen oder Einrichtung
+          {t('Unternehmen oder Einrichtung')}
         </FieldLabel>
         <Input
           id="company-name"
@@ -368,7 +384,9 @@ export function CareerFields({
         />
       </Field>
       <Field>
-        <FieldLabel htmlFor="company-summary">Kurzbeschreibung</FieldLabel>
+        <FieldLabel htmlFor="company-summary">
+          {t('Kurzbeschreibung')}
+        </FieldLabel>
         <Input
           id="company-summary"
           value={text.summary}
@@ -388,7 +406,7 @@ export function CareerFields({
       <FieldGroup className="grid gap-4 sm:grid-cols-2">
         {period}
         <Field>
-          <FieldLabel htmlFor="career-marker">Symbol</FieldLabel>
+          <FieldLabel htmlFor="career-marker">{t('Symbol')}</FieldLabel>
           <Select
             value={draft.marker ?? 'work'}
             onValueChange={(v) =>
@@ -414,7 +432,7 @@ export function CareerFields({
       </FieldGroup>
       <Field>
         <FieldLabel htmlFor="company-website">
-          Website der Organisation (optional)
+          {t('Website der Organisation (optional)')}
         </FieldLabel>
         <Input
           id="company-website"
@@ -437,16 +455,18 @@ export function CareerFields({
           }
         />
         <FieldLabel htmlFor="current-employer">
-          Aktuelle Station hervorheben
+          {t('Aktuelle Station hervorheben')}
         </FieldLabel>
-        <HelpTip label="Hervorhebung erklären">
-          Das Symbol erhält die Akzentfarbe. Du kannst mehrere aktuelle
-          Stationen markieren, etwa Arbeit und Weiterbildung.
+        <HelpTip label={t('Hervorhebung erklären')}>
+          {t(
+            'Das Symbol erhält die Akzentfarbe. Du kannst mehrere aktuelle Stationen markieren, etwa Arbeit und Weiterbildung.'
+          )}
         </HelpTip>
       </Field>
       <FieldDescription id="current-description" className="-mt-4">
-        Färbt das Symbol dieser Station auf der Website. Reihenfolge und
-        Aufklappen bleiben gleich.
+        {t(
+          'Färbt das Symbol dieser Station auf der Website. Reihenfolge und Aufklappen bleiben gleich.'
+        )}
       </FieldDescription>
       <RoleFields
         selected={selected}

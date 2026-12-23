@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactElement } from 'react';
 
 import { ThemeProvider } from '@bubbles/theme';
+import { LanguageProvider } from '@bubbles/ui/components/language-provider';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToString } from 'react-dom/server';
@@ -49,9 +50,11 @@ vi.mock('next/image', () => ({
 /** Hydrate the server markup, including the early theme script and anonymous draft state. */
 function renderShell(children: ReactElement) {
   const ui = (
-    <ThemeProvider attribute="class" defaultTheme="dark">
-      {children}
-    </ThemeProvider>
+    <LanguageProvider language="de">
+      <ThemeProvider attribute="class" defaultTheme="dark">
+        {children}
+      </ThemeProvider>
+    </LanguageProvider>
   );
   const container = document.body.appendChild(document.createElement('div'));
   container.innerHTML = renderToString(ui);
@@ -60,10 +63,33 @@ function renderShell(children: ReactElement) {
 
 describe('AppShell', () => {
   beforeEach(() => {
-    usePathnameMock.mockReturnValue('/');
+    usePathnameMock.mockReturnValue('/de');
     pushMock.mockReset();
     window.localStorage.clear();
     vi.spyOn(window, 'confirm').mockReturnValue(true);
+  });
+
+  it('resumes the same new post when changing language in the editor', () => {
+    usePathnameMock.mockReturnValue('/de/vault/entries/new');
+    renderShell(
+      <AppShell
+        role="editor"
+        user={{
+          name: 'Editor',
+          email: 'editor@example.com',
+          dashboardHref: '/de',
+          settingsHref: '/de/profile',
+          logoutHref: '/auth/logout',
+        }}>
+        <div>Editor</div>
+      </AppShell>
+    );
+    const links = screen.getAllByRole('link', { name: 'Switch to English' });
+    for (const link of links)
+      expect(link).toHaveAttribute(
+        'href',
+        '/en/vault/entries/new?draft=resume'
+      );
   });
 
   it('renders the shared sidebar navigation and owner footer menu', () => {
@@ -74,7 +100,7 @@ describe('AppShell', () => {
           name: 'Mr Bubbles',
           email: 'dashboard@mrbubbles.test',
           dashboardHref: '/',
-          settingsHref: '/profile',
+          settingsHref: '/de/profile',
           logoutHref: '/auth/logout',
         }}>
         <div>Dashboard content</div>
@@ -114,7 +140,7 @@ describe('AppShell', () => {
           name: 'Gastautor',
           email: 'gast@example.test',
           dashboardHref: '/',
-          settingsHref: '/profile',
+          settingsHref: '/de/profile',
           logoutHref: '/auth/logout',
         }}>
         <div>Dashboard content</div>
@@ -123,7 +149,7 @@ describe('AppShell', () => {
 
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
     expect(
-      document.querySelector('a[href^="/vault"], a[href="/account"]')
+      document.querySelector('a[href^="/de/vault"], a[href="/de/account"]')
     ).toBeNull();
     expect(
       screen.getAllByRole('link', { name: 'Dashboard' }).length
@@ -140,7 +166,7 @@ describe('AppShell', () => {
           name: 'Mr Bubbles',
           email: 'dashboard@mrbubbles.test',
           dashboardHref: '/',
-          settingsHref: '/profile',
+          settingsHref: '/de/profile',
           logoutHref: '/auth/logout',
         }}>
         <div>Dashboard content</div>
@@ -156,15 +182,15 @@ describe('AppShell', () => {
     ).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Kategorien' })).toHaveAttribute(
       'href',
-      '/vault/categories'
+      '/de/vault/categories'
     );
     await user.type(searchInput, 'tables{enter}');
 
-    expect(pushMock).toHaveBeenCalledWith('/vault/entries?query=tables');
+    expect(pushMock).toHaveBeenCalledWith('/de/vault/entries?query=tables');
   });
 
   it('renders temporary Vault draft links below Einträge from local storage', async () => {
-    usePathnameMock.mockReturnValue('/vault/entries/new');
+    usePathnameMock.mockReturnValue('/de/vault/entries/new');
     window.localStorage.setItem(
       'editor-create-draft',
       JSON.stringify({ scope: 'vault-entry:create' })
@@ -181,7 +207,7 @@ describe('AppShell', () => {
           name: 'Mr Bubbles',
           email: 'dashboard@mrbubbles.test',
           dashboardHref: '/',
-          settingsHref: '/profile',
+          settingsHref: '/de/profile',
           logoutHref: '/auth/logout',
         }}>
         <div>Draft content</div>
@@ -189,11 +215,11 @@ describe('AppShell', () => {
     );
 
     expect(
-      await screen.findByRole('link', { name: 'Neuer Eintrag (Draft)' })
-    ).toHaveAttribute('href', '/vault/entries/new?draft=resume');
+      await screen.findByRole('link', { name: 'Neuer Eintrag (Entwurf)' })
+    ).toHaveAttribute('href', '/de/vault/entries/new?draft=resume');
     expect(
-      screen.getByRole('link', { name: 'Eintrag bearbeiten (Draft)' })
-    ).toHaveAttribute('href', '/vault/entries/entry-123');
+      screen.getByRole('link', { name: 'Eintrag bearbeiten (Entwurf)' })
+    ).toHaveAttribute('href', '/de/vault/entries/entry-123');
     expect(screen.getByRole('button', { name: 'Entwürfe' })).toHaveAttribute(
       'aria-expanded',
       'true'
@@ -201,7 +227,7 @@ describe('AppShell', () => {
   });
 
   it('prefers the active edit route over an older stored edit draft', async () => {
-    usePathnameMock.mockReturnValue('/vault/entries/entry-999');
+    usePathnameMock.mockReturnValue('/de/vault/entries/entry-999');
     window.localStorage.setItem(
       'editor-edit-draft',
       JSON.stringify({ scope: 'vault-entry:entry-123' })
@@ -214,7 +240,7 @@ describe('AppShell', () => {
           name: 'Mr Bubbles',
           email: 'dashboard@mrbubbles.test',
           dashboardHref: '/',
-          settingsHref: '/profile',
+          settingsHref: '/de/profile',
           logoutHref: '/auth/logout',
         }}>
         <div>Draft content</div>
@@ -222,17 +248,17 @@ describe('AppShell', () => {
     );
 
     expect(
-      screen.getByRole('link', { name: 'Eintrag bearbeiten (Draft)' })
-    ).toHaveAttribute('href', '/vault/entries/entry-999');
+      screen.getByRole('link', { name: 'Eintrag bearbeiten (Entwurf)' })
+    ).toHaveAttribute('href', '/de/vault/entries/entry-999');
     expect(
-      document.querySelector('a[href="/vault/entries/entry-123"]')
+      document.querySelector('a[href="/de/vault/entries/entry-123"]')
     ).not.toBeInTheDocument();
   });
 
   it('lets editors discard the current draft from the sidebar action', async () => {
     const user = userEvent.setup();
 
-    usePathnameMock.mockReturnValue('/vault/entries/new');
+    usePathnameMock.mockReturnValue('/de/vault/entries/new');
     window.localStorage.setItem(
       'editor-create-draft',
       JSON.stringify({ scope: 'vault-entry:create' })
@@ -245,7 +271,7 @@ describe('AppShell', () => {
           name: 'Mr Bubbles',
           email: 'dashboard@mrbubbles.test',
           dashboardHref: '/',
-          settingsHref: '/profile',
+          settingsHref: '/de/profile',
           logoutHref: '/auth/logout',
         }}>
         <div>Draft content</div>
@@ -253,7 +279,7 @@ describe('AppShell', () => {
     );
 
     await user.click(
-      await screen.findByRole('button', { name: 'Draft verwerfen' })
+      await screen.findByRole('button', { name: 'Entwurf verwerfen' })
     );
     expect(screen.getByText('Entwurf verwerfen?')).toBeInTheDocument();
 
@@ -265,13 +291,13 @@ describe('AppShell', () => {
     await user.click(screen.getByRole('button', { name: 'Ja, verwerfen' }));
 
     expect(window.localStorage.getItem('editor-create-draft')).toBeNull();
-    expect(pushMock).toHaveBeenCalledWith('/vault/entries');
+    expect(pushMock).toHaveBeenCalledWith('/de/vault/entries');
   });
 
   it('keeps the draft when the discard confirmation is cancelled', async () => {
     const user = userEvent.setup();
 
-    usePathnameMock.mockReturnValue('/vault/entries/new');
+    usePathnameMock.mockReturnValue('/de/vault/entries/new');
     window.localStorage.setItem(
       'editor-create-draft',
       JSON.stringify({ scope: 'vault-entry:create' })
@@ -284,7 +310,7 @@ describe('AppShell', () => {
           name: 'Mr Bubbles',
           email: 'dashboard@mrbubbles.test',
           dashboardHref: '/',
-          settingsHref: '/profile',
+          settingsHref: '/de/profile',
           logoutHref: '/auth/logout',
         }}>
         <div>Draft content</div>
@@ -292,7 +318,7 @@ describe('AppShell', () => {
     );
 
     await user.click(
-      await screen.findByRole('button', { name: 'Draft verwerfen' })
+      await screen.findByRole('button', { name: 'Entwurf verwerfen' })
     );
     expect(screen.getByText('Entwurf verwerfen?')).toBeInTheDocument();
 
