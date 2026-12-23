@@ -88,6 +88,21 @@ describe('editorial project source', () => {
       mascots: [],
     });
   });
+  it('can prerender navigation without an editorial source and never requests a feed', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('WEBSITE_PROJECTS_ENABLED', '');
+    expect(await getWebsiteContent('de')).toEqual({
+      projects: [],
+      mascots: [],
+      career: [],
+    });
+    expect(fetcher).not.toHaveBeenCalled();
+    expect(cacheLife).toHaveBeenCalledWith({
+      stale: 60,
+      revalidate: 300,
+      expire: 3600,
+    });
+  });
   it.each(['VERCEL', 'VERCEL_ENV', 'VERCEL_TARGET_ENV', 'VERCEL_URL'])(
     'does not serve local examples when only %s identifies a hosting target',
     async (flag) => {

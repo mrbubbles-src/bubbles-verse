@@ -20,8 +20,11 @@ export async function publishedContent(
       process.env.VERCEL_URL ||
       (process.env.NODE_ENV !== 'development' &&
         process.env.NODE_ENV !== 'test')
-    )
-      throw new Error('Unavailable project stage');
+    ) {
+      // A build without a data namespace is intentionally empty. Only a failed
+      // request to a configured Dashboard needs the short outage retry window.
+      return { projects: [], career: [], mascots: [] };
+    }
     return;
   }
   const response = await syncProjects(

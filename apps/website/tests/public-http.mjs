@@ -276,9 +276,12 @@ for (const lang of languages) {
   test(
     lang + ' · draft legal pages remain noindex and errors have recovery links',
     async () => {
-      for (const slug of lang === 'de'
-        ? ['impressum', 'datenschutz']
-        : ['legal-notice', 'privacy']) {
+      const [imprint, privacy] =
+        lang === 'de'
+          ? ['impressum', 'datenschutz']
+          : ['legal-notice', 'privacy'];
+      const notices = new Set();
+      for (const slug of [imprint, privacy]) {
         const page = await read(path + '/' + slug, 'text/html');
         const doc = new JSDOM(page.text).window.document;
         assert.match(
@@ -286,15 +289,32 @@ for (const lang of languages) {
           /noindex/
         );
         assert.equal(doc.querySelector('link[type="text/markdown"]'), null);
+        assert.ok(doc.querySelector('main h1'));
+        assert.ok(doc.querySelector(`footer a[href="${path}/${privacy}"]`));
+        if (slug === imprint) {
+          for (const link of doc.querySelectorAll(
+            'main nav[aria-labelledby="app-notices"] a'
+          )) {
+            notices.add(link.getAttribute('href'));
+          }
+        }
       }
-      const prefix = lang === 'de' ? '/datenschutz/' : '/privacy/';
+      const prefix = '/' + privacy + '/';
+      assert.ok(notices.delete(path + '/' + privacy));
       for (const app of [
         'teacherbuddy',
         'it-counts',
         'the-coding-vault',
         'dashboard',
       ]) {
-        const url = path + prefix + app;
+        assert.ok(
+          notices.has(path + prefix + app),
+          app + ' missing from the legal notice'
+        );
+      }
+      // Follow the directory so future apps automatically join the HTTP check.
+      for (const url of notices) {
+        assert.ok(url.startsWith(path + prefix));
         const response = await read(url, 'text/html');
         const doc = new JSDOM(response.text).window.document;
         assert.match(
@@ -306,6 +326,14 @@ for (const lang of languages) {
           site + url
         );
         assert.equal(doc.querySelectorAll('main').length, 1);
+        assert.ok(doc.querySelector(`footer a[href="${path}/${imprint}"]`));
+        assert.ok(doc.querySelector(`header a[href="${path}#kontakt"]`));
+        const alternate = lang === 'de' ? '/en/privacy/' : '/de/datenschutz/';
+        assert.ok(
+          doc.querySelector(
+            `header a[href="${alternate}${url.split('/').at(-1)}"]`
+          )
+        );
         assert.doesNotMatch(
           doc.querySelector('article').textContent,
           /Turnstile/
