@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Share German and English routing, typed UI dictionaries and an accessible language switch. Dialogs, sheets and sidebars use localized controls.
+
 ### Fixed
 
 - Keep the shared sidebar shell out of the main landmark so each app exposes its own main content and site footer.

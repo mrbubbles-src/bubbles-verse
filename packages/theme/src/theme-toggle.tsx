@@ -1,5 +1,6 @@
 'use client';
 
+import { useLanguage } from '@bubbles/ui/components/language-provider';
 import { HugeiconsIcon, Moon02Icon, SunIcon } from '@bubbles/ui/lib/hugeicons';
 import { cn } from '@bubbles/ui/lib/utils';
 import { Button } from '@bubbles/ui/shadcn/button';
@@ -19,11 +20,18 @@ import { startVt } from './view-transition';
 const ThemeToggle = () => {
   const { resolvedTheme, theme, setTheme, isHydrated } = useTheme();
   const isDark = resolvedTheme === 'dark';
+  const de = useLanguage() === 'de';
   const buttonLabel = isHydrated
     ? isDark
-      ? 'Switch to light theme'
-      : 'Switch to dark theme'
-    : 'Toggle theme';
+      ? de
+        ? 'Helle Ansicht einschalten'
+        : 'Switch to light theme'
+      : de
+        ? 'Dunkle Ansicht einschalten'
+        : 'Switch to dark theme'
+    : de
+      ? 'Darstellung wechseln'
+      : 'Toggle theme';
 
   return (
     <>

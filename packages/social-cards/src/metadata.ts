@@ -62,3 +62,40 @@ export function selectPage<T extends Record<string, PageCopy>>(
 export function pageParams(pages: Record<string, PageCopy>) {
   return Object.keys(pages).map((key) => ({ page: key ? [key] : [] }));
 }
+
+/** Localize public app copy only. User data is never part of these dictionaries. */
+export function localizedPages<T extends Record<string, PageCopy>>(
+  pages: T,
+  label: (text: string) => string
+) {
+  const de = Object.fromEntries(
+    Object.entries(pages).map(([key, page]) => [
+      key,
+      {
+        title: label(page.title),
+        description: label(page.description),
+        ...(page.caption ? { caption: label(page.caption) } : {}),
+      },
+    ])
+  ) as Record<keyof T, PageCopy>;
+  return { en: pages, de };
+}
+
+/** Keep existing unprefixed English image URLs working too. */
+export function localizedPageParams(pages: Record<string, PageCopy>) {
+  return pageParams(pages).flatMap(({ page }) => [
+    { page },
+    { page: ['de', ...page] },
+    { page: ['en', ...page] },
+  ]);
+}
+
+export function selectLocalizedPage(
+  catalog: Record<'de' | 'en', Record<string, PageCopy>>,
+  segments: string[] = []
+) {
+  const first = segments[0];
+  return first === 'de' || first === 'en'
+    ? selectPage(catalog[first], segments.slice(1))
+    : selectPage(catalog.en, segments);
+}

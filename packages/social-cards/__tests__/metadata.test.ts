@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { pageParams, selectPage, socialMetadata } from '../src/metadata';
+import {
+  localizedPageParams,
+  localizedPages,
+  pageParams,
+  selectLocalizedPage,
+  selectPage,
+  socialMetadata,
+} from '../src/metadata';
 import { excerpt, headline, localCopy } from '../src/typography';
 
 const pages = {
@@ -13,6 +20,19 @@ const pages = {
 };
 
 describe('link cards', () => {
+  it('keeps old image URLs working and serves only localized public pages', () => {
+    const catalog = localizedPages(pages, (value) => 'DE ' + value);
+    expect(localizedPageParams(pages)).toHaveLength(6);
+    expect(selectLocalizedPage(catalog, ['en', 'about'])).toEqual(pages.about);
+    expect(selectLocalizedPage(catalog, ['about'])).toEqual(pages.about);
+    expect(selectLocalizedPage(catalog, ['de', 'about'])).toEqual({
+      title: 'DE About',
+      description: 'DE What you can do.',
+      caption: 'DE App intro',
+    });
+    expect(selectLocalizedPage(catalog, ['de', 'anything'])).toBeNull();
+    expect(selectLocalizedPage(catalog, ['de', 'en', 'about'])).toBeNull();
+  });
   it('only serves registered top-level pages, including the root', () => {
     expect(pageParams(pages)).toEqual([{ page: [] }, { page: ['about'] }]);
     expect(selectPage(pages)).toBe(pages['']);

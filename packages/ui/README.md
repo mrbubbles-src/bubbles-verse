@@ -2,6 +2,12 @@
 
 Shared **React 19** UI layer for bubbles-verse: Tailwind v4, **Base UI**, **Hugeicons**, **CVA**, **next-themes**, **Sonner**, and **shadcn**-style building blocks. Apps should import **stable subpath exports** so bundlers tree-shake and API surface stays explicit.
 
+## App languages
+
+Use `@bubbles/ui/lib/language-routing` in the proxy for legacy page URLs and validate `[lang]` in the server layout. Keep API routes, assets and auth callbacks outside the matcher. Pass the language to `LanguageProvider` from `@bubbles/ui/components/language-provider` and place `LanguageSwitch` from `@bubbles/ui/components/language` near the theme control. The address identifies the language without a cookie.
+
+`createCopy` in `@bubbles/ui/lib/languages` pairs one source language with a translated dictionary. Use `t` for literals with numbered placeholders and `label` for existing lists of interface text. Never translate user data or persisted identifiers through a UI dictionary. Use `href` to keep internal page links in the selected language. See [It Counts](../../apps/it-counts/i18n).
+
 ## Add to a workspace
 
 In `package.json`:
