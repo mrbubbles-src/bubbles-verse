@@ -22,10 +22,12 @@ export default async function AiUsagePage() {
 }
 
 async function UsageHistory() {
-  const { t, href } = await getCopy();
-
-  const session = await requireOwnerSession();
-  const history = await loadUsageHistory(session, await headers()).catch(
+  const [{ t, href }, session, requestHeaders] = await Promise.all([
+    getCopy(),
+    requireOwnerSession(),
+    headers(),
+  ]);
+  const history = await loadUsageHistory(session, requestHeaders).catch(
     () => undefined
   );
   if (history === null) redirect(href());

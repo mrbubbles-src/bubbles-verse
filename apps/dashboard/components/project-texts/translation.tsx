@@ -41,15 +41,14 @@ export type TranslationGroup = {
   apply: (lang: ProjectLanguage, translated: TranslatedCopy) => void;
 };
 
+const characters = new Intl.Segmenter('de', { granularity: 'grapheme' });
+
 export function projectGroup(
   draft: ProjectDraft,
   mascot: string | undefined,
   change: (draft: ProjectDraft) => void
 ): TranslationGroup {
-  const count = (text: string) =>
-    Array.from(
-      new Intl.Segmenter('de', { granularity: 'grapheme' }).segment(text)
-    ).length;
+  const count = (text: string) => Array.from(characters.segment(text)).length;
   return {
     id: 'project',
     topic: 'project',
@@ -134,7 +133,7 @@ export function useTranslation(
   const { t } = useCopy();
 
   const [selected, select] = useState('');
-  const [omitted, omit] = useState<TranslationField[]>([]);
+  const [omitted, omit] = useState(() => new Set<TranslationField>());
   const group =
     (selected.startsWith('role-') && groups.find((g) => g.activeRole)) ||
     groups.find((g) => g.id === selected) ||
@@ -144,7 +143,7 @@ export function useTranslation(
   const fields = (Object.keys(original) as TranslationField[]).filter((k) =>
     original[k]?.trim()
   );
-  const chosen = fields.filter((k) => !omitted.includes(k));
+  const chosen = fields.filter((k) => !omitted.has(k));
   const hasMarker = chosen.some((k) => original[k]?.includes(mascotMention));
   const parsed = translationInput.safeParse({
     from,
@@ -170,6 +169,7 @@ export function useTranslation(
     group,
     fields,
     chosen,
+    omitted,
     to: to as ProjectLanguage,
     name,
     issue,
@@ -177,12 +177,15 @@ export function useTranslation(
     select: (id: string) => {
       groups.find((g) => g.id === id)?.onSelect?.();
       select(id);
-      omit([]);
+      omit(new Set());
     },
     toggle: (field: TranslationField, checked: boolean) =>
-      omit((prev) =>
-        checked ? prev.filter((k) => k !== field) : [...prev, field]
-      ),
+      omit((prev) => {
+        const next = new Set(prev);
+        if (checked) next.delete(field);
+        else next.add(field);
+        return next;
+      }),
   };
 }
 
@@ -237,7 +240,7 @@ export function TranslationPicker({
             <label key={k} className="flex items-center gap-2 py-1 text-sm">
               <Checkbox
                 disabled={busy}
-                checked={s.chosen.includes(k)}
+                checked={!s.omitted.has(k)}
                 onCheckedChange={(v) => s.toggle(k, v)}
               />
               {label(translationLabels[k])}

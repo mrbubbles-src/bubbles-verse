@@ -173,8 +173,10 @@ function Preview({
   );
 }
 
+const noSources: readonly ProjectTextSource[] = [];
+
 export function SectionEditor({
-  sources = [],
+  sources = noSources,
   record,
   kind,
   stage,

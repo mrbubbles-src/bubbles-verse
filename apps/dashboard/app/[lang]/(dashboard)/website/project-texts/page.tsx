@@ -29,10 +29,11 @@ export default async function ProjectPage() {
 
 /** Fetch only after a fresh owner check. This page never loads an API key or calls a model. */
 async function OwnerProjects() {
-  const { t } = await getCopy();
-
-  const session = await requireOwnerSession();
-  const requestHeaders = await headers();
+  const [{ t }, session, requestHeaders] = await Promise.all([
+    getCopy(),
+    requireOwnerSession(),
+    headers(),
+  ]);
   const sources = projectTextSources(
     ownerUsageRuntime(session, requestHeaders)
   );

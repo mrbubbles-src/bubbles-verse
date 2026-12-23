@@ -118,6 +118,7 @@ export function PublicationActions<T extends Version>({
           redirect: 'error',
         }
       );
+      const failed = !response.ok;
       const reply:
         | { record: T; refreshPending?: boolean }
         | { error: string }
@@ -126,7 +127,7 @@ export function PublicationActions<T extends Version>({
         setError(publicationMessage(reply.error, language));
         return;
       }
-      if (!response.ok) throw new Error('Request failed');
+      if (failed) throw new Error('Request failed');
       if ('refreshed' in reply) {
         setPending(false);
         return;

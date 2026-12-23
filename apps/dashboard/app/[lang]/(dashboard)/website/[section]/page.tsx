@@ -32,12 +32,14 @@ export default async function WebsiteEditor({ params }: Props) {
 }
 
 async function OwnerSection({ params }: Pick<Props, 'params'>) {
-  const { t } = await getCopy();
-
-  const session = await requireOwnerSession();
-  const target = section.safeParse((await params).section);
+  const [{ t }, session, route, requestHeaders] = await Promise.all([
+    getCopy(),
+    requireOwnerSession(),
+    params,
+    headers(),
+  ]);
+  const target = section.safeParse(route.section);
   if (!target.success) notFound();
-  const requestHeaders = await headers();
   const sources = projectTextSources(
     ownerUsageRuntime(session, requestHeaders)
   );

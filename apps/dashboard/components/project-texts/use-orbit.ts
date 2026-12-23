@@ -104,7 +104,11 @@ export function useOrbit({ sources, taskKey, busy, setBusy }: Options) {
         cache: 'no-store',
         redirect: 'error',
       });
+      // Error responses can include a usage receipt, but must never supply
+      // usable model results, connection status or an authorization URL.
+      const failed = !response.ok;
       const reply: ProjectTextReply = await response.json();
+      if (failed && reply.kind !== 'error') throw new Error('Request failed');
       switch (reply.kind) {
         case 'ready':
           if (profile?.id !== reply.profile?.id) save(undefined);

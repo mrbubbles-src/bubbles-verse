@@ -63,6 +63,10 @@ export async function saveProjectUsage(
   return { ...usage, saved };
 }
 
+const berlinDate = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Europe/Berlin',
+});
+
 /** Aggregation happens in Postgres. Never send account, session or event IDs. */
 export async function loadUsageHistory(
   session: DashboardSession,
@@ -70,9 +74,7 @@ export async function loadUsageHistory(
   now = new Date()
 ): Promise<UsageHistory | null> {
   if (!ownerUsageRuntime(session, headers)) return null;
-  const today = new Intl.DateTimeFormat('sv-SE', {
-    timeZone: 'Europe/Berlin',
-  }).format(now);
+  const today = berlinDate.format(now);
   const scope = sql`owner_id = ${session.user.id}::uuid
     and recorded_at >= ((${today}::date - 89)::timestamp at time zone 'Europe/Berlin')
     and recorded_at < ((${today}::date + 1)::timestamp at time zone 'Europe/Berlin')`;

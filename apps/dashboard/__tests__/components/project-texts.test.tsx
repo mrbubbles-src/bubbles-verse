@@ -58,10 +58,34 @@ afterEach(() => {
 });
 
 describe('project text workspace', () => {
+  it('does not apply suggestions from an HTTP error with a success-shaped body', async () => {
+    const user = userEvent.setup();
+    answer(ready);
+    fetcher.mockResolvedValueOnce(
+      Response.json({ kind: 'suggestions', variants }, { status: 503 })
+    );
+    render(<ProjectTextEditor sources={['api']} />);
+    change('Projektname', 'Sternkarte');
+    change('Stichpunkte', 'Ich markiere Sternbilder.');
+    change('Angepinnt', 'Mein Entwurf');
+    await user.click(button('KI-Vorschläge einblenden'));
+    await user.click(
+      await screen.findByRole('button', { name: 'Vorschläge erstellen' })
+    );
+    await screen.findByText(/Die Anfrage konnte nicht abgeschlossen werden/);
+    expect(input('Angepinnt')).toHaveValue('Mein Entwurf');
+    expect(
+      screen.queryByText('Ich zähle Spaziergänge.')
+    ).not.toBeInTheDocument();
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
   it('defaults to the local API and only changes billing on explicit choice, keeping manual text', async () => {
     const user = userEvent.setup();
     answer(ready);
-    answer({ kind: 'error', error: 'limit' });
+    fetcher.mockResolvedValueOnce(
+      Response.json({ kind: 'error', error: 'limit' }, { status: 429 })
+    );
     answer({ ...ready, profile });
     answer(ready);
     render(<ProjectTextEditor sources={['api', 'chatgpt']} />);
