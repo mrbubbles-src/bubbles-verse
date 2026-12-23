@@ -18,6 +18,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Stream the signed-in profile inside a loading boundary while checking access for each request.
+
 - Show the loading state during Vault navigation without caching permission checks. Use singular labels when one draft, entry or category is present.
 - Use the shared Cloudinary CDN unless a dedicated distribution is explicitly enabled at build time.
 - Synchronize access forms and Vault filters with current values. Retain draft edits on failed requests and show consistent editorial dates on server and client.
