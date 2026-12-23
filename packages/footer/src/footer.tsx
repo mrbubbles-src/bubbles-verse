@@ -1,6 +1,7 @@
 import type { StaticImageData } from 'next/image';
 
 import Image from 'next/image';
+import Link from 'next/link';
 
 import { cn } from '@bubbles/ui/lib/utils';
 
@@ -76,16 +77,18 @@ export function Footer({
               {destinations.map((link, index) => (
                 <span key={link.href}>
                   {index > 0 && ' · '}
-                  <a
-                    href={link.href}
-                    target={link.external !== false ? '_blank' : undefined}
-                    rel={
-                      link.external !== false
-                        ? 'noopener noreferrer'
-                        : undefined
-                    }>
-                    {link.label}
-                  </a>
+                  {link.external === false ? (
+                    <Link href={link.href} prefetch={false}>
+                      {link.label}
+                    </Link>
+                  ) : (
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer">
+                      {link.label}
+                    </a>
+                  )}
                 </span>
               ))}
             </span>

@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { legalApps } from '@bubbles/footer/legal';
 import { ArrowLeft, AtSign, LockKeyhole } from 'lucide-react';
 
+import { LogbookSketch } from '@/components/logbook-sketch';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { paths } from '@/data/languages';
@@ -65,23 +66,7 @@ export async function LegalPage({
           </div>
           <div className="legal-orbit" aria-hidden="true">
             <Icon strokeWidth={1.5} />
-            <svg viewBox="0 0 160 108" fill="none" stroke="currentColor">
-              <ellipse
-                cx="80"
-                cy="54"
-                rx="76"
-                ry="33"
-                transform="rotate(-23 80 54)"
-                strokeDasharray="3 5"
-              />
-              <circle cx="80" cy="54" r="44" />
-              <path
-                d="M119 14q0 11 10 11-10 0-10 11 0-11-10-11 10 0 10-11ZM32 57q0 6 6 6-6 0-6 6 0-6-6-6 6 0 6-6Z"
-                fill="currentColor"
-              />
-              <circle cx="22" cy="92" r="3" fill="currentColor" />
-              <circle cx="143" cy="63" r="2" fill="currentColor" />
-            </svg>
+            <LogbookSketch motif="orbit" />
           </div>
         </div>
         {children}

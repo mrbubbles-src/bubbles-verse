@@ -6,6 +6,7 @@ import { ThemeProvider } from '@bubbles/theme';
 import { config } from '@fortawesome/fontawesome-svg-core';
 
 import { InteractionMotion } from '@/components/interaction-motion';
+import { SkyMotionProvider } from '@/components/sky-motion';
 import { profile, profileTitle } from '@/data/profile';
 
 import '@/app/globals.css';
@@ -59,7 +60,9 @@ export function SiteDocument({
           defaultTheme="dark"
           enableSystem={false}
           storageKey="website-theme">
-          <InteractionMotion>{children}</InteractionMotion>
+          <InteractionMotion>
+            <SkyMotionProvider>{children}</SkyMotionProvider>
+          </InteractionMotion>
         </ThemeProvider>
       </body>
     </html>

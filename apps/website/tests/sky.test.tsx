@@ -227,11 +227,16 @@ it('stops sketches and background visitors together when motion is reduced or pa
       <SectionSky />
       <LogbookSketch motif="route" />
       <LogbookSketch motif="comet" />
+      <LogbookSketch motif="orbit" />
     </SkyMotionProvider>
   );
+  const orbit = container.querySelector('.sketch.orbit');
+  expect(orbit).toHaveAttribute('aria-hidden', 'true');
+  expect(orbit?.querySelectorAll('.ink')).toHaveLength(2);
+  expect(orbit?.querySelector('.satellite')).toBeInTheDocument();
   const scenes = container.querySelectorAll('.city-sky, .section-sky, .sketch');
   const checkRest = (still: boolean) => {
-    expect(scenes).toHaveLength(4);
+    expect(scenes).toHaveLength(5);
     for (const scene of scenes)
       expect(scene).toHaveAttribute('data-still', String(still));
   };

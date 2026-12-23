@@ -45,6 +45,11 @@
   height: auto;
 }
 
+.legal-orbit .sketch {
+  color: inherit;
+  margin: 0;
+}
+
 .legal-orbit .lucide {
   color: var(--primary);
   width: 24%;
@@ -160,6 +165,17 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .legal-orbit:has(.orbit[data-still='false']) .lucide {
+    animation: legal-glint 1500ms ease-in-out 380ms;
+  }
+
+  @keyframes legal-glint {
+    50% {
+      color: var(--accent);
+      transform: scale(1.09);
+    }
+  }
+
   .legal-directory svg {
     transition: translate 320ms ease-out;
   }

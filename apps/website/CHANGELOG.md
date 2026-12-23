@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Animiere die Symbole auf Impressum und Datenschutz einmal beim Einblenden. Berücksichtige die Pause auf der Startseite und die Systemeinstellung für reduzierte Bewegung.
+
 - Erzeuge die Navigation auf den Rechtsseiten auch ohne angebundenes Dashboard beim Build. Die HTTP-Prüfung folgt allen App-Links im Impressum in beiden Sprachen.
 
 - Erzeuge die Linkbilder auf Deutsch und Englisch mit `next/og`. Liefere die aktuellen Logos unter den bisherigen PNG-Adressen der Mail-Signatur aus.

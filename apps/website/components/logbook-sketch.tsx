@@ -6,13 +6,15 @@ import { useScrolledPast } from './use-page-scroll';
 import '@/app/sketches.css';
 
 const cometInset = 96;
+const viewBoxes = {
+  comet: '0 0 144 54',
+  route: '0 0 196 85',
+  letter: '0 0 144 54',
+  orbit: '0 0 160 108',
+};
 
 /** Small margin drawings for the logbook headings. They carry no link or label. */
-export function LogbookSketch({
-  motif,
-}: {
-  motif: 'comet' | 'route' | 'letter';
-}) {
+export function LogbookSketch({ motif }: { motif: keyof typeof viewBoxes }) {
   // Tall screens can show the project heading before the reader leaves the greeting.
   const comet = motif === 'comet';
   const ready = useScrolledPast(comet ? cometInset : 0);
@@ -24,7 +26,7 @@ export function LogbookSketch({
       ref={ref}
       data-still={still || !ready}
       className={`sketch ${motif}`}
-      viewBox={motif === 'route' ? '0 0 196 85' : '0 0 144 54'}
+      viewBox={viewBoxes[motif]}
       aria-hidden
       focusable="false"
       stroke="currentColor"
@@ -64,6 +66,39 @@ export function LogbookSketch({
           <path
             d="M44 47v9m-4.5-4.5h9M95 63v6m-3-3h6M180 13v10m-5-5h10"
             opacity=".65"
+          />
+        </g>
+      )}
+      {motif === 'orbit' && (
+        <g strokeWidth="1">
+          <g transform="rotate(-23 80 54)" strokeLinecap="butt">
+            <ellipse
+              className="trail"
+              cx="80"
+              cy="54"
+              rx="76"
+              ry="33"
+              strokeDasharray="3 5"
+            />
+            {/* A single round dash follows the same ellipse, including its tilt. */}
+            <ellipse
+              className="satellite"
+              cx="80"
+              cy="54"
+              rx="76"
+              ry="33"
+              pathLength="100"
+              strokeDasharray="0 100"
+              strokeDashoffset="-45"
+              strokeLinecap="round"
+              strokeWidth="6"
+            />
+          </g>
+          <circle cx="80" cy="54" r="44" />
+          <path className="ink" d="M32 57q0 7 7 7-7 0-7 7 0-7-7-7 7 0 7-7Z" />
+          <path
+            className="ink"
+            d="M119 14q0 11 10 11-10 0-10 11 0-11-10-11 10 0 10-11Z"
           />
         </g>
       )}

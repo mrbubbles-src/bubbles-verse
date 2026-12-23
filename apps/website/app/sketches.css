@@ -39,12 +39,17 @@
     animation: shooting-star 1650ms ease-in-out 180ms;
   }
 
-  .route[data-still='false'] .ink {
-    animation: light-aries 1350ms ease-in-out 220ms;
+  :is(.route, .orbit)[data-still='false'] .ink {
+    animation: light-star 1350ms ease-in-out 220ms;
   }
 
-  .route[data-still='false'] .sheratan {
+  .route[data-still='false'] .sheratan,
+  .orbit[data-still='false'] .ink + .ink {
     animation-delay: 660ms;
+  }
+
+  .orbit[data-still='false'] .satellite {
+    animation: legal-lap 2350ms cubic-bezier(0.35, 0, 0.26, 1) 160ms;
   }
 
   .sketch .plane {
@@ -93,7 +98,16 @@
     }
   }
 
-  @keyframes light-aries {
+  @keyframes legal-lap {
+    from {
+      stroke-dashoffset: 55;
+    }
+    to {
+      stroke-dashoffset: -45;
+    }
+  }
+
+  @keyframes light-star {
     50% {
       transform: scale(1.23);
       fill: var(--accent);

@@ -290,6 +290,9 @@ for (const lang of languages) {
         );
         assert.equal(doc.querySelector('link[type="text/markdown"]'), null);
         assert.ok(doc.querySelector('main h1'));
+        assert.ok(
+          doc.querySelector('main .orbit[aria-hidden="true"] .satellite')
+        );
         assert.ok(doc.querySelector(`footer a[href="${path}/${privacy}"]`));
         if (slug === imprint) {
           for (const link of doc.querySelectorAll(

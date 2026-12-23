@@ -63,9 +63,9 @@ Nur Sprach- und Farbschalter zeigen shadcn-Tooltips aus `@bubbles/ui`. Sie ersch
 
 `SectionSky` lässt am Rand des Bubbles-Verse und beim Kontakt Sterne aufleuchten. Nach 5 bis 12 Sekunden im sichtbaren Bereich zieht dort ein kleiner Himmelskörper vorbei. Danach folgen 48 bis 90 Sekunden Ruhe.
 
-`LogbookSketch` animiert Widder und Papierflieger beim Einblenden der Überschriften. Die Sternschnuppe wartet, bis die Seite mindestens 96 px gescrollt ist und der obere Rand der Zeichnung mindestens 96 px über dem unteren Fensterrand liegt. So beginnt der Flug auch auf hohen Bildschirmen erst beim Scrollen zu den Projekten.
+`LogbookSketch` animiert Widder und Papierflieger beim Einblenden der Überschriften. Auf Impressum und Datenschutz zieht ein Punkt einmal seine Bahn um das Symbol, während die beiden Sterne nacheinander aufleuchten. Die Sternschnuppe wartet, bis die Seite mindestens 96 px gescrollt ist und der obere Rand der Zeichnung mindestens 96 px über dem unteren Fensterrand liegt. So beginnt der Flug auch auf hohen Bildschirmen erst beim Scrollen zu den Projekten.
 
-`SkyMotionProvider` verbindet die Pausentaste mit den Szenen, Skizzen und Seifenblasen. `useSkyScene` pausiert außerhalb des sichtbaren Bereichs und bei inaktivem Tab. Reduzierte Bewegung ergibt eine statische Ansicht ohne Flug- oder Pausentaste.
+`SkyMotionProvider` verbindet die Pausentaste mit den Szenen, Skizzen und Seifenblasen. Innerhalb derselben Sprache bleibt die Pause auch beim Wechsel über die internen Footer-Links erhalten. `useSkyScene` pausiert außerhalb des sichtbaren Bereichs und bei inaktivem Tab. Reduzierte Bewegung ergibt eine statische Ansicht ohne Flug- oder Pausentaste.
 
 Die Grafiken liegen in `public/images/sky/`. Die Maske `horizon.svg` folgt den Konturen des Kölner Abendbilds. Maske und beide Panoramen skalieren im Verhältnis 3 zu 1 mit demselben Ausschnitt (`--panorama`). Auf schmalen Geräten werden die Seiten beschnitten. Beim Austausch des Panoramas die Maske anpassen und den Durchgang hinter den Domspitzen auf Desktop und Mobilgeräten prüfen.
 
