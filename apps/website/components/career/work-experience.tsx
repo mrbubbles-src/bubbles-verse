@@ -24,6 +24,7 @@ import { cn } from '@bubbles/ui/lib/utils';
 import { webDestination } from '@bubbles/website-content/projects';
 import { differenceInMonths, parse } from 'date-fns';
 import {
+  ArrowUpRight,
   BriefcaseBusinessIcon,
   ChevronDownIcon,
   GraduationCap,
@@ -145,7 +146,7 @@ export function ExperienceItem({
         <div className="station-details flex flex-col gap-5">
           {experience.companyWebsite && (
             <a
-              className="underline"
+              className="text-link self-start"
               href={experience.companyWebsite}
               target="_blank"
               rel="noopener noreferrer">
@@ -153,6 +154,7 @@ export function ExperienceItem({
                 '{company}',
                 () => experience.companyName
               )}
+              <ArrowUpRight className="arrow-out shrink-0" aria-hidden />
             </a>
           )}
           {experience.positions.map((position) => (
@@ -161,6 +163,7 @@ export function ExperienceItem({
               labels={labels}
               key={position.id}
               position={position}
+              countEndMonth={experience.marker !== 'education'}
             />
           ))}
         </div>
@@ -171,6 +174,7 @@ export function ExperienceItem({
 
 export type ExperiencePositionItemProps = CareerCopy & {
   position: ExperiencePositionItemType;
+  countEndMonth?: boolean;
 };
 
 /** Shows the period, Markdown description and optional skills of one position. */
@@ -178,6 +182,7 @@ export function ExperiencePositionItem({
   position,
   language,
   labels,
+  countEndMonth = true,
 }: ExperiencePositionItemProps) {
   const chevronsUpDownIconRef = useRef<ChevronsUpDownIconHandle>(null);
 
@@ -194,7 +199,9 @@ export function ExperiencePositionItem({
 
   const { start, end } = position.employmentPeriod;
   const duration =
-    start && end ? formatDuration(start, end, labels) : undefined;
+    start && end
+      ? formatDuration(start, end, labels, countEndMonth)
+      : undefined;
 
   return (
     <Collapsible
@@ -350,7 +357,8 @@ function Skill({ className, ...props }: ComponentProps<'span'>) {
 function formatDuration(
   start: string,
   end: string,
-  { year, month }: Dictionary['career']
+  { year, month }: Dictionary['career'],
+  countEndMonth: boolean
 ): string {
   const startHasMonth = start.includes('.');
   const endHasMonth = end.includes('.');
@@ -367,8 +375,9 @@ function formatDuration(
   const startDate = parsePeriodDate(start, 'first');
   const endDate = parsePeriodDate(end, 'last');
 
-  // +1 to count both the start and end months inclusively.
-  const totalMonths = differenceInMonths(endDate, startDate) + 1;
+  // Employment covers both stated calendar months; education uses the elapsed month range.
+  const totalMonths =
+    differenceInMonths(endDate, startDate) + (countEndMonth ? 1 : 0);
   if (totalMonths <= 0) {
     return '';
   }
