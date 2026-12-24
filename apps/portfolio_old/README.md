@@ -64,4 +64,4 @@ i18n-config.ts           # defaultLocale + locales list
 
 ## License
 
-MIT © mrbubbles-src
+See the [repository license](../../LICENSE) and [license scope](../../LICENSE-SCOPE.md). Rights granted under the [previous MIT notice](PREVIOUS-MIT-NOTICE.txt) remain unaffected.
