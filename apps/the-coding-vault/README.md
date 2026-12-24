@@ -94,3 +94,7 @@ The optional Discord error report is visitor-initiated. The server sends a fixed
 - **[CHANGELOG.md](CHANGELOG.md)** — app-scoped history.
 
 Public vault articles render stored EditorJS blocks through the shared data-only Markdown renderer. Code samples preserve literal text and checklist links accept the same web, email, telephone and relative targets as article links.
+
+## License
+
+See the [repository license](../../LICENSE) and [license scope](../../LICENSE-SCOPE.md). Rights granted under the [previous MIT notice](PREVIOUS-MIT-NOTICE.txt) remain unaffected.
