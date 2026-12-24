@@ -142,12 +142,13 @@ it('keeps interface translations and editorial records on the same locale and ou
     expect(content.career.map(({ id }) => id)).toEqual([
       'novari',
       'dci',
+      'dci-training',
       'family',
     ]);
-    expect(content.career[2]).toMatchObject({
+    expect(content.career[3]).toMatchObject({
       title: german ? 'Unterstützung in der Familie' : 'Helping my family',
     });
-    expect(content.career[2]).not.toHaveProperty('companyName');
+    expect(content.career[3]).not.toHaveProperty('companyName');
     expect(tags).toHaveBeenLastCalledWith(
       'website:content',
       `website:content:${language}`

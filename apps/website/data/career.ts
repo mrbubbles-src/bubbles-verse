@@ -81,16 +81,15 @@ export function careerFor(language: Language): CareerEntry[] {
     {
       id: 'dci',
       companyName: 'Digital Career Institute',
-      marker: 'education',
       summary: de
         ? 'Vom Kursteilnehmer zum Junior Teacher'
         : 'From student to junior teacher',
-      periodLabel: '2022 – 2025',
+      periodLabel: '2024 – 2025',
       positions: [
         {
           id: 'dci-junior',
           title: 'Junior Teacher',
-          employmentPeriod: { start: '11.2024', end: '07.2025' },
+          employmentPeriod: { start: '12.2024', end: '07.2025' },
           description: de
             ? 'Als ich am DCI angefangen habe, saß ich selbst noch im Kurs. Zwei Jahre später stand ich vorne und habe Webentwicklung unterrichtet.'
             : 'When I started at DCI, I was a student. Two years later I was at the front of the room teaching web development.',
@@ -103,6 +102,17 @@ export function careerFor(language: Language): CareerEntry[] {
             ? 'Wenn jemand beim Programmieren nicht weiterkam, haben wir uns den Code zusammen angeschaut.'
             : 'Whenever someone got stuck, we’d sit down together and work through their code.',
         },
+      ],
+    },
+    {
+      id: 'dci-training',
+      companyName: 'Digital Career Institute',
+      marker: 'education',
+      summary: de
+        ? 'Mein Einstieg in die Webentwicklung'
+        : 'My first steps into web development',
+      periodLabel: '2022 – 2023',
+      positions: [
         {
           id: 'dci-weiterbildung',
           title: de
