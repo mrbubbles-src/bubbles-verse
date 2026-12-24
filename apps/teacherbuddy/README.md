@@ -211,7 +211,7 @@ Run these before submitting changes.
 
 ## License and Credits
 
-- **License**: MIT. See [LICENSE](LICENSE).
+- **License**: [PolyForm Noncommercial 1.0.0](../../LICENSE), subject to the [repository license scope](../../LICENSE-SCOPE.md). Rights under the [previous MIT notice](PREVIOUS-MIT-NOTICE.txt) remain unaffected.
 - **Author**: [mrbubbles-src](https://mrbubbles-src.dev)
 - **Source**: [TeacherBuddy on GitHub](https://github.com/mrbubbles-src/teacherbuddy)
 - **Theme**: Color palette inspired by [Catppuccin](https://github.com/catppuccin/catppuccin)

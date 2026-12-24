@@ -136,3 +136,7 @@ Dependency rule: apps may depend on packages; packages must not import app code.
 - A dev server hostname does not resolve: check the workspace `dev` script in its `package.json`; some apps bind to fixed `*.mrbubbles.test` hosts and ports.
 
 See [`docs/development/troubleshooting.md`](docs/development/troubleshooting.md) for more detail.
+
+## License
+
+The original software in this repository is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). Bubbles-Verse branding, mascots, artwork, personal content, and other non-code assets are excluded. See the [license scope](LICENSE-SCOPE.md) for the applicable terms, third-party notices, and earlier MIT distributions.
