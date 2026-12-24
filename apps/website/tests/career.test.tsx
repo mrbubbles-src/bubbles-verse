@@ -3,11 +3,13 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import {
+  ExperienceItem,
   ExperiencePositionItem,
   WorkExperience,
 } from '@/components/career/work-experience';
 import { careerFor } from '@/data/career';
 import de from '@/i18n/de.json';
+import en from '@/i18n/en.json';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -35,6 +37,90 @@ it('allows HTTPS role links and omits embedded images and untrusted links from p
   expect(link).toHaveAttribute('target', '_blank');
   expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   expect(container.querySelector('img')).toBeNull();
+});
+
+it.each([
+  ['de', de.career, '1 J.', '8 Mon.', '11 Mon.'],
+  ['en', en.career, '1 yr', '8 mo', '11 mo'],
+] as const)(
+  'shows elapsed training months and inclusive employment months in %s',
+  async (language, labels, training, junior, assistant) => {
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <ExperienceItem
+        language={language}
+        labels={labels}
+        experience={{
+          id: 'training',
+          companyName: 'DCI',
+          marker: 'education',
+          periodLabel: '2022–2023',
+          positions: [
+            {
+              id: 'training-role',
+              title: 'Training',
+              employmentPeriod: { start: '09.2022', end: '09.2023' },
+            },
+          ],
+        }}
+      />
+    );
+    await user.click(screen.getByRole('button', { name: /DCI/ }));
+    expect(screen.getByText(training, { exact: true })).toBeVisible();
+    rerender(
+      <ExperienceItem
+        language={language}
+        labels={labels}
+        experience={{
+          id: 'work',
+          companyName: 'DCI',
+          periodLabel: '2024–2025',
+          positions: [
+            {
+              id: 'junior',
+              title: 'Junior',
+              employmentPeriod: { start: '12.2024', end: '07.2025' },
+            },
+            {
+              id: 'assistant',
+              title: 'Assistant',
+              employmentPeriod: { start: '01.2024', end: '11.2024' },
+            },
+          ],
+        }}
+      />
+    );
+    expect(screen.getByText(junior, { exact: true })).toBeVisible();
+    expect(screen.getByText(assistant, { exact: true })).toBeVisible();
+  }
+);
+
+it('uses the ordinary animated external link style for the organization website', async () => {
+  const user = userEvent.setup();
+  render(
+    <ExperienceItem
+      language="de"
+      labels={de.career}
+      experience={{
+        id: 'organization',
+        companyName: 'Novari Education',
+        companyWebsite: 'https://novari.education',
+        periodLabel: '2025–Heute',
+        positions: [],
+      }}
+    />
+  );
+  await user.click(screen.getByRole('button', { name: /Novari Education/ }));
+  const link = screen.getByRole('link', {
+    name: 'Website von Novari Education',
+  });
+  expect(link).toHaveClass('text-link');
+  expect(link).toHaveAttribute('target', '_blank');
+  expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  expect(link.querySelector('.arrow-out')).toHaveAttribute(
+    'aria-hidden',
+    'true'
+  );
 });
 
 it('limits the timeline to three closed summaries through expansions, reflow and a fourth entry', async () => {
@@ -75,7 +161,7 @@ it('limits the timeline to three closed summaries through expansions, reflow and
     }
   );
   const entries = [
-    ...careerFor('de'),
+    ...careerFor('de').filter(({ id }) => id !== 'dci-training'),
     {
       id: 'test',
       periodLabel: 'Früher',
@@ -95,7 +181,9 @@ it('limits the timeline to three closed summaries through expansions, reflow and
   expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(4);
   expect(timeline.style.getPropertyValue('--career-fold')).toBe('278px');
   await user.click(screen.getByRole('button', { name: /Novari Education/ }));
-  await user.click(screen.getByRole('button', { name: /Digital Career/ }));
+  await user.click(
+    screen.getByRole('button', { name: /2024.*Digital Career/ })
+  );
   await user.click(screen.getByRole('button', { name: 'Junior Teacher' }));
   expect(timeline.style.getPropertyValue('--career-fold')).toBe('278px');
   const first = screen.getByRole('heading', { name: /Novari Education/ });
@@ -119,7 +207,7 @@ it('reveals a newly opened station at the bottom by scrolling only the timeline'
     />
   );
   const viewport = screen.getByRole('group', { name: de.career.stations });
-  const trigger = screen.getByRole('button', { name: /Digital Career/ });
+  const trigger = screen.getByRole('button', { name: /2024.*Digital Career/ });
   const scrollBy = vi.fn();
   viewport.scrollBy = scrollBy;
   Object.defineProperty(viewport, 'clientHeight', { value: 300 });

@@ -102,11 +102,15 @@ it('localizes dates, disclosures, contact and credits together', async () => {
   expect(screen.getByText('Present')).toBeVisible();
   expect(screen.getByText(/There are two of us/)).toBeVisible();
   await user.click(
-    screen.getByRole('button', { name: /Digital Career Institute/ })
+    screen.getByRole('button', { name: /2024.*Digital Career Institute/ })
   );
   await user.click(screen.getByRole('button', { name: 'Junior Teacher' }));
   expect(screen.getByText(/When I started at DCI/)).toBeVisible();
-  expect(screen.getByText('9 mo')).toBeVisible();
+  expect(screen.getByText('8 mo')).toBeVisible();
+  await user.click(
+    screen.getByRole('button', { name: /2022.*Digital Career Institute/ })
+  );
+  expect(screen.getByText('1 yr', { exact: true })).toBeVisible();
   expect(screen.getByRole('heading', { name: 'Get in touch.' })).toBeVisible();
   const footer = within(screen.getByRole('contentinfo'));
   expect(footer.getByText(/Colours inspired by/)).toBeVisible();

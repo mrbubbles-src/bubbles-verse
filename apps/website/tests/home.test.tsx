@@ -166,7 +166,7 @@ it('tells the four siblings’ stories by keyboard and pointer', async () => {
   );
 });
 
-it('opens both organizations independently and exposes individual DCI roles by keyboard', async () => {
+it('opens career stations independently and exposes individual DCI roles by keyboard', async () => {
   const user = userEvent.setup();
   render(
     <WorkExperience
@@ -176,7 +176,12 @@ it('opens both organizations independently and exposes individual DCI roles by k
     />
   );
   const novari = screen.getByRole('button', { name: /Novari Education/ });
-  const dci = screen.getByRole('button', { name: /Digital Career Institute/ });
+  const dci = screen.getByRole('button', {
+    name: /2024.*Digital Career Institute/,
+  });
+  const training = screen.getByRole('button', {
+    name: /2022.*Digital Career Institute/,
+  });
   expect(novari).toHaveAttribute('aria-expanded', 'false');
   expect(novari).toHaveTextContent('Mitgründer und Entwickler');
   expect(dci).toHaveTextContent('Vom Kursteilnehmer zum Junior Teacher');
@@ -194,6 +199,7 @@ it('opens both organizations independently and exposes individual DCI roles by k
   expect(
     screen.getByRole('button', { name: /Assistant Teacher/ })
   ).toBeVisible();
+  await user.click(training);
   expect(
     screen.getByRole('button', { name: /Weiterbildung Fullstack/ })
   ).toBeVisible();

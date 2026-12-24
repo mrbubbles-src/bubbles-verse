@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Zeige Ausbildungszeiträume als verstrichene Monate und berufliche Zeiträume einschließlich beider angegebenen Monate. Organisationslinks im Werdegang übernehmen den animierten Linkstil der Website.
+
 - Animiere die Symbole auf Impressum und Datenschutz einmal beim Einblenden. Berücksichtige die Pause auf der Startseite und die Systemeinstellung für reduzierte Bewegung.
 
 - Erzeuge die Navigation auf den Rechtsseiten auch ohne angebundenes Dashboard beim Build. Die HTTP-Prüfung folgt allen App-Links im Impressum in beiden Sprachen.
