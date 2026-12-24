@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Define the [repository license scope](LICENSE-SCOPE.md): PolyForm Noncommercial 1.0.0 for original software, excluded branding and personal assets, and preserved third-party and earlier MIT rights.
+
 - Keep four reviewed Dashboard policy findings visible in React Doctor. Only the exact [reviewed migrations and diagnostics](docs/development/react-doctor.md#reviewed-dashboard-policies) are accepted.
 - Give all five apps German and English page URLs, language controls and localized link previews. Keep local data and authored posts when switching. Add a [release checklist](docs/operations/app-release.md) for the separate deployments.
 
