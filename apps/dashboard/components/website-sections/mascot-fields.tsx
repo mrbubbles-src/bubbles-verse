@@ -16,9 +16,11 @@ import { useCopy } from '@/i18n/client';
 
 export function MascotArtwork({
   image,
+  alt,
   website,
 }: {
   image?: string;
+  alt: string;
   website: string;
 }) {
   const { t } = useCopy();
@@ -33,7 +35,7 @@ export function MascotArtwork({
     );
   return (
     <Image
-      alt=""
+      alt={alt}
       src={image.startsWith('/') ? website + image : image}
       fill
       unoptimized
@@ -71,6 +73,22 @@ export function MascotFields({
           maxLength={32}
           placeholder={t('Name des Maskottchens')}
           onChange={(e) => change({ ...draft, name: e.target.value })}
+        />
+      </Field>
+      <Field>
+        <FieldLabel htmlFor="mascot-alt">{t('Alternativtext')}</FieldLabel>
+        <Textarea
+          id="mascot-alt"
+          lang={language}
+          value={copy.alt ?? ''}
+          maxLength={240}
+          rows={2}
+          placeholder={
+            language === 'de'
+              ? 'Wie sieht die Figur aus?'
+              : 'What does the character look like?'
+          }
+          onChange={(e) => update({ alt: e.target.value })}
         />
       </Field>
       <Field>

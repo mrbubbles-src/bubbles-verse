@@ -8,7 +8,7 @@ const fields = {
   organization: ['periodLabel', 'summary'],
   milestone: ['periodLabel', 'title', 'description'],
   role: ['title', 'description'],
-  mascot: ['line', 'story'],
+  mascot: ['line', 'story', 'alt'],
 } as const;
 export type TranslationTopic = keyof typeof fields;
 export type TranslationField = (typeof fields)[TranslationTopic][number];

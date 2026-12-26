@@ -8,6 +8,8 @@
 
 - Liefere bei einem Dashboard-Ausfall beide Markdown-Profile mit leeren redaktionellen Listen aus. Zurückgezogene Einträge bleiben ausgeblendet.
 
+- Wähle die Maskottchen im Orbit aus und teile ihre Namen als Links. Die Bilder verwenden die passende Sprachfassung des Alternativtexts.
+
 - Lade für Links im Werdegang nur die URL-Prüfung. Die vollständigen Projektschemata bleiben auf dem Server.
 
 - Zeige Ausbildungszeiträume als verstrichene Monate und berufliche Zeiträume einschließlich beider angegebenen Monate. Organisationslinks im Werdegang übernehmen den animierten Linkstil der Website.

@@ -3,7 +3,7 @@
 import type { Mascot } from '@/data/mascots';
 import type { Dictionary } from '@/i18n/dictionaries';
 
-import { useLayoutEffect, useState } from 'react';
+import { useLayoutEffect, useMemo, useState } from 'react';
 
 import Image from 'next/image';
 
@@ -14,12 +14,32 @@ import {
   TabsTrigger,
 } from '@bubbles/ui/shadcn/tabs';
 
+import { mascotAnchors } from '@/data/mascot-anchors';
 import { SectionSky } from './sky';
 import { useMovingUnderline } from './use-moving-underline';
 
 import '@/app/mascots.css';
 
-/** Displays ordered, published siblings and follows direct links even on the first visit. */
+/** Keep the surrounding siblings in editorial order, with room for their names. */
+function orbitPosition(index: number, active: number, total: number) {
+  if (index === active) return { left: '50%', top: '50%' };
+  const count = total - 1;
+  const slot = index < active ? index : index - 1;
+  const offset =
+    count === 1
+      ? 0
+      : count === 2
+        ? Math.PI
+        : count % 2
+          ? -Math.PI / 2
+          : -Math.PI / count - Math.PI / 2;
+  const angle = offset + (slot * 2 * Math.PI) / count;
+  return {
+    left: (50 + 38 * Math.cos(angle)).toFixed(3) + '%',
+    top: (50 + (count > 4 ? 39 : 36) * Math.sin(angle)).toFixed(3) + '%',
+  };
+}
+
 export function MascotFamily({
   items,
   labels,
@@ -27,22 +47,47 @@ export function MascotFamily({
   items: readonly Mascot[];
   labels: Dictionary['mascots'];
 }) {
+  const anchors = useMemo(() => mascotAnchors(items), [items]);
   const [selection, setSelection] = useState<string>();
-  const selected = items.find(({ id }) => id === selection)?.id ?? items[0]?.id;
+  const active = Math.max(
+    0,
+    items.findIndex(({ id }) => id === selection)
+  );
+  const selected = items[active]?.id;
   const underline = useMovingUnderline(selected);
 
   useLayoutEffect(() => {
     const followLink = () => {
-      const fragment = window.location.hash.slice(1);
-      const target = items.find(({ id }) => id === fragment);
-      if (target) setSelection(target.id);
+      const hash = window.location.hash;
+      if (!hash) return;
+      const target = items.find(
+        ({ id }) => '#' + encodeURIComponent(anchors.get(id)!) === hash
+      );
+      // Old links in shared messages and bookmarks still use the publication ID.
+      const legacy =
+        target ??
+        items.find(
+          ({ id }) => '#' + id === hash && !document.getElementById(id)
+        );
+      if (!legacy) return;
+      setSelection(legacy.id);
+      if (!target) {
+        window.history.replaceState(
+          window.history.state,
+          '',
+          '#' + anchors.get(legacy.id)
+        );
+        document.getElementById('bubbles-verse')?.scrollIntoView?.();
+      }
     };
     followLink();
     window.addEventListener('hashchange', followLink);
     return () => window.removeEventListener('hashchange', followLink);
-  }, [items]);
+  }, [items, anchors]);
 
   if (!selected) return null;
+  const orbit =
+    items.length <= 7 && items.every((item) => item.name.length <= 9);
 
   return (
     <section
@@ -51,52 +96,57 @@ export function MascotFamily({
       className="mascots"
       aria-labelledby="mascots-title">
       <SectionSky />
-      <div className="wrap">
-        <div>
+      <Tabs
+        value={selected}
+        className="siblings wrap"
+        data-default={selection === undefined ? '' : undefined}
+        onValueChange={(value) => {
+          if (typeof value !== 'string' || !anchors.has(value)) return;
+          setSelection(value);
+          window.history.replaceState(
+            window.history.state,
+            '',
+            '#' + anchors.get(value)
+          );
+        }}>
+        <div className="family-intro">
           <h2 id="mascots-title">{labels.heading}</h2>
           <p>{labels.intro}</p>
         </div>
-        <Tabs
-          value={selected}
-          className="siblings"
-          data-default={selection === undefined ? '' : undefined}
-          onValueChange={(value) => {
-            if (typeof value !== 'string') return;
-            setSelection(value);
-            if (window.location.hash !== `#${value}`) {
-              window.history.replaceState(null, '', `#${value}`);
-            }
-          }}>
-          <TabsList
-            aria-label={labels.tabs}
-            activateOnFocus
-            variant="line"
-            {...underline.groupProps}>
-            {items.map(({ id, name, image }) => (
-              <TabsTrigger
-                id={id}
-                key={id}
-                value={id}
-                {...underline.itemProps(id)}>
-                <Image
-                  src={image}
-                  width={160}
-                  height={132}
-                  unoptimized
-                  alt=""
-                />
-                {underline.label(id, name)}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-          {items.map(({ id, line, story }) => (
-            <TabsContent key={id} value={id}>
-              <strong>{line}</strong>
-              <p>{story}</p>
-            </TabsContent>
+        <TabsList
+          aria-label={labels.tabs}
+          activateOnFocus
+          data-orbit={orbit ? items.length : undefined}
+          variant="line"
+          {...underline.groupProps}>
+          {items.map(({ id, name, image, alt }, index) => (
+            <TabsTrigger
+              id={anchors.get(id)}
+              key={id}
+              value={id}
+              aria-label={name}
+              style={
+                orbit ? orbitPosition(index, active, items.length) : undefined
+              }
+              {...underline.itemProps(id)}>
+              <Image
+                src={image}
+                width={176}
+                height={160}
+                unoptimized
+                alt={alt?.trim() || name}
+              />
+              {underline.label(id, name)}
+            </TabsTrigger>
           ))}
-        </Tabs>
-      </div>
+        </TabsList>
+        {items.map(({ id, line, story }) => (
+          <TabsContent key={id} value={id}>
+            <strong>{line}</strong>
+            <p>{story}</p>
+          </TabsContent>
+        ))}
+      </Tabs>
     </section>
   );
 }

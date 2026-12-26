@@ -7,6 +7,7 @@ import { WorkExperience } from '@/components/career/work-experience';
 import { PrivacyNotice } from '@/components/legal/privacy';
 import { MascotFamily } from '@/components/mascot-family';
 import { Contact, SiteFooter } from '@/components/site-footer';
+import { mascotAnchors } from '@/data/mascot-anchors';
 import { mascotsFor } from '@/data/mascots';
 import { getDictionary } from '@/i18n/dictionaries';
 
@@ -62,7 +63,7 @@ it('stops using the initial URL target when switching stories after a deep link'
     'data-default'
   );
   expect(screen.getByRole('tabpanel')).toHaveTextContent('Klemmbrett');
-  expect(window.location.hash).toBe('#dashboard');
+  expect(window.location.hash).toBe('#orbit');
 });
 
 it('previews the underline without changing the open story or URL', async () => {
@@ -162,4 +163,43 @@ it('opens external websites separately and keeps legal routes, email and page an
       { name: 'GitHub' }
     )
   ).toBeVisible();
+});
+
+it('keeps an incoming publication ID usable and switches to the readable name', async () => {
+  const id = 'mascot-12345678-4321-4321-8321-000000000001';
+  const user = userEvent.setup();
+  const extra = {
+    ...mascots[0]!,
+    id,
+    name: 'Shellby',
+    alt: 'Ein grünes Terminal',
+  };
+  window.history.replaceState({ key: 'kept' }, '', '/de?src=test#' + id);
+  render(<MascotFamily labels={de.mascots} items={[...mascots, extra]} />);
+  const tab = screen.getByRole('tab', { name: 'Shellby', selected: true });
+  expect(tab).toHaveAttribute('id', 'shellby');
+  expect(within(tab).getByAltText('Ein grünes Terminal')).toBeInTheDocument();
+  expect(window.location.search + window.location.hash).toBe(
+    '?src=test#shellby'
+  );
+  await user.click(screen.getByRole('tab', { name: 'Orbit' }));
+  expect(window.location.hash).toBe('#orbit');
+  expect(window.history.state).toMatchObject({ key: 'kept' });
+});
+
+it('keeps duplicate names and page landmarks distinct across sorting', () => {
+  const names = [
+    { id: 'z', name: 'Änne' },
+    { id: 'a', name: 'Anne' },
+    { id: 'c', name: 'Kontakt' },
+    { id: 'd', name: '✦' },
+    { id: 'e', name: '田中' },
+  ];
+  const anchors = mascotAnchors(names);
+  expect(anchors).toEqual(mascotAnchors([...names].reverse()));
+  expect(anchors.get('z')).toBe('anne-2');
+  expect(anchors.get('a')).toBe('anne');
+  expect(anchors.get('c')).toBe('kontakt-2');
+  expect(anchors.get('d')).toBe('mascot');
+  expect(anchors.get('e')).toBe('田中');
 });

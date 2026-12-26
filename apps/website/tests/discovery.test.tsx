@@ -191,6 +191,8 @@ describe('published profile', () => {
       const body = await response.text();
       expect(body).toContain(copy.intro.text);
       expect(body).toContain(copy.mascots.intro);
+      expect(body).toContain('#orbit)');
+      expect(body).not.toContain('#dashboard)');
       const { featured } = groupProjects(content.projects);
       for (const entry of content.projects) {
         expect(body).toContain('### ' + entry.title);

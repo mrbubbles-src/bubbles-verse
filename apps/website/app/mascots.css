@@ -10,10 +10,11 @@
   padding-block: clamp(3rem, 5.2vw, 4.5rem);
 }
 
-.mascots .wrap {
+.mascots .siblings {
   display: grid;
-  align-items: center;
-  gap: 2rem;
+  align-items: start;
+  gap: 1.6rem;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .mascots h2 {
@@ -34,44 +35,63 @@
   max-width: 34rem;
 }
 
-.siblings {
-  min-width: 0;
-  gap: 1.5rem;
-}
-
 .siblings [role='tablist'] {
   position: relative;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(6.75rem, 21%), 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-inline: auto;
   padding: 0;
-  width: 100%;
+  width: min(100%, 36rem);
   height: auto;
   background: transparent;
-  gap: clamp(0.35rem, 1.3vw, 1.25rem);
+  gap: 1.4rem 1rem;
 }
 
-.siblings [role='tablist']:not(:has(:nth-child(5)))::before {
+.siblings [data-orbit] {
+  container-type: inline-size;
+  aspect-ratio: 1.03;
+  isolation: isolate;
+  background: radial-gradient(
+    ellipse closest-side,
+    color-mix(in srgb, var(--primary) 20%, transparent),
+    transparent 80%
+  );
+}
+
+.siblings [data-orbit]:not(:has([role='tab']:only-child))::before,
+.siblings [data-orbit]:not(:has([role='tab']:only-child))::after {
   content: '';
   position: absolute;
-  inset: 12% 1% 28%;
-  border: 1.5px dashed color-mix(in srgb, var(--primary) 38%, transparent);
+  z-index: -1;
+  inset: 14% 12%;
+  border: 1.5px dashed color-mix(in srgb, var(--primary) 43%, transparent);
   border-radius: 50%;
-  rotate: -5deg;
   pointer-events: none;
 }
 
+.siblings [data-orbit]:not(:has([role='tab']:only-child))::after {
+  inset: 20% 5%;
+  rotate: -22deg;
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--primary) 21%, transparent);
+}
+
 .siblings [role='tab'] {
-  scroll-margin-block-start: min(22svh, 11rem);
+  scroll-margin-block-start: min(26svh, 13rem);
   --link-ink: var(--muted-foreground);
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
-  padding: 0.25rem 0;
+  gap: 0.35rem;
+  padding: 0.2rem;
+  border-radius: 1.25rem;
+  flex: none;
   height: auto;
+  width: 7rem;
   min-width: 0;
   color: var(--muted-foreground);
   font-weight: 600;
-  font-size: clamp(0.8rem, 3.4vw, 1rem);
+  font-size: clamp(0.8rem, 3.1vw, 1rem);
   white-space: normal;
   overflow-wrap: anywhere;
   background: none;
@@ -93,80 +113,111 @@
   height: 3px;
 }
 
-/* Hide the default story only while resolving a deep link. After a selection,
-   replaceState updates the URL but the browser can retain the old :target. */
+.siblings img {
+  width: 100%;
+  height: 6rem;
+  object-fit: contain;
+}
+
+.siblings [data-orbit] [role='tab'] {
+  position: absolute;
+  translate: -50% -50%;
+  width: 21%;
+}
+.siblings [data-orbit] img {
+  height: 18cqi;
+}
+.siblings [data-orbit] [aria-selected='true'] {
+  z-index: 1;
+  width: 31%;
+  font-size: clamp(1rem, 3.8cqi, 1.35rem);
+  color: var(--foreground);
+}
+.siblings [data-orbit] [aria-selected='true'] img {
+  height: 26cqi;
+  filter: drop-shadow(
+    0 0.55rem 0.85rem color-mix(in srgb, var(--primary) 22%, transparent)
+  );
+}
+
+.siblings :is([data-orbit='6'], [data-orbit='7']) {
+  [role='tab'] {
+    width: 19%;
+  }
+  img {
+    height: 15cqi;
+  }
+  [aria-selected='true'] {
+    width: 27%;
+  }
+  [aria-selected='true'] img {
+    height: 22cqi;
+  }
+}
+
 .siblings[data-default]:has([role='tab']:target[aria-selected='false'])
   :is([role='tabpanel'], .moving-line) {
   visibility: hidden;
 }
 
-.siblings img {
-  width: 100%;
-  height: clamp(3.75rem, 17vw, 7.5rem);
-  object-fit: contain;
-}
-
 .siblings [role='tabpanel'] {
-  min-height: 11em;
+  min-height: 10em;
   font-size: 1rem;
 }
 
 .siblings [role='tabpanel'] strong {
   display: block;
-  margin-bottom: 0.45rem;
-  font-size: clamp(1.12rem, 1.65vw, 1.3rem);
+  margin-bottom: 0.6rem;
+  font-size: clamp(1.125rem, 1.65vw, 1.4rem);
   letter-spacing: -0.02em;
   color: var(--accent);
   line-height: 1.35;
   text-wrap: balance;
 }
 
-/* During a tab change Base UI mounts both panels for one frame. */
+/* Base UI briefly mounts both panels during a change. */
 .siblings [role='tabpanel'][data-ending-style] {
   display: none;
 }
 
-@media (min-width: 32rem) {
-  .siblings [role='tabpanel'] {
-    min-height: 9.5em;
+@media (min-width: 35rem) {
+  .siblings [data-orbit] {
+    aspect-ratio: 1.22;
   }
 }
 
 @media (min-width: 58rem) {
-  .mascots .wrap {
-    grid-template-columns: 39% minmax(0, 1fr);
-    gap: 7%;
+  .mascots .siblings {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    grid-template-rows: auto 1fr;
+    gap: 1.8rem 5%;
   }
-}
-
-@media (min-width: 68rem) {
+  .family-intro {
+    padding-top: 2rem;
+  }
+  .siblings [role='tablist'] {
+    grid-area: 1/2/3/3;
+  }
   .siblings [role='tabpanel'] {
-    min-height: 8em;
+    grid-area: 2/1/3/2;
+    align-self: start;
   }
 }
-
 @media (prefers-reduced-motion: no-preference) {
+  .siblings [data-orbit] [role='tab'] {
+    transition:
+      left 0.5s ease,
+      top 0.5s ease,
+      width 0.5s ease;
+  }
   .siblings img {
     transition:
-      translate 360ms cubic-bezier(0.22, 1, 0.36, 1),
-      rotate 360ms cubic-bezier(0.22, 1, 0.36, 1);
+      translate 0.3s ease,
+      rotate 0.35s ease,
+      height 0.5s ease;
   }
-
-  .siblings
-    [role='tab']:is(:hover, :focus-visible, [aria-selected='true'])
-    img {
-    translate: 0 -7%;
+  .siblings [role='tab']:is(:hover, :focus-visible) img {
+    translate: 0 -5%;
     rotate: -4deg;
-  }
-
-  .siblings [role='tabpanel'] {
-    animation: introduce 360ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  @keyframes introduce {
-    from {
-      opacity: 0;
-      translate: 0 0.4rem;
-    }
   }
 }

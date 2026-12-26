@@ -101,6 +101,17 @@ describe('website section editor', () => {
     expect(input('Unternehmen oder Einrichtung')).toHaveValue('DCI');
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
+  it('edits separate image descriptions without leaking one language into the other', async () => {
+    const user = mount('mascots', [dotty]);
+    await user.click(button('Dotty bearbeiten'));
+    edit('Alternativtext', 'Eine gelbe Figur');
+    await user.click(button('Englisch'));
+    expect(input('Alternativtext')).toHaveValue('');
+    edit('Alternativtext', 'A yellow character');
+    await user.click(button('Deutsch'));
+    expect(input('Alternativtext')).toHaveValue('Eine gelbe Figur');
+    expect(fetcher).not.toHaveBeenCalled();
+  });
   it('translates mascot copy from English without changing the source or publishing', async () => {
     const user = mount('mascots', [dotty], true);
     await user.click(button('Dotty bearbeiten'));
