@@ -15,6 +15,6 @@ Use generic product copy on personal, protected and browser-local pages. Avoid q
 
 ## Assets and builds
 
-The Next configuration prepares small images with Sharp in `build/social/` on dev start and production build. Restart dev after replacing originals. This keeps native image processing out of request bundles and avoids a first-load resolution error in Bun. Turbo restores that folder alongside the Next output. Repo-local app roots must stay under `apps/` for the two traced font paths. Confirm their inclusion in the route's `.nft.json` after packaging changes.
+The Next configuration prepares small images with Sharp in `build/social/` on dev start and production build. It reuses each image only when the source bytes, transform settings, Sharp versions and output bytes match its adjacent `.sha256` file. Missing or damaged outputs are regenerated. Restart dev after replacing originals. This keeps native image processing out of request bundles and avoids a first-load resolution error in Bun. Turbo restores that folder alongside the Next output. Repo-local app roots must stay under `apps/` for the two traced font paths. Confirm their inclusion in the route's `.nft.json` after packaging changes.
 
 The two Latin Montserrat WOFF files are the unmodified 500 and 800 normal faces from `@fontsource/montserrat@5.3.1`, redistributed under the [SIL Open Font License](fonts/LICENSE). Card text preserves German umlauts. Very long text is shortened in the image. The original HTML metadata retains the full title and description.
