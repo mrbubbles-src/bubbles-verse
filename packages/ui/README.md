@@ -24,6 +24,10 @@ In `package.json`:
 
 Run `bun install` from the **monorepo root**.
 
+## SVG tab icon
+
+For apps with a public, static `app/icon0.svg`, set `headers: appIconHeaders` in the Next config using `@bubbles/ui/lib/app-icon-headers`. If the app already sets headers, append the rules to its existing list. Production browsers can reuse this file for an hour. Next adds a content version to the icon URL. A direct unversioned request can keep the previous artwork for up to an hour. Development adds no rules.
+
 ## Contextual help
 
 Use `HelpTip` from `@bubbles/ui/components/text-hint` beside a label for supplementary information on focus, hover or tap. Give the button a short descriptive `label`. Keep essential instructions in the form. Wrap an existing focusable element in `OverflowTooltip` and pass the full `text`. It checks actual clipping on each interaction. Use `data-overflow-text` on custom text containers or the existing `truncate` and `line-clamp-2` utilities.
