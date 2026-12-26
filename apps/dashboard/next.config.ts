@@ -8,7 +8,15 @@ import { appIconHeaders } from '@bubbles/ui/lib/app-icon-headers';
 import { getPublicDashboardEnv } from './lib/env';
 
 const nextConfig: NextConfig = {
-  headers: appIconHeaders,
+  headers() {
+    return [
+      ...appIconHeaders(),
+      {
+        source: '/:path*',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      },
+    ];
+  },
   // next-cloudinary passes this string to a truthiness check, where even "false" opts in.
   env: {
     NEXT_PUBLIC_CLOUDINARY_PRIVATE_CDN:

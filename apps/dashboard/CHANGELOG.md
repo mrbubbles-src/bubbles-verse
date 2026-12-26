@@ -15,6 +15,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Security
 
+- Mark Dashboard responses as non-indexable and serve a static bilingual privacy notice for agents. Keep the existing access checks.
+
 - Restrict direct API roles to scoped reads on shared Dashboard tables. Verify the isolated Dashboard migration history with `bun run db:check`.
 
 - Keep Vault and Blog articles, tags and taxonomy inside their app and environment. Show the selected Vault environment in the editor, route new media to its folder and restrict public author cards to production publications.
