@@ -1,15 +1,16 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { ActivityEntry, LevelState } from '@/types';
 
-import { useLevelStore } from '@/hooks/use-level-store'
-import type { ActivityEntry, LevelState } from '@/types'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { useLevelStore } from '@/hooks/use-level-store';
 
 vi.mock('@/lib/dates', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/lib/dates')>()
+  const actual = await importOriginal<typeof import('@/lib/dates')>();
   return {
     ...actual,
     getTodayString: vi.fn(() => '2026-04-07'),
-  }
-})
+  };
+});
 
 function resetStore() {
   useLevelStore.setState({
@@ -21,27 +22,27 @@ function resetStore() {
       overXp: 0,
     },
     isEligible: false,
-  })
+  });
 }
 
 describe('use-level-store', () => {
   beforeEach(() => {
-    localStorage.clear()
-    resetStore()
-  })
+    localStorage.clear();
+    resetStore();
+  });
 
   afterEach(() => {
-    vi.useRealTimers()
-  })
+    vi.useRealTimers();
+  });
 
   it('starts with default level state', () => {
-    const { levelState, isEligible } = useLevelStore.getState()
+    const { levelState, isEligible } = useLevelStore.getState();
 
-    expect(levelState.level).toBe(1)
-    expect(levelState.xp).toBe(0)
-    expect(levelState.overXp).toBe(0)
-    expect(isEligible).toBe(false)
-  })
+    expect(levelState.level).toBe(1);
+    expect(levelState.xp).toBe(0);
+    expect(levelState.overXp).toBe(0);
+    expect(isEligible).toBe(false);
+  });
 
   describe('loadFromStorage', () => {
     it('hydrates from localStorage', () => {
@@ -50,21 +51,21 @@ describe('use-level-store', () => {
         startDate: '2026-03-01',
         xp: 55,
         overXp: 0,
-      }
+      };
 
-      localStorage.setItem('it-counts:current-level', JSON.stringify(stored))
-      useLevelStore.getState().loadFromStorage()
+      localStorage.setItem('it-counts:current-level', JSON.stringify(stored));
+      useLevelStore.getState().loadFromStorage();
 
       expect(useLevelStore.getState().levelState).toEqual({
         ...stored,
         levelStartAt: new Date(2026, 2, 1).toISOString(),
-      })
-    })
+      });
+    });
 
     it('uses default when localStorage is empty', () => {
-      useLevelStore.getState().loadFromStorage()
-      expect(useLevelStore.getState().levelState.level).toBe(1)
-    })
+      useLevelStore.getState().loadFromStorage();
+      expect(useLevelStore.getState().levelState.level).toBe(1);
+    });
 
     it('derives isEligible from xp + weeksElapsed', () => {
       const eligible: LevelState = {
@@ -72,18 +73,15 @@ describe('use-level-store', () => {
         startDate: '2026-03-01',
         xp: 100,
         overXp: 0,
-      }
+      };
 
-      localStorage.setItem(
-        'it-counts:current-level',
-        JSON.stringify(eligible),
-      )
+      localStorage.setItem('it-counts:current-level', JSON.stringify(eligible));
 
-      useLevelStore.getState().loadFromStorage()
+      useLevelStore.getState().loadFromStorage();
 
       // 2026-03-01 → 2026-04-07 = 37 days = 5 weeks ≥ 4, xp 100 ≥ 100
-      expect(useLevelStore.getState().isEligible).toBe(true)
-    })
+      expect(useLevelStore.getState().isEligible).toBe(true);
+    });
 
     it('isEligible is false when xp is below threshold', () => {
       const notEnoughXp: LevelState = {
@@ -91,17 +89,17 @@ describe('use-level-store', () => {
         startDate: '2026-03-01',
         xp: 50,
         overXp: 0,
-      }
+      };
 
       localStorage.setItem(
         'it-counts:current-level',
-        JSON.stringify(notEnoughXp),
-      )
+        JSON.stringify(notEnoughXp)
+      );
 
-      useLevelStore.getState().loadFromStorage()
-      expect(useLevelStore.getState().isEligible).toBe(false)
-    })
-  })
+      useLevelStore.getState().loadFromStorage();
+      expect(useLevelStore.getState().isEligible).toBe(false);
+    });
+  });
 
   describe('syncXpFromEntries — write-through', () => {
     it('sets xp to sum of daily XP for days in the level window', () => {
@@ -113,7 +111,7 @@ describe('use-level-store', () => {
           overXp: 0,
         },
         isEligible: false,
-      })
+      });
 
       const entries: ActivityEntry[] = [
         {
@@ -128,17 +126,17 @@ describe('use-level-store', () => {
           durationMin: 10,
           loggedAt: '2026-04-07T09:00:00Z',
         },
-      ]
+      ];
 
-      useLevelStore.getState().syncXpFromEntries(entries)
+      useLevelStore.getState().syncXpFromEntries(entries);
 
-      const { levelState } = useLevelStore.getState()
-      expect(levelState.xp).toBe(7)
-      expect(levelState.overXp).toBe(0)
+      const { levelState } = useLevelStore.getState();
+      expect(levelState.xp).toBe(7);
+      expect(levelState.overXp).toBe(0);
       expect(
-        JSON.parse(localStorage.getItem('it-counts:current-level') ?? 'null'),
-      ).toEqual(levelState)
-    })
+        JSON.parse(localStorage.getItem('it-counts:current-level') ?? 'null')
+      ).toEqual(levelState);
+    });
 
     it('aggregates fragmented same-day entries into one daily XP (tier from total)', () => {
       useLevelStore.setState({
@@ -149,7 +147,7 @@ describe('use-level-store', () => {
           overXp: 0,
         },
         isEligible: false,
-      })
+      });
 
       const entries: ActivityEntry[] = [
         {
@@ -170,12 +168,12 @@ describe('use-level-store', () => {
           durationMin: 15,
           loggedAt: '2026-04-07T10:00:00Z',
         },
-      ]
+      ];
 
-      useLevelStore.getState().syncXpFromEntries(entries)
+      useLevelStore.getState().syncXpFromEntries(entries);
 
-      expect(useLevelStore.getState().levelState.xp).toBe(5)
-    })
+      expect(useLevelStore.getState().levelState.xp).toBe(5);
+    });
 
     it('ignores entries before level startDate', () => {
       useLevelStore.setState({
@@ -187,7 +185,7 @@ describe('use-level-store', () => {
           overXp: 0,
         },
         isEligible: false,
-      })
+      });
 
       const entries: ActivityEntry[] = [
         {
@@ -202,12 +200,12 @@ describe('use-level-store', () => {
           durationMin: 30,
           loggedAt: '2026-04-07T10:00:00Z',
         },
-      ]
+      ];
 
-      useLevelStore.getState().syncXpFromEntries(entries)
+      useLevelStore.getState().syncXpFromEntries(entries);
 
-      expect(useLevelStore.getState().levelState.xp).toBe(5)
-    })
+      expect(useLevelStore.getState().levelState.xp).toBe(5);
+    });
 
     it('establishes the level 1 anchor from the first known retroactive log', () => {
       useLevelStore.setState({
@@ -219,7 +217,7 @@ describe('use-level-store', () => {
           overXp: 0,
         },
         isEligible: false,
-      })
+      });
 
       const entries: ActivityEntry[] = [
         {
@@ -228,22 +226,22 @@ describe('use-level-store', () => {
           durationMin: 30,
           loggedAt: '2026-04-07T09:00:00.000Z',
         },
-      ]
+      ];
 
       useLevelStore.getState().syncXpFromEntries(entries, {
         establishLevelOneAnchor: true,
-      })
+      });
 
       expect(useLevelStore.getState().levelState).toMatchObject({
         level: 1,
         startDate: '2026-04-06',
         xp: 5,
         overXp: 0,
-      })
+      });
       expect(useLevelStore.getState().levelState.levelStartAt).toBe(
-        new Date(2026, 3, 6).toISOString(),
-      )
-    })
+        new Date(2026, 3, 6).toISOString()
+      );
+    });
 
     it('does not move a locked level 1 anchor backward after it has been established', () => {
       useLevelStore.setState({
@@ -255,7 +253,7 @@ describe('use-level-store', () => {
           overXp: 0,
         },
         isEligible: false,
-      })
+      });
 
       const entries: ActivityEntry[] = [
         {
@@ -270,17 +268,17 @@ describe('use-level-store', () => {
           durationMin: 30,
           loggedAt: '2026-04-09T12:00:00.000Z',
         },
-      ]
+      ];
 
-      useLevelStore.getState().syncXpFromEntries(entries)
+      useLevelStore.getState().syncXpFromEntries(entries);
 
       expect(useLevelStore.getState().levelState).toMatchObject({
         level: 1,
         startDate: '2026-04-07',
         xp: 5,
         overXp: 0,
-      })
-    })
+      });
+    });
 
     it('ignores invalid entry dates during level 1 anchor establishment', () => {
       useLevelStore.setState({
@@ -292,7 +290,7 @@ describe('use-level-store', () => {
           overXp: 0,
         },
         isEligible: false,
-      })
+      });
 
       const entries: ActivityEntry[] = [
         {
@@ -313,19 +311,19 @@ describe('use-level-store', () => {
           durationMin: 30,
           loggedAt: '2026-04-07T10:00:00.000Z',
         },
-      ]
+      ];
 
       expect(() =>
         useLevelStore.getState().syncXpFromEntries(entries, {
           establishLevelOneAnchor: true,
-        }),
-      ).not.toThrow()
+        })
+      ).not.toThrow();
 
       expect(useLevelStore.getState().levelState).toMatchObject({
         startDate: '2026-04-06',
         xp: 5,
-      })
-    })
+      });
+    });
 
     it('backfills unlocked legacy level 1 data once and then locks that earlier day', () => {
       useLevelStore.setState({
@@ -337,7 +335,7 @@ describe('use-level-store', () => {
           overXp: 0,
         },
         isEligible: false,
-      })
+      });
 
       const entries: ActivityEntry[] = [
         {
@@ -352,22 +350,22 @@ describe('use-level-store', () => {
           durationMin: 30,
           loggedAt: '2026-04-09T12:00:00.000Z',
         },
-      ]
+      ];
 
       useLevelStore.getState().syncXpFromEntries(entries, {
         establishLevelOneAnchor: true,
-      })
+      });
 
       expect(useLevelStore.getState().levelState).toMatchObject({
         level: 1,
         startDate: '2026-04-06',
         xp: 10,
         overXp: 0,
-      })
+      });
       expect(useLevelStore.getState().levelState.levelStartAt).toBe(
-        new Date(2026, 3, 6).toISOString(),
-      )
-    })
+        new Date(2026, 3, 6).toISOString()
+      );
+    });
 
     it('derives overXp and eligibility from recomputed total across many days', () => {
       useLevelStore.setState({
@@ -378,26 +376,26 @@ describe('use-level-store', () => {
           overXp: 0,
         },
         isEligible: false,
-      })
+      });
 
       const entries: ActivityEntry[] = Array.from({ length: 21 }, (_, i) => {
-        const day = i + 1
+        const day = i + 1;
         return {
           id: `day-${day}`,
           date: `2026-03-${String(day).padStart(2, '0')}`,
           durationMin: 30,
           loggedAt: `2026-03-${String(day).padStart(2, '0')}T10:00:00Z`,
-        }
-      })
+        };
+      });
 
-      useLevelStore.getState().syncXpFromEntries(entries)
+      useLevelStore.getState().syncXpFromEntries(entries);
 
-      const { levelState, isEligible } = useLevelStore.getState()
-      expect(levelState.xp).toBe(105)
-      expect(levelState.overXp).toBe(5)
-      expect(isEligible).toBe(true)
-    })
-  })
+      const { levelState, isEligible } = useLevelStore.getState();
+      expect(levelState.xp).toBe(105);
+      expect(levelState.overXp).toBe(5);
+      expect(isEligible).toBe(true);
+    });
+  });
 
   describe('triggerLevelUp — write-through', () => {
     it('increments level, resets xp, sets new startDate to today', () => {
@@ -410,32 +408,32 @@ describe('use-level-store', () => {
           overXp: 20,
         },
         isEligible: true,
-      })
+      });
 
-      useLevelStore.getState().triggerLevelUp()
+      useLevelStore.getState().triggerLevelUp();
 
-      const { levelState, isEligible } = useLevelStore.getState()
-      expect(levelState.level).toBe(2)
-      expect(levelState.xp).toBe(0)
-      expect(levelState.overXp).toBe(0)
-      expect(levelState.startDate).toBe('2026-04-07')
-      expect(isEligible).toBe(false)
-    })
+      const { levelState, isEligible } = useLevelStore.getState();
+      expect(levelState.level).toBe(2);
+      expect(levelState.xp).toBe(0);
+      expect(levelState.overXp).toBe(0);
+      expect(levelState.startDate).toBe('2026-04-07');
+      expect(isEligible).toBe(false);
+    });
 
     it('persists the new level state to localStorage', () => {
-      useLevelStore.getState().triggerLevelUp()
+      useLevelStore.getState().triggerLevelUp();
 
-      const raw = localStorage.getItem('it-counts:current-level')
-      expect(raw).not.toBeNull()
+      const raw = localStorage.getItem('it-counts:current-level');
+      expect(raw).not.toBeNull();
 
-      const stored = JSON.parse(raw!) as LevelState
-      expect(stored.level).toBe(2)
-      expect(stored.xp).toBe(0)
-    })
+      const stored = JSON.parse(raw!) as LevelState;
+      expect(stored.level).toBe(2);
+      expect(stored.xp).toBe(0);
+    });
 
     it('does not re-credit same-day entries logged before level-up', () => {
-      vi.useFakeTimers()
-      vi.setSystemTime(new Date('2026-04-07T12:00:00.000Z'))
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date('2026-04-07T12:00:00.000Z'));
 
       useLevelStore.setState({
         levelState: {
@@ -446,9 +444,9 @@ describe('use-level-store', () => {
           overXp: 0,
         },
         isEligible: true,
-      })
+      });
 
-      useLevelStore.getState().triggerLevelUp()
+      useLevelStore.getState().triggerLevelUp();
 
       const entries: ActivityEntry[] = [
         {
@@ -463,10 +461,10 @@ describe('use-level-store', () => {
           durationMin: 30,
           loggedAt: '2026-04-07T13:00:00.000Z',
         },
-      ]
+      ];
 
-      useLevelStore.getState().syncXpFromEntries(entries)
-      expect(useLevelStore.getState().levelState.xp).toBe(5)
-    })
-  })
-})
+      useLevelStore.getState().syncXpFromEntries(entries);
+      expect(useLevelStore.getState().levelState.xp).toBe(5);
+    });
+  });
+});
