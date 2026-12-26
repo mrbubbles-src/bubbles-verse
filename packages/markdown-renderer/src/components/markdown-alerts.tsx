@@ -21,7 +21,7 @@ import {
   CardTitle,
 } from '@bubbles/ui/shadcn/card';
 
-import RocketIcon from '../assets/rocket-icon.png';
+import VaultyIcon from '../assets/vaulty.webp';
 
 export type MarkdownAlertsProps = {
   type?: 'info' | 'success' | 'warning' | 'danger';
@@ -115,17 +115,29 @@ export function MarkdownAlerts({
         {children}
       </CardContent>
       <CardFooter className="justify-end pr-4">
-        <span className="flex place-items-center gap-1 text-sm font-semibold italic">
-          - Nova{' '}
-          <Image
-            src={RocketIcon}
-            alt=""
-            width={40}
-            height={40}
-            className="w-auto transition-transform duration-300 ease-in-out hover:scale-110"
-          />
-        </span>
+        <VaultySignature />
       </CardFooter>
     </Card>
+  );
+}
+
+/** The shared editor and legacy Vault alerts use the same signature. */
+export function VaultySignature() {
+  const en = useLanguage('de') === 'en';
+  return (
+    <span className="flex place-items-center gap-1 text-sm font-semibold italic">
+      – Vaulty{' '}
+      <Image
+        src={VaultyIcon}
+        alt={
+          en
+            ? 'A purple safe with a book and a golden key'
+            : 'Ein violetter Tresor mit Buch und goldenem Schlüssel'
+        }
+        width={40}
+        height={40}
+        className="w-auto motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-in-out motion-safe:hover:scale-110"
+      />
+    </span>
   );
 }

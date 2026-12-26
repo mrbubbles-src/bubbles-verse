@@ -89,6 +89,7 @@ export const previewComponents = {
     />
   ),
   MarkdownAlerts,
+  VaultAlerts: MarkdownAlerts,
   MarkdownCodeBlock,
   MarkdownChecklist,
   MarkdownEmbed,

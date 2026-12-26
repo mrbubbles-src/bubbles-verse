@@ -1,5 +1,4 @@
-import Image from 'next/image';
-
+import { VaultySignature } from '@bubbles/markdown-renderer';
 import {
   AlertCircleIcon,
   HugeiconsIcon,
@@ -16,7 +15,6 @@ import {
 } from '@bubbles/ui/shadcn/card';
 
 import { getCopy } from '@/i18n/server';
-import Vaulty from '@/public/images/icon.png';
 
 const VaultAlerts = async ({
   type = 'info',
@@ -76,16 +74,7 @@ const VaultAlerts = async ({
         {children}
       </CardContent>
       <CardFooter className="justify-end pr-4">
-        <span className="flex place-items-center gap-1 text-sm font-semibold italic">
-          – Vaulty{' '}
-          <Image
-            src={Vaulty}
-            alt="Vaulty"
-            width={40}
-            height={40}
-            className="transition-transform duration-300 ease-in-out hover:scale-110"
-          />
-        </span>
+        <VaultySignature />
       </CardFooter>
     </Card>
   );

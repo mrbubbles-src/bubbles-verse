@@ -30,6 +30,22 @@ describe('MdxRenderer', () => {
       await screen.findByRole('heading', { name: 'Hello world' })
     ).toBeInTheDocument();
     expect(await screen.findByText('Heads up')).toBeInTheDocument();
+    expect(screen.getByText(/Vaulty/)).toBeInTheDocument();
+    expect(
+      screen.getByRole('img', { name: /violetter Tresor/ })
+    ).toHaveAttribute('src', expect.stringContaining('vaulty.webp'));
+  });
+
+  it('shows the same signature for legacy Vault content in the shared editor preview', () => {
+    render(
+      <MdxRenderer
+        content={'<VaultAlerts type="warning">Careful</VaultAlerts>'}
+        components={previewComponents}
+      />
+    );
+    expect(screen.getByText('Careful')).toBeInTheDocument();
+    expect(screen.getByText(/Vaulty/)).toBeInTheDocument();
+    expect(screen.getByAltText(/violetter Tresor/)).toBeInTheDocument();
   });
 
   it('keeps a legacy inline Vault alert out of surrounding paragraphs with links and emphasis', () => {

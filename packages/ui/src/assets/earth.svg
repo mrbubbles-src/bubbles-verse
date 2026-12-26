@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="sea" cx=".26" cy=".19" r=".91">
+      <stop stop-color="#abf2e8"/>
+      <stop offset=".37" stop-color="#619ee5"/>
+      <stop offset=".65" stop-color="#605aba"/>
+      <stop offset="1" stop-color="#362858"/>
+    </radialGradient>
+    <linearGradient id="land" x2=".52" y2="1">
+      <stop stop-color="#70c69f"/>
+      <stop offset=".4" stop-color="#88ddbd"/>
+      <stop offset=".7" stop-color="#4abdae"/>
+      <stop offset="1" stop-color="#4b9eaa"/>
+    </linearGradient>
+    <radialGradient id="night" cx=".23" cy=".15" r=".94">
+      <stop offset=".49" stop-color="#242b69" stop-opacity="0"/>
+      <stop offset=".87" stop-color="#2e244e" stop-opacity=".87"/>
+      <stop offset="1" stop-color="#aca6ff" stop-opacity=".5"/>
+    </radialGradient>
+    <clipPath id="globe"><circle cx="100" cy="100" r="99"/></clipPath>
+  </defs>
+  <g clip-path="url(#globe)">
+    <rect width="200" height="200" fill="url(#sea)"/>
+    <g fill="url(#land)">
+      <path d="M45 77 51 71 59 63 65 64 73 58 99 57 97 64 111 69 112 65 131 66 138 88 150 102 161 100 155 110 141 124 142 142 130 150 125 162 108 167 97 151 92 137 95 126 86 114 86 107 79 102 57 105 45 97 40 86Z"/>
+      <path d="M147 145 156 138 153 149 146 154ZM56 52 59 44 71 45 68 39 78 35 81 30 88 32 91 38 94 33 102 33 112 24 118 26 114 20 123 19 124 12 147 11 193 38 202 83 183 94 177 79 169 73 161 77 156 71 147 66 152 77 162 80 157 89 144 95 134 72 133 64 115 56 122 51 111 47 103 51 108 59 101 55 95 47 89 45 97 56 92 55 84 46 79 46 74 52 68 53 64 58 55 57Z"/>
+      <path d="M76 22 98 9 111 14 95 16 89 26 84 23 84 17ZM65 25 72 33 65 33ZM58 32 61 26 63 30ZM-2 86 17 93 23 104 39 111 34 125 27 131 22 151-5 138Z"/>
+    </g>
+    <path d="M46 81 68 66 94 66 109 76 129 71 135 86 104 85 81 91 66 83Z" fill="#f3e5a0" opacity=".62"/>
+    <g fill="#e1fcff" opacity=".78">
+      <path d="M-1 67Q8 38 40 42C12 48 30 55-1 67ZM13 63C33 50 41 59 65 51Q40 67 13 63ZM37 16Q60 2 89 6L68 14 60 22 52 18Z"/>
+      <path d="M69 27C103 14 135 48 185 40Q156 51 116 38Q96 29 69 27ZM111 105C141 109 151 122 178 113Q167 127 141 118Z"/>
+      <path d="M2 114C25 137 49 128 69 137Q51 136 34 137Q11 138 2 114ZM32 146Q65 147 87 166C47 151 45 159 32 146ZM75 190Q104 174 124 188L149 185 119 207Z"/>
+    </g>
+    <circle cx="100" cy="100" r="99" fill="url(#night)" stroke="#aae4f2" stroke-width="3"/>
+  </g>
+</svg>

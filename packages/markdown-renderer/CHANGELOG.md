@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Sign all four alert types with Vaulty and the current vault illustration in stored documents and editor previews.
+
 - Check the stylesheet directly in the Node test environment.
 
 - Localize controls for alerts, code, images and links with the app language.
