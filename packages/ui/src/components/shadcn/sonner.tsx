@@ -5,11 +5,11 @@ import type { ToasterProps } from 'sonner';
 import {
   Alert02Icon,
   CheckmarkCircle02Icon,
+  HugeiconsIcon,
   InformationCircleIcon,
   Loading03Icon,
   MultiplicationSignCircleIcon,
-} from '@hugeicons/core-free-icons';
-import { HugeiconsIcon } from '@hugeicons/react';
+} from '@bubbles/ui/lib/hugeicons';
 import { useTheme } from 'next-themes';
 import { Toaster as Sonner } from 'sonner';
 

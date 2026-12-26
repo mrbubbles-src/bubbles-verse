@@ -3,14 +3,14 @@
 import * as React from 'react';
 
 import { Select as SelectPrimitive } from '@base-ui/react/select';
-import { cn } from '@bubbles/ui/lib/utils';
 import {
   ArrowDown01Icon,
   ArrowUp01Icon,
+  HugeiconsIcon,
   Tick02Icon,
   UnfoldMoreIcon,
-} from '@hugeicons/core-free-icons';
-import { HugeiconsIcon } from '@hugeicons/react';
+} from '@bubbles/ui/lib/hugeicons';
+import { cn } from '@bubbles/ui/lib/utils';
 
 const Select = SelectPrimitive.Root;
 

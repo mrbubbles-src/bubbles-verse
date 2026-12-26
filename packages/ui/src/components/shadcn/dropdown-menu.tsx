@@ -3,9 +3,12 @@
 import * as React from 'react';
 
 import { Menu as MenuPrimitive } from '@base-ui/react/menu';
+import {
+  ArrowRight01Icon,
+  HugeiconsIcon,
+  Tick02Icon,
+} from '@bubbles/ui/lib/hugeicons';
 import { cn } from '@bubbles/ui/lib/utils';
-import { ArrowRight01Icon, Tick02Icon } from '@hugeicons/core-free-icons';
-import { HugeiconsIcon } from '@hugeicons/react';
 
 function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
   return <MenuPrimitive.Root data-slot="dropdown-menu" {...props} />;

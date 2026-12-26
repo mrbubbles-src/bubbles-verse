@@ -2,12 +2,12 @@ import * as React from 'react';
 
 import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';
-import { cn } from '@bubbles/ui/lib/utils';
 import {
   ArrowRight01Icon,
+  HugeiconsIcon,
   MoreHorizontalCircle01Icon,
-} from '@hugeicons/core-free-icons';
-import { HugeiconsIcon } from '@hugeicons/react';
+} from '@bubbles/ui/lib/hugeicons';
+import { cn } from '@bubbles/ui/lib/utils';
 
 function Breadcrumb({ className, ...props }: React.ComponentProps<'nav'>) {
   return (
