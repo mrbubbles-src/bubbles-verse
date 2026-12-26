@@ -10,13 +10,13 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from '@bubbles/ui/components/shadcn/input-group';
-import { cn } from '@bubbles/ui/lib/utils';
 import {
   ArrowDown01Icon,
   Cancel01Icon,
+  HugeiconsIcon,
   Tick02Icon,
-} from '@hugeicons/core-free-icons';
-import { HugeiconsIcon } from '@hugeicons/react';
+} from '@bubbles/ui/lib/hugeicons';
+import { cn } from '@bubbles/ui/lib/utils';
 
 const Combobox = ComboboxPrimitive.Root;
 
