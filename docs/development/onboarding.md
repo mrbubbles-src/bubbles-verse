@@ -50,6 +50,8 @@ The script binds to `itcounts.mrbubbles.test:3003`.
 
 ## 5. Before opening a PR
 
+On a smaller machine, use the [serial commands](tooling.md#running-checks-locally) for the same checks with less parallel work.
+
 From the root:
 
 ```bash

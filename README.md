@@ -72,7 +72,7 @@ Run from the repository root unless you are intentionally working inside one app
 | `bun run format`               | Formats all supported tracked files.              |
 | `bun run typecheck`            | Runs `tsc --noEmit` where configured.             |
 
-When the machine is busy, `bun run test:limited` runs the full test graph with at most two workspace tasks and two Vitest workers per task. `bun run build:limited` runs at most two workspace builds together. See [running checks locally](docs/development/tooling.md#running-checks-locally) for focused checks and tradeoffs.
+On machines with little free memory or few CPU cores, start with `bun run test:serial` or `bun run build:serial` to run one workspace at a time. For two concurrent workspaces, use `bun run test:limited` or `bun run build:limited`. See [running checks locally](docs/development/tooling.md#running-checks-locally) for worker limits and focused checks.
 
 For a branch review, append `--base origin/dev` to the changed-file commands. See [Code quality](docs/development/tooling.md#code-quality) for the scope of each check. [React Doctor](docs/development/react-doctor.md) runs separately on pull requests to `dev` and `main`.
 

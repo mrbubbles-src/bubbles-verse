@@ -77,11 +77,20 @@ Keep the GitHub dependency in [package.json](../../package.json) and the reusabl
 
 ## Running checks locally
 
-For a single workspace, start with the relevant test files. For example, run `bun run --filter @bubbles/ui test __tests__/pagination.test.tsx --maxWorkers=1` from the root. Include consumers when changing shared behavior. Coordinate parallel reviews so one person or agent owns the full run and shares its result for the same commit.
+For a single workspace, start with the relevant test files. For example, run `bun run --filter "@bubbles/ui" test __tests__/pagination.test.tsx --maxWorkers=1` from the root. Include consumers when changing shared behavior. Coordinate parallel reviews so one person or agent owns the full run and shares its result for the same commit.
 
-- `bun run test` runs the full test graph. `bun run test:limited` uses the same graph with at most two workspace tasks at once and up to two Vitest workers per task. The Vault still uses Bun's own runner. Turbo forwards `VITEST_MAX_WORKERS` to workspace tasks. The worker count does not affect the cache key.
-- `bun run build:limited` runs the full build graph with up to two concurrent workspace builds. Next.js still controls workers within each build. Use `bun run build --concurrency=1` for one app at a time.
-- Run the heavy commands one at a time when memory is tight. The limits reduce peak contention and can increase elapsed time. They leave the default commands and CI checks in place.
+Choose a column based on available CPU and memory. On a smaller or busy machine, run one command at a time from the serial column. Lower concurrency can increase elapsed time. Each column runs the same tasks and can reuse the same cached results.
+
+| Check | Serial                              | Limited                             | Default             |
+| ----- | ----------------------------------- | ----------------------------------- | ------------------- |
+| Tests | `bun run test:serial`               | `bun run test:limited`              | `bun run test`      |
+| Build | `bun run build:serial`              | `bun run build:limited`             | `bun run build`     |
+| Types | `bun run typecheck --concurrency=1` | `bun run typecheck --concurrency=2` | `bun run typecheck` |
+| Lint  | `bun run lint --concurrency=1`      | `bun run lint --concurrency=2`      | `bun run lint`      |
+
+Serial runs one workspace task at a time with one Vitest worker. Limited allows up to two workspace tasks with up to two Vitest workers each. Both test variants explicitly export `VITEST_MAX_WORKERS` inside [Bun's script shell](https://bun.com/docs/runtime) so the chosen limit overrides an inherited value for that run only. Turbo passes it to the workspaces. Use the same `bun run` commands in PowerShell and Unix shells.
+
+Next.js still controls workers within a single build. The Vault uses Bun's test runner. These limits do not cap total processes or memory. For local development, start only the app you need, for example `bunx turbo dev --filter=it-counts`.
 
 ## Transitive security updates
 
