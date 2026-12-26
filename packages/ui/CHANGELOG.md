@@ -18,6 +18,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Share German and English routing, typed UI dictionaries and an accessible language switch. Dialogs, sheets and sidebars use localized controls.
 
+- Provide reciprocal DE and EN sitemap entries and matching robots directives for public apps.
+
 ### Fixed
 
 - Offer a one-hour cache policy for the public SVG tab icon in production builds.

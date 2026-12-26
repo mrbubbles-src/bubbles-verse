@@ -13,6 +13,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Advertise both Vault languages and current published articles through robots.txt and a request-time sitemap.
+
 - Show Vaulty in link previews and check publication before sharing a specific article title and description.
 
 - Read published Dashboard articles through environment-specific, read-only roles. Support nested article paths and keep drafts and withdrawn articles out of the navigation.

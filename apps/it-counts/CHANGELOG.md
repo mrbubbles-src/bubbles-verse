@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Publish a bilingual sitemap for the home and About pages using the same origin as page metadata.
+
 - Return fresh pages and assets when the service worker cannot save a copy. Keep cached pages available offline.
 
 - Run pure logic, manifest and service worker tests without jsdom.

@@ -24,6 +24,10 @@ In `package.json`:
 
 Run `bun install` from the **monorepo root**.
 
+## Public sitemaps
+
+`@bubbles/ui/lib/sitemap` pairs canonical DE and EN URLs for an app’s public paths. Call `isPreview()` before reading dynamic data. Use the same trusted origin for `publicRobots`, `localizedSitemap` and page metadata. The calling app owns publication checks.
+
 ## SVG tab icon
 
 For apps with a public, static `app/icon0.svg`, set `headers: appIconHeaders` in the Next config using `@bubbles/ui/lib/app-icon-headers`. If the app already sets headers, append the rules to its existing list. Production browsers can reuse this file for an hour. Next adds a content version to the icon URL. A direct unversioned request can keep the previous artwork for up to an hour. Development adds no rules.
