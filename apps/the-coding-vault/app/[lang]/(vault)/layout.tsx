@@ -50,7 +50,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: getVaultMetadataBase(),
     ...vaultMetadata(home, undefined, language),
-    other: { 'apple-mobile-web-app-title': 'thecodingvault.mrbubbles-src.dev' },
+    other: {
+      'apple-mobile-web-app-title': 'thecodingvault.mrbubbles-src.dev',
+      'is-agentic-site-type': 'content',
+    },
   };
 }
 

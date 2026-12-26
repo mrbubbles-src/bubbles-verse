@@ -11,6 +11,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Run pure logic, manifest and service worker tests without jsdom.
 - Check the logging confirmation just before and at its 900 ms dismissal using a test clock.
 
+- Link to German and English Markdown guides with XP thresholds and a short note on local storage.
+
 - Offer all five routes in German and English. Keep the same browser data, localized Dotty messages and matching link previews.
 
 ### Changed

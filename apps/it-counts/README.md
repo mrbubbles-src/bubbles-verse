@@ -60,6 +60,10 @@ bun run build
 - `@bubbles/eslint-config` - shared lint config
 - `@bubbles/typescript-config` - shared TS baseline
 
+## Public guide
+
+`/llms.txt` links to `/de/index.md` and `/en/index.md`. These static guides use the same XP tiers as the tracker. They contain no activity history. Home metadata links to the guide for that language.
+
 ## Persistence model
 
 - activity entries live under `it-counts:entries`

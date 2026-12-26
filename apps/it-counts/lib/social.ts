@@ -52,6 +52,7 @@ export function metadataFor(
       path: href(key ? '/' + key : '/'),
     }),
     alternates: {
+      ...(key === '' && { types: { 'text/markdown': href('/index.md') } }),
       canonical: href(key ? '/' + key : '/'),
       languages: {
         de: copy.de.href(key ? '/' + key : '/'),

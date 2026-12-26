@@ -153,10 +153,11 @@ export default async function DashboardCards() {
                   {t('Command Center')}
                 </span>
               </div>
-              <h2 className="text-xl font-bold tracking-tight text-foreground md:text-2xl lg:text-3xl">
+              <h1 className="text-xl font-bold tracking-tight text-foreground md:text-2xl lg:text-3xl">
+                <span className="sr-only">TeacherBuddy · </span>
                 {t('Everything you need,')}{' '}
                 <span className="text-primary">{t('one dashboard.')}</span>
-              </h2>
+              </h1>
               <p className="max-w-lg text-sm text-muted-foreground md:text-base/relaxed">
                 {t(
                   'Manage students, run quizzes, and organize class activities — choose a workflow below to get started.'

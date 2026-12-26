@@ -53,12 +53,13 @@ export function XpHero() {
 
   return (
     <section className="w-full">
-      <p className="text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+      <h1 className="text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+        <span className="sr-only">It Counts · </span>
         Level {level} ·{' '}
         <span className={displayedWeek > 4 ? ON_TRACK_TEXT_STYLES : undefined}>
           {weekLabel}
         </span>
-      </p>
+      </h1>
       <div
         className="mt-2 flex items-baseline gap-2"
         aria-label={t('{0} of 100 XP', xp)}>

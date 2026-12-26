@@ -46,7 +46,10 @@ export async function generateMetadata(): Promise<Metadata> {
       template: '%s | TeacherBuddy',
       default: t('TeacherBuddy — Free Classroom Tools for Teachers'),
     },
-    other: { 'apple-mobile-web-app-title': 'TeacherBuddy' },
+    other: {
+      'apple-mobile-web-app-title': 'TeacherBuddy',
+      'is-agentic-site-type': 'app',
+    },
   };
 }
 

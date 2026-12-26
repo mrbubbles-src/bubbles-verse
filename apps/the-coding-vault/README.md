@@ -24,6 +24,10 @@ Enable `VAULT_CONTENT_ENABLED=1` and provide the server's `DATABASE_URL` for the
 - The sidebar and `/vault/[...slug]` share request-scoped reads. Published articles can use nested slugs. Drafts and draft-only categories are omitted. Only the Dashboard edits entries.
 - This mode disables legacy credentials, sign-up and article writes. With the reader off, the default fallback supports UI work without a database. Keep credentials, user records and tokens out of logs.
 
+## Public guide
+
+The home page and `/llms.txt` link to `/de/index.md` and `/en/index.md`. Both static guides point to the library. They never copy mutable article titles or text, query the database or read a session.
+
 ## Quick start (monorepo)
 
 ```bash

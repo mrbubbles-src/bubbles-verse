@@ -40,6 +40,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     metadataBase,
     manifest: '/manifest.json',
+    other: { 'is-agentic-site-type': 'app' },
     icons: {
       icon: '/icon1.png',
       shortcut: '/favicon.ico',
@@ -64,6 +65,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const { language } = await getCopy();
+  const { metadataBase: site, description } = await generateMetadata();
   return (
     <html
       lang={language}
@@ -71,6 +73,21 @@ export default async function RootLayout({
       className={`${montserrat.variable} ${poppins.variable} antialiased`}>
       <head>
         <meta name="apple-mobile-web-app-title" content="It Counts" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'WebApplication',
+              name: 'It Counts',
+              description,
+              inLanguage: language,
+              url: site && new URL('/' + language, site).href,
+              applicationCategory: 'HealthApplication',
+              operatingSystem: 'Web',
+            }).replaceAll('<', '\\u003c'),
+          }}
+        />
       </head>
       <body>
         <LanguageProvider language={language}>
