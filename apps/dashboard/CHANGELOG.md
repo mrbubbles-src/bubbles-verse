@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Run server and logic tests without creating a DOM or loading React Testing Library. Keep browser setup for component tests.
+
 - Reject failed Orbit requests even if the response looks like a successful suggestion. Keep usage receipts from structured errors.
 - Add German and English routes for sign-in, editorial work, account management and private usage. Preserve filters, content IDs and the OAuth callback, refresh both languages after writes and localize the generic public link preview.
 
