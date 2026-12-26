@@ -15,6 +15,7 @@ export { default as BulbIcon } from '@hugeicons/core-free-icons/BulbIcon';
 export { default as Cancel01Icon } from '@hugeicons/core-free-icons/Cancel01Icon';
 export { default as ChatGptIcon } from '@hugeicons/core-free-icons/ChatGptIcon';
 export { default as CheckListIcon } from '@hugeicons/core-free-icons/CheckListIcon';
+export { default as CheckmarkCircle02Icon } from '@hugeicons/core-free-icons/CheckmarkCircle02Icon';
 export { default as CircleIcon } from '@hugeicons/core-free-icons/CircleIcon';
 export { default as Copy01Icon } from '@hugeicons/core-free-icons/Copy01Icon';
 export { default as DashboardSquare01Icon } from '@hugeicons/core-free-icons/DashboardSquare01Icon';
@@ -30,10 +31,14 @@ export { default as Folder01Icon } from '@hugeicons/core-free-icons/Folder01Icon
 export { default as GlobeIcon } from '@hugeicons/core-free-icons/GlobeIcon';
 export { default as HelpCircleIcon } from '@hugeicons/core-free-icons/HelpCircleIcon';
 export { default as Home01Icon } from '@hugeicons/core-free-icons/Home01Icon';
+export { default as InformationCircleIcon } from '@hugeicons/core-free-icons/InformationCircleIcon';
+export { default as Loading03Icon } from '@hugeicons/core-free-icons/Loading03Icon';
 export { default as Login01Icon } from '@hugeicons/core-free-icons/Login01Icon';
 export { default as MinusSignIcon } from '@hugeicons/core-free-icons/MinusSignIcon';
 export { default as Menu01Icon } from '@hugeicons/core-free-icons/Menu01Icon';
 export { default as Moon02Icon } from '@hugeicons/core-free-icons/Moon02Icon';
+export { default as MoreHorizontalCircle01Icon } from '@hugeicons/core-free-icons/MoreHorizontalCircle01Icon';
+export { default as MultiplicationSignCircleIcon } from '@hugeicons/core-free-icons/MultiplicationSignCircleIcon';
 export { default as Notebook01Icon } from '@hugeicons/core-free-icons/Notebook01Icon';
 export { default as PauseIcon } from '@hugeicons/core-free-icons/PauseIcon';
 export { default as PencilEdit01Icon } from '@hugeicons/core-free-icons/PencilEdit01Icon';
@@ -41,6 +46,7 @@ export { default as PlayCircle02Icon } from '@hugeicons/core-free-icons/PlayCirc
 export { default as PlayIcon } from '@hugeicons/core-free-icons/PlayIcon';
 export { default as Rotate01Icon } from '@hugeicons/core-free-icons/Rotate01Icon';
 export { default as ShuffleIcon } from '@hugeicons/core-free-icons/ShuffleIcon';
+export { default as SidebarLeftIcon } from '@hugeicons/core-free-icons/SidebarLeftIcon';
 export { default as SkullIcon } from '@hugeicons/core-free-icons/SkullIcon';
 export { default as SmileIcon } from '@hugeicons/core-free-icons/SmileIcon';
 export { default as SparklesIcon } from '@hugeicons/core-free-icons/SparklesIcon';
@@ -50,6 +56,7 @@ export { default as Target01Icon } from '@hugeicons/core-free-icons/Target01Icon
 export { default as TagsIcon } from '@hugeicons/core-free-icons/TagsIcon';
 export { default as Tick02Icon } from '@hugeicons/core-free-icons/Tick02Icon';
 export { default as TriangleIcon } from '@hugeicons/core-free-icons/TriangleIcon';
+export { default as UnfoldMoreIcon } from '@hugeicons/core-free-icons/UnfoldMoreIcon';
 export { default as Upload01Icon } from '@hugeicons/core-free-icons/Upload01Icon';
 export { default as User02Icon } from '@hugeicons/core-free-icons/User02Icon';
 export { default as UserAdd01Icon } from '@hugeicons/core-free-icons/UserAdd01Icon';

@@ -4,9 +4,8 @@ import * as React from 'react';
 
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 import { Button } from '@bubbles/ui/components/shadcn/button';
+import { Cancel01Icon, HugeiconsIcon } from '@bubbles/ui/lib/hugeicons';
 import { cn } from '@bubbles/ui/lib/utils';
-import { Cancel01Icon } from '@hugeicons/core-free-icons';
-import { HugeiconsIcon } from '@hugeicons/react';
 
 import { useLanguage } from '../language-provider';
 

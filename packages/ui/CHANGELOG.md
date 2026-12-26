@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Load icons in the shared primitives through `@bubbles/ui/lib/hugeicons` so isolated test workers import only the curated set.
+
 - Use the Node test environment for CSS token and language routing checks.
 
 - Keep the selected language in the sidebar user menu and support a local return destination after POST sign-out.
