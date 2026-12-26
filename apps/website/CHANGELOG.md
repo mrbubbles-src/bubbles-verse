@@ -10,6 +10,8 @@
 
 - Erzeuge die Navigation auf den Rechtsseiten auch ohne angebundenes Dashboard beim Build. Die HTTP-Prüfung folgt allen App-Links im Impressum in beiden Sprachen.
 
+- Der Browser kann das SVG-Favicon bei weiteren Seitenaufrufen eine Stunde lang wiederverwenden.
+
 - Erzeuge die Linkbilder auf Deutsch und Englisch mit `next/og`. Liefere die aktuellen Logos unter den bisherigen PNG-Adressen der Mail-Signatur aus.
 
 - Nenne alle fünf aktiven Apps im Impressum. Zeige pro App passende Datenschutztexte in beiden Sprachen und verwende die gemeinsame Fußzeile.
