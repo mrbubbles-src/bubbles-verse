@@ -50,8 +50,6 @@ The script binds to `itcounts.mrbubbles.test:3003`.
 
 ## 5. Before opening a PR
 
-The root commands [adapt to available CPU and memory](tooling.md#running-checks-locally). Run one at a time so each can measure the resources available after the previous check finishes.
-
 From the root:
 
 ```bash

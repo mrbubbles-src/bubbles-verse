@@ -28,8 +28,7 @@ Keep fixtures and application content outside those documentation paths. If a ch
 
 ```bash
 bunx turbo dev --filter=it-counts
-bunx turbo run lint typecheck --filter=teacherbuddy
-bunx turbo build --filter=teacherbuddy
+bunx turbo run build lint typecheck --filter=teacherbuddy
 bunx turbo lint --filter=@bubbles/theme
 ```
 
@@ -83,27 +82,18 @@ Keep the GitHub dependency in [package.json](../../package.json) and the reusabl
 
 ## Running checks locally
 
-For a single workspace, start with the relevant test files. For example, run `bun run --filter "@bubbles/ui" test __tests__/pagination.test.tsx --maxWorkers=1` from the root. Include consumers when changing shared behavior. Coordinate parallel reviews so one person or agent owns the full run and shares its result for the same commit.
+Use `bun run test` and `bun run build` as usual. On a smaller or busy machine, the following commands run the same tasks with less parallel work. They can reuse the same cached results.
 
-Use `bun run test`, `bun run build`, `bun run typecheck` and `bun run lint` from the root. The [launcher](../../scripts/run-checks.mjs) samples [available CPU parallelism](https://nodejs.org/api/os.html#osavailableparallelism) and [memory available to the process](https://nodejs.org/api/process.html#processavailablememory) once at startup. Start one heavy command at a time. A running command keeps its initial limits.
+| Optional command        | Concurrent workspaces | Vitest workers per workspace |
+| ----------------------- | --------------------: | ---------------------------: |
+| `bun run test:serial`   |                     1 |                            1 |
+| `bun run test:limited`  |                     2 |                            2 |
+| `bun run build:serial`  |                     1 |                            — |
+| `bun run build:limited` |                     2 |                            — |
 
-The first matching row sets the defaults. Both thresholds must be met. In an interactive terminal the launcher reports the detected capacity and selected limits. These thresholds guide scheduling and do not define hardware requirements.
+These are upper limits for one command. The test scripts override `VITEST_MAX_WORKERS` for that run only. The Vault uses Bun’s test runner. Next.js manages its own workers within each build. Memory use can still vary, and lower concurrency may take longer.
 
-| Available resources               | Concurrent test, typecheck or lint tasks | Vitest workers per task | Concurrent app builds |
-| --------------------------------- | ---------------------------------------: | ----------------------: | --------------------: |
-| At least 8 logical CPUs and 8 GiB |                                        4 |                       2 |                     2 |
-| At least 4 logical CPUs and 4 GiB |                                        2 |                       2 |                     1 |
-| Less, or a missing measurement    |                                        1 |                       1 |                     1 |
-
-Next.js manages its own workers inside each build. The Vault uses Bun's test runner. Total memory use can still vary. Development servers keep running, so `bun run dev` keeps its existing behavior. Start just the app you need, for example `bunx turbo dev --filter=it-counts`.
-
-### Manual limits
-
-- `bun run test:serial` and `bun run build:serial` run one workspace at a time. The serial test command uses one Vitest worker.
-- `bun run test:limited` and `bun run build:limited` allow two workspace tasks. The limited test command allows two Vitest workers per task.
-- Turbo flags such as `bun run lint --concurrency=1` and `bun run typecheck --concurrency=2` take precedence over `TURBO_CONCURRENCY`, which overrides automatic workspace selection. Automatic tests respect a lower `VITEST_MAX_WORKERS` value. The manual test commands set their own worker count.
-
-All modes run the same tasks and can reuse cached results. Direct Turbo and individual workspace commands bypass the launcher. Run `bun run test:parallelism` to check the thresholds and CLI integration.
+Start with focused tests, for example `bun run --filter "@bubbles/ui" test __tests__/pagination.test.tsx --maxWorkers=1`. When several agents work on the same revision, have one run the full checks and share the results.
 
 ## Transitive security updates
 

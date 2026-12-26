@@ -72,7 +72,7 @@ Run from the repository root unless you are intentionally working inside one app
 | `bun run format`               | Formats all supported tracked files.              |
 | `bun run typecheck`            | Runs `tsc --noEmit` where configured.             |
 
-The root test, build, lint and typecheck commands automatically choose parallelism from the CPU and memory available when each command starts. Use the usual commands on any machine. See [running checks locally](docs/development/tooling.md#running-checks-locally) for thresholds, manual limits and focused checks.
+To reduce parallel work on a busy machine, use the [optional `:serial` or `:limited` test and build commands](docs/development/tooling.md#running-checks-locally).
 
 For a branch review, append `--base origin/dev` to the changed-file commands. See [Code quality](docs/development/tooling.md#code-quality) for the scope of each check. [React Doctor](docs/development/react-doctor.md) runs separately on pull requests to `dev` and `main`.
 
