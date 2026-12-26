@@ -22,6 +22,8 @@ Design goals:
 - do not serve stale HTML cache-first
 - keep offline fallback behavior for navigations when possible
 
+When a navigation gets an HTTP response, the worker returns it even if opening the cache or saving a copy fails. Only a failed network request falls back to the last cached page or a plain `503 Offline` if no copy exists. A fetched static asset also remains usable if saving it fails.
+
 ## Registration
 
 Registration happens in [`components/shared/service-worker-registration.tsx`](../../components/shared/service-worker-registration.tsx).
