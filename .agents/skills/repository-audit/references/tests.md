@@ -1,0 +1,3 @@
+# Tests — TEST WINS
+
+Measure suite/CI time and inspect actual flaky/failing runs, test history and bug-catching tests. Repeat a suspicious test only as necessary to distinguish a flake; avoid running an entire huge suite ten times without evidence of benefit. Prefer deterministic fixtures, fake timers with boundary checks, explicit readiness, narrower unit environments, and safe reuse of isolated resources. Mark tests keep/trim/delete with proof. Preserve regression cases and meaningful assertions, especially real failure detection. Test the new test against a targeted broken implementation where practical. Changes to substantive coverage or deletion require user approval.

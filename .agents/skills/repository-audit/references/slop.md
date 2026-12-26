@@ -1,0 +1,3 @@
+# Code quality — SLOP AUDIT (report only)
+
+Search systematically for wrappers with no purpose, duplicated logic, redundant comments, pointless tests, unreachable branches, dead features and "legacy" support without callers. Establish a catalog of patterns; use trustworthy real examples where needed. For each deletion candidate prove need or non-need: imports, routes, CLI/entrypoints, dynamic loading, external consumers, configs, docs/tests, build scripts and package exports. Merge overlapping findings so lines are counted once. Report file locations, line estimates, risk, actual bugs and coverage (what you read versus what remains). No deletion until explicit approval even if Everything was selected.

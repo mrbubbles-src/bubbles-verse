@@ -1,0 +1,6 @@
+interface:
+  display_name: 'Repository Audit'
+  short_description: 'Repository, Compute, Runtime, Tests und CI prüfen'
+  default_prompt: 'Nutze $repository-audit und frag mich zuerst, welche Bereiche ich überprüfen möchte.'
+policy:
+  allow_implicit_invocation: false
