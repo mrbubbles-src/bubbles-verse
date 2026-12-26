@@ -422,32 +422,46 @@ describe('LogEntrySheet', () => {
     expect(screen.getByText('= 5 XP today')).toBeInTheDocument();
   });
 
-  it('submits the duration, mirrors earned xp into the level store, and shows inline confirmation', async () => {
-    render(<LogEntrySheet />);
+  it('submits the duration, mirrors earned xp into the level store, and shows inline confirmation', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      render(<LogEntrySheet />);
 
-    fireEvent.change(screen.getByLabelText(/minutes/i), {
-      target: { value: '30' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: /log it/i }));
+      fireEvent.change(screen.getByLabelText(/minutes/i), {
+        target: { value: '30' },
+      });
+      fireEvent.click(screen.getByRole('button', { name: /log it/i }));
 
-    expect(sheetMocks.addDurationEntry).toHaveBeenCalledWith(30, '2026-04-07');
-    expect(sheetMocks.syncXpFromEntries).toHaveBeenCalledWith(
-      expect.arrayContaining(sheetMocks.entries),
-      { establishLevelOneAnchor: true }
-    );
-    expect(
-      screen.getByText('Today total: 5 XP · That counted.')
-    ).toBeInTheDocument();
-    expect(screen.getByText('Quiet win.')).toBeInTheDocument();
+      expect(sheetMocks.addDurationEntry).toHaveBeenCalledWith(
+        30,
+        '2026-04-07'
+      );
+      expect(sheetMocks.syncXpFromEntries).toHaveBeenCalledWith(
+        expect.arrayContaining(sheetMocks.entries),
+        { establishLevelOneAnchor: true }
+      );
+      expect(
+        screen.getByText('Today total: 5 XP · That counted.')
+      ).toBeInTheDocument();
+      expect(screen.getByText('Quiet win.')).toBeInTheDocument();
 
-    await waitFor(
-      () => {
-        expect(
-          screen.queryByText('Today total: 5 XP · That counted.')
-        ).not.toBeInTheDocument();
-      },
-      { timeout: 1500 }
-    );
+      act(() => {
+        vi.advanceTimersByTime(899);
+      });
+      expect(
+        screen.getByText('Today total: 5 XP · That counted.')
+      ).toBeInTheDocument();
+
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(
+        screen.queryByText('Today total: 5 XP · That counted.')
+      ).not.toBeInTheDocument();
+      expect(useUiStore.getState().logSheetOpen).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('shows recalculated daily total when a third entry crosses the tier threshold', () => {
