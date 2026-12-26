@@ -18,6 +18,10 @@ Configuration lives in [`turbo.json`](../../turbo.json).
 | `typecheck` | Runs through the typecheck graph                                                                  |
 | `format`    | `turbo run format` runs workspace scripts. The root `bun run format` command uses the shared CLI. |
 
+### Documentation and task caches
+
+Workspace `README.md`, `CHANGELOG.md`, `AGENTS.md` and Markdown under `docs/` do not affect lint, typecheck or test cache keys. Keep fixtures and application content outside those documentation paths. If a check starts reading a documentation file, restore that input in [the task configuration](../../turbo.json). Build and formatting inputs are unchanged.
+
 ### Useful filters
 
 ```bash
