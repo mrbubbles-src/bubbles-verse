@@ -51,6 +51,7 @@
     "./globals.css": "./src/styles/globals.css",
     "./postcss.config": "./postcss.config.mjs",
     "./fonts": "./src/fonts.ts",
+    "./fonts/text": "./src/fonts/text.ts",
     "./lib/*": "./src/lib/*.ts",
     "./components/*": "./src/components/*.tsx",
     "./components/bubbles-app-header": "./src/components/bubbles-sidebar/bubbles-app-header.tsx",

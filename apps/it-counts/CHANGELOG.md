@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Preload the heading and body fonts without requesting the unused code font.
+
 - Build a Dotty link preview for each named page using only public copy and a local image.
 
 ### Fixed
