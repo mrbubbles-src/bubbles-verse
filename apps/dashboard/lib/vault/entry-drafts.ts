@@ -1,4 +1,7 @@
-import { clearCreateDraft, clearEditDraft } from '@bubbles/markdown-editor';
+import {
+  clearCreateDraft,
+  clearEditDraft,
+} from '@bubbles/markdown-editor/drafts';
 
 export type VaultEntryDraftMode = 'create' | 'edit';
 
