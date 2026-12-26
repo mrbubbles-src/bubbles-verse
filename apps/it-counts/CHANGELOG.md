@@ -15,7 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- Wait for local activity and the XP calculation before showing progress, history or the level result. Show a loading skeleton during startup.
+- Wait for local activity and the XP calculation before showing progress, history or the level result. Show a loading skeleton during startup and a link to the XP rules when JavaScript is off.
 
 - Preload the heading and body fonts without requesting the unused code font.
 

@@ -13,7 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- Fit loading cards to narrow screens and announce the wait in the selected language.
+- Fit loading cards to narrow screens and announce the wait in the selected language. Without JavaScript, explain the tools and local storage.
 
 - Let browsers reuse the public SVG tab icon for one hour across page changes in production.
 

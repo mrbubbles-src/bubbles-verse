@@ -14,18 +14,32 @@ export function ActivitySkeleton({ history = false }: { history?: boolean }) {
   const { t, href } = useCopy();
   return (
     <MainWrapper>
-      <span className="sr-only" role="status">
+      <span className="sr-only [@media(scripting:none)]:hidden" role="status">
         {t('Loading activity from this device…')}
       </span>
       <noscript>
-        <p>
-          {t(
-            'Turn on JavaScript to see the activities stored in this browser.'
-          )}
-        </p>
-        <Link className="underline" href={href('/about')}>
-          {t('About It Counts')}
-        </Link>
+        <div className="space-y-4 py-8">
+          <h1 className="font-heading text-3xl font-bold">It Counts</h1>
+          <p>
+            {t(
+              'Track your movement and watch your level grow — one walk at a time.'
+            )}
+          </p>
+          <p>
+            {t('XP starts at 5 minutes.')}{' '}
+            {t(
+              'Daily cap: 5 XP at 30+ minutes. Multiple logs per day are aggregated.'
+            )}
+          </p>
+          <p>
+            {t(
+              'Turn on JavaScript to see the activities stored in this browser.'
+            )}
+          </p>
+          <Link className="underline" href={href('/about')}>
+            {t('About It Counts')}
+          </Link>
+        </div>
       </noscript>
       <div
         aria-hidden="true"
