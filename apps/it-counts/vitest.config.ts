@@ -1,15 +1,29 @@
-import path from 'path'
+import path from 'path';
 
-import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vitest/config'
+import react from '@vitejs/plugin-react';
+import { configDefaults, defineConfig } from 'vitest/config';
+
+const nodeTests = [
+  '__tests__/lib/{create-entry-id,dates,levels,messages,sum-level-xp,xp}.test.ts',
+  '__tests__/pwa/{manifest,service-worker}.test.ts',
+];
 
 export default defineConfig({
   plugins: [react()],
   test: {
-    environment: 'jsdom',
     globals: true,
-    setupFiles: ['./vitest.setup.ts'],
-    include: ['**/*.test.{ts,tsx}'],
+    projects: [
+      { test: { name: 'node', environment: 'node', include: nodeTests } },
+      {
+        test: {
+          name: 'dom',
+          environment: 'jsdom',
+          setupFiles: ['./vitest.setup.ts'],
+          include: ['**/*.test.{ts,tsx}'],
+          exclude: [...configDefaults.exclude, ...nodeTests],
+        },
+      },
+    ],
     coverage: {
       reporter: ['text', 'html'],
       include: ['lib/**'],
@@ -20,4 +34,4 @@ export default defineConfig({
       '@': path.resolve(__dirname, './'),
     },
   },
-})
+});
