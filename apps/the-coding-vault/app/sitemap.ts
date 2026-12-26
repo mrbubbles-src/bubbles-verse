@@ -1,4 +1,5 @@
 import { getCachedCategories } from '@/lib/cache';
+import { libraryGroups } from '@/lib/library';
 import { getVaultMetadataBase } from '@/lib/metadata';
 
 import { isPreview, localizedSitemap } from '@bubbles/ui/lib/sitemap';
@@ -9,14 +10,8 @@ export const dynamic = 'force-dynamic';
 export default async function sitemap() {
   if (isPreview()) return [];
   const paths = new Set(['/', '/vault']);
-  for (const category of await getCachedCategories()) {
-    for (const { published, slug } of category.vaultEntries ?? []) {
-      if (!published || !slug || slug.length > 240) continue;
-      const parts = slug.split('/');
-      if (parts.some((part) => !part || part === '.' || part === '..'))
-        continue;
-      paths.add('/vault/' + parts.map(encodeURIComponent).join('/'));
-    }
+  for (const { posts } of libraryGroups(await getCachedCategories())) {
+    for (const post of posts) paths.add(post.url);
   }
   return localizedSitemap(getVaultMetadataBase(), paths);
 }
