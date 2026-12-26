@@ -1,0 +1,103 @@
+@media (scripting: none) {
+  .site-header .menu-toggle,
+  .site-header .theme-toggle,
+  .intro .sky-control,
+  .intro .summon-dragon,
+  .project-band > .wrap button,
+  .career .timeline,
+  .siblings [role='tabpanel'] {
+    display: none;
+  }
+
+  .city-sky,
+  .section-sky {
+    display: none;
+  }
+
+  .mascots {
+    padding-bottom: 1.5rem;
+  }
+
+  .mascots .wrap,
+  .mascots .siblings {
+    display: block;
+  }
+
+  .mascots h2 + p {
+    max-width: 62ch;
+  }
+
+  /* Keep project fragments pointing to the start of the stories. */
+  .siblings [role='tablist'] {
+    visibility: hidden;
+    height: 0;
+    overflow: hidden;
+  }
+
+  .static-stories {
+    padding-bottom: 3rem;
+    background: var(--paper);
+  }
+
+  .static-stories .wrap,
+  .static-career {
+    gap: 2rem;
+    overflow-wrap: anywhere;
+    line-height: 1.65;
+  }
+
+  .static-career {
+    display: grid;
+  }
+
+  .static-stories .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .static-stories article {
+    flex: 1 1 12rem;
+    max-width: 24rem;
+  }
+
+  .static-stories img {
+    height: 6rem;
+    object-fit: contain;
+    margin-bottom: 0.75rem;
+  }
+
+  .static-stories strong,
+  .static-career h4 {
+    color: var(--accent);
+  }
+
+  .static-stories h3,
+  .static-career h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+  .static-career h4 {
+    margin-top: 1rem;
+    font-weight: 650;
+  }
+  .static-career .period {
+    color: var(--muted-foreground);
+  }
+
+  @media (max-width: 55.999rem) {
+    .site-header {
+      position: relative;
+    }
+    .site-header > .wrap {
+      flex-wrap: wrap;
+    }
+    .site-header nav {
+      display: flex;
+      flex-wrap: wrap;
+      order: 1;
+      width: 100%;
+      gap: 0 1.1rem;
+    }
+  }
+}

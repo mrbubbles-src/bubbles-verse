@@ -22,6 +22,8 @@
 
 - Nenne alle fünf aktiven Apps im Impressum. Zeige pro App passende Datenschutztexte in beiden Sprachen und verwende die gemeinsame Fußzeile.
 
+- Zeige ohne JavaScript alle veröffentlichten Maskottchen und Rollen. Verknüpfe Vorstellung und Kontakt aus `llms.txt` und beschreibe eine eindeutige aktuelle Tätigkeit im öffentlichen Profil.
+
 - Übernimm Ort und Land unter dem Porträt sowie im Markdown aus der jeweiligen Sprachfassung. Die Anschrift im Impressum bleibt separat.
 - Zeige veröffentlichte Startseitentexte aus dem Dashboard und biete lokal unter `/{de,en}/empty-preview` eine Vorschau ohne redaktionelle Inhalte an.
 

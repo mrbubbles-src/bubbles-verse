@@ -42,7 +42,7 @@
   }
 }
 
-@media (min-width: 48rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (not (any-pointer: coarse)) {
+@media (scripting: enabled) and (min-width: 48rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (not (any-pointer: coarse)) {
   .project-band .band-playback {
     display: inline-flex;
   }
