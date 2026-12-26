@@ -7,11 +7,23 @@ Symptom: a build works locally inside one app but behaves differently through Tu
 Fix:
 
 1. Add the new build-time env key to both `tasks.build.env` and `tasks.dev.env` in [`turbo.json`](../../turbo.json).
-2. Re-run with a clean graph if needed:
+2. If you need to rule out a cache hit, force only the affected app. For example, to rebuild the website, run the following command.
 
 ```bash
-bunx turbo build --force
+bunx turbo build --filter=website --force
 ```
+
+## TypeScript reports routes that no longer exist
+
+If the error points to a generated validator under `.next/`, refresh the route types in the affected app before repeating the check. For example, run these commands from the repo root for It Counts.
+
+```bash
+cd apps/it-counts
+bun --bun next typegen
+bun run typecheck
+```
+
+Next.js keeps the active dev server's types separate. After moving routes, restart that app's dev server if it still reports stale routes. A full production build is unnecessary for route generation.
 
 ## A task runs for the whole repo
 

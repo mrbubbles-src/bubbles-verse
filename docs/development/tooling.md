@@ -22,7 +22,8 @@ Configuration lives in [`turbo.json`](../../turbo.json).
 
 ```bash
 bunx turbo dev --filter=it-counts
-bunx turbo run build lint typecheck --filter=teacherbuddy
+bunx turbo run lint typecheck --filter=teacherbuddy
+bunx turbo build --filter=teacherbuddy
 bunx turbo lint --filter=@bubbles/theme
 ```
 
@@ -74,14 +75,13 @@ Keep the GitHub dependency in [package.json](../../package.json) and the reusabl
 - Plugins: import sorting + Tailwind class sorting
 - Tailwind sorting resolves through `packages/ui/src/styles/globals.css`
 
-## Testing entrypoints
+## Running checks locally
 
-Testing is workspace-local, not a root Turbo task everywhere yet.
+For a single workspace, start with the relevant test files. For example, run `bun run --filter @bubbles/ui test __tests__/pagination.test.tsx --maxWorkers=1` from the root. Include consumers when changing shared behavior. Coordinate parallel reviews so one person or agent owns the full run and shares its result for the same commit.
 
-- `apps/it-counts` - Vitest + RTL + jsdom
-- `apps/teacherbuddy` - Vitest + RTL + jsdom
-
-Run tests from the owning app until the repo adds a shared root test graph.
+- `bun run test` runs the full test graph. `bun run test:limited` uses the same graph with at most two workspace tasks at once and up to two Vitest workers per task. The Vault still uses Bun's own runner. Turbo forwards `VITEST_MAX_WORKERS` to workspace tasks. The worker count does not affect the cache key.
+- `bun run build:limited` runs the full build graph with up to two concurrent workspace builds. Next.js still controls workers within each build. Use `bun run build --concurrency=1` for one app at a time.
+- Run the heavy commands one at a time when memory is tight. The limits reduce peak contention and can increase elapsed time. They leave the default commands and CI checks in place.
 
 ## Transitive security updates
 
