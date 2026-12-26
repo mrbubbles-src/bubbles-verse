@@ -52,6 +52,8 @@ import {
 import { createCloudinaryUploadRoute } from '@bubbles/markdown-editor/cloudinary-upload-route';
 ```
 
+For navigation that only inspects or discards drafts, import `peekCreateDraft`, `peekEditDraft`, `clearCreateDraft` and `clearEditDraft` from `@bubbles/markdown-editor/drafts`. This entry point uses the same storage slots and scopes without importing the editor UI.
+
 ## `MarkdownEditor`
 
 Shared client wrapper around the reference EditorJS setup from
