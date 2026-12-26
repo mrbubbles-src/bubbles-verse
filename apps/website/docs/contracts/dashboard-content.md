@@ -15,11 +15,13 @@ Beide Apps laufen eigenständig. Hinterlege die Werte aus [der Beispielkonfigura
 1. Das Dashboard speichert die gemeinsamen Felder und beide Sprachfassungen im Entwurf. Die Website sieht bis zur ausdrücklichen Veröffentlichung weiterhin den vorherigen Stand.
 2. [Der Server](../../data/published-content.ts) ruft über `GET /api/website/projects?lang=de|en` die drei veröffentlichten Listen und die optionalen Startseitentexte einer Sprache in einem gemeinsamen Datenbankstand ab. Er prüft Sprache, Umgebung, Datenform und Bildquelle. Lokale Entwicklung nutzt `website_dev`, Vercel Production nutzt `website_prod`. Weder Browser noch Preview bestimmen den Bereich.
 3. Das Dashboard veröffentlicht beide Sprachfassungen zusammen oder zieht sie zurück. Es benachrichtigt danach den [festen Endpunkt](../../app/api/projects/revalidate/route.ts). Dieser prüft Schlüssel und Umgebung und verwirft den Cache für `website:content`. Der nächste Abruf von HTML oder Markdown holt den neuen Stand.
-4. Bei einer fehlgeschlagenen Benachrichtigung kann das Dashboard die Aktualisierung erneut anstoßen. Regulär prüft die Website den Stand nach 300 Sekunden und verwirft den Cache nach 3600 Sekunden.
+4. Bei einer fehlgeschlagenen Benachrichtigung kann das Dashboard die Aktualisierung erneut anstoßen. HTML prüft den Stand nach 300 Sekunden und verwirft ihn nach 3600 Sekunden. Markdown lädt beim ersten Abruf ab 300 Sekunden synchron nach.
+
+HTML behält seinen bisherigen Next.js-Cache. Markdown legt die geprüften öffentlichen Daten je Sprache mit [`use cache: remote`](https://nextjs.org/docs/app/api-reference/directives/use-cache-remote) im [Vercel Runtime Cache](https://vercel.com/docs/runtime-cache) ab. So können mehrere Instanzen sie nutzen. Beide Caches lesen direkt aus derselben Quelle und reagieren auf dasselbe Tag. Lokal verwendet Next.js standardmäßig Prozessspeicher.
 
 ## Ausfall und Wiederherstellung
 
-Bei einem Feed-Fehler bleiben die redaktionellen Listen leer. Die Website prüft nach 10 Sekunden erneut und verwirft diesen kurzen Cache nach 30 Sekunden. Zurückgezogene Einträge und lokale Beispiele bleiben ausgeblendet. Der Markdown-Handler erzeugt die Antwort pro Anfrage, weil Next.js eine statische Route mit dieser kurzen Cache-Dauer nicht neu erzeugen kann. Die Daten bleiben je Sprache zwischengespeichert.
+Bei einem Feed-Fehler bleiben die redaktionellen Listen leer. HTML prüft nach 10 Sekunden erneut und verwirft diesen kurzen Cache nach 30 Sekunden. Markdown wartet beim ersten Abruf ab 10 Sekunden auf den neuen Stand. Zurückgezogene Einträge und lokale Beispiele bleiben ausgeblendet. Der Markdown-Handler erzeugt die Antwort pro Anfrage, weil Next.js eine statische Route mit dieser kurzen Cache-Dauer nicht neu erzeugen kann.
 
 Nach einem lokalen Website-Build prüft `bun run --filter website test:feed` beide Sprachen anhand von Veröffentlichung, Aktualisierung, Widerruf, Ausfall und Wiederherstellung. Der Test verwendet eine temporäre Kopie des Builds und einen simulierten Dashboard-Feed. Er startet seinen eigenen lokalen Server.
 

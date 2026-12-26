@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { cp, mkdtemp, rm, symlink } from 'node:fs/promises';
+import { cp, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
@@ -12,7 +12,24 @@ import test from 'node:test';
 test('Markdown survives publication, withdrawal, outage and recovery', async (t) => {
   const dir = await mkdtemp(join(tmpdir(), 'website-feed-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
-  await cp('next.config.ts', join(dir, 'next.config.ts'));
+  // Simulate requests with no reusable instance memory. Next's remote handler
+  // still uses its built-in local fallback here, without contacting Vercel.
+  await cp('next.config.ts', join(dir, 'website.config.ts'));
+  await writeFile(
+    join(dir, 'next.config.ts'),
+    `import configure from './website.config';
+    export default async (phase: string) => ({
+      ...await configure(phase),
+      cacheHandlers: { default: require.resolve('./no-storage.cjs') },
+    });`
+  );
+  await writeFile(
+    join(dir, 'no-storage.cjs'),
+    `module.exports = {
+      async get() {}, async set() {}, async refreshTags() {},
+      async getExpiration() { return 0 }, async updateTags() {}
+    };`
+  );
   await cp('.next', join(dir, '.next'), {
     recursive: true,
     filter: (path) => !['cache', 'dev'].includes(relative('.next', path)),
