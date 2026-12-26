@@ -4,7 +4,6 @@
 
 @custom-variant dark (&:is(.dark *));
 @source '../../../../apps/**/*.{ts,tsx}';
-@source not '../../../../apps/portfolio_old';
 @source '../../../../packages/**/*.{ts,tsx}';
 @source '../../../../components/**/*.{ts,tsx}';
 

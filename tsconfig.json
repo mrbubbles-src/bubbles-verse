@@ -1,4 +1,4 @@
 {
   "extends": "@bubbles/typescript-config/base.json",
-  "exclude": ["node_modules", "**/.next", "apps/portfolio_old"]
+  "exclude": ["node_modules", "**/.next"]
 }

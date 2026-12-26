@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Remove the retired portfolio archive and keep its original MIT notice with the current website.
+
 - Exclude Next.js development server state from Turbo build archives so restoring a production build leaves local dev sessions intact.
 
 - Define the [repository license scope](LICENSE-SCOPE.md): PolyForm Noncommercial 1.0.0 for original software, excluded branding and personal assets, and preserved third-party and earlier MIT rights.
