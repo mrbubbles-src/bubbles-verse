@@ -315,7 +315,7 @@ Converts EditorJS `OutputData` into the MDX dialect consumed by
 Server code can import `serializeToMdx` from
 `@bubbles/markdown-editor/serialize-to-mdx` without loading the editor UI.
 
-The split-pane preview renders the serialized content synchronously with `renderStoredMarkdown` and the client-side preview components. After each edit, scroll sync uses the new content and its block IDs while the pane stays mounted.
+The split-pane preview renders the serialized content synchronously with `renderStoredMarkdown` and the client-side preview components. After each edit, scroll sync uses the new content and its block IDs while the pane stays mounted. Each sync reads the current preview blocks once, matches the first occurrence of each ID in editor order and falls back to relative scroll position for missing targets.
 
 New Markdown imports record their origin in the EditorJS block tunes. Saving or reopening an imported paragraph, heading, list or table preserves escaped punctuation as literal text. The import dialog and rich-text tools supply actual formatting and links. Existing blocks and new manually created blocks continue to accept Markdown shortcuts such as backticks and bare URLs.
 
