@@ -104,6 +104,8 @@ The Drizzle/Postgres client is cached process-wide so local Next.js HMR does not
 
 ## Environment
 
+`bun run build` validates `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and the optional cookie domain before image preparation and compilation. Use [the environment example](.env.example) to configure a fresh checkout. Route type generation can run without these values. The same validator still runs when the app reads the settings.
+
 ```env
 NEXT_PUBLIC_APP_URL=http://dashboard.mrbubbles.test:3004
 NEXT_PUBLIC_AUTH_COOKIE_DOMAIN=.mrbubbles.test
