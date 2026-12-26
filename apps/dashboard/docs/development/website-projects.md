@@ -7,8 +7,14 @@ Open **Website → Projekte** at `/website/project-texts` as the owner. The rout
 1. Open a row or choose **Neues Projekt**. The preview follows the selected language and placement. Live and GitHub links are optional and independent. Use HTTPS for both.
 2. Enter both the long and short text in each language. Choose a [published mascot](website-sections.md) to render and link `{mascot}`. [Orbit](project-texts.md) can suggest text on request. Only chosen fields go into the draft.
 3. Choose an optional JPEG, PNG or WebP of up to 4 MiB and 24 megapixels. Selection immediately sends it to Cloudinary. Add alternative text in both languages before publishing new uploads. Removing an image only detaches its URL. Anyone with a Cloudinary delivery URL can view the image, even while the project is a draft.
-4. Save the draft, then explicitly publish both languages together. A draft can be incomplete. A published slot from 1 to 4 can belong to only one project. To free it, move its current project into **Weitere Projekte** and publish the change. The remaining projects use their numeric sort order, then ID.
+4. Save the draft, then explicitly publish both languages together. A draft can be incomplete. A published slot from 1 to 4 can belong to only one project. To free it, move its current project into **Weitere Projekte** and publish the change. Use **Anordnen** in the list to swap occupied slots together.
 5. **Von Website nehmen** removes the published snapshot and keeps the draft. Confirm the target site in the dialog. If the Website cannot refresh, retry **Website aktualisieren** without publishing twice.
+
+## Publishing a new order
+
+Use **Anordnen** in Projects, Mascots or Career when at least two publications can change places. Drag a handle, use its arrow keys, Home or End, or press the up and down buttons. Pinned and other projects have independent one-based positions. Moving between groups still requires editing and publishing the project. **Abbrechen** discards the local order.
+
+**Reihenfolge veröffentlichen** sends only the IDs and revisions of the published entries to the owner-only `POST /api/website/order`. One transaction checks the whole list, temporarily frees any moving pins and updates only placements and revision metadata. A pending group change in a draft remains pending. A stale list returns 409. Reload before retrying. The Website refresh runs once after a successful change. The existing schemas and roles apply.
 
 ## Runtime setup
 

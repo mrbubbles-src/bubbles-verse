@@ -30,7 +30,11 @@ import { db } from '@/drizzle/db';
 import { sectionRecord } from './contract';
 
 type Area = ReturnType<typeof tables>;
-const fields = sql`id,revision,draft,published_revision as "publishedRevision"`;
+const fields = sql`id,revision,draft,published_revision as "publishedRevision",
+  (published->>'order')::integer as "publishedOrder",
+  case when published is not null and published->>'kind' <> 'intro' then jsonb_build_object(
+   'de',coalesce(published->>'name',published->>'companyName',published#>>'{copy,de,title}'),
+   'en',coalesce(published->>'name',published->>'companyName',published#>>'{copy,en,title}')) end as "publishedLabel"`;
 const conflict = () =>
   new ProjectError(
     'Dieser Eintrag wurde inzwischen geändert. Sichere deine Eingaben und lade die Seite neu.',

@@ -38,7 +38,9 @@ const empty: ProjectCopy = { featuredDescription: '', shortDescription: '' };
 function emptyProject(workspace?: EditingProject): ProjectDraft {
   const maxOrder = Math.max(
     0,
-    ...(workspace?.rows.map((row) => row.draft.order) ?? [])
+    ...(workspace?.rows
+      .filter((row) => row.publishedPin === null)
+      .map((row) => Math.max(row.publishedOrder ?? 0, row.draft.order)) ?? [])
   );
   return {
     title: '',

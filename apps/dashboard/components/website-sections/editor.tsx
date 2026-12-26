@@ -12,13 +12,7 @@ import type { Ref } from 'react';
 import { useState } from 'react';
 
 import { Button } from '@bubbles/ui/shadcn/button';
-import {
-  Field,
-  FieldDescription,
-  FieldGroup,
-  FieldLabel,
-} from '@bubbles/ui/shadcn/field';
-import { Input } from '@bubbles/ui/shadcn/input';
+import { FieldGroup } from '@bubbles/ui/shadcn/field';
 import { defaultHomeTexts } from '@bubbles/website-content/home-copy';
 import { sectionDraft, sectionIssue } from '@bubbles/website-content/sections';
 
@@ -295,30 +289,6 @@ export function SectionEditor({
               busy={busy}
               setBusy={setWorking}
             />
-          )}
-          {draft.kind !== 'intro' && (
-            <Field>
-              <FieldLabel htmlFor="website-order">
-                {t('Reihenfolge')}
-              </FieldLabel>
-              <Input
-                id="website-order"
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={9999}
-                value={draft.order || ''}
-                onChange={(e) =>
-                  setDraft({ ...draft, order: Number(e.target.value) })
-                }
-              />
-              <FieldDescription>
-                {t('Kleinere Zahlen stehen weiter vorne.')}
-                {mascot
-                  ? t(' Das erste Maskottchen ist beim Laden ausgewählt.')
-                  : ''}
-              </FieldDescription>
-            </Field>
           )}
         </FieldGroup>
         <div className="dashboard-studio-panel min-w-0 space-y-5 p-4 sm:p-5">

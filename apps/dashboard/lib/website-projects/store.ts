@@ -27,7 +27,9 @@ import { editor, ProjectError, reader } from './database';
 
 export { ProjectError };
 
-const fields = sql`id,revision,draft,published_revision as "publishedRevision",(published->>'pin')::int as "publishedPin"`;
+const fields = sql`id,revision,draft,published_revision as "publishedRevision",
+  (published->>'order')::integer as "publishedOrder",
+  case when published is not null then jsonb_build_object('de', published->>'title', 'en', published->>'title') end as "publishedLabel",(published->>'pin')::int as "publishedPin"`;
 
 function parseDraft(stage: ProjectStage, raw: unknown) {
   const draft = projectDraft.parse(raw);
