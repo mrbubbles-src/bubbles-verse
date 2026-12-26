@@ -1,40 +1,6 @@
-import { Fira_Code, Montserrat, Poppins } from 'next/font/google';
+import { Fira_Code } from 'next/font/google';
 
-/**
- * Shared heading font for apps consuming `@bubbles/ui`.
- * Apply `montserrat.variable` on the root element to expose `--font-heading`.
- */
-export const montserrat = Montserrat({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-heading',
-  display: 'swap',
-  fallback: [
-    'system-ui',
-    '-apple-system',
-    'BlinkMacSystemFont',
-    'Segoe UI',
-    'sans-serif',
-  ],
-});
-
-/**
- * Shared body font for apps consuming `@bubbles/ui`.
- * Apply `poppins.variable` on the root element to expose `--font-body`.
- */
-export const poppins = Poppins({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-body',
-  display: 'swap',
-  fallback: [
-    'system-ui',
-    '-apple-system',
-    'BlinkMacSystemFont',
-    'Segoe UI',
-    'sans-serif',
-  ],
-});
+export { montserrat, poppins } from './fonts/text';
 
 /**
  * Shared monospace font for code and technical UI.
