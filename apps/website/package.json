@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest",
+    "test:feed": "node --test tests/markdown-feed.mjs",
     "test:run": "vitest run",
     "test:public": "node --test tests/public-http.mjs"
   },

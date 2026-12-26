@@ -17,6 +17,12 @@ Beide Apps laufen eigenständig. Hinterlege die Werte aus [der Beispielkonfigura
 3. Das Dashboard veröffentlicht beide Sprachfassungen zusammen oder zieht sie zurück. Es benachrichtigt danach den [festen Endpunkt](../../app/api/projects/revalidate/route.ts). Dieser prüft Schlüssel und Umgebung und verwirft den Cache für `website:content`. Der nächste Abruf von HTML oder Markdown holt den neuen Stand.
 4. Bei einer fehlgeschlagenen Benachrichtigung kann das Dashboard die Aktualisierung erneut anstoßen. Regulär prüft die Website den Stand nach 300 Sekunden und verwirft den Cache nach 3600 Sekunden.
 
+## Ausfall und Wiederherstellung
+
+Bei einem Feed-Fehler bleiben die redaktionellen Listen leer. Die Website prüft nach 10 Sekunden erneut und verwirft diesen kurzen Cache nach 30 Sekunden. Zurückgezogene Einträge und lokale Beispiele bleiben ausgeblendet. Der Markdown-Handler erzeugt die Antwort pro Anfrage, weil Next.js eine statische Route mit dieser kurzen Cache-Dauer nicht neu erzeugen kann. Die Daten bleiben je Sprache zwischengespeichert.
+
+Nach einem lokalen Website-Build prüft `bun run --filter website test:feed` beide Sprachen anhand von Veröffentlichung, Aktualisierung, Widerruf, Ausfall und Wiederherstellung. Der Test verwendet eine temporäre Kopie des Builds und einen simulierten Dashboard-Feed. Er startet seinen eigenen lokalen Server.
+
 ## Felder und Verknüpfungen
 
 | Inhalt                               | Gemeinsam                                                                                               | Pro Sprache                                                                   |

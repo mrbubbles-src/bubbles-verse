@@ -22,6 +22,10 @@ import { getDictionary } from '@/i18n/dictionaries';
 import { proxy } from '@/proxy';
 
 vi.mock('next/cache', () => ({ cacheLife: vi.fn(), cacheTag: vi.fn() }));
+vi.mock(import('next/server'), async (original) => ({
+  ...(await original()),
+  connection: async () => {},
+}));
 
 afterEach(() => vi.unstubAllEnvs());
 
