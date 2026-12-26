@@ -20,6 +20,7 @@ import { groupProjects, projectDescription, projectUrl } from '@/data/projects';
 import { getWebsiteContent } from '@/data/website-content';
 import { getDictionary } from '@/i18n/dictionaries';
 import { proxy } from '@/proxy';
+import vercel from '@/vercel.json';
 
 vi.mock('next/cache', () => ({ cacheLife: vi.fn(), cacheTag: vi.fn() }));
 
@@ -35,6 +36,35 @@ function request(
 }
 
 describe('document negotiation', () => {
+  it('appends Accept to Vary only on GET and HEAD of the two profile URLs', () => {
+    const rule = vercel.routes.find((route) =>
+      route.transforms?.some((change) => change.target.key === 'Vary')
+    );
+    expect(rule).toMatchObject({
+      methods: ['GET', 'HEAD'],
+      continue: true,
+      transforms: [
+        {
+          type: 'response.headers',
+          op: 'append',
+          target: { key: 'Vary' },
+          args: 'Accept',
+        },
+      ],
+    });
+    const matches = new RegExp(rule!.src);
+    for (const lang of languages) expect(paths[lang].home).toMatch(matches);
+    for (const path of [
+      '/',
+      '/fr',
+      '/de.md',
+      '/en.md',
+      '/en/privacy',
+      '/_next/de',
+    ])
+      expect(path).not.toMatch(matches);
+  });
+
   it.each([
     ['text/markdown', '/markdown/de'],
     ['text/markdown; charset=UTF-8', '/markdown/de'],

@@ -10,7 +10,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest",
     "test:run": "vitest run",
-    "test:public": "node --test tests/public-http.mjs"
+    "test:public": "node --test tests/public-http.mjs",
+    "test:cache": "node --test tests/profile-cache.mjs"
   },
   "dependencies": {
     "@bubbles/footer": "workspace:*",
@@ -48,6 +49,7 @@
     "eslint": "catalog:tooling",
     "eslint-config-next": "catalog:",
     "jsdom": "catalog:testing",
+    "playwright-core": "1.65.2",
     "tailwindcss": "catalog:tooling",
     "typescript": "catalog:tooling",
     "vitest": "catalog:testing"
