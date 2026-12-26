@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Unterscheide auf Vercel HTML und Markdown im Browsercache für `/de` und `/en`. Prüfe beide Wechselrichtungen mit Chromium.
+
 - Prüfe veröffentlichte Projekte und die Cache-Aktualisierung ohne simulierten Browser.
 
 - Lade für Links im Werdegang nur die URL-Prüfung. Die vollständigen Projektschemata bleiben auf dem Server.
