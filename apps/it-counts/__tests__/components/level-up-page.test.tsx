@@ -80,6 +80,44 @@ describe('LevelUpPage', () => {
     }
   });
 
+  it('keeps a level locked when a same-day entry predates its start', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date(2026, 3, 7, 10));
+      useUiStore.setState({ hydration: 'initial' });
+      saveCurrentLevel({
+        level: 2,
+        startDate: '2026-03-01',
+        levelStartAt: new Date(2026, 2, 1, 12).toISOString(),
+        xp: 0,
+        overXp: 0,
+      });
+      const entry = (day: number, hour: number, durationMin: number) => ({
+        id: `${day}-${hour}`,
+        date: '2026-03-' + String(day).padStart(2, '0'),
+        durationMin,
+        loggedAt: new Date(2026, 2, day, hour).toISOString(),
+      });
+      // The next 19 days earn 95 XP. Only the afternoon adds 2 XP on day one.
+      saveEntries([
+        entry(1, 10, 30),
+        entry(1, 13, 10),
+        ...Array.from({ length: 19 }, (_, i) => entry(i + 2, 12, 30)),
+      ]);
+      render(
+        <>
+          <StoreHydrator />
+          <LevelUpPage />
+        </>
+      );
+      expect(useLevelStore.getState().levelState.xp).toBe(97);
+      expect(mockRedirect).toHaveBeenCalledWith('/en');
+      expect(screen.queryByRole('heading')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('redirects to the dashboard only after checking eligibility', () => {
     useLevelStore.setState({ isEligible: false });
     render(<LevelUpPage />);

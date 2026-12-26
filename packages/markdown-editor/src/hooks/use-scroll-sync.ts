@@ -109,15 +109,22 @@ function getBlockEntries(
     return result;
   }
 
+  const previewBlocks = container.querySelectorAll<HTMLElement>(
+    PREVIEW_BLOCK_SELECTOR
+  );
+
   if (blockIds.length > 0) {
+    const firstById = new Map<string, HTMLElement>();
+    for (const element of previewBlocks) {
+      const id = element.getAttribute('data-block-id');
+      if (id !== null && !firstById.has(id)) {
+        firstById.set(id, element);
+      }
+    }
+
     const result: BlockEntry[] = [];
-
     for (const id of blockIds) {
-      const escapedId = typeof CSS !== 'undefined' ? CSS.escape(id) : id;
-      const element = container.querySelector<HTMLElement>(
-        `${PREVIEW_BLOCK_SELECTOR}[data-block-id="${escapedId}"]`
-      );
-
+      const element = firstById.get(id);
       if (element) {
         result.push({ id, element });
       }
@@ -126,11 +133,7 @@ function getBlockEntries(
     return result;
   }
 
-  const previewBlocks = Array.from(
-    container.querySelectorAll<HTMLElement>(PREVIEW_BLOCK_SELECTOR)
-  );
-
-  return previewBlocks
+  return Array.from(previewBlocks)
     .map((element) => ({ id: element.dataset.blockId ?? '', element }))
     .filter((entry) => entry.id.length > 0);
 }

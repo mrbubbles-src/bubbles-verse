@@ -83,6 +83,14 @@ Testing is workspace-local, not a root Turbo task everywhere yet.
 
 Run tests from the owning app until the repo adds a shared root test graph.
 
+For repeat checks with a warm Turbo cache, this optional POSIX shell command skips cached logs and limits concurrency.
+
+```sh
+VITEST_MAX_WORKERS=2 bunx --no-install turbo run test --concurrency=2 --output-logs=new-only -- --run
+```
+
+Cache hits still show their task names and hashes. For final verification, omit `--output-logs=new-only` so cached warnings stay visible.
+
 ## Transitive security updates
 
 The root Bun overrides apply to two specific parent packages. The Editor.js toggle tool requests UUID 9 and resolves to the maintained CommonJS-compatible 11.x fix. Drizzle Kit’s legacy TypeScript loader resolves its esbuild transform dependency to the patched 0.25.x line. Recheck both parent ranges on maintenance updates and remove the overrides when the parents adopt patched dependencies.

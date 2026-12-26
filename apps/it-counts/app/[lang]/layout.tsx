@@ -11,7 +11,7 @@ import '../it-counts.css';
 
 import { Footer } from '@bubbles/footer';
 import { ThemeProvider } from '@bubbles/theme';
-import { firaCode, montserrat, poppins } from '@bubbles/ui/fonts';
+import { montserrat, poppins } from '@bubbles/ui/fonts/text';
 
 import { BottomNav } from '@/components/global/bottom-nav';
 import Header from '@/components/global/header';
@@ -68,7 +68,7 @@ export default async function RootLayout({
     <html
       lang={language}
       suppressHydrationWarning
-      className={`${montserrat.variable} ${poppins.variable} ${firaCode.variable} antialiased`}>
+      className={`${montserrat.variable} ${poppins.variable} antialiased`}>
       <head>
         <meta name="apple-mobile-web-app-title" content="It Counts" />
       </head>

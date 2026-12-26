@@ -24,9 +24,8 @@ import {
 } from '@bubbles/ui/components/shadcn/tooltip';
 import { hasClippedText } from '@bubbles/ui/components/text-hint';
 import { useIsMobile } from '@bubbles/ui/hooks/use-mobile';
+import { HugeiconsIcon, SidebarLeftIcon } from '@bubbles/ui/lib/hugeicons';
 import { cn } from '@bubbles/ui/lib/utils';
-import { SidebarLeftIcon } from '@hugeicons/core-free-icons';
-import { HugeiconsIcon } from '@hugeicons/react';
 import { cva } from 'class-variance-authority';
 
 import { useLanguage } from '../language-provider';

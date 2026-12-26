@@ -21,7 +21,7 @@ import {
 } from '@bubbles/ui/components/shadcn/collapsible';
 import { Separator } from '@bubbles/ui/components/shadcn/separator';
 import { cn } from '@bubbles/ui/lib/utils';
-import { webDestination } from '@bubbles/website-content/projects';
+import { webDestination } from '@bubbles/website-content/web-destination';
 import { differenceInMonths, parse } from 'date-fns';
 import {
   ArrowUpRight,
