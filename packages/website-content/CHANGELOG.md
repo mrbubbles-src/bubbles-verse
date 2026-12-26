@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Expose the existing HTTPS and GitHub link check separately from the project schemas.
+
 - Share bilingual homepage defaults and limits. Validate all published fields. Older records without city and country keep the default caption.
 
 - Add localized career and mascot contracts and validate all three published lists together. Resolve mascot references against published records.
