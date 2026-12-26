@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Prüfe veröffentlichte Projekte und die Cache-Aktualisierung ohne simulierten Browser.
+
 - Zeige Ausbildungszeiträume als verstrichene Monate und berufliche Zeiträume einschließlich beider angegebenen Monate. Organisationslinks im Werdegang übernehmen den animierten Linkstil der Website.
 
 - Animiere die Symbole auf Impressum und Datenschutz einmal beim Einblenden. Berücksichtige die Pause auf der Startseite und die Systemeinstellung für reduzierte Bewegung.

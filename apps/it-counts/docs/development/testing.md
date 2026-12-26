@@ -13,9 +13,9 @@ Key files:
 
 Current setup:
 
-- environment: `jsdom`
+- The `node` project runs selected logic, manifest and service worker tests without a browser. The `dom` project runs the remaining tests in jsdom, including storage and hooks.
 - globals: enabled
-- setup: `@testing-library/jest-dom/vitest`
+- DOM setup loads `@testing-library/jest-dom/vitest`.
 - coverage include: `lib/**`
 
 ## Test areas
@@ -28,7 +28,7 @@ Current setup:
 | `pwa/`           | manifest, service worker registration, service worker caching logic             |
 | `accessibility/` | app-level a11y audit                                                            |
 
-Current app test file count: **21**
+Add a file to `nodeTests` in the Vitest configuration only if it can run without browser globals. The same list excludes those files from the DOM project.
 
 ## Run commands
 
@@ -42,6 +42,6 @@ bun run test:ui
 
 ## Notes
 
-- `vitest.setup.ts` clears `localStorage` after each test.
+- `vitest.setup.ts` clears `localStorage` after each DOM test.
 - The suite relies heavily on business-rule testing because XP and level progression are data-sensitive.
 - PWA tests exist specifically to catch stale-cache regressions.

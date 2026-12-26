@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Run pure library tests without jsdom or browser mocks.
+
 - Localize all seven classroom tools, their help panels and link previews in German and English.
 
 ### Changed
