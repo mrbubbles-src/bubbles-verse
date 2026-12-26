@@ -35,7 +35,6 @@ teacherbuddy/
 ├── components/             # React components
 │   ├── ui/                 # Shared UI primitives (Button, Card, Dialog, Sonner/Toaster, etc.)
 │   ├── loading/            # Skeletons for hydration states
-│   ├── navigation/         # Sidebar and nav components
 │   ├── dashboard/          # Dashboard cards (server component)
 │   ├── students/           # Student feature components
 │   │   └── __tests__/      # Student component tests
@@ -99,7 +98,6 @@ Tests are colocated with source code in `__tests__/` directories:
 ## Styling and Theme
 
 - **Entry:** root layout imports **`@bubbles/ui/globals.css`** — shared Tailwind v4 + design tokens with other monorepo apps. `components.json` points `css` at `packages/ui/src/styles/globals.css` for the shadcn CLI.
-- **`app/globals.css`** may still exist locally for legacy or experiments; production styling should align with the package import above.
 - Theme (light/dark) uses **`next-themes`** (`ThemeProvider` in root layout).
 - Theme switching now comes from `@bubbles/theme`; the app consumes the shared toggle in `components/app-shell.tsx`.
 
