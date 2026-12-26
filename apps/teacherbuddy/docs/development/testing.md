@@ -8,30 +8,11 @@ TeacherBuddy uses [Vitest](https://vitest.dev/) as the test runner with [React T
 
 ### vitest.config.ts
 
-```typescript
-export default defineConfig({
-  plugins: [react()],
-  test: {
-    environment: 'jsdom',
-    globals: true,
-    setupFiles: ['./vitest.setup.ts'],
-    include: ['**/*.test.{ts,tsx}'],
-    coverage: {
-      reporter: ['text', 'html'],
-      include: ['lib/**', 'hooks/**', 'context/**'],
-    },
-  },
-  resolve: {
-    alias: {
-      '@': path.resolve(__dirname, './'),
-    },
-  },
-});
-```
+The [Vitest configuration](../../vitest.config.ts) lists pure library tests in `nodeTests`. The `node` project runs them without a browser. The `dom` project runs every other test in jsdom, including storage, language and import tests. Both projects keep the same globals, aliases and coverage settings.
 
 ### vitest.setup.ts
 
-The setup file configures:
+Only the DOM project loads the setup file. It provides the following helpers.
 
 - `@testing-library/jest-dom` matchers
 - Automatic cleanup after each test

@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Exclude Next.js development server state from Turbo build archives so restoring a production build leaves local dev sessions intact.
+
 - Define the [repository license scope](LICENSE-SCOPE.md): PolyForm Noncommercial 1.0.0 for original software, excluded branding and personal assets, and preserved third-party and earlier MIT rights.
 
 - Keep four reviewed Dashboard policy findings visible in React Doctor. Only the exact [reviewed migrations and diagnostics](docs/development/react-doctor.md#reviewed-dashboard-policies) are accepted.
@@ -27,6 +29,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Added [optional serial and limited test and build commands](docs/development/tooling.md#running-checks-locally) for smaller or busy machines.
 - Added `@bubbles/website-content` so the Dashboard and public Website measure both project descriptions with the same rules.
 - Added separate file length and Prettier checks for pull requests using the same pinned revision of `mrbubbles-src/ci-checks` as the local Bun scripts.
 - Added pinned React Doctor scans for the Bun workspace graph and pull requests, with local reporting and checks for skipped workspaces, partial reports and incomplete comparisons.

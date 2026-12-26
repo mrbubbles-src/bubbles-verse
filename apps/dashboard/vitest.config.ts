@@ -6,10 +6,21 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   plugins: [react()],
   test: {
-    environment: 'jsdom',
     globals: true,
     setupFiles: ['./vitest.setup.ts'],
-    include: ['**/*.test.{ts,tsx}'],
+    projects: [
+      {
+        test: { name: 'node', environment: 'node', include: ['**/*.test.ts'] },
+      },
+      {
+        test: {
+          name: 'dom',
+          environment: 'jsdom',
+          include: ['**/*.test.tsx'],
+          setupFiles: ['./vitest.dom.setup.ts'],
+        },
+      },
+    ],
   },
   resolve: {
     alias: {

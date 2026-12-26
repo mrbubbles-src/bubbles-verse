@@ -18,6 +18,12 @@ Configuration lives in [`turbo.json`](../../turbo.json).
 | `typecheck` | Runs through the typecheck graph                                                                  |
 | `format`    | `turbo run format` runs workspace scripts. The root `bun run format` command uses the shared CLI. |
 
+### Documentation and task caches
+
+Lint, typecheck and test exclude each workspace’s `README.md`, `CHANGELOG.md`, `AGENTS.md` and `docs/**/*.md` from their task inputs. Turbo also hashes dependencies of the repository root globally. For example, editing `packages/typescript-config/README.md` can still invalidate all checks. Build and formatting inputs are unchanged.
+
+Keep fixtures and application content outside those documentation paths. If a check starts reading a documentation file, restore that input in [the task configuration](../../turbo.json).
+
 ### Useful filters
 
 ```bash
@@ -74,22 +80,28 @@ Keep the GitHub dependency in [package.json](../../package.json) and the reusabl
 - Plugins: import sorting + Tailwind class sorting
 - Tailwind sorting resolves through `packages/ui/src/styles/globals.css`
 
-## Testing entrypoints
+## Running checks locally
 
-Testing is workspace-local, not a root Turbo task everywhere yet.
+Use `bun run test` and `bun run build` as usual. On a smaller or busy machine, the following commands run the same tasks with less parallel work. They can reuse the same cached results.
 
-- `apps/it-counts` - Vitest + RTL + jsdom
-- `apps/teacherbuddy` - Vitest + RTL + jsdom
+| Optional command        | Concurrent workspaces | Vitest workers per workspace |
+| ----------------------- | --------------------: | ---------------------------: |
+| `bun run test:serial`   |                     1 |                            1 |
+| `bun run test:limited`  |                     2 |                            2 |
+| `bun run build:serial`  |                     1 |                            — |
+| `bun run build:limited` |                     2 |                            — |
 
-Run tests from the owning app until the repo adds a shared root test graph.
+These are upper limits for one command. The test scripts override `VITEST_MAX_WORKERS` for that run only. The Vault uses Bun’s test runner. Next.js manages its own workers within each build. Memory use can still vary, and lower concurrency may take longer.
 
-For repeat checks with a warm Turbo cache, this optional POSIX shell command skips cached logs and limits concurrency.
+Start with focused tests, for example `bun run --filter "@bubbles/ui" test __tests__/pagination.test.tsx --maxWorkers=1`. When several agents work on the same revision, have one run the full checks and share the results.
+
+When repeating `test:limited` with a warm Turbo cache, you can optionally skip cached logs. This POSIX shell command keeps the same worker limits.
 
 ```sh
 VITEST_MAX_WORKERS=2 bunx --no-install turbo run test --concurrency=2 --output-logs=new-only -- --run
 ```
 
-Cache hits still show their task names and hashes. For final verification, omit `--output-logs=new-only` so cached warnings stay visible.
+Cache hits still show their task names and hashes. For final verification, run `bun run test:limited` with full output so cached warnings stay visible. Put Turbo options before `--` because the root test scripts already pass everything after it to the test runners.
 
 ## Transitive security updates
 

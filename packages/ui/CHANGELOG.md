@@ -8,6 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Load icons in the shared primitives through `@bubbles/ui/lib/hugeicons` so isolated test workers import only the curated set.
 
+- Use the Node test environment for CSS token and language routing checks.
+
 - Keep the selected language in the sidebar user menu and support a local return destination after POST sign-out.
 
 ### Added
@@ -17,6 +19,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Share German and English routing, typed UI dictionaries and an accessible language switch. Dialogs, sheets and sidebars use localized controls.
 
 ### Fixed
+
+- Offer a one-hour cache policy for the public SVG tab icon in production builds.
 
 - Keep the shared sidebar shell out of the main landmark so each app exposes its own main content and site footer.
 

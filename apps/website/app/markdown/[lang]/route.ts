@@ -1,3 +1,5 @@
+import { connection } from 'next/server';
+
 import {
   documentHeaders,
   indexLink,
@@ -10,7 +12,7 @@ import { siteUrl } from '@/data/profile';
 import { getWebsiteContent } from '@/data/website-content';
 import { getDictionary } from '@/i18n/dictionaries';
 
-/** Prebuild both representations without reading host, cookies or headers. */
+/** Keep both supported language paths known to the build. */
 export function generateStaticParams() {
   return languages.map((lang) => ({ lang }));
 }
@@ -22,6 +24,8 @@ export async function GET(
 ) {
   const { lang } = await context.params;
   if (!isLanguage(lang)) return missingMarkdown();
+  // The short feed outage cache cannot participate in a static route regeneration.
+  await connection();
   const [copy, content] = await Promise.all([
     getDictionary(lang),
     getWebsiteContent(lang),

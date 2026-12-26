@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Unterscheide auf Vercel HTML und Markdown im Browsercache für `/de` und `/en`. Prüfe beide Wechselrichtungen mit Chromium.
+
+- Prüfe veröffentlichte Projekte und die Cache-Aktualisierung ohne simulierten Browser.
+
+- Liefere bei einem Dashboard-Ausfall beide Markdown-Profile mit leeren redaktionellen Listen aus. Zurückgezogene Einträge bleiben ausgeblendet.
+
 - Lade für Links im Werdegang nur die URL-Prüfung. Die vollständigen Projektschemata bleiben auf dem Server.
 
 - Zeige Ausbildungszeiträume als verstrichene Monate und berufliche Zeiträume einschließlich beider angegebenen Monate. Organisationslinks im Werdegang übernehmen den animierten Linkstil der Website.
@@ -9,6 +15,8 @@
 - Animiere die Symbole auf Impressum und Datenschutz einmal beim Einblenden. Berücksichtige die Pause auf der Startseite und die Systemeinstellung für reduzierte Bewegung.
 
 - Erzeuge die Navigation auf den Rechtsseiten auch ohne angebundenes Dashboard beim Build. Die HTTP-Prüfung folgt allen App-Links im Impressum in beiden Sprachen.
+
+- Der Browser kann das SVG-Favicon bei weiteren Seitenaufrufen eine Stunde lang wiederverwenden.
 
 - Erzeuge die Linkbilder auf Deutsch und Englisch mit `next/og`. Liefere die aktuellen Logos unter den bisherigen PNG-Adressen der Mail-Signatur aus.
 

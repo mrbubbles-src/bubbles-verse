@@ -6,6 +6,9 @@ import { JSDOM } from 'jsdom';
 
 const site = 'https://mrbubbles-src.dev';
 const origin = process.env.WEBSITE_TEST_ORIGIN ?? 'http://127.0.0.1:31743';
+const local = ['127.0.0.1', 'localhost', '[::1]'].includes(
+  new URL(origin).hostname
+);
 const indexing = process.env.WEBSITE_INDEXING_ENABLED === 'true';
 const languages = ['de', 'en'];
 
@@ -35,8 +38,18 @@ async function read(path, accept = '*/*', options = {}) {
 function verifyCache(headers) {
   const fields = new Set(headers.get('vary')?.toLowerCase().split(/,\s*/));
   const html = headers.get('content-type')?.startsWith('text/html');
-  // Next can replace the HTML Vary locally. At the public origin check the CDN output too.
-  if (!html || new URL(origin).origin === site) {
+  if (html) {
+    for (const field of [
+      'rsc',
+      'next-router-state-tree',
+      'next-router-prefetch',
+      'next-router-segment-prefetch',
+    ]) {
+      assert.ok(fields.has(field), 'Vary must preserve ' + field);
+    }
+  }
+  // Only a local next start lacks the outgoing response transform.
+  if (!html || !local) {
     assert.ok(
       fields.has('accept'),
       'Vary must list Accept, independently of Accept-Encoding'

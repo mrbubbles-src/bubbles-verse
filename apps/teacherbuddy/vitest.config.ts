@@ -1,22 +1,36 @@
-import path from "path"
-import react from "@vitejs/plugin-react"
-import { defineConfig } from "vitest/config"
+import path from 'path';
+
+import react from '@vitejs/plugin-react';
+import { configDefaults, defineConfig } from 'vitest/config';
+
+const nodeTests = [
+  'lib/__tests__/{classes,students,local-date,site-url,type-guards,uuid}.test.ts',
+];
 
 export default defineConfig({
   plugins: [react()],
   test: {
-    environment: "jsdom",
     globals: true,
-    setupFiles: ["./vitest.setup.ts"],
-    include: ["**/*.test.{ts,tsx}"],
+    projects: [
+      { test: { name: 'node', environment: 'node', include: nodeTests } },
+      {
+        test: {
+          name: 'dom',
+          environment: 'jsdom',
+          setupFiles: ['./vitest.setup.ts'],
+          include: ['**/*.test.{ts,tsx}'],
+          exclude: [...configDefaults.exclude, ...nodeTests],
+        },
+      },
+    ],
     coverage: {
-      reporter: ["text", "html"],
-      include: ["lib/**", "hooks/**", "context/**"],
+      reporter: ['text', 'html'],
+      include: ['lib/**', 'hooks/**', 'context/**'],
     },
   },
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./"),
+      '@': path.resolve(__dirname, './'),
     },
   },
-})
+});

@@ -41,6 +41,12 @@ Library:
 
 Path aliases are **never** defined in the shared package — each workspace owns its `paths`.
 
+## Incremental checks
+
+The base profile enables incremental checking. Each workspace keeps its own ignored `*.tsbuildinfo` file beside its TypeScript configuration by default. This saves work when running `tsc` directly or when Turbo reruns a task after a source edit. A Turbo cache hit already skips the compiler.
+
+Keep the build information local. For a one-off comparison without reuse, run `bunx tsc --noEmit --incremental false` in the workspace after generating any required Next.js route types.
+
 ## Version alignment
 
 The root repo pins a single **`typescript`** devDependency version. Bump TypeScript in **one** place (root or per-workspace if you deliberately diverge) and re-run `bun run typecheck` across Turbo.

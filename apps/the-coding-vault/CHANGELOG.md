@@ -31,6 +31,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Let browsers reuse the public SVG tab icon for one hour across page changes in production.
+
 - Reuse the shared browser breakpoint hook.
 - Updated Vaulty's artwork across the home page, navigation, loading and error states, app icons and social previews. Collapsed sidebars use a small face icon instead of the full wordmark.
 - Keep nested toggle children inside their own disclosure on public article pages.

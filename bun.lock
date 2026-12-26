@@ -249,6 +249,7 @@
         "eslint": "catalog:tooling",
         "eslint-config-next": "catalog:",
         "jsdom": "catalog:testing",
+        "playwright-core": "1.65.2",
         "tailwindcss": "catalog:tooling",
         "typescript": "catalog:tooling",
         "vitest": "catalog:testing",

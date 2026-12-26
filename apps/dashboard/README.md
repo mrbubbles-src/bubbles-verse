@@ -78,6 +78,8 @@ bun run typecheck
 bun run build
 ```
 
+Vitest runs `.test.ts` files in the Node environment and `.test.tsx` files in jsdom. Both projects share Next.js mocks. Only the DOM project loads Testing Library and the media query stub. Use `bun run test:run --project node` or `--project dom` for focused checks.
+
 `bun run typecheck` now runs `next typegen` first so Next's generated route types stay in sync before plain `tsc` validation runs.
 
 The Drizzle/Postgres client is cached process-wide so local Next.js HMR does not open fresh Supabase connections on every reload. That keeps simple allowlist checks from timing out during `next dev`.
@@ -101,6 +103,8 @@ The Drizzle/Postgres client is cached process-wide so local Next.js HMR does not
 - `@bubbles/typescript-config` - shared TypeScript baseline
 
 ## Environment
+
+`bun run build` validates `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and the optional cookie domain before image preparation and compilation. Use [the environment example](.env.example) to configure a fresh checkout. Route type generation can run without these values. The same validator still runs when the app reads the settings.
 
 ```env
 NEXT_PUBLIC_APP_URL=http://dashboard.mrbubbles.test:3004

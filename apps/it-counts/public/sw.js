@@ -4,9 +4,9 @@
  * Next.js build artifacts across deploys and reloads.
  */
 
-const CACHE_PREFIX = 'it-counts-'
-const STATIC_CACHE_NAME = 'it-counts-static-v2'
-const PAGE_CACHE_NAME = 'it-counts-pages-v1'
+const CACHE_PREFIX = 'it-counts-';
+const STATIC_CACHE_NAME = 'it-counts-static-v2';
+const PAGE_CACHE_NAME = 'it-counts-pages-v1';
 
 /**
  * Only explicit, stable public assets are precached.
@@ -22,9 +22,9 @@ const STATIC_ASSET_PATHS = [
   '/images/it-counts-logo.webp',
   '/web-app-manifest-192x192.png',
   '/web-app-manifest-512x512.png',
-]
+];
 
-const ACTIVE_CACHE_NAMES = new Set([STATIC_CACHE_NAME, PAGE_CACHE_NAME])
+const ACTIVE_CACHE_NAMES = new Set([STATIC_CACHE_NAME, PAGE_CACHE_NAME]);
 
 /**
  * Limits SW caching to explicit, version-stable public files.
@@ -33,7 +33,7 @@ const ACTIVE_CACHE_NAMES = new Set([STATIC_CACHE_NAME, PAGE_CACHE_NAME])
  * @returns {boolean} True when the asset should be served through the static cache.
  */
 function isStaticAssetPath(pathname) {
-  return STATIC_ASSET_PATHS.includes(pathname)
+  return STATIC_ASSET_PATHS.includes(pathname);
 }
 
 /**
@@ -43,11 +43,11 @@ function isStaticAssetPath(pathname) {
  * @returns {boolean} True when the request is a page navigation.
  */
 function isNavigationRequest(request) {
-  return request.mode === 'navigate'
+  return request.mode === 'navigate';
 }
 
 /**
- * Stores successful responses in the provided cache without blocking the caller.
+ * Saves a copy for offline use when storage is available.
  *
  * @param {string} cacheName Target cache bucket.
  * @param {Request} request Original request.
@@ -56,11 +56,15 @@ function isNavigationRequest(request) {
  */
 async function cacheResponse(cacheName, request, response) {
   if (!response || !response.ok || response.type === 'opaque') {
-    return
+    return;
   }
 
-  const cache = await caches.open(cacheName)
-  await cache.put(request, response.clone())
+  try {
+    const cache = await caches.open(cacheName);
+    await cache.put(request, response.clone());
+  } catch {
+    // A failed cache write must leave the fresh network response usable.
+  }
 }
 
 /**
@@ -71,20 +75,20 @@ async function cacheResponse(cacheName, request, response) {
  */
 async function networkFirstPage(request) {
   try {
-    const response = await fetch(request)
-    await cacheResponse(PAGE_CACHE_NAME, request, response)
-    return response
+    const response = await fetch(request);
+    await cacheResponse(PAGE_CACHE_NAME, request, response);
+    return response;
   } catch {
-    const cached = await caches.match(request)
+    const cached = await caches.match(request);
     if (cached) {
-      return cached
+      return cached;
     }
 
     return new Response('Offline', {
       status: 503,
       statusText: 'Offline',
       headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-    })
+    });
   }
 }
 
@@ -95,56 +99,63 @@ async function networkFirstPage(request) {
  * @returns {Promise<Response>} Cached or freshly fetched asset response.
  */
 async function cacheFirstStaticAsset(request) {
-  const cached = await caches.match(request)
+  const cached = await caches.match(request);
   if (cached) {
-    return cached
+    return cached;
   }
 
-  const response = await fetch(request)
-  await cacheResponse(STATIC_CACHE_NAME, request, response)
-  return response
+  const response = await fetch(request);
+  await cacheResponse(STATIC_CACHE_NAME, request, response);
+  return response;
 }
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(STATIC_CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSET_PATHS)),
-  )
+    caches
+      .open(STATIC_CACHE_NAME)
+      .then((cache) => cache.addAll(STATIC_ASSET_PATHS))
+  );
   // Activate immediately without waiting for existing tabs to close
-  self.skipWaiting()
-})
+  self.skipWaiting();
+});
 
 self.addEventListener('activate', (event) => {
   // Remove stale caches from previous SW versions
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key.startsWith(CACHE_PREFIX) && !ACTIVE_CACHE_NAMES.has(key))
-          .map((key) => caches.delete(key)),
-      ),
-    ),
-  )
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter(
+              (key) =>
+                key.startsWith(CACHE_PREFIX) && !ACTIVE_CACHE_NAMES.has(key)
+            )
+            .map((key) => caches.delete(key))
+        )
+      )
+  );
   // Take control of uncontrolled clients immediately
-  self.clients.claim()
-})
+  self.clients.claim();
+});
 
 self.addEventListener('fetch', (event) => {
   // Only intercept same-origin GET requests
-  if (event.request.method !== 'GET') return
-  if (!event.request.url.startsWith(self.location.origin)) return
+  if (event.request.method !== 'GET') return;
+  if (!event.request.url.startsWith(self.location.origin)) return;
 
-  const url = new URL(event.request.url)
+  const url = new URL(event.request.url);
 
   if (url.pathname.startsWith('/_next/')) {
-    return
+    return;
   }
 
   if (isNavigationRequest(event.request)) {
-    event.respondWith(networkFirstPage(event.request))
-    return
+    event.respondWith(networkFirstPage(event.request));
+    return;
   }
 
   if (isStaticAssetPath(url.pathname)) {
-    event.respondWith(cacheFirstStaticAsset(event.request))
+    event.respondWith(cacheFirstStaticAsset(event.request));
   }
-})
+});
