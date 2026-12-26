@@ -6,9 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Load icons in the shared primitives through `@bubbles/ui/lib/hugeicons` so isolated test workers import only the curated set.
+
 - Keep the selected language in the sidebar user menu and support a local return destination after POST sign-out.
 
 ### Added
+
+- Offer `@bubbles/ui/fonts/text` for layouts that only use the heading and body fonts.
 
 - Share German and English routing, typed UI dictionaries and an accessible language switch. Dialogs, sheets and sidebars use localized controls.
 

@@ -6,9 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Check the logging confirmation just before and at its 900 ms dismissal using a test clock.
+
 - Offer all five routes in German and English. Keep the same browser data, localized Dotty messages and matching link previews.
 
 ### Changed
+
+- Preload the heading and body fonts without requesting the unused code font.
 
 - Build a Dotty link preview for each named page using only public copy and a local image.
 
@@ -16,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Link to the English privacy notice for local activity storage and offline access from the shared footer.
 
+- Cover the level-up boundary on reload when earlier and later activity share a calendar day.
 - Wait for local XP before deciding whether to show the level-up page. Show one session message even if React replays the first mount.
 - Follow the mobile keyboard only while logging, share timestamp formatting, and tolerate invalid public URL settings.
 

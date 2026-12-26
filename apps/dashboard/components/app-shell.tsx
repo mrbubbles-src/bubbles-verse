@@ -18,7 +18,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 
 import { Footer } from '@bubbles/footer';
-import { peekCreateDraft, peekEditDraft } from '@bubbles/markdown-editor';
+import {
+  peekCreateDraft,
+  peekEditDraft,
+} from '@bubbles/markdown-editor/drafts';
 import { ThemeToggle } from '@bubbles/theme';
 import { BubblesAppHeader } from '@bubbles/ui/components/bubbles-app-header';
 import { BubblesSidebarLayout } from '@bubbles/ui/components/bubbles-sidebar-layout';

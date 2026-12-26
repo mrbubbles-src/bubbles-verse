@@ -41,6 +41,7 @@ From [`package.json`](package.json) `exports` (wildcard = any file under that tr
 | `@bubbles/ui/globals.css`    | Tailwind / token entry — import **once** in the app root layout.           |
 | `@bubbles/ui/postcss.config` | Shared Postcss for apps that want identical pipeline to the design system. |
 | `@bubbles/ui/fonts`          | Shared `next/font/google` objects for Montserrat, Poppins, and Fira Code.  |
+| `@bubbles/ui/fonts/text`     | Montserrat and Poppins for apps that do not display code.                  |
 | `@bubbles/ui/shadcn/*`       | Low-level primitives (buttons, forms, dialog, …).                          |
 | `@bubbles/ui/components/*`   | Higher-level composed components shipped with the package.                 |
 | `@bubbles/ui/lib/*`          | Utilities (`cn`, helpers, shared Hugeicons exports).                       |
