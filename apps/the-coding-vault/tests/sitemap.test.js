@@ -1,3 +1,5 @@
+import process from 'node:process';
+
 import { afterEach, expect, spyOn, test } from 'bun:test';
 
 import robots from '../app/robots';
