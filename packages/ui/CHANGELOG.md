@@ -16,6 +16,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Offer a one-hour cache policy for the public SVG tab icon in production builds.
+
 - Keep the shared sidebar shell out of the main landmark so each app exposes its own main content and site footer.
 
 - Show complete clipped labels on focus and hover and support touch-friendly contextual help. Expanded sidebar items only display a tooltip when clipped.

@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Let browsers reuse the public SVG tab icon for one hour across page changes in production.
+
 - Generate public Buddy previews for all six classroom tools and the home page from local assets.
 
 - Use the shared website footer. Link directly to the classroom privacy notice, keep the hint clear of the footer and move the source link to the dashboard.

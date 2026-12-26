@@ -1,9 +1,11 @@
 import type { NextConfig } from 'next';
 
 import { withSocialCards } from '@bubbles/social-cards/prepare';
+import { appIconHeaders } from '@bubbles/ui/lib/app-icon-headers';
 import createMDX from '@next/mdx';
 
 const nextConfig: NextConfig = {
+  headers: appIconHeaders,
   // next-cloudinary passes this string to a truthiness check, where even "false" opts in.
   env: {
     NEXT_PUBLIC_CLOUDINARY_PRIVATE_CDN:
