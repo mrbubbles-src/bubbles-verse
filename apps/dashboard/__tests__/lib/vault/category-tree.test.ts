@@ -3,6 +3,7 @@ import {
   canAppendCategoryChild,
   canReparentCategory,
   filterVaultCategoryTree,
+  getVaultCategoryOrder,
   getVaultCategoryTreeSummary,
 } from '@/lib/vault/category-tree';
 
@@ -53,6 +54,17 @@ describe('canAppendCategoryChild', () => {
 
     expect(tree.map((entry) => entry.name)).toEqual(['A', 'B']);
     expect(tree[0]?.children[0]?.name).toBe('A child');
+    const order = getVaultCategoryOrder(tree);
+    expect(order.positions.get('parent-b')).toBe(2);
+    expect(order.positions.get('child-a')).toBe(1);
+    expect(order.suggestions.get(null)).toBe(3);
+    expect(order.suggestions.get('parent-a')).toBe(2);
+    expect(getVaultCategoryOrder([]).suggestions.get(null)).toBe(1);
+    expect(
+      getVaultCategoryOrder([{ ...tree[0]!, sortOrder: 999 }]).suggestions.get(
+        null
+      )
+    ).toBe(999);
   });
 
   it('does not allow moving a category with children below another parent', () => {

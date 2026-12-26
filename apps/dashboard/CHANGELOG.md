@@ -29,6 +29,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Report invalid public Dashboard settings at the start of `next build`, before compiling and prerendering routes.
 
+- Restore Vault category editing and subcategory creation from row buttons. Keep positions stable across search and mount only the active form.
+
 - Explain published pin reservations, career highlights and withdrawals. Reveal clipped navigation, account and content labels on demand.
 
 - Stream the signed-in profile inside a loading boundary while checking access for each request.

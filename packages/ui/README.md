@@ -139,6 +139,8 @@ Shared shell entrypoints:
 - create / edit forms with consistent header and sizing
 - staged destructive confirmations with one explicit pause step
 
+For a list with many form triggers, pass a `FormDialogContent` element as each `DialogTrigger` payload. Render the selected element from one `Dialog` root so only the active form mounts. Put a tooltip around the trigger and forward dialog props to its button.
+
 `Pagination` ships a shared classic list footer with:
 
 - prev / next actions

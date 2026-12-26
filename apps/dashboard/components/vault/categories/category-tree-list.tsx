@@ -2,6 +2,11 @@
 
 import type { VaultCategoryTreeNode } from '@/lib/vault/category-tree';
 
+import {
+  canAppendCategoryChild,
+  getVaultCategoryOrder,
+} from '@/lib/vault/category-tree';
+
 import { useState } from 'react';
 
 import { ManagementActionButton } from '@bubbles/ui/components/management-action-button';
@@ -38,13 +43,17 @@ import {
   deleteVaultCategoryAction,
   updateVaultCategoryAction,
 } from '@/app/[lang]/(dashboard)/vault/categories/actions';
-import { CategoryDialog } from '@/components/vault/categories/category-dialog';
+import {
+  CategoryDialogs,
+  CategoryDialogTrigger,
+} from '@/components/vault/categories/category-dialog';
 import { useCopy } from '@/i18n/client';
 
 type CategoryTreeListProps = {
   categories: VaultCategoryTreeNode[];
   parentOptions: Array<{ id: string; name: string }>;
   emptyState?: string;
+  order?: ReturnType<typeof getVaultCategoryOrder>;
 };
 
 /**
@@ -54,6 +63,7 @@ export function CategoryTreeList({
   categories,
   parentOptions,
   emptyState: suppliedEmptyState,
+  order = getVaultCategoryOrder(categories),
 }: CategoryTreeListProps) {
   const { t } = useCopy();
   const emptyState =
@@ -70,16 +80,17 @@ export function CategoryTreeList({
 
   return (
     <TooltipProvider>
-      <>
+      <CategoryDialogs>
         {categories.map((category) => (
           <CategoryTreeListItem
             key={category.id}
             category={category}
             parentOptions={parentOptions}
             parentName={null}
+            order={order}
           />
         ))}
-      </>
+      </CategoryDialogs>
     </TooltipProvider>
   );
 }
@@ -93,10 +104,12 @@ export function CategoryTreeList({
 function CategoryTreeListItem({
   category,
   parentName,
+  order,
   parentOptions,
 }: {
   category: VaultCategoryTreeNode;
   parentName: string | null;
+  order: ReturnType<typeof getVaultCategoryOrder>;
   parentOptions: Array<{ id: string; name: string }>;
 }) {
   const { t } = useCopy();
@@ -112,7 +125,7 @@ function CategoryTreeListItem({
     <Collapsible open={isOpen} onOpenChange={setIsOpen}>
       <>
         <div
-          className="flex items-start gap-3 py-5"
+          className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-2 py-5 sm:grid-cols-[auto_minmax(0,1fr)_auto]"
           style={{ paddingLeft: `${category.depth * 1.25}rem` }}>
           <div className="flex items-center pt-0.5">
             {hasChildren ? (
@@ -140,12 +153,14 @@ function CategoryTreeListItem({
             )}
           </div>
 
-          <div className="min-w-0 flex-1 space-y-2.5">
+          <div className="min-w-0 space-y-2.5 wrap-anywhere">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-lg font-medium tracking-tight sm:text-xl">
                 {category.name}
               </h2>
-              <Badge variant={category.depth === 0 ? 'default' : 'secondary'}>
+              <Badge
+                className="h-auto min-h-6 max-w-full whitespace-normal"
+                variant={category.depth === 0 ? 'default' : 'secondary'}>
                 {levelLabel}
               </Badge>
             </div>
@@ -168,33 +183,24 @@ function CategoryTreeListItem({
                 </span>
               ) : null}
               <span>
-                {t('Sortierung')} {category.sortOrder}
+                {t('Platz {0}', order.positions.get(category.id) ?? 1)}
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-1">
-            <CategoryDialog
-              action={updateVaultCategoryAction}
-              dialogId={`vault-category-edit-${category.id}`}
-              title={t('Kategorie bearbeiten')}
-              description={t(
-                'Passe Name, Beschreibung, Hierarchie und Sortierung gezielt an.'
-              )}
-              submitLabel={t('Speichern')}
-              parentOptions={parentOptions.filter(
-                (option) => option.id !== category.id
-              )}
-              initialValues={{
-                id: category.id,
-                name: category.name,
-                slug: category.slug,
-                description: category.description,
-                parentId: category.parentId,
-                sortOrder: category.sortOrder,
-              }}
-              trigger={
-                <Tooltip>
+          <div className="col-start-2 flex items-center gap-1 sm:col-start-3">
+            <Tooltip>
+              <CategoryDialogTrigger
+                action={updateVaultCategoryAction}
+                dialogId={`vault-category-edit-${category.id}`}
+                title={t('Kategorie bearbeiten')}
+                description={t(
+                  'Passe Name, Beschreibung, Hierarchie und Sortierung gezielt an.'
+                )}
+                submitLabel={t('Speichern')}
+                parentOptions={parentOptions}
+                initialValues={category}
+                trigger={
                   <TooltipTrigger
                     render={
                       <ManagementActionButton
@@ -205,41 +211,44 @@ function CategoryTreeListItem({
                     }>
                     <HugeiconsIcon icon={PencilEdit01Icon} strokeWidth={2} />
                   </TooltipTrigger>
-                  <TooltipContent>{t('Bearbeiten')}</TooltipContent>
-                </Tooltip>
-              }
-            />
+                }
+              />
+              <TooltipContent>{t('Bearbeiten')}</TooltipContent>
+            </Tooltip>
 
-            <CategoryDialog
-              action={createVaultCategoryAction}
-              dialogId={`vault-category-child-${category.id}`}
-              title={t('Unterkategorie anlegen')}
-              description={t(
-                'Lege direkt unter {0} eine neue Unterkategorie an.',
-                category.name
-              )}
-              submitLabel={t('Unterkategorie anlegen')}
-              parentOptions={parentOptions}
-              fixedParent={{
-                id: category.id,
-                name: category.name,
-              }}
-              trigger={
-                <Tooltip>
-                  <TooltipTrigger
-                    render={
-                      <ManagementActionButton
-                        type="button"
-                        tone="create"
-                        aria-label={t('Unterkategorie anlegen')}
-                      />
-                    }>
-                    <HugeiconsIcon icon={Add01Icon} strokeWidth={2} />
-                  </TooltipTrigger>
-                  <TooltipContent>{t('Unterkategorie anlegen')}</TooltipContent>
-                </Tooltip>
-              }
-            />
+            {canAppendCategoryChild({ parentDepth: category.depth }) ? (
+              <Tooltip>
+                <CategoryDialogTrigger
+                  action={createVaultCategoryAction}
+                  dialogId={`vault-category-child-${category.id}`}
+                  title={t('Unterkategorie anlegen')}
+                  description={t(
+                    'Lege direkt unter {0} eine neue Unterkategorie an.',
+                    category.name
+                  )}
+                  submitLabel={t('Unterkategorie anlegen')}
+                  parentOptions={parentOptions}
+                  suggestions={order.suggestions}
+                  fixedParent={{
+                    id: category.id,
+                    name: category.name,
+                  }}
+                  trigger={
+                    <TooltipTrigger
+                      render={
+                        <ManagementActionButton
+                          type="button"
+                          tone="create"
+                          aria-label={t('Unterkategorie anlegen')}
+                        />
+                      }>
+                      <HugeiconsIcon icon={Add01Icon} strokeWidth={2} />
+                    </TooltipTrigger>
+                  }
+                />
+                <TooltipContent>{t('Unterkategorie anlegen')}</TooltipContent>
+              </Tooltip>
+            ) : null}
 
             <StagedConfirmDialog
               trigger={
@@ -303,6 +312,7 @@ function CategoryTreeListItem({
                   category={child}
                   parentOptions={parentOptions}
                   parentName={category.name}
+                  order={order}
                 />
               ))}
             </div>

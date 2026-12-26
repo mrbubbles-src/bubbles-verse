@@ -14,6 +14,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Expose `FormDialogContent` for several triggers sharing a dialog while retaining the single-trigger `FormDialog` API.
+
 - Offer `@bubbles/ui/fonts/text` for layouts that only use the heading and body fonts.
 
 - Share German and English routing, typed UI dictionaries and an accessible language switch. Dialogs, sheets and sidebars use localized controls.
