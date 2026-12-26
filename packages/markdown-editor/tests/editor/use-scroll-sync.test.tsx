@@ -230,6 +230,38 @@ describe('useScrollSync', () => {
     });
   });
 
+  it('uses the first matching preview block and follows changes to the DOM', async () => {
+    const id = 'body section';
+    render(<ScrollSyncHarness blockIds={[id]} />);
+    const editor = screen.getByTestId('editor-scroll');
+    const preview = screen.getByTestId('preview-scroll');
+    const first = screen.getByTestId(`preview-block-${id}`);
+    const second = document.createElement('div');
+    second.dataset.blockId = id;
+    first.after(second);
+    defineScrollableMetrics(editor, 100, 300);
+    defineScrollableMetrics(preview, 100, 600);
+    defineBlockMetrics(screen.getByTestId(`editor-block-${id}`), editor, {
+      id,
+      top: 0,
+      height: 300,
+    });
+    defineBlockMetrics(first, preview, { id, top: 0, height: 200 });
+    defineBlockMetrics(second, preview, { id, top: 200, height: 200 });
+
+    editor.scrollTop = 100;
+    fireEvent.scroll(editor);
+    await waitFor(() => expect(preview.scrollTop).toBeCloseTo(55));
+
+    first.removeAttribute('data-block-id');
+    fireEvent.scroll(editor);
+    await waitFor(() => expect(preview.scrollTop).toBeCloseTo(255));
+
+    second.remove();
+    fireEvent.scroll(editor);
+    await waitFor(() => expect(preview.scrollTop).toBeCloseTo(250));
+  });
+
   it('syncs preview scrolling back into the editor pane in bidirectional mode', async () => {
     render(<ScrollSyncHarness blockIds={['intro', 'body', 'summary']} />);
 
