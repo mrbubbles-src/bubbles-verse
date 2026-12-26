@@ -1,6 +1,9 @@
 import { z } from 'zod';
 
 import { mascotMention, measureProjectCopy } from './project-copy';
+import { webDestination } from './web-destination';
+
+export { webDestination };
 
 export type ProjectStage = 'development' | 'production';
 export type MascotOptions = readonly { id: string; name: string }[];
@@ -9,18 +12,6 @@ export type ProjectLocale = (typeof projectLanguages)[number];
 export const projectId = z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/);
 export const projectFolder = (stage: ProjectStage) =>
   'bubbles-verse/' + stage + '/website/projects';
-
-export function webDestination(raw: string, github = false) {
-  if (!/^https:\/\//.test(raw) || /[\s\\]/u.test(raw)) return false;
-  const url = URL.parse(raw);
-  if (!url || url.protocol !== 'https:' || url.username || url.password)
-    return false;
-  return (
-    !github ||
-    (url.host === 'github.com' &&
-      /^\/[\w.-]+\/[\w.-]+(?:\/|$)/.test(url.pathname))
-  );
-}
 
 const imagePaths = new Set([
   '/images/vaulty-am-schreibtisch.webp',

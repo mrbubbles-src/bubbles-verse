@@ -6,6 +6,8 @@ The [Dashboard editor](../../apps/dashboard/docs/development/project-texts.md) a
 
 The `/projects` entrypoint validates bilingual drafts separately from publication. It limits pins to slots 1 through 4, keeps image, links and mascot references optional and projects only one locale at a time. New Cloudinary covers must match the configured cloud and environment folder.
 
+Client components can import `webDestination` from `@bubbles/website-content/web-destination` to check a link without loading the publication schemas. The `/projects` entry point re-exports the same function.
+
 The `/home-copy` entrypoint defines shared greeting, portrait location, intro and family text defaults and limits. A publication may include a single localized `texts` object. The Website uses the defaults if it is absent.
 
 The `/sections` entrypoint validates [career entries and mascots](../../apps/dashboard/docs/development/website-sections.md). `sectionIssue` checks both translations before publication. `parsePublication` accepts one stage and locale, rejects internal fields, duplicate IDs, broken mascot references and incorrect media paths. Project copy checks use published mascot names supplied by the editor.

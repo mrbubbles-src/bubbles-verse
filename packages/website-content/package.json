@@ -8,7 +8,8 @@
     "./project-copy": "./src/project-copy.ts",
     "./projects": "./src/projects.ts",
     "./sections": "./src/sections.ts",
-    "./sync": "./src/sync.ts"
+    "./sync": "./src/sync.ts",
+    "./web-destination": "./src/web-destination.ts"
   },
   "scripts": {
     "lint": "eslint",
