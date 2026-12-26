@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 - Run pure library tests without jsdom or browser mocks.
+- Wait for store hydration in the reducer tests so they can start as soon as local state is ready.
 
 - Localize all seven classroom tools, their help panels and link previews in German and English.
 

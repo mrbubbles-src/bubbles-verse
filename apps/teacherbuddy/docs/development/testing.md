@@ -42,11 +42,7 @@ Tests for custom React hooks using `renderHook`.
 
 ### Integration Tests (context/)
 
-Tests for the app reducer through the AppStoreProvider.
-
-| File                  | Tests | Description                                                        |
-| --------------------- | ----- | ------------------------------------------------------------------ |
-| `app-reducer.test.ts` | 39    | All reducer actions: students, quizzes, generator, breakout groups |
+[Reducer tests](../../context/__tests__/app-reducer.test.ts) exercise classes, students, quizzes, the generator, breakout groups and project lists through `AppStoreProvider`. Use `await renderAppStore()` to wait for `state.ui.isHydrated` before dispatching actions. A missing hydration signal fails the setup.
 
 ### Component Tests (components/)
 

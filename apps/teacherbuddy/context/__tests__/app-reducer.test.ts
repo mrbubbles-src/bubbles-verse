@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import { act, renderHook } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AppStoreProvider, useAppStore } from '@/context/app-store';
@@ -12,9 +12,12 @@ function createWrapper() {
   };
 }
 
-// Helper to render hook with provider
-function renderAppStore() {
-  return renderHook(() => useAppStore(), { wrapper: createWrapper() });
+async function renderAppStore() {
+  const view = renderHook(() => useAppStore(), { wrapper: createWrapper() });
+  await waitFor(() =>
+    expect(view.result.current.state.ui.isHydrated).toBe(true)
+  );
+  return view;
 }
 
 describe('appReducer', () => {
@@ -25,11 +28,7 @@ describe('appReducer', () => {
 
   describe('Class actions', () => {
     it('CLEAR_CLASSES removes classes and class-scoped records', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.addStudent('John Doe');
@@ -78,12 +77,7 @@ describe('appReducer', () => {
 
   describe('Student actions', () => {
     it('ADD_STUDENT adds new student', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        // Wait for hydration
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.addStudent('John Doe');
@@ -98,11 +92,7 @@ describe('appReducer', () => {
     });
 
     it('ADD_STUDENT rejects duplicate names (case-insensitive)', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.addStudent('John Doe');
@@ -116,11 +106,7 @@ describe('appReducer', () => {
     });
 
     it('ADD_STUDENT rejects empty names', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.addStudent('');
@@ -130,11 +116,7 @@ describe('appReducer', () => {
     });
 
     it('ADD_STUDENT rejects whitespace-only names', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.addStudent('   ');
@@ -144,11 +126,7 @@ describe('appReducer', () => {
     });
 
     it('ADD_STUDENT normalizes student name', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.addStudent('  John   Doe  ');
@@ -158,11 +136,7 @@ describe('appReducer', () => {
     });
 
     it('UPDATE_STUDENT updates existing student', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.addStudent('John Doe');
@@ -178,11 +152,7 @@ describe('appReducer', () => {
     });
 
     it('UPDATE_STUDENT rejects duplicate names', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.addStudent('John Doe');
@@ -200,11 +170,7 @@ describe('appReducer', () => {
     });
 
     it('DELETE_STUDENT removes student', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.addStudent('John Doe');
@@ -220,11 +186,7 @@ describe('appReducer', () => {
     });
 
     it('TOGGLE_STUDENT_EXCLUDED changes status', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.addStudent('John Doe');
@@ -249,11 +211,7 @@ describe('appReducer', () => {
     });
 
     it('CLEAR_STUDENTS removes all students', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.addStudent('John Doe');
@@ -272,11 +230,7 @@ describe('appReducer', () => {
 
   describe('Quiz actions', () => {
     it('CREATE_QUIZ creates new quiz', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.createQuiz('Math Quiz', [
@@ -297,11 +251,7 @@ describe('appReducer', () => {
     });
 
     it('CREATE_QUIZ rejects empty title', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.createQuiz('', []);
@@ -311,11 +261,7 @@ describe('appReducer', () => {
     });
 
     it('CREATE_QUIZ sets activeQuizId', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.createQuiz('Math Quiz', []);
@@ -326,11 +272,7 @@ describe('appReducer', () => {
     });
 
     it('CREATE_QUIZ stores optional description', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.createQuiz('Math Quiz', [], 'Chapter 3 review');
@@ -343,11 +285,7 @@ describe('appReducer', () => {
     });
 
     it('UPDATE_QUIZ updates existing quiz', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.createQuiz('Math Quiz', []);
@@ -370,11 +308,7 @@ describe('appReducer', () => {
     });
 
     it('UPDATE_QUIZ clears description when empty', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.createQuiz('Math Quiz', [], 'Has description');
@@ -392,11 +326,7 @@ describe('appReducer', () => {
     });
 
     it('UPDATE_QUIZ does nothing for non-existent quiz', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       const initialQuizzes = { ...result.current.state.persisted.quizzes };
 
@@ -408,11 +338,7 @@ describe('appReducer', () => {
     });
 
     it('DELETE_QUIZ removes quiz', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.createQuiz('Math Quiz', []);
@@ -429,11 +355,7 @@ describe('appReducer', () => {
     });
 
     it('DELETE_QUIZ clears activeQuizId if deleted', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.createQuiz('Math Quiz', []);
@@ -450,11 +372,7 @@ describe('appReducer', () => {
     });
 
     it('SELECT_QUIZ_FOR_EDITOR sets activeQuizId', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.createQuiz('Quiz 1', []);
@@ -471,11 +389,7 @@ describe('appReducer', () => {
     });
 
     it('SELECT_QUIZ_FOR_EDITOR with null clears selection', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.createQuiz('Math Quiz', []);
@@ -489,11 +403,7 @@ describe('appReducer', () => {
     });
 
     it('SET_EDITING_QUESTION sets editingQuestionId', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.setEditingQuestion('q1');
@@ -505,11 +415,7 @@ describe('appReducer', () => {
 
   describe('Quiz Play actions', () => {
     it('SELECT_QUIZ_FOR_PLAY resets play state', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.createQuiz('Math Quiz', [
@@ -532,11 +438,7 @@ describe('appReducer', () => {
     });
 
     it('SELECT_QUIZ_FOR_PLAY with null clears selection', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.createQuiz('Math Quiz', []);
@@ -556,11 +458,7 @@ describe('appReducer', () => {
     });
 
     it('DRAW_QUIZ_PAIR selects random question and student', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.addStudent('John Doe');
@@ -590,11 +488,7 @@ describe('appReducer', () => {
     });
 
     it('DRAW_QUIZ_PAIR does nothing when no quiz selected', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.drawQuizPair();
@@ -604,11 +498,7 @@ describe('appReducer', () => {
     });
 
     it('REVEAL_ANSWER sets answerRevealed to true', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.addStudent('John Doe');
@@ -632,11 +522,7 @@ describe('appReducer', () => {
     });
 
     it('REVEAL_ANSWER does nothing when no current question', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.revealAnswer();
@@ -646,11 +532,7 @@ describe('appReducer', () => {
     });
 
     it('RESET_QUIZ_PLAY clears play state but keeps quiz selected', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.addStudent('John Doe');
@@ -680,11 +562,7 @@ describe('appReducer', () => {
 
   describe('Generator actions', () => {
     it('DRAW_STUDENT selects random active student', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.addStudent('John Doe');
@@ -704,11 +582,7 @@ describe('appReducer', () => {
     });
 
     it('DRAW_STUDENT does not select excluded students', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.addStudent('John Doe');
@@ -729,11 +603,7 @@ describe('appReducer', () => {
     });
 
     it('DRAW_STUDENT does not repeat students until reset', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.addStudent('John Doe');
@@ -758,11 +628,7 @@ describe('appReducer', () => {
     });
 
     it('RESET_GENERATOR clears state', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.addStudent('John Doe');
@@ -787,11 +653,7 @@ describe('appReducer', () => {
 
   describe('Breakout/Project actions', () => {
     it('SET_BREAKOUT_GROUPS saves groups', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       const groups = {
         classId: result.current.state.persisted.activeClassId ?? 'class-1',
@@ -810,11 +672,7 @@ describe('appReducer', () => {
     });
 
     it('CLEAR_BREAKOUT_GROUPS removes groups', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.setBreakoutGroups({
@@ -842,11 +700,7 @@ describe('appReducer', () => {
     });
 
     it('CREATE_PROJECT_LIST creates list', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.addStudent('John Doe');
@@ -874,11 +728,7 @@ describe('appReducer', () => {
     });
 
     it('CREATE_PROJECT_LIST rejects empty name', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.createProjectList('', 'group', '', ['id1'], []);
@@ -888,11 +738,7 @@ describe('appReducer', () => {
     });
 
     it('CREATE_PROJECT_LIST rejects empty studentIds', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.createProjectList(
@@ -908,11 +754,7 @@ describe('appReducer', () => {
     });
 
     it('UPDATE_PROJECT_LIST updates list', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.addStudent('John Doe');
@@ -955,11 +797,7 @@ describe('appReducer', () => {
     });
 
     it('DELETE_PROJECT_LIST removes list', async () => {
-      const { result } = renderAppStore();
-
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 10));
-      });
+      const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.addStudent('John Doe');
@@ -989,14 +827,8 @@ describe('appReducer', () => {
 
   describe('UI actions', () => {
     it('HYDRATE_PERSISTED sets hydration flag to true after hydration', async () => {
-      const { result } = renderAppStore();
+      const { result } = await renderAppStore();
 
-      // Wait for hydration effect to run
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 50));
-      });
-
-      // After hydration effect runs
       expect(result.current.state.ui.isHydrated).toBe(true);
     });
   });
