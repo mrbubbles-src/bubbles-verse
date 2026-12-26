@@ -95,13 +95,13 @@ These are upper limits for one command. The test scripts override `VITEST_MAX_WO
 
 Start with focused tests, for example `bun run --filter "@bubbles/ui" test __tests__/pagination.test.tsx --maxWorkers=1`. When several agents work on the same revision, have one run the full checks and share the results.
 
-For a repeat of `test:limited` in a POSIX shell, keep the same limits and print full logs only for tasks that run.
+When repeating `test:limited` with a warm Turbo cache, you can optionally skip cached logs. This POSIX shell command keeps the same worker limits.
 
 ```sh
 VITEST_MAX_WORKERS=2 bunx --no-install turbo run test --concurrency=2 --output-logs=new-only -- --run
 ```
 
-Cache hits still show their task names and hashes. Omit `--output-logs=new-only` to review cached warnings. Put Turbo options before `--` because the root test scripts already pass everything after it to the test runners.
+Cache hits still show their task names and hashes. For final verification, run `bun run test:limited` with full output so cached warnings stay visible. Put Turbo options before `--` because the root test scripts already pass everything after it to the test runners.
 
 ## Transitive security updates
 
