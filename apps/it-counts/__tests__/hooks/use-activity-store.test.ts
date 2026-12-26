@@ -45,7 +45,7 @@ describe('use-activity-store', () => {
   });
 
   it('starts with an empty entries array', () => {
-    expect(useActivityStore.getState().entries).toEqual([]);
+    expect(useActivityStore.getInitialState().entries).toEqual([]);
   });
 
   describe('addEntry — write-through', () => {

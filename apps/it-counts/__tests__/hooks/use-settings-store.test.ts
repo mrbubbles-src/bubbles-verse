@@ -25,7 +25,7 @@ describe('useSettingsStore', () => {
   });
 
   it('starts with empty settings', () => {
-    expect(useSettingsStore.getState().settings).toEqual({});
+    expect(useSettingsStore.getInitialState().settings).toEqual({});
   });
 
   it('getSetting returns undefined for unknown keys', () => {

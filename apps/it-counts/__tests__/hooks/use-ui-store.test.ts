@@ -12,7 +12,7 @@ describe('use-ui-store', () => {
   });
 
   it('starts with sessionMessageShown = false', () => {
-    expect(useUiStore.getState().sessionMessageShown).toBe(false);
+    expect(useUiStore.getInitialState().sessionMessageShown).toBe(false);
   });
 
   it('setSessionMessageShown sets flag to true', () => {
@@ -27,7 +27,7 @@ describe('use-ui-store', () => {
   });
 
   it('starts with logSheetOpen = false', () => {
-    expect(useUiStore.getState().logSheetOpen).toBe(false);
+    expect(useUiStore.getInitialState().logSheetOpen).toBe(false);
   });
 
   it('setLogSheetOpen toggles the sheet state', () => {

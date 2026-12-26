@@ -36,7 +36,7 @@ describe('use-level-store', () => {
   });
 
   it('starts with default level state', () => {
-    const { levelState, isEligible } = useLevelStore.getState();
+    const { levelState, isEligible } = useLevelStore.getInitialState();
 
     expect(levelState.level).toBe(1);
     expect(levelState.xp).toBe(0);
