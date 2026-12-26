@@ -35,7 +35,12 @@
         "WEBSITE_INDEXING_ENABLED"
       ],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "outputs": [".next/**", "!.next/cache/**", "build/social/**"]
+      "outputs": [
+        ".next/**",
+        "!.next/cache/**",
+        "!.next/dev/**",
+        "build/social/**"
+      ]
     },
     "lint": {
       "dependsOn": ["^lint"]
