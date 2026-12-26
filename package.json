@@ -26,15 +26,16 @@
     "babel-plugin-react-compiler": "1.0.0"
   },
   "scripts": {
-    "build": "turbo build",
+    "build": "node scripts/run-checks.mjs build",
     "build:limited": "turbo run build --concurrency=2",
     "build:serial": "turbo run build --concurrency=1",
     "dev": "turbo dev",
     "doctor": "node scripts/react-doctor.mjs",
     "doctor:changed": "node scripts/react-doctor.mjs --changed",
     "test:doctor": "node --test scripts/__tests__/react-doctor.test.mjs",
-    "lint": "turbo lint",
-    "test": "turbo test -- --run",
+    "lint": "node scripts/run-checks.mjs lint",
+    "test": "node scripts/run-checks.mjs test -- --run",
+    "test:parallelism": "node --test scripts/__tests__/run-checks.test.mjs",
     "test:limited": "export VITEST_MAX_WORKERS=2 && turbo run test --concurrency=2 -- --run",
     "test:serial": "export VITEST_MAX_WORKERS=1 && turbo run test --concurrency=1 -- --run",
     "format": "code-quality format --write --all",
@@ -42,7 +43,7 @@
     "format:check": "code-quality format --check --all",
     "format:check:changed": "code-quality format --check",
     "file-length:check": "code-quality length",
-    "typecheck": "turbo typecheck"
+    "typecheck": "node scripts/run-checks.mjs typecheck"
   },
   "devDependencies": {
     "@bubbles/eslint-config": "workspace:*",

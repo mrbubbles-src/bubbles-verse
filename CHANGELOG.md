@@ -27,7 +27,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- Add [serial and limited checks](docs/development/tooling.md#running-checks-locally) for local work on smaller or busy machines.
+- Choose [check and build parallelism](docs/development/tooling.md#running-checks-locally) automatically from available CPU and memory, with optional serial and limited commands.
 - Added `@bubbles/website-content` so the Dashboard and public Website measure both project descriptions with the same rules.
 - Added separate file length and Prettier checks for pull requests using the same pinned revision of `mrbubbles-src/ci-checks` as the local Bun scripts.
 - Added pinned React Doctor scans for the Bun workspace graph and pull requests, with local reporting and checks for skipped workspaces, partial reports and incomplete comparisons.

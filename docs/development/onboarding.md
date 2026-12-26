@@ -50,7 +50,7 @@ The script binds to `itcounts.mrbubbles.test:3003`.
 
 ## 5. Before opening a PR
 
-On a smaller machine, use the [serial commands](tooling.md#running-checks-locally) for the same checks with less parallel work.
+The root commands [adapt to available CPU and memory](tooling.md#running-checks-locally). Run one at a time so each can measure the resources available after the previous check finishes.
 
 From the root:
 

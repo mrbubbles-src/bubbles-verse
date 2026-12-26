@@ -79,18 +79,25 @@ Keep the GitHub dependency in [package.json](../../package.json) and the reusabl
 
 For a single workspace, start with the relevant test files. For example, run `bun run --filter "@bubbles/ui" test __tests__/pagination.test.tsx --maxWorkers=1` from the root. Include consumers when changing shared behavior. Coordinate parallel reviews so one person or agent owns the full run and shares its result for the same commit.
 
-Choose a column based on available CPU and memory. On a smaller or busy machine, run one command at a time from the serial column. Lower concurrency can increase elapsed time. Each column runs the same tasks and can reuse the same cached results.
+Use `bun run test`, `bun run build`, `bun run typecheck` and `bun run lint` from the root. The [launcher](../../scripts/run-checks.mjs) samples [available CPU parallelism](https://nodejs.org/api/os.html#osavailableparallelism) and [memory available to the process](https://nodejs.org/api/process.html#processavailablememory) once at startup. Start one heavy command at a time. A running command keeps its initial limits.
 
-| Check | Serial                              | Limited                             | Default             |
-| ----- | ----------------------------------- | ----------------------------------- | ------------------- |
-| Tests | `bun run test:serial`               | `bun run test:limited`              | `bun run test`      |
-| Build | `bun run build:serial`              | `bun run build:limited`             | `bun run build`     |
-| Types | `bun run typecheck --concurrency=1` | `bun run typecheck --concurrency=2` | `bun run typecheck` |
-| Lint  | `bun run lint --concurrency=1`      | `bun run lint --concurrency=2`      | `bun run lint`      |
+The first matching row sets the defaults. Both thresholds must be met. In an interactive terminal the launcher reports the detected capacity and selected limits. These thresholds guide scheduling and do not define hardware requirements.
 
-Serial runs one workspace task at a time with one Vitest worker. Limited allows up to two workspace tasks with up to two Vitest workers each. Both test variants explicitly export `VITEST_MAX_WORKERS` inside [Bun's script shell](https://bun.com/docs/runtime) so the chosen limit overrides an inherited value for that run only. Turbo passes it to the workspaces. Use the same `bun run` commands in PowerShell and Unix shells.
+| Available resources               | Concurrent test, typecheck or lint tasks | Vitest workers per task | Concurrent app builds |
+| --------------------------------- | ---------------------------------------: | ----------------------: | --------------------: |
+| At least 8 logical CPUs and 8 GiB |                                        4 |                       2 |                     2 |
+| At least 4 logical CPUs and 4 GiB |                                        2 |                       2 |                     1 |
+| Less, or a missing measurement    |                                        1 |                       1 |                     1 |
 
-Next.js still controls workers within a single build. The Vault uses Bun's test runner. These limits do not cap total processes or memory. For local development, start only the app you need, for example `bunx turbo dev --filter=it-counts`.
+Next.js manages its own workers inside each build. The Vault uses Bun's test runner. Total memory use can still vary. Development servers keep running, so `bun run dev` keeps its existing behavior. Start just the app you need, for example `bunx turbo dev --filter=it-counts`.
+
+### Manual limits
+
+- `bun run test:serial` and `bun run build:serial` run one workspace at a time. The serial test command uses one Vitest worker.
+- `bun run test:limited` and `bun run build:limited` allow two workspace tasks. The limited test command allows two Vitest workers per task.
+- Turbo flags such as `bun run lint --concurrency=1` and `bun run typecheck --concurrency=2` take precedence over `TURBO_CONCURRENCY`, which overrides automatic workspace selection. Automatic tests respect a lower `VITEST_MAX_WORKERS` value. The manual test commands set their own worker count.
+
+All modes run the same tasks and can reuse cached results. Direct Turbo and individual workspace commands bypass the launcher. Run `bun run test:parallelism` to check the thresholds and CLI integration.
 
 ## Transitive security updates
 
