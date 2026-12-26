@@ -4,6 +4,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProvider } from '@/__tests__/test-utils';
 import StudentForm from '@/components/students/student-form';
+import StudentTable from '@/components/students/student-table';
+
+function renderRoster() {
+  renderWithProvider(
+    <>
+      <StudentForm skeleton={null} />
+      <StudentTable skeleton={null} />
+    </>
+  );
+  return screen.findByLabelText(/student name/i);
+}
 
 describe('StudentForm', () => {
   beforeEach(() => {
@@ -77,24 +88,18 @@ describe('StudentForm', () => {
     });
   });
 
-  it('adds student on submit', async () => {
+  it('adds student to the active class on submit', async () => {
     const user = setupUser();
-    renderWithProvider(
-      <StudentForm skeleton={<div data-testid="student-form-skeleton" />} />
-    );
-
-    await waitFor(() => {
-      expect(screen.getByLabelText(/student name/i)).toBeInTheDocument();
-    });
-
-    const input = screen.getByLabelText(/student name/i);
-    const button = screen.getByRole('button', { name: /add student/i });
+    const input = await renderRoster();
+    expect(screen.getByText(/· 0 students$/i)).toBeInTheDocument();
 
     await user.type(input, 'John Doe');
-    await user.click(button);
+    expect(input).toHaveValue('John Doe');
+    await user.click(screen.getByRole('button', { name: /add student/i }));
 
-    // Input should be cleared after successful add
     expect(input).toHaveValue('');
+    expect(screen.getByText(/· 1 student$/i)).toBeInTheDocument();
+    expect(screen.getByText('John Doe')).toBeVisible();
   });
 
   it('shows error for empty name', async () => {
@@ -116,29 +121,20 @@ describe('StudentForm', () => {
     ).toBeInTheDocument();
   });
 
-  it('clears input after successful add', async () => {
+  it('clears input after adding a student with Enter', async () => {
     const user = setupUser();
-    renderWithProvider(
-      <StudentForm skeleton={<div data-testid="student-form-skeleton" />} />
-    );
+    const input = await renderRoster();
 
-    await waitFor(() => {
-      expect(screen.getByLabelText(/student name/i)).toBeInTheDocument();
-    });
-
-    const input = screen.getByLabelText(/student name/i);
-    const button = screen.getByRole('button', { name: /add student/i });
-
-    await user.type(input, 'John Doe');
-
-    expect(input).toHaveValue('John Doe');
-
-    await user.click(button);
+    await user.type(input, 'Jane Smith');
+    expect(input).toHaveValue('Jane Smith');
+    await user.keyboard('{Enter}');
 
     expect(input).toHaveValue('');
+    expect(screen.getByText(/· 1 student$/i)).toBeInTheDocument();
+    expect(screen.getByText('Jane Smith')).toBeVisible();
   });
 
-  it('clears error when typing', async () => {
+  it('clears a whitespace-only name error when typing', async () => {
     const user = setupUser();
     renderWithProvider(
       <StudentForm skeleton={<div data-testid="student-form-skeleton" />} />
@@ -151,14 +147,13 @@ describe('StudentForm', () => {
     const input = screen.getByLabelText(/student name/i);
     const button = screen.getByRole('button', { name: /add student/i });
 
-    // Trigger error first
+    await user.type(input, '   ');
     await user.click(button);
 
     expect(
       screen.getByText(/enter at least one new student name/i)
     ).toBeInTheDocument();
 
-    // Type to clear error
     await user.type(input, 'J');
 
     expect(
@@ -166,24 +161,17 @@ describe('StudentForm', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('handles comma-separated names', async () => {
+  it('handles comma-separated names in one submission', async () => {
     const user = setupUser();
-    renderWithProvider(
-      <StudentForm skeleton={<div data-testid="student-form-skeleton" />} />
-    );
+    const input = await renderRoster();
+    const names = ['John Doe', 'Jane Smith', 'Bob Wilson'];
 
-    await waitFor(() => {
-      expect(screen.getByLabelText(/student name/i)).toBeInTheDocument();
-    });
+    await user.type(input, names.join(', '));
+    await user.click(screen.getByRole('button', { name: /add student/i }));
 
-    const input = screen.getByLabelText(/student name/i);
-    const button = screen.getByRole('button', { name: /add student/i });
-
-    await user.type(input, 'John Doe, Jane Smith, Bob Wilson');
-    await user.click(button);
-
-    // Input should be cleared after successful add
     expect(input).toHaveValue('');
+    expect(screen.getByText(/· 3 students$/i)).toBeInTheDocument();
+    for (const name of names) expect(screen.getByText(name)).toBeVisible();
   });
 
   it('shows file import section', async () => {
