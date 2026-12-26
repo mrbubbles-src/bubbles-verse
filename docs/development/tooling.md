@@ -95,6 +95,14 @@ These are upper limits for one command. The test scripts override `VITEST_MAX_WO
 
 Start with focused tests, for example `bun run --filter "@bubbles/ui" test __tests__/pagination.test.tsx --maxWorkers=1`. When several agents work on the same revision, have one run the full checks and share the results.
 
+When repeating `test:limited` with a warm Turbo cache, you can optionally skip cached logs. This POSIX shell command keeps the same worker limits.
+
+```sh
+VITEST_MAX_WORKERS=2 bunx --no-install turbo run test --concurrency=2 --output-logs=new-only -- --run
+```
+
+Cache hits still show their task names and hashes. For final verification, run `bun run test:limited` with full output so cached warnings stay visible. Put Turbo options before `--` because the root test scripts already pass everything after it to the test runners.
+
 ## Transitive security updates
 
 The root Bun overrides apply to two specific parent packages. The Editor.js toggle tool requests UUID 9 and resolves to the maintained CommonJS-compatible 11.x fix. Drizzle Kit’s legacy TypeScript loader resolves its esbuild transform dependency to the patched 0.25.x line. Recheck both parent ranges on maintenance updates and remove the overrides when the parents adopt patched dependencies.
