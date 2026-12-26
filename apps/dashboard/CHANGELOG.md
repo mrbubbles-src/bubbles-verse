@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Run server and logic tests without creating a DOM or loading React Testing Library. Keep browser setup for component tests.
+
 - Reject failed Orbit requests even if the response looks like a successful suggestion. Keep usage receipts from structured errors.
 - Add German and English routes for sign-in, editorial work, account management and private usage. Preserve filters, content IDs and the OAuth callback, refresh both languages after writes and localize the generic public link preview.
 
@@ -20,6 +22,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Bind dashboard access to a verified GitHub ID, Supabase user and active OAuth session. Vault writes, dashboard roles and row policies use the same membership check. Pending invitations cannot replace the last verified owner.
 
 ### Fixed
+
+- Report invalid public Dashboard settings at the start of `next build`, before compiling and prerendering routes.
 
 - Explain published pin reservations, career highlights and withdrawals. Reveal clipped navigation, account and content labels on demand.
 

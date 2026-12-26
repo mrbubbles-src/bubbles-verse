@@ -18,6 +18,12 @@ Configuration lives in [`turbo.json`](../../turbo.json).
 | `typecheck` | Runs through the typecheck graph                                                                  |
 | `format`    | `turbo run format` runs workspace scripts. The root `bun run format` command uses the shared CLI. |
 
+### Documentation and task caches
+
+Lint, typecheck and test exclude each workspace’s `README.md`, `CHANGELOG.md`, `AGENTS.md` and `docs/**/*.md` from their task inputs. Turbo also hashes dependencies of the repository root globally. For example, editing `packages/typescript-config/README.md` can still invalidate all checks. Build and formatting inputs are unchanged.
+
+Keep fixtures and application content outside those documentation paths. If a check starts reading a documentation file, restore that input in [the task configuration](../../turbo.json).
+
 ### Useful filters
 
 ```bash

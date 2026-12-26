@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Run server and selected helper tests in the Node environment. Keep jsdom for browser and DOM parsing tests.
+
 - Localize metadata, EditorJS tools, imports and live previews in German and English without rewriting the document or draft keys.
 
 - Delegate signed image uploads to `@bubbles/cloudinary` and keep the existing EditorJS adapter and its imports compatible.

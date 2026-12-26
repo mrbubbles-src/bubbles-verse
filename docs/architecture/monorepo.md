@@ -87,7 +87,7 @@ Shared TypeScript baselines for apps and internal packages.
 
 - [`turbo.json`](../../turbo.json) uses `dependsOn: ["^build"]` so dependencies build before consumers.
 - Shared packages are consumed through `workspace:*` links.
-- Build outputs are captured primarily from `.next/**` for app workspaces.
+- Turbo restores production files from `.next/` and prepared artwork from `build/social/`. It leaves the compiler cache in `.next/cache/` and the running dev server's state in `.next/dev/` alone.
 
 ## Next.js note
 

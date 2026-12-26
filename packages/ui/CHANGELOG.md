@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Use the Node test environment for CSS token and language routing checks.
+
 - Keep the selected language in the sidebar user menu and support a local return destination after POST sign-out.
 
 ### Added
