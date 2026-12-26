@@ -25,7 +25,7 @@ import { sectionDraft, sectionIssue } from '@bubbles/website-content/sections';
 import { OrbitPanel } from '@/components/project-texts/suggestions';
 import { sectionGroups } from '@/components/project-texts/translation';
 import { useCopy } from '@/i18n/client';
-import { CareerFields, newPosition } from './career-fields';
+import { CareerFields, CareerPreview, newPosition } from './career-fields';
 import { HomeFields, HomePreview } from './home-fields';
 import { WebsiteImageUpload } from './image-upload';
 import { MascotArtwork, MascotFields } from './mascot-fields';
@@ -127,50 +127,7 @@ function Preview({
         </p>
       </div>
     );
-  return (
-    <div lang={language} className="space-y-4 wrap-anywhere">
-      <div className="space-y-1">
-        <p className="text-sm font-medium text-primary">
-          {draft.copy[language].periodLabel}
-        </p>
-        <h3 className="font-heading text-xl font-semibold">
-          {label || (de ? 'Deine Station' : 'Your milestone')}
-        </h3>
-        {draft.kind === 'organization' && (
-          <p className="text-muted-foreground">
-            {draft.copy[language].summary}
-          </p>
-        )}
-      </div>
-      {draft.kind === 'milestone' ? (
-        <p className="leading-relaxed whitespace-pre-line">
-          {draft.copy[language].description || empty}
-        </p>
-      ) : (
-        <ol className="flex flex-col gap-5">
-          {draft.positions.map(
-            ({ id, copy, employmentPeriod: { start, end } }) => (
-              <li
-                className="space-y-1 border-s-2 border-primary/40 ps-4"
-                key={id}>
-                <h4 className="font-semibold">
-                  {copy[language].title || (de ? 'Neue Rolle' : 'New role')}
-                </h4>
-                {start && (
-                  <p className="text-sm text-muted-foreground">
-                    {start} – {end || (de ? 'Heute' : 'Present')}
-                  </p>
-                )}
-                <p className="leading-relaxed whitespace-pre-line">
-                  {copy[language].description || empty}
-                </p>
-              </li>
-            )
-          )}
-        </ol>
-      )}
-    </div>
-  );
+  return <CareerPreview draft={draft} language={language} />;
 }
 
 const noSources: readonly ProjectTextSource[] = [];
@@ -220,6 +177,7 @@ export function SectionEditor({
         title(item, uiLanguage === 'de' ? 'en' : 'de') ||
         sectionName;
   const name = displayName(draft);
+  const career = draft.kind === 'organization' || draft.kind === 'milestone';
   return (
     <section className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
@@ -267,6 +225,21 @@ export function SectionEditor({
           {language === 'de' ? t('Deutsch') : t('Englisch')}
         </legend>
         <FieldGroup className="min-w-0">
+          {career && (
+            <div className="flex items-center justify-between gap-2">
+              <h2
+                id="career-fields"
+                tabIndex={-1}
+                className="scroll-mt-24 font-heading text-xl font-semibold">
+                {t('Station')}
+              </h2>
+              <a
+                className="text-sm font-medium text-primary underline-offset-4 hover:underline lg:hidden"
+                href="#career-preview">
+                {t('Zur Vorschau')}
+              </a>
+            </div>
+          )}
           {draft.kind === 'intro' ? (
             <HomeFields draft={draft} language={language} change={setDraft} />
           ) : draft.kind === 'mascot' ? (
@@ -321,9 +294,18 @@ export function SectionEditor({
             </Field>
           )}
         </FieldGroup>
-        <div className="dashboard-studio-panel min-w-0 space-y-5 p-4 sm:p-5">
+        <div
+          className={
+            'dashboard-studio-panel min-w-0 space-y-5 p-4 sm:p-5 ' +
+            (career
+              ? 'lg:sticky lg:top-24 lg:max-h-[calc(100svh-13rem)] lg:overflow-auto'
+              : '')
+          }>
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-heading text-lg font-semibold">
+            <h2
+              id={career ? 'career-preview' : undefined}
+              tabIndex={career ? -1 : undefined}
+              className="scroll-mt-24 font-heading text-lg font-semibold">
               {t('Vorschau')}
             </h2>
             <span className="text-sm text-muted-foreground">
@@ -331,6 +313,13 @@ export function SectionEditor({
             </span>
           </div>
           <Preview draft={draft} language={language} website={website} />
+          {career && (
+            <a
+              className="inline-block text-sm font-medium text-primary hover:underline lg:hidden"
+              href="#career-fields">
+              {t('Zurück zu den Feldern')}
+            </a>
+          )}
           {home && stage === 'development' && (
             <a
               className="inline-flex text-sm font-medium underline underline-offset-4"

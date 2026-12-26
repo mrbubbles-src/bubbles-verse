@@ -13,11 +13,7 @@ import { OverflowTooltip } from '@bubbles/ui/components/text-hint';
 import {
   Add01Icon,
   ArrowUpRight01Icon,
-  BookOpen01Icon,
-  FavouriteIcon,
-  GlobeIcon,
   HugeiconsIcon,
-  Notebook01Icon,
   PencilEdit01Icon,
 } from '@bubbles/ui/lib/hugeicons';
 import { Button, buttonVariants } from '@bubbles/ui/shadcn/button';
@@ -31,6 +27,7 @@ import {
 
 import { useCopy } from '@/i18n/client';
 import Orbit from '@/public/images/icon/bubbles-verse-dashboard-icon.webp';
+import { CareerMarker } from './career-marker';
 import { SectionEditor } from './editor';
 import { MascotArtwork } from './mascot-fields';
 
@@ -111,13 +108,6 @@ function Entry({
   const text = company
     ? draft.copy[language].summary || draft.copy[fallback].summary
     : draft.copy[language].description || draft.copy[fallback].description;
-  const icon = company
-    ? draft.marker === 'education'
-      ? BookOpen01Icon
-      : draft.marker === 'startup'
-        ? GlobeIcon
-        : Notebook01Icon
-    : FavouriteIcon;
   return (
     <OverflowTooltip text={text}>
       <button
@@ -130,8 +120,17 @@ function Entry({
             draft.copy[fallback].periodLabel ||
             t('Ohne Zeitraum')}
         </span>
-        <span className="relative col-start-1 row-span-3 row-start-1 grid size-10 place-items-center rounded-full bg-primary/10 text-primary md:col-start-2 md:row-span-1 md:size-12">
-          <HugeiconsIcon icon={icon} className="size-5 md:size-6" />
+        <span
+          className={
+            'relative col-start-1 row-span-3 row-start-1 grid size-10 place-items-center rounded-full md:col-start-2 md:row-span-1 md:size-12 ' +
+            (company && draft.isCurrentEmployer
+              ? 'bg-primary/15 text-primary'
+              : 'bg-muted text-muted-foreground')
+          }>
+          <CareerMarker
+            kind={company ? draft.marker : 'milestone'}
+            className="size-5 md:size-6"
+          />
         </span>
         <span className="col-start-2 flex min-w-0 flex-col gap-1 md:col-start-3">
           <span className="font-heading text-lg font-semibold wrap-anywhere group-hover:text-primary sm:text-xl">
