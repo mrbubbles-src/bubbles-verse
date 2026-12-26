@@ -51,6 +51,19 @@ it('prerenders Buddy before the browser reads the fragment', () => {
   );
 });
 
+it('gives the default story a link when its selected tab is clicked', async () => {
+  const user = userEvent.setup();
+  window.history.replaceState({ visit: 2 }, '', '/de?from=test#bubbles-verse');
+  render(<MascotFamily labels={de.mascots} items={mascots} />);
+  const buddy = screen.getByRole('tab', { name: 'Buddy', selected: true });
+  await user.click(buddy);
+  expect(window.location.search + window.location.hash).toBe(
+    '?from=test#buddy'
+  );
+  expect(window.history.state).toEqual({ visit: 2 });
+  expect(buddy).toHaveAttribute('aria-selected', 'true');
+});
+
 it('stops using the initial URL target when switching stories after a deep link', async () => {
   const user = userEvent.setup();
   window.history.replaceState(null, '', '/de#dotty');

@@ -87,7 +87,16 @@ export function MascotFamily({
 
   if (!selected) return null;
   const orbit =
-    items.length <= 7 && items.every((item) => item.name.length <= 9);
+    items.length <= 7 && items.every((item) => item.name.length <= 7);
+
+  function selectStory(value: unknown) {
+    if (typeof value !== 'string') return;
+    const anchor = anchors.get(value);
+    if (!anchor) return;
+    setSelection(value);
+    if (window.location.hash !== '#' + encodeURIComponent(anchor))
+      window.history.replaceState(window.history.state, '', '#' + anchor);
+  }
 
   return (
     <section
@@ -100,15 +109,7 @@ export function MascotFamily({
         value={selected}
         className="siblings wrap"
         data-default={selection === undefined ? '' : undefined}
-        onValueChange={(value) => {
-          if (typeof value !== 'string' || !anchors.has(value)) return;
-          setSelection(value);
-          window.history.replaceState(
-            window.history.state,
-            '',
-            '#' + anchors.get(value)
-          );
-        }}>
+        onValueChange={selectStory}>
         <div className="family-intro">
           <h2 id="mascots-title">{labels.heading}</h2>
           <p>{labels.intro}</p>
@@ -125,6 +126,7 @@ export function MascotFamily({
               key={id}
               value={id}
               aria-label={name}
+              onClick={id === selected ? () => selectStory(id) : undefined}
               style={
                 orbit ? orbitPosition(index, active, items.length) : undefined
               }

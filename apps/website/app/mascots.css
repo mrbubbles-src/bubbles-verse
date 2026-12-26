@@ -1,4 +1,5 @@
 .mascots {
+  overflow-x: clip;
   margin-top: clamp(3rem, 5.5vw, 5rem);
   background:
     radial-gradient(
@@ -123,6 +124,11 @@
   position: absolute;
   translate: -50% -50%;
   width: 21%;
+  padding-inline: 0;
+  font-size: clamp(0.8rem, 3.8cqi, 1rem);
+}
+.siblings [data-orbit] .moving-label {
+  line-height: 1.26;
 }
 .siblings [data-orbit] img {
   height: 18cqi;
@@ -138,6 +144,12 @@
   filter: drop-shadow(
     0 0.55rem 0.85rem color-mix(in srgb, var(--primary) 22%, transparent)
   );
+}
+
+/* Reserve space when a neighbour sits directly above the selection or names wrap. */
+.siblings :is([data-orbit='4'], [data-orbit='6'], [data-orbit='7']) {
+  min-height: 26.5rem;
+  aspect-ratio: 0.96;
 }
 
 .siblings :is([data-orbit='6'], [data-orbit='7']) {
@@ -181,7 +193,7 @@
 }
 
 @media (min-width: 35rem) {
-  .siblings [data-orbit] {
+  .siblings [data-orbit='5'] {
     aspect-ratio: 1.22;
   }
 }
