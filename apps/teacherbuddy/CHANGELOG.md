@@ -13,6 +13,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Fit loading cards to narrow screens and announce the wait in the selected language.
+
 - Let browsers reuse the public SVG tab icon for one hour across page changes in production.
 
 - Generate public Buddy previews for all six classroom tools and the home page from local assets.

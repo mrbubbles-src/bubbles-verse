@@ -44,7 +44,7 @@ Use `getCopy()` in Server Components and `useCopy()` in client components. Germa
 - Vault editorial statuses use shared yellow `Entwurf` and green
   `Veröffentlicht` badge variants from `@bubbles/ui`.
 - `/vault/preview/new` and `/vault/preview/[id]` now open the current draft or saved entry as a fullscreen preview in a separate tab without being treated like another editor route in the sidebar.
-- The protected dashboard route group now ships matching loading, error, and not-found surfaces so route transitions and missing pages stay on-brand instead of falling back to generic Next.js states.
+- During session checks the Dashboard renders a neutral shell with no account details or controls. Once authorized, the route and page fallbacks reserve space for lists, projects, Website content, usage or the profile. A single translated status describes the wait.
 - Shared fonts, globals, theme provider, and toast host are wired in.
 - Dashboard styles import `@bubbles/markdown-renderer/styles/renderer` so Vault previews receive shared markdown renderer CSS such as inline-code styling and code color variables.
 - Redirect-based success/error toasts for `/account`, `/profile`, `/vault/categories`, and `/vault/entries` now run through one shared dashboard bridge in the `(dashboard)` layout instead of per-page wrappers.

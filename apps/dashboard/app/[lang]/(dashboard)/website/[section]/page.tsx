@@ -16,6 +16,7 @@ import { notFound } from 'next/navigation';
 
 import { section } from '@bubbles/website-content/sections';
 
+import { DashboardRouteLoadingDetails } from '@/components/dashboard-route-loading-details';
 import { SectionWorkspace } from '@/components/website-sections/workspace';
 import { getCopy } from '@/i18n/server';
 
@@ -25,7 +26,13 @@ export default async function WebsiteEditor({ params }: Props) {
   const { t } = await getCopy();
 
   return (
-    <Suspense fallback={<p role="status">{t('Inhalte werden geladen …')}</p>}>
+    <Suspense
+      fallback={
+        <DashboardRouteLoadingDetails
+          layout="website"
+          message={t('Inhalte werden geladen …')}
+        />
+      }>
       <OwnerSection params={params} />
     </Suspense>
   );

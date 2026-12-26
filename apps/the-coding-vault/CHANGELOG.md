@@ -6,7 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-- Show the animated loading messages in the selected language.
+- Reserve space for the article from the first paint. Replace the growing terminal log with one localized status line.
 - Translate the public and legacy admin interface, redirects, dates and previews into German and English.
 
 - Use the shared footer with the Vault privacy notice on the public and legacy admin layouts.

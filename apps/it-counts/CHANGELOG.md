@@ -15,6 +15,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Wait for local activity and the XP calculation before showing progress, history or the level result. Show a loading skeleton during startup.
+
 - Preload the heading and body fonts without requesting the unused code font.
 
 - Build a Dotty link preview for each named page using only public copy and a local image.

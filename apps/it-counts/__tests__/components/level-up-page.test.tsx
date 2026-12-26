@@ -44,6 +44,7 @@ describe('LevelUpPage', () => {
     render(<LevelUpPage />);
     expect(mockRedirect).not.toHaveBeenCalled();
     expect(screen.queryByRole('heading')).toBeNull();
+    expect(screen.getByRole('status')).toHaveTextContent('Loading activity');
   });
 
   it('recomputes XP before redirecting on a real cold start, including Strict Mode replay', () => {

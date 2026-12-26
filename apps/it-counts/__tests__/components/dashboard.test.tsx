@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { act, render, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import Home from '@/app/[lang]/page';
+import { useUiStore } from '@/hooks/use-ui-store';
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn() }),
@@ -65,16 +66,20 @@ vi.mock('@/hooks/use-activity-store', () => ({
   ),
 }));
 
-vi.mock('@/hooks/use-settings-store', () => ({
-  useSettingsStore: vi.fn((selector) =>
-    selector({
-      settings: {},
-      loadFromStorage: vi.fn(),
-      getSetting: vi.fn(() => undefined),
-      setSetting: vi.fn(),
-    })
-  ),
-}));
+vi.mock('@/hooks/use-settings-store', () => {
+  const state = {
+    settings: {},
+    loadFromStorage: vi.fn(),
+    getSetting: vi.fn(() => undefined),
+    setSetting: vi.fn(),
+  };
+  return {
+    useSettingsStore: Object.assign(
+      vi.fn((select) => select(state)),
+      { getState: () => state }
+    ),
+  };
+});
 
 vi.mock('@/lib/messages', () => ({
   getRandomMessage: vi.fn((context: string) =>
@@ -85,6 +90,30 @@ vi.mock('@/lib/messages', () => ({
 }));
 
 describe('Dashboard Shell', () => {
+  beforeEach(() => {
+    useUiStore.setState({
+      hydration: 'ready',
+      sessionMessage: null,
+      sessionMessageShown: false,
+    });
+  });
+
+  it('waits for the local snapshot instead of showing an empty level during startup', () => {
+    useUiStore.setState({ hydration: 'initial' });
+    render(<Home />);
+    expect(screen.getByRole('status')).toHaveTextContent('Loading activity');
+    expect(screen.queryByLabelText('0 of 100 XP')).toBeNull();
+    act(() => {
+      useUiStore.setState({ hydration: 'loaded' });
+    });
+    expect(screen.queryByLabelText('0 of 100 XP')).toBeNull();
+    act(() => {
+      useUiStore.setState({ hydration: 'ready' });
+    });
+    expect(screen.getByLabelText('0 of 100 XP')).toBeInTheDocument();
+    expect(screen.queryByText(/Loading activity/)).toBeNull();
+  });
+
   it('renders the XP hero number', () => {
     render(<Home />);
     expect(screen.getByLabelText('0 of 100 XP')).toBeInTheDocument();
