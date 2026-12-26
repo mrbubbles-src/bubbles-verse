@@ -89,6 +89,7 @@ The Drizzle/Postgres client is cached process-wide so local Next.js HMR does not
 - Next.js Cache Components are enabled for the dashboard.
 - Auth and allowlist checks stay outside `use cache`; `requireDashboardSession()` uses React `cache()` only to dedupe work inside a single request.
 - Stable dashboard reads use the shared `dashboard` cache profile and explicit tags from `lib/cache/tags.ts`.
+- Website project lists queue projects and mascot options together after the owner check and transaction-local role change. The public feed queues all four reads on one read-only, repeatable-read transaction. Validate links after the reads finish and reject the entire response if any read fails.
 - Server Actions invalidate fresh reads with `updateTag(...)`; Route Handlers use `revalidateTag(..., { expire: 0 })`.
 - Cached dashboard data currently targets short-lived freshness: 1 minute stale, 5 minutes revalidate, and 1 hour expire.
 

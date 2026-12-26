@@ -47,13 +47,16 @@ export function listProjects(stage: ProjectStage, session: DashboardSession) {
   return db.transaction(async (tx) => {
     const area = await editor(tx, stage, session);
     const table = area.projects;
-    const rows = await tx.execute(
-      sql`select ${fields} from ${table} order by (draft->>'order')::integer,id`
-    );
+    const [rows, mascots] = await Promise.all([
+      tx.execute(
+        sql`select ${fields} from ${table} order by (draft->>'order')::integer,id`
+      ),
+      publishedMascotOptions(tx, area),
+    ]);
     const records = Array.from(rows, (row) =>
       projectRecord.parse({ ...row, draft: parseDraft(stage, row.draft) })
     );
-    return { records, mascots: await publishedMascotOptions(tx, area) };
+    return { records, mascots };
   });
 }
 
@@ -122,10 +125,13 @@ export function publishedWebsite(stage: ProjectStage, locale: ProjectLocale) {
   return db.transaction(
     async (tx) => {
       const area = await reader(tx, stage);
-      const sections = await publicSections(tx, area, stage, locale);
-      const rows = await tx.execute(
-        sql`select id,published from ${area.projects} where published is not null order by (published->>'order')::integer,id`
-      );
+      // Queue independent reads on this transaction's connection before validating links.
+      const [sections, rows] = await Promise.all([
+        publicSections(tx, area, stage, locale),
+        tx.execute(
+          sql`select id,published from ${area.projects} where published is not null order by (published->>'order')::integer,id`
+        ),
+      ]);
       const projects = Array.from(rows, (row) => {
         const draft = parseDraft(stage, row.published);
         if (projectIssue(draft, sections.mascots))

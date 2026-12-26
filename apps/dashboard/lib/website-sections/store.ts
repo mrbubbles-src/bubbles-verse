@@ -180,15 +180,20 @@ export async function publicSections(
       return { id: projectId.parse(row.id), draft };
     });
   }
-  const mascots = (await published('mascots')).flatMap(({ id, draft }) =>
+  const [mascotRows, careerRows, texts] = await Promise.all([
+    published('mascots'),
+    published('career'),
+    published('texts'),
+  ]);
+  const mascots = mascotRows.flatMap(({ id, draft }) =>
     draft.kind === 'mascot' ? [localizeMascot(id, draft, locale)] : []
   );
-  const career = (await published('career')).flatMap(({ id, draft }) =>
+  const career = careerRows.flatMap(({ id, draft }) =>
     draft.kind === 'organization' || draft.kind === 'milestone'
       ? [localizeCareer(id, draft, locale)]
       : []
   );
-  const home = (await published('texts'))[0]?.draft;
+  const home = texts[0]?.draft;
   return {
     mascots,
     career,
