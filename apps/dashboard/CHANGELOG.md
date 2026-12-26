@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Remove the unused profile and statistics panels from the home components. Quick actions, published content and the home data model are unchanged.
+
 - Keep the editor and Markdown preview out of initial navigation scripts by using the draft helpers directly.
 
 - Run server and logic tests without creating a DOM or loading React Testing Library. Keep browser setup for component tests.
