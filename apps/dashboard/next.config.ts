@@ -1,6 +1,10 @@
 import type { NextConfig } from 'next';
 
+import { PHASE_PRODUCTION_BUILD } from 'next/constants.js';
+
 import { withSocialCards } from '@bubbles/social-cards/prepare';
+
+import { getPublicDashboardEnv } from './lib/env';
 
 const nextConfig: NextConfig = {
   // next-cloudinary passes this string to a truthiness check, where even "false" opts in.
@@ -31,6 +35,14 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
 };
 
-export default withSocialCards(nextConfig, {
+const configure = withSocialCards(nextConfig, {
   mascot: 'public/images/icon/bubbles-verse-dashboard-icon.png',
 });
+
+// Next typegen also uses the production build phase and needs no credentials.
+export default async function dashboardConfig(phase: string) {
+  if (phase === PHASE_PRODUCTION_BUILD && process.argv[2] === 'build') {
+    getPublicDashboardEnv();
+  }
+  return configure(phase);
+}
