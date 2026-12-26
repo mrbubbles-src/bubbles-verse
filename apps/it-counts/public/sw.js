@@ -47,7 +47,7 @@ function isNavigationRequest(request) {
 }
 
 /**
- * Stores successful responses in the provided cache without blocking the caller.
+ * Saves a copy for offline use when storage is available.
  *
  * @param {string} cacheName Target cache bucket.
  * @param {Request} request Original request.
@@ -59,8 +59,12 @@ async function cacheResponse(cacheName, request, response) {
     return;
   }
 
-  const cache = await caches.open(cacheName);
-  await cache.put(request, response.clone());
+  try {
+    const cache = await caches.open(cacheName);
+    await cache.put(request, response.clone());
+  } catch {
+    // A failed cache write must leave the fresh network response usable.
+  }
 }
 
 /**

@@ -33,6 +33,7 @@ type RequestLike = {
  *   keysMock: ReturnType<typeof vi.fn>
  *   listeners: Record<string, ServiceWorkerListener>
  *   matchMock: ReturnType<typeof vi.fn>
+ *   openMock: ReturnType<typeof vi.fn>
  *   putMock: ReturnType<typeof vi.fn>
  *   skipWaitingMock: ReturnType<typeof vi.fn>
  * }}
@@ -51,8 +52,9 @@ function loadServiceWorkerHarness() {
     'it-counts-pages-v1',
     'other-cache',
   ]);
-  const matchMock = vi.fn(async () => undefined);
+  const matchMock = vi.fn(async (): Promise<Response | undefined> => undefined);
   const putMock = vi.fn(async () => undefined);
+  const openMock = vi.fn(async () => ({ addAll: addAllMock, put: putMock }));
   const skipWaitingMock = vi.fn();
 
   const context = vm.createContext({
@@ -62,10 +64,7 @@ function loadServiceWorkerHarness() {
       delete: deleteMock,
       keys: keysMock,
       match: matchMock,
-      open: vi.fn(async () => ({
-        addAll: addAllMock,
-        put: putMock,
-      })),
+      open: openMock,
     },
     fetch: fetchMock,
     self: {
@@ -92,9 +91,23 @@ function loadServiceWorkerHarness() {
     keysMock,
     listeners,
     matchMock,
+    openMock,
     putMock,
     skipWaitingMock,
   };
+}
+
+const navigation = {
+  method: 'GET',
+  mode: 'navigate',
+  url: 'https://itcounts.mrbubbles.test/history',
+};
+
+function intercept(listener: ServiceWorkerListener, request = navigation) {
+  const respondWith = vi.fn<(response: Promise<Response>) => void>();
+  listener({ request, respondWith });
+  expect(respondWith).toHaveBeenCalledOnce();
+  return respondWith.mock.calls[0]![0];
 }
 
 describe('custom service worker', () => {
@@ -141,25 +154,82 @@ describe('custom service worker', () => {
   it('handles page navigations with network-first caching', async () => {
     const { fetchMock, listeners, matchMock, putMock } =
       loadServiceWorkerHarness();
-    const request: RequestLike = {
-      method: 'GET',
-      mode: 'navigate',
-      url: 'https://itcounts.mrbubbles.test/history',
-    };
 
-    let responsePromise: Promise<Response> | undefined;
-    listeners.fetch!({
-      request,
-      respondWith: (response) => {
-        responsePromise = response;
-      },
-    });
+    const response = await intercept(listeners.fetch!);
 
-    await responsePromise;
-
-    expect(fetchMock).toHaveBeenCalledWith(request);
-    expect(putMock).toHaveBeenCalledWith(request, expect.any(Response));
+    expect(await response.text()).toBe('fresh');
+    expect(fetchMock).toHaveBeenCalledWith(navigation);
+    expect(putMock).toHaveBeenCalledWith(navigation, expect.any(Response));
     expect(matchMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['openMock', false],
+    ['openMock', true],
+    ['putMock', false],
+    ['putMock', true],
+  ] as const)(
+    'returns fresh HTML if %s fails (old copy %s)',
+    async (failure, old) => {
+      const worker = loadServiceWorkerHarness();
+      if (old) worker.matchMock.mockResolvedValue(new Response('old'));
+      worker[failure].mockRejectedValueOnce(new Error('storage unavailable'));
+
+      const response = await intercept(worker.listeners.fetch!);
+
+      expect(worker[failure]).toHaveBeenCalledOnce();
+      expect(response.status).toBe(200);
+      expect(await response.text()).toBe('fresh');
+      expect(worker.matchMock).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each(['openMock', 'putMock'] as const)(
+    'keeps a fetched static asset if %s fails after a cache miss',
+    async (failure) => {
+      const worker = loadServiceWorkerHarness();
+      worker[failure].mockRejectedValueOnce(new Error('storage unavailable'));
+      const response = await intercept(worker.listeners.fetch!, {
+        method: 'GET',
+        mode: 'cors',
+        url: 'https://itcounts.mrbubbles.test/icon1.png',
+      });
+
+      expect(worker.matchMock).toHaveBeenCalledOnce();
+      expect(worker[failure]).toHaveBeenCalledOnce();
+      expect(await response.text()).toBe('fresh');
+    }
+  );
+
+  it.each([true, false])(
+    'uses the offline fallback on a network failure (old copy %s)',
+    async (old) => {
+      const { listeners, fetchMock, matchMock, putMock } =
+        loadServiceWorkerHarness();
+      fetchMock.mockRejectedValueOnce(new TypeError('offline'));
+      if (old) matchMock.mockResolvedValue(new Response('old'));
+
+      const response = await intercept(listeners.fetch!);
+
+      expect(matchMock).toHaveBeenCalledWith(navigation);
+      expect(response.status).toBe(old ? 200 : 503);
+      expect(await response.text()).toBe(old ? 'old' : 'Offline');
+      expect(putMock).not.toHaveBeenCalled();
+    }
+  );
+
+  it('passes an HTTP error through without caching it or serving stale HTML', async () => {
+    const { listeners, fetchMock, matchMock, openMock } =
+      loadServiceWorkerHarness();
+    fetchMock.mockResolvedValueOnce(new Response('busy', { status: 503 }));
+    matchMock.mockResolvedValue(new Response('old'));
+
+    const response = await intercept(listeners.fetch!);
+
+    expect(response.status).toBe(503);
+    expect(await response.text()).toBe('busy');
+    expect(matchMock).not.toHaveBeenCalled();
+    expect(openMock).not.toHaveBeenCalled();
   });
 
   it('does not intercept Next.js build assets', () => {
