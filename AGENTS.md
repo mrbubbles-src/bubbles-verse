@@ -29,6 +29,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 ## Verification and merges
 
 - Verify the changed behavior with relevant tests and, for affected UI interactions, a real browser check. Report what you tested and what remains unverified.
+- Coordinate full checks across agents to avoid duplicate or overlapping runs.
 - Before marking a PR ready to merge, verify that all required CI checks have passed for its latest commit. Investigate failures and fix the underlying issue. Do not disable checks, weaken assertions, or suppress findings just to make CI pass.
 - For a suspected false positive, show evidence and propose a narrow exception for review. Only an owner may explicitly approve a one-time merge bypass for a specific PR and named check. Document why and what remains unverified. A bypass is not a pass.
 - Use React Doctor's PR checks by default. For local diagnosis or an explicit audit, follow [the repo's React Doctor workflow](docs/development/react-doctor.md). Do not repeat the full CI scan locally for routine changes.

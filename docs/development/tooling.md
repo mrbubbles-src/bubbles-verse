@@ -80,14 +80,20 @@ Keep the GitHub dependency in [package.json](../../package.json) and the reusabl
 - Plugins: import sorting + Tailwind class sorting
 - Tailwind sorting resolves through `packages/ui/src/styles/globals.css`
 
-## Testing entrypoints
+## Running checks locally
 
-Testing is workspace-local, not a root Turbo task everywhere yet.
+Use `bun run test` and `bun run build` as usual. On a smaller or busy machine, the following commands run the same tasks with less parallel work. They can reuse the same cached results.
 
-- `apps/it-counts` - Vitest + RTL + jsdom
-- `apps/teacherbuddy` - Vitest + RTL + jsdom
+| Optional command        | Concurrent workspaces | Vitest workers per workspace |
+| ----------------------- | --------------------: | ---------------------------: |
+| `bun run test:serial`   |                     1 |                            1 |
+| `bun run test:limited`  |                     2 |                            2 |
+| `bun run build:serial`  |                     1 |                            — |
+| `bun run build:limited` |                     2 |                            — |
 
-Run tests from the owning app until the repo adds a shared root test graph.
+These are upper limits for one command. The test scripts override `VITEST_MAX_WORKERS` for that run only. The Vault uses Bun’s test runner. Next.js manages its own workers within each build. Memory use can still vary, and lower concurrency may take longer.
+
+Start with focused tests, for example `bun run --filter "@bubbles/ui" test __tests__/pagination.test.tsx --maxWorkers=1`. When several agents work on the same revision, have one run the full checks and share the results.
 
 ## Transitive security updates
 
