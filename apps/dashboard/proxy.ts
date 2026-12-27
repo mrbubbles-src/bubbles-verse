@@ -54,6 +54,7 @@ export const config = {
     '/website/mascots',
     '/vault',
     '/vault/categories',
+    '/vault/drafts',
     '/vault/entries',
     '/vault/entries/new',
     '/vault/entries/:id',

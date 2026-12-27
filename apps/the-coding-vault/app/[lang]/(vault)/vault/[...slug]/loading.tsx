@@ -4,7 +4,7 @@ import { getCopy } from '@/i18n/server';
 export default async function Loading() {
   const { t } = await getCopy();
   return (
-    <section className="container mx-auto min-w-0 p-2">
+    <section className="min-w-0">
       <noscript>
         <div className="mx-auto max-w-xl space-y-4 py-8 leading-relaxed">
           <h1 className="text-3xl font-bold">The Coding Vault</h1>

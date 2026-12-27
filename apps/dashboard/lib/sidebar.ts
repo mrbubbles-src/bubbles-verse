@@ -1,4 +1,5 @@
 import type { DashboardAccessRole } from '@/lib/account/dashboard-access.shared';
+import type { LocalDraft } from '@/lib/vault/local-draft-storage';
 import type {
   BubblesBreadcrumb,
   BubblesSidebarData,
@@ -11,97 +12,92 @@ import {
   getDashboardRoutePath,
   ROUTE_PAGE_META_BY_PATH,
 } from '@/lib/page-meta';
-import {
-  clearVaultEntryDraft,
-  getVaultEntryDraftLabel,
-} from '@/lib/vault/entry-drafts';
+import { getVaultEntryDraftLabel } from '@/lib/vault/entry-drafts';
+import { discardLocalDraft } from '@/lib/vault/local-draft-storage';
 
 import {
   BookOpen01Icon,
   Cancel01Icon,
+  ChartColumnIcon,
   DashboardSquare01Icon,
   FavouriteIcon,
   Files02Icon,
   Notebook01Icon,
   PencilEdit01Icon,
-  SparklesIcon,
   TagsIcon,
   UserGroupIcon,
 } from '@bubbles/ui/lib/hugeicons';
 import { localPath } from '@bubbles/ui/lib/languages';
+import { toast } from '@bubbles/ui/lib/sonner';
 
 import { copy } from '@/i18n/copy';
 import Icon from '@/public/images/icon/bubbles-verse-dashboard-icon.webp';
 import Logo from '@/public/images/logo/bubbles-verse-dashboard-logo-full.webp';
 
-export type DashboardDraftNavigationItem = {
-  key: string;
-  kind: 'create' | 'edit';
-  href: '/vault/entries/new' | `/vault/entries/${string}`;
-  navigateHref?: string;
-};
-
-/**
- * Converts temporary editor drafts into recursive sidebar child items.
- *
- * @param drafts - Draft routes currently known to the shell.
- * @returns Sidebar child items inserted below `Einträge`.
- */
 function getDashboardDraftSidebarItems(
-  drafts: DashboardDraftNavigationItem[],
-  language?: Language
+  drafts: LocalDraft[],
+  language?: Language,
+  activeHref?: string
 ): BubblesSidebarItem[] {
   const { label } = copy[language ?? 'de'];
   const url = (path: string) => (language ? localPath(language, path) : path);
-  return drafts.map((draft) => ({
-    id: `vault-entry-draft-${draft.key}`,
-    title: label(getVaultEntryDraftLabel(draft.kind)),
-    href: url(draft.href),
-    navigateHref: draft.navigateHref ? url(draft.navigateHref) : undefined,
-    action: {
-      ariaLabel: label('Entwurf verwerfen'),
-      className:
-        'ring-0 peer-hover/menu-sub-button:text-sidebar-accent-foreground peer-data-active/menu-sub-button:text-sidebar-accent-foreground aria-expanded:text-sidebar-accent-foreground',
-      href: url('/vault/entries'),
-      icon: Cancel01Icon,
-      navigateOnItemActiveOnly: true,
-      confirm: {
-        title: label('Entwurf verwerfen?'),
-        description: label(
-          'Nicht gespeicherte Änderungen an diesem lokalen Entwurf gehen verloren.'
-        ),
-        confirmLabel: label('Weiter'),
-        cancelLabel: label('Behalten'),
-        variant: 'destructive',
-        size: 'sm',
-        secondStep: {
-          title: label('Wirklich endgültig verwerfen?'),
-          description: label(
-            'Der lokale Entwurf wird sofort entfernt und lässt sich nicht wiederherstellen.'
-          ),
-          confirmLabel: label('Ja, verwerfen'),
-          cancelLabel: label('Zurück'),
+  // Storage returns newest first. Opening an older draft must not displace a shortcut.
+  const newestCreate = drafts.find((draft) => draft.kind === 'create');
+  const newestEdit = drafts.find((draft) => draft.kind === 'edit');
+  return drafts
+    .filter((draft) => draft === newestCreate || draft === newestEdit)
+    .map((draft) => {
+      return {
+        id: `vault-entry-draft-${draft.key}`,
+        title: draft.title || label(getVaultEntryDraftLabel(draft.kind)),
+        href: draft.navigateHref === activeHref ? url(draft.href) : undefined,
+        navigateHref: url(draft.navigateHref),
+        action: {
+          ariaLabel: label('Entwurf verwerfen'),
+          className:
+            'ring-0 peer-hover/menu-sub-button:text-sidebar-accent-foreground peer-data-active/menu-sub-button:text-sidebar-accent-foreground aria-expanded:text-sidebar-accent-foreground',
+          href: url('/vault/entries'),
+          icon: Cancel01Icon,
+          navigateOnItemActiveOnly: true,
+          confirm: {
+            title: label('Entwurf verwerfen?'),
+            description: label(
+              'Nicht gespeicherte Änderungen an diesem lokalen Entwurf gehen verloren.'
+            ),
+            confirmLabel: label('Weiter'),
+            cancelLabel: label('Behalten'),
+            variant: 'destructive',
+            size: 'sm',
+            secondStep: {
+              title: label('Wirklich endgültig verwerfen?'),
+              description: label(
+                'Der lokale Entwurf wird sofort entfernt und lässt sich nicht wiederherstellen.'
+              ),
+              confirmLabel: label('Ja, verwerfen'),
+              cancelLabel: label('Zurück'),
+            },
+          },
+          onSelect: () => {
+            if (!discardLocalDraft(draft)) {
+              toast.error(
+                label(
+                  'Dieser Entwurf hat sich geändert oder ist nicht mehr verfügbar.'
+                )
+              );
+              return false;
+            }
+          },
+          showOnHover: false,
         },
-      },
-      onSelect: () => {
-        clearVaultEntryDraft({
-          id:
-            draft.kind === 'edit'
-              ? draft.href.replace('/vault/entries/', '')
-              : undefined,
-          mode: draft.kind,
-        });
-      },
-      showOnHover: false,
-    },
-  }));
+      };
+    });
 }
 
 /**
  * Builds the current dashboard sidebar data from the active route.
  *
  * The shared shell keeps the primary navigation intentionally small and only
- * injects temporary draft children below `Einträge` while draft work exists.
+ * shows the most recently changed new post and edit in the sidebar.
  *
  * @param role - The current dashboard user's allowlist role.
  * @param drafts - Optional temporary entry drafts from local storage.
@@ -110,16 +106,17 @@ function getDashboardDraftSidebarItems(
  */
 export function getDashboardSidebarData(
   role: DashboardAccessRole,
-  drafts: DashboardDraftNavigationItem[] = [],
+  drafts: LocalDraft[] = [],
   showUsage = false,
-  language?: Language
+  language?: Language,
+  activeHref?: string
 ): BubblesSidebarData {
   const { label } = copy[language ?? 'de'];
   const url = (path: string) => (language ? localPath(language, path) : path);
   const overviewItems: BubblesSidebarItem[] = [
     {
       id: 'dashboard',
-      title: label('Dashboard'),
+      title: label('Zentrale'),
       href: url('/'),
       icon: DashboardSquare01Icon,
     },
@@ -137,15 +134,21 @@ export function getDashboardSidebarData(
       id: 'ai-usage',
       title: label('KI-Verbrauch'),
       href: url('/ai-usage'),
-      icon: SparklesIcon,
+      icon: ChartColumnIcon,
     });
   }
   const sections: BubblesSidebarData['sections'] = [
-    { id: 'overview', title: label('Übersicht'), items: overviewItems },
+    {
+      id: 'overview',
+      collapsible: true,
+      title: label('Übersicht'),
+      items: overviewItems,
+    },
   ];
   if (role === 'owner') {
     sections.push({
       id: 'website',
+      collapsible: true,
       title: label('Website'),
       items: [
         {
@@ -176,9 +179,14 @@ export function getDashboardSidebarData(
     });
   }
   if (canManageDashboardVault(role)) {
-    const draftItems = getDashboardDraftSidebarItems(drafts, language);
+    const draftItems = getDashboardDraftSidebarItems(
+      drafts,
+      language,
+      activeHref
+    );
     sections.push({
       id: 'coding-vault',
+      collapsible: true,
       title: label('Coding Vault'),
       items: [
         {
@@ -191,7 +199,7 @@ export function getDashboardSidebarData(
           id: 'vault-entries',
           title: label('Einträge'),
           href: url('/vault/entries'),
-          match: 'prefix',
+          match: draftItems.some((item) => item.href) ? 'exact' : 'prefix',
           icon: Files02Icon,
         },
         ...(draftItems.length > 0
@@ -199,6 +207,12 @@ export function getDashboardSidebarData(
               {
                 id: 'vault-entry-drafts',
                 title: label('Entwürfe'),
+                icon: Notebook01Icon,
+                href: url('/vault/drafts'),
+                navigateHref:
+                  drafts.length === 1 && drafts[0]
+                    ? url(drafts[0].navigateHref)
+                    : url('/vault/drafts'),
                 children: draftItems,
               } satisfies BubblesSidebarItem,
             ]
@@ -271,7 +285,7 @@ export function getDashboardBreadcrumbs(pathname: string): BubblesBreadcrumb[] {
     return vaultBreadcrumbs;
   }
 
-  if (routePath === '/vault/categories') {
+  if (routePath === '/vault/categories' || routePath === '/vault/drafts') {
     return [...vaultBreadcrumbs, { label: currentPage.title }];
   }
 
@@ -295,45 +309,4 @@ export function getDashboardBreadcrumbs(pathname: string): BubblesBreadcrumb[] {
   }
 
   return [...entryBreadcrumbs, { label: currentPage.title }];
-}
-
-/**
- * Returns whether one pathname points to a concrete Vault entry edit screen.
- *
- * @param pathname - Active dashboard pathname.
- * @returns `true` when the pathname targets `/vault/entries/[id]`.
- */
-export function isDashboardVaultEntryEditPath(pathname: string): boolean {
-  return (
-    pathname.startsWith('/vault/entries/') && pathname !== '/vault/entries/new'
-  );
-}
-
-/**
- * Builds one draft-navigation descriptor for the current edit route.
- *
- * @param pathname - Active dashboard pathname.
- * @returns Draft item for the edit route or `null`.
- */
-export function getDashboardCurrentDraftItem(
-  pathname: string
-): DashboardDraftNavigationItem | null {
-  if (pathname === '/vault/entries/new') {
-    return {
-      key: 'current-create',
-      kind: 'create',
-      href: '/vault/entries/new',
-      navigateHref: '/vault/entries/new?draft=resume',
-    };
-  }
-
-  if (isDashboardVaultEntryEditPath(pathname)) {
-    return {
-      key: `current-edit:${pathname}`,
-      kind: 'edit',
-      href: pathname as `/vault/entries/${string}`,
-    };
-  }
-
-  return null;
 }

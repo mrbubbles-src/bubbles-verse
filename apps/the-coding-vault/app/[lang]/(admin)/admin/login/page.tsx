@@ -5,8 +5,8 @@ const AdminLoginPage = async () => {
   const { t } = await getCopy();
 
   return (
-    <section className="flex flex-col items-center justify-center gap-8 lg:min-h-screen">
-      <h1 className="text-4xl">{t('Anmelden')}</h1>
+    <section className="flex flex-1 flex-col items-center justify-center gap-(--page-gap)">
+      <h1 className="text-3xl font-semibold">{t('Anmelden')}</h1>
       <LoginForm />
     </section>
   );

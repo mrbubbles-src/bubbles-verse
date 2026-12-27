@@ -193,6 +193,24 @@ describe('MdxRenderer', () => {
     expect(screen.getByText(code)).toBeInTheDocument();
   });
 
+  it('keeps wide tables in their own scrollable area in the editor preview', () => {
+    render(
+      <MdxRenderer
+        components={previewComponents}
+        content={
+          'Before\n\n| A | B | C |\n|---|---|---|\n| cell | before **bold** after | end |\n\nAfter'
+        }
+      />
+    );
+    const table = screen.getByRole('table');
+    expect(table).toHaveClass('w-full', 'wrap-anywhere');
+    const region = table.parentElement;
+    expect(region).toHaveClass('max-w-full', 'overflow-x-auto');
+    expect(region).toContainElement(screen.getByRole('cell', { name: 'end' }));
+    expect(region).not.toContainElement(screen.getByText('Before'));
+    expect(region).not.toContainElement(screen.getByText('After'));
+  });
+
   it('keeps parser whitespace out of table structure and preserves spaces inside cells', () => {
     const { container } = render(
       <MdxRenderer

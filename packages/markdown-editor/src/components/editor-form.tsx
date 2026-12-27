@@ -6,7 +6,6 @@ import { Button } from '@bubbles/ui/shadcn/button';
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@bubbles/ui/shadcn/card';
@@ -45,6 +44,7 @@ import {
   joinSlugSegments,
   normalizeSlugPath,
 } from '../lib/slug-utils';
+import { TagPicker } from './tag-picker';
 
 type EditorFormValues = {
   description: string;
@@ -140,9 +140,17 @@ function resolveDerivedSlug({
   );
 }
 
+function scopedSlug(path: string, prefix?: string, existing?: string) {
+  if (!prefix) return normalizeSlugPath(path);
+  const leaf = generateSlug(path.split('/').at(-1) ?? '');
+  if (existing && leaf === existing.split('/').at(-1)) return existing;
+  return leaf ? `${prefix}/${leaf}` : '';
+}
+
 /** Manage draft ownership and keep editable metadata synchronized with the current document. */
 function useEditorMetadata({
   draftMetadata,
+  draftStorage,
   draftStorageScope,
   editorContent,
   editorOutput,
@@ -150,6 +158,8 @@ function useEditorMetadata({
   initialData,
   isEditMode,
   onSuccess,
+  slugPrefix,
+  existingSlug,
   slugStrategy,
   slugStrategyContext,
 }: EditorFormProps) {
@@ -225,14 +235,17 @@ function useEditorMetadata({
         if (!getValues('slugManuallyEdited')) {
           setValue(
             'slug',
-            resolveDerivedSlug({
-              context: slugStrategyContext,
-              editorContent: content,
-              initialData,
-              isEditMode,
-              slugStrategy,
-              title: nextDerivedTitle,
-            }),
+            scopedSlug(
+              resolveDerivedSlug({
+                context: slugStrategyContext,
+                editorContent: content,
+                initialData,
+                isEditMode,
+                slugStrategy,
+                title: nextDerivedTitle,
+              }),
+              slugPrefix
+            ),
             {
               shouldDirty: false,
               shouldTouch: false,
@@ -269,6 +282,7 @@ function useEditorMetadata({
     initialData,
     isEditMode,
     setValue,
+    slugPrefix,
     slugStrategy,
     slugStrategyContext,
   ]);
@@ -276,6 +290,7 @@ function useEditorMetadata({
   useDraftAutosave({
     disabled: draftSavingDisabled,
     draftMetadata,
+    draftStorage,
     draftStorageScope,
     editorContent,
     formValues: {
@@ -284,7 +299,7 @@ function useEditorMetadata({
       slugManuallyEdited,
       status,
       tags: parseTags(tagsText),
-      title,
+      title: draftStorage ? (derivedTitle ?? '') : title,
     },
     initialData,
     isEditMode,
@@ -302,7 +317,7 @@ function useEditorMetadata({
     }
 
     const normalizedTitle = getHeaderLevelOneTitle(output) ?? values.title;
-    const normalizedSlug = normalizeSlugPath(values.slug);
+    const normalizedSlug = scopedSlug(values.slug, slugPrefix, existingSlug);
     setValue('slug', normalizedSlug, {
       shouldDirty: false,
       shouldTouch: false,
@@ -327,6 +342,11 @@ function useEditorMetadata({
           title: normalizedTitle,
         })
       );
+
+      if (draftStorage) {
+        draftStorage.clear();
+        return;
+      }
 
       if (isEditMode) {
         clearEditDraft(draftStorageScope);
@@ -365,7 +385,8 @@ export function EditorForm(props: EditorFormProps) {
   'use no memo';
   // Controlled inputs must reflect every field update from React Hook Form.
   const { t } = useCopy();
-  const { isEditMode, editorReady } = props;
+  const { isEditMode, editorReady, slugPrefix, existingSlug, tagSuggestions } =
+    props;
   const {
     control,
     isSubmitting,
@@ -385,23 +406,15 @@ export function EditorForm(props: EditorFormProps) {
         <CardTitle>
           {isEditMode ? t('Edit entry metadata') : t('Entry metadata')}
         </CardTitle>
-        <CardDescription>
-          {t('Choose a short URL and write a summary for this entry.')}
-        </CardDescription>
       </CardHeader>
       <CardContent>
         <form className="flex flex-col gap-4" onSubmit={onSubmit}>
-          <FieldGroup>
+          <FieldGroup className="grid min-w-0 items-start gap-5 md:grid-cols-2">
             <Field>
               <FieldLabel>{t('Title')}</FieldLabel>
-              <div className="rounded-md border border-input bg-input/20 px-2 py-2 text-sm">
+              <div className="min-h-9 rounded-xs bg-input/20 px-3 py-2 text-sm wrap-anywhere">
                 {titleDisplay}
               </div>
-              <FieldDescription>
-                {t(
-                  'Derived from the first level-1 heading in the editor content.'
-                )}
-              </FieldDescription>
             </Field>
 
             <Controller
@@ -414,13 +427,15 @@ export function EditorForm(props: EditorFormProps) {
                     {...field}
                     id={slugId}
                     placeholder="story-driven-editor"
-                    value={field.value ?? ''}
-                    onBlur={(event) => {
-                      const normalizedSlug = normalizeSlugPath(
-                        event.target.value
+                    value={
+                      slugPrefix ? field.value.split('/').at(-1) : field.value
+                    }
+                    onBlur={() => {
+                      const normalizedSlug = scopedSlug(
+                        field.value,
+                        slugPrefix,
+                        existingSlug
                       );
-
-                      event.target.value = normalizedSlug;
 
                       if (normalizedSlug !== field.value) {
                         field.onChange(normalizedSlug);
@@ -433,19 +448,26 @@ export function EditorForm(props: EditorFormProps) {
                         'slugManuallyEdited',
                         Boolean(event.target.value)
                       );
-                      field.onChange(event.target.value);
+                      const value = event.target.value;
+                      field.onChange(
+                        slugPrefix && value
+                          ? `${slugPrefix}/${value.replaceAll('/', '-')}`
+                          : value
+                      );
                     }}
                   />
-                  <FieldDescription>
-                    {t(
-                      'The URL follows the title until you change it manually.'
-                    )}
+                  <FieldDescription className="wrap-anywhere">
+                    {slugPrefix
+                      ? `/${scopedSlug(field.value, slugPrefix, existingSlug) || slugPrefix + '/'}`
+                      : t(
+                          'The URL follows the title until you change it manually.'
+                        )}
                   </FieldDescription>
                 </Field>
               )}
             />
 
-            <Field>
+            <Field className="md:col-span-2">
               <FieldLabel htmlFor={descriptionId}>
                 {t('Description')}
               </FieldLabel>
@@ -471,18 +493,29 @@ export function EditorForm(props: EditorFormProps) {
               <Controller
                 control={control}
                 name="tagsText"
-                render={({ field }) => (
-                  <Input
-                    {...field}
-                    id={tagsId}
-                    placeholder="nextjs, mdx, editorjs"
-                    value={field.value ?? ''}
-                  />
-                )}
+                render={({ field }) =>
+                  tagSuggestions ? (
+                    <TagPicker
+                      id={tagsId}
+                      tags={parseTags(field.value)}
+                      suggestions={tagSuggestions}
+                      onChange={(tags) => field.onChange(tags.join(', '))}
+                    />
+                  ) : (
+                    <Input
+                      {...field}
+                      id={tagsId}
+                      placeholder="nextjs, mdx, editorjs"
+                      value={field.value ?? ''}
+                    />
+                  )
+                }
               />
-              <FieldDescription>
-                {t('Separate tags with commas.')}
-              </FieldDescription>
+              {!tagSuggestions && (
+                <FieldDescription>
+                  {t('Separate tags with commas.')}
+                </FieldDescription>
+              )}
             </Field>
 
             <Field>
@@ -497,6 +530,7 @@ export function EditorForm(props: EditorFormProps) {
                       field.onChange(value);
                     }}>
                     <SelectTrigger
+                      className="w-full"
                       aria-labelledby={statusLabelId}
                       id={statusId}>
                       <SelectValue>
@@ -518,9 +552,6 @@ export function EditorForm(props: EditorFormProps) {
                   </Select>
                 )}
               />
-              <FieldDescription>
-                {t('Choose whether this entry is public.')}
-              </FieldDescription>
             </Field>
           </FieldGroup>
 

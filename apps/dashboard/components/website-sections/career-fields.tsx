@@ -40,6 +40,7 @@ import { Input } from '@bubbles/ui/shadcn/input';
 import { Skeleton } from '@bubbles/ui/shadcn/skeleton';
 import { Textarea } from '@bubbles/ui/shadcn/textarea';
 
+import { OrderLists } from '@/components/order/order-lists';
 import { useCopy } from '@/i18n/client';
 import { CareerMarker } from './career-marker';
 
@@ -85,6 +86,7 @@ function RoleFields({
   const { t } = useCopy();
 
   const [deleting, ask] = useState(false);
+  const [arranging, setArranging] = useState(false);
   const items = draft.positions;
   const index = Math.max(
     0,
@@ -125,92 +127,128 @@ function RoleFields({
     role.copy.de.title ||
     role.copy.en.title ||
     t('Rolle {0}', n + 1);
+  function period({ employmentPeriod: { start, end } }: PositionDraft) {
+    return start ? start + ' – ' + (end || t('Heute')) : t('Ohne Zeitraum');
+  }
   return (
     <FieldGroup className="border-t pt-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-heading text-xl font-semibold">{t('Rollen')}</h2>
-        <Button
-          type="button"
-          variant="outline"
-          disabled={items.length >= 12}
-          onClick={add}>
-          <HugeiconsIcon icon={Add01Icon} data-icon="inline-start" />
-          {t('Rolle hinzufügen')}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {items.length > 1 && (
+            <Button
+              type="button"
+              variant="outline"
+              aria-pressed={arranging}
+              onClick={() => setArranging(!arranging)}>
+              {arranging ? t('Fertig') : t('Anordnen')}
+            </Button>
+          )}
+          {!arranging && (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={items.length >= 12}
+              onClick={add}>
+              <HugeiconsIcon icon={Add01Icon} data-icon="inline-start" />
+              {t('Rolle hinzufügen')}
+            </Button>
+          )}
+        </div>
       </div>
-      {items.length > 1 && (
-        <div className="space-y-3">
-          <div
-            role="group"
-            aria-label={t('Rolle bearbeiten')}
-            className="grid gap-2 sm:grid-cols-2">
-            {items.map((item, i) => {
-              const { start, end } = item.employmentPeriod;
-              const complete =
-                item.copy[language].title.trim() &&
-                item.copy[language].description.trim();
-              return (
-                <Button
-                  key={item.id}
-                  type="button"
-                  aria-pressed={i === index}
-                  variant="outline"
-                  onClick={() => select(item.id)}
-                  className="h-auto min-h-14 min-w-0 justify-start gap-3 p-3 text-left whitespace-normal aria-pressed:border-primary aria-pressed:bg-primary/10">
-                  <span className="font-mono text-sm text-muted-foreground">
-                    {i + 1}
-                  </span>
-                  <span className="flex min-w-0 flex-col gap-1">
-                    <span className="wrap-anywhere">{title(item, i)}</span>
-                    <span className="text-xs font-normal text-muted-foreground tabular-nums">
-                      {start
-                        ? start + ' – ' + (end || t('Heute'))
-                        : t('Ohne Zeitraum')}
-                      {!complete &&
-                        ' · ' + t('{0} unvollständig', language.toUpperCase())}
+      {arranging && items.length > 1 ? (
+        <OrderLists
+          title={t('Rollen anordnen')}
+          busy={false}
+          projects={false}
+          groups={{
+            pinned: [],
+            entries: items.map((role, i) => ({
+              id: role.id,
+              label: role.employmentPeriod.start
+                ? title(role, i) + ' · ' + period(role)
+                : title(role, i),
+              role,
+            })),
+          }}
+          change={({ entries }) => {
+            change({ ...draft, positions: entries.map((item) => item.role) });
+            select(position.id);
+          }}
+        />
+      ) : (
+        items.length > 1 && (
+          <div className="space-y-3">
+            <div
+              role="group"
+              aria-label={t('Rolle bearbeiten')}
+              className="grid gap-2 sm:grid-cols-2">
+              {items.map((item, i) => {
+                const complete =
+                  item.copy[language].title.trim() &&
+                  item.copy[language].description.trim();
+                return (
+                  <Button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={i === index}
+                    variant="outline"
+                    onClick={() => select(item.id)}
+                    className="h-auto min-h-14 min-w-0 justify-start gap-3 p-3 text-left whitespace-normal aria-pressed:border-primary aria-pressed:bg-primary/10">
+                    <span className="font-mono text-sm text-muted-foreground">
+                      {i + 1}
                     </span>
-                  </span>
+                    <span className="flex min-w-0 flex-col gap-1">
+                      <span className="wrap-anywhere">{title(item, i)}</span>
+                      <span className="text-xs font-normal text-muted-foreground tabular-nums">
+                        {period(item)}
+                        {!complete &&
+                          ' · ' +
+                            t('{0} unvollständig', language.toUpperCase())}
+                      </span>
+                    </span>
+                  </Button>
+                );
+              })}
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm text-muted-foreground">
+                {t('Rolle {0} von {1}', index + 1, items.length)}
+              </p>
+              <div className="flex gap-1">
+                <Button
+                  type="button"
+                  aria-label={t('Rolle nach oben')}
+                  variant="ghost"
+                  size="icon-lg"
+                  className="size-10"
+                  disabled={index === 0}
+                  onClick={() => move(-1)}>
+                  <HugeiconsIcon icon={ArrowUp01Icon} />
                 </Button>
-              );
-            })}
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm text-muted-foreground">
-              {t('Rolle {0} von {1}', index + 1, items.length)}
-            </p>
-            <div className="flex gap-1">
-              <Button
-                type="button"
-                aria-label={t('Rolle nach oben')}
-                variant="ghost"
-                size="icon-lg"
-                className="size-10"
-                disabled={index === 0}
-                onClick={() => move(-1)}>
-                <HugeiconsIcon icon={ArrowUp01Icon} />
-              </Button>
-              <Button
-                type="button"
-                aria-label={t('Rolle nach unten')}
-                variant="ghost"
-                size="icon-lg"
-                className="size-10"
-                disabled={index === items.length - 1}
-                onClick={() => move(1)}>
-                <HugeiconsIcon icon={ArrowDown01Icon} />
-              </Button>
-              <Button
-                type="button"
-                aria-label={t('Rolle entfernen')}
-                variant="ghost"
-                size="icon-lg"
-                className="size-10"
-                onClick={() => ask(true)}>
-                <HugeiconsIcon icon={Delete02Icon} />
-              </Button>
+                <Button
+                  type="button"
+                  aria-label={t('Rolle nach unten')}
+                  variant="ghost"
+                  size="icon-lg"
+                  className="size-10"
+                  disabled={index === items.length - 1}
+                  onClick={() => move(1)}>
+                  <HugeiconsIcon icon={ArrowDown01Icon} />
+                </Button>
+                <Button
+                  type="button"
+                  aria-label={t('Rolle entfernen')}
+                  variant="ghost"
+                  size="icon-lg"
+                  className="size-10"
+                  onClick={() => ask(true)}>
+                  <HugeiconsIcon icon={Delete02Icon} />
+                </Button>
+              </div>
             </div>
           </div>
-        </div>
+        )
       )}
       <Field>
         <FieldLabel htmlFor="role-title">{t('Rollenbezeichnung')}</FieldLabel>

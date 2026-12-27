@@ -9,6 +9,9 @@ const environment = [
   'VERCEL_TARGET_ENV',
   'VERCEL_URL',
   'VAULT_CONTENT_ENABLED',
+  'NEXT_PUBLIC_VAULT_CATEGORY_ICONS_ENABLED',
+  'NEXT_PUBLIC_BUBBLES_DEV_PORTS',
+  'PORT',
   'DATABASE_URL',
 ];
 const original = new Map(environment.map((name) => [name, process.env[name]]));
@@ -62,6 +65,31 @@ test('unsupported deployments, disabled reads and remote development hosts never
   process.env.VERCEL_ENV = 'preview';
   expect(await publishedArticle('entry')).toBeNull();
   expect(connect).not.toHaveBeenCalled();
+});
+
+test('the alternate Vault port must match both the development server and the local switcher', async () => {
+  request.set('host', 'vault.mrbubbles.test:3101');
+  process.env.PORT = '3101';
+  await publishedCategories();
+  process.env.NEXT_PUBLIC_BUBBLES_DEV_PORTS =
+    'teacherbuddy=3102&the-coding-vault=3101';
+  process.env.PORT = '3102';
+  await publishedCategories();
+  process.env.PORT = '3101';
+  request.set('host', 'vault.example:3101');
+  await publishedCategories();
+  request.set('host', 'vault.mrbubbles.test:3101');
+  request.set('x-forwarded-for', '192.0.2.1');
+  await publishedCategories();
+  request.set('x-forwarded-for', '127.0.0.1');
+  process.env.VERCEL = '1';
+  await publishedCategories();
+  expect(connect).not.toHaveBeenCalled();
+
+  delete process.env.VERCEL;
+  await publishedCategories();
+  expect(begin).toHaveBeenCalledTimes(1);
+  expect(query.mock.calls[0][0]).toBe('set local role bv_vault_dev_reader');
 });
 
 test('the development navigation groups published rows without exposing raw metadata', async () => {
@@ -130,4 +158,68 @@ test('a failed role change never runs a second query or retries with the legacy 
   await expect(publishedCategories()).rejects.toThrow('unavailable');
   expect(query).toHaveBeenCalledTimes(1);
   expect(begin).toHaveBeenCalledTimes(1);
+});
+
+test('reads exact parent headers in the same scope as published articles and never carries an old header over', async () => {
+  const { librarySections } = await import('../lib/library');
+  process.env.NEXT_PUBLIC_VAULT_CATEGORY_ICONS_ENABLED = '1';
+  query.mockResolvedValueOnce([]).mockResolvedValueOnce([
+    {
+      id: 'a',
+      parentId: 'parent',
+      name: 'Node.js',
+      slug: 'node',
+      sortOrder: 1,
+      heading: 'APIs & Runtime',
+      headingSlug: 'api',
+      headingIcon: 'terminal',
+      entryId: 'one',
+      title: 'A',
+      entrySlug: 'api/node/a',
+    },
+  ]);
+  const sections = librarySections(await publishedCategories());
+  expect(sections).toHaveLength(1);
+  expect(sections[0]).toMatchObject({
+    name: 'APIs & Runtime',
+    icon: 'terminal',
+  });
+  expect(sections[0].groups[0].name).toBe('Node.js');
+  const [statement, ...values] = query.mock.calls[1];
+  expect(statement).toContain("c.status='published'");
+  expect(statement).toContain('published_category_headers');
+  expect(values).toEqual(Array(4).fill({ identifier: 'coding_vault_dev' }));
+  expect(librarySections(await publishedCategories())).toEqual([]);
+});
+
+test('the optional public header includes the exact parent name and icon, never an icon for a child', async () => {
+  process.env.NEXT_PUBLIC_VAULT_CATEGORY_ICONS_ENABLED = '1';
+  query.mockResolvedValueOnce([]).mockResolvedValueOnce([
+    {
+      id: 'react',
+      parentId: 'ui',
+      name: 'React',
+      slug: 'react',
+      sortOrder: 1,
+      heading: 'UI & Frontend',
+      headingIcon: 'github',
+      headingSlug: 'ui',
+      entryId: 'i',
+      title: 'Keys',
+      entrySlug: 'ui/react/keys',
+    },
+  ]);
+  const categories = await publishedCategories();
+  expect(query.mock.calls[1][0]).toContain('.published_category_headers');
+  expect(query.mock.calls[1][0]).toContain("c.status='published'");
+  expect(query.mock.calls[1].slice(1)).toEqual(
+    Array(4).fill({ identifier: 'coding_vault_dev' })
+  );
+  expect(categories[0].iconKey).toBeUndefined();
+  expect(categories[0].parent).toEqual({
+    name: 'UI & Frontend',
+    icon: 'github',
+  });
+  expect(categories[0].vaultEntries).toHaveLength(1);
+  expect(await publishedCategories()).toEqual([]);
 });

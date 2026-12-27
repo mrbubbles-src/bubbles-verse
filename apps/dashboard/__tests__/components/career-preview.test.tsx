@@ -58,6 +58,9 @@ it('shows public icons, links, allowed role Markdown and the right month countin
   expect(screen.queryByRole('link', { name: 'Bad' })).toBeNull();
   expect(container.querySelector('img')).toBeNull();
   expect(screen.getByText(/1 Mon\./)).toBeVisible();
+  expect(
+    screen.getByRole('button', { name: 'Tutor' })
+  ).toHaveAccessibleDescription('09.2023 – 10.2023 · 1 Mon.');
   await user.click(screen.getByRole('button', { name: 'Tutor' }));
   expect(screen.getByRole('button', { name: 'Tutor' })).toHaveAttribute(
     'aria-expanded',
@@ -79,6 +82,9 @@ it('shows public icons, links, allowed role Markdown and the right month countin
   ).toBeInTheDocument();
   expect(screen.getByText('Lessons')).toBeVisible();
   expect(screen.getByText(/2 mo/)).toBeVisible();
+  expect(
+    screen.getByRole('button', { name: 'Teacher' })
+  ).toHaveAccessibleDescription(/09.2023 – 10.2023 · 2 mo/);
   expect(screen.queryByRole('link')).toBeNull();
   rerender(
     <CareerPreview

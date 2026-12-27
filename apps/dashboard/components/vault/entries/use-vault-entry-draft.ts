@@ -4,239 +4,106 @@ import type {
   VaultEntryCategoryOption,
   VaultEntryInitialData,
 } from '@/lib/vault/entries';
-import type { MarkdownEditorStoredDraft } from '@bubbles/markdown-editor';
+import type { VaultEntryDraftMode } from '@/lib/vault/entry-drafts';
+import type { StorageProblem } from '@/lib/vault/local-draft-storage';
 
 import { getVaultEntryDraftScope } from '@/lib/vault/entry-drafts';
-
-import { useEffect, useReducer } from 'react';
-
-import { useRouter, useSearchParams } from 'next/navigation';
-
 import {
-  clearCreateDraft,
-  clearEditDraft,
-  loadCreateDraft,
-  loadEditDraft,
-  peekCreateDraft,
-  peekEditDraft,
-} from '@bubbles/markdown-editor';
+  localDraftKey,
+  newDraftToken,
+  openDraftStorage,
+} from '@/lib/vault/local-draft-storage';
 
-import { useCopy } from '@/i18n/client';
+import { useEffect, useState } from 'react';
 
-type VaultEntryDraftConflict = {
-  href: '/vault/entries/new' | `/vault/entries/${string}`;
-  label: 'Neuer Eintrag' | 'Eintrag bearbeiten';
-};
+import { loadCreateDraft, loadEditDraft } from '@bubbles/markdown-editor';
 
-type VaultEntryDraftConflictState = {
-  checkedHref: string | null;
-  selectedCategoryId: string;
-  conflict: VaultEntryDraftConflict | null;
-  resolvedHref: string | null;
-};
-
-type VaultEntryDraftConflictAction =
-  | { type: 'selectCategory'; categoryId: string }
-  | {
-      type: 'sync';
-      categoryId: string;
-      currentHref: string;
-      conflict: VaultEntryDraftConflict | null;
-    }
-  | {
-      type: 'resolve';
-      categoryId?: string;
-      currentHref: string;
-    };
-
-/**
- * Tracks whether the current route may mount the editor or still needs a
- * draft-replacement decision from the author.
- *
- * @param state Current draft-guard state for the active route.
- * @param action Sync or resolve action for the current href.
- * @returns Updated draft-guard state.
- */
-function reduceVaultEntryDraftConflict(
-  state: VaultEntryDraftConflictState,
-  action: VaultEntryDraftConflictAction
-): VaultEntryDraftConflictState {
-  if (action.type === 'selectCategory') {
-    return { ...state, selectedCategoryId: action.categoryId };
-  }
-
-  if (action.type === 'resolve') {
-    return {
-      ...state,
-      selectedCategoryId: action.categoryId ?? state.selectedCategoryId,
-      conflict: null,
-      resolvedHref: action.currentHref,
-    };
-  }
-
-  return {
-    checkedHref: action.currentHref,
-    selectedCategoryId: action.categoryId,
-    conflict: action.conflict,
-    resolvedHref: action.conflict === null ? action.currentHref : null,
-  };
-}
-
-/**
- * Resolves one dashboard route href from a stored Vault draft record.
- *
- * @param draft Stored draft record from the markdown-editor package.
- * @param mode Draft mode that owns the slot.
- * @returns Matching dashboard route or `null` when the draft is unrelated.
- */
-function getVaultEntryDraftConflict(
-  draft: MarkdownEditorStoredDraft | null,
-  mode: 'create' | 'edit'
-): VaultEntryDraftConflict | null {
-  if (!draft?.scope?.startsWith('vault-entry:')) {
-    return null;
-  }
-
-  if (mode === 'create') {
-    return draft.scope === 'vault-entry:create'
-      ? {
-          href: '/vault/entries/new',
-          label: 'Neuer Eintrag',
-        }
-      : null;
-  }
-
-  const entryId = draft.scope.slice('vault-entry:'.length);
-
-  if (!entryId || entryId === 'create') {
-    return null;
-  }
-
-  return {
-    href: `/vault/entries/${entryId}`,
-    label: 'Eintrag bearbeiten',
-  };
-}
-
-/** Check the scoped local draft before mounting the editor or allowing a replacement. */
-export function useVaultEntryDraft(
-  categories: VaultEntryCategoryOption[],
-  mode: 'create' | 'edit',
-  initialData?: VaultEntryInitialData
-) {
-  const { href } = useCopy();
-
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const defaultCategoryId =
-    categories.find(
-      (category) => category.id === initialData?.primaryCategoryId
-    )?.id ??
-    categories[0]?.id ??
-    '';
-
-  const [draftConflictState, dispatchDraftConflict] = useReducer(
-    reduceVaultEntryDraftConflict,
-    {
-      checkedHref: null,
-      selectedCategoryId: defaultCategoryId,
-      conflict: null,
-      resolvedHref: null,
-    }
-  );
-  const draftStorageScope = getVaultEntryDraftScope({
-    id: initialData?.id,
-    mode,
+// During hydration the parent's navigation listener is mounted after its children.
+function replaceDraftToken(token: string | null, categoryId?: string) {
+  let cancelled = false;
+  queueMicrotask(() => {
+    if (cancelled) return;
+    const url = new URL(window.location.href);
+    if (categoryId) url.searchParams.set('categoryId', categoryId);
+    if (token) url.searchParams.set('draft', token);
+    else url.searchParams.delete('draft');
+    window.history.replaceState(null, '', url);
   });
-  const currentDraftHref =
-    mode === 'edit' && initialData
-      ? (`/vault/entries/${initialData.id}` as const)
-      : '/vault/entries/new';
-  const { selectedCategoryId } = draftConflictState;
+  return () => {
+    cancelled = true;
+  };
+}
 
-  const draftConflict = draftConflictState.conflict;
-  const shouldResumeCurrentCreateDraft =
-    mode === 'create' && searchParams.get('draft') === 'resume';
+export function useVaultEntryDraft(
+  owner: string,
+  token: string | null,
+  categories: VaultEntryCategoryOption[],
+  mode: VaultEntryDraftMode,
+  initialData?: VaultEntryInitialData,
+  requestedCategory?: string | null
+) {
+  const scope = getVaultEntryDraftScope({ mode, id: initialData?.id });
+  const legacy = token === 'resume';
+  const key = localDraftKey(
+    owner,
+    mode,
+    mode === 'edit' ? (initialData?.id ?? null) : token
+  );
+  const defaultCategory =
+    categories.find((item) =>
+      mode === 'edit'
+        ? item.id === initialData?.primaryCategoryId
+        : item.id === requestedCategory && item.childSlug
+    )?.id ?? '';
+  const [warning, setWarning] = useState<StorageProblem | null>(null);
+  const [draftStorage] = useState(() =>
+    !legacy && key
+      ? openDraftStorage(
+          key,
+          {
+            content: initialData?.editorContent,
+            description: initialData?.description,
+            slug: initialData?.slug,
+            slugManuallyEdited: Boolean(initialData?.slug),
+            status: initialData?.status,
+            tags: initialData?.tags,
+            draftMetadata: { primaryCategoryId: defaultCategory },
+          },
+          setWarning
+        )
+      : undefined
+  );
+  const [draft] = useState(() =>
+    legacy
+      ? mode === 'edit'
+        ? loadEditDraft(scope)
+        : loadCreateDraft(scope)
+      : draftStorage?.load()
+  );
+  const savedCategory = categories.find(
+    (item) =>
+      item.id === draft?.draftMetadata?.primaryCategoryId &&
+      (item.childSlug || (mode === 'edit' && item.id === defaultCategory))
+  );
+  const selectedCategoryId = savedCategory?.id ?? defaultCategory;
+  const ready = legacy ? Boolean(draft) : Boolean(draftStorage);
 
   useEffect(() => {
-    const nextDraftConflict =
-      mode === 'create'
-        ? getVaultEntryDraftConflict(peekCreateDraft(), 'create')
-        : getVaultEntryDraftConflict(peekEditDraft(), 'edit');
+    if (ready || !owner || !selectedCategoryId) return;
+    if (legacy || mode === 'create')
+      return replaceDraftToken(mode === 'create' ? newDraftToken() : null);
+  }, [selectedCategoryId, legacy, mode, owner, ready]);
 
-    const currentDraft =
-      mode === 'edit'
-        ? loadEditDraft(draftStorageScope)
-        : loadCreateDraft(draftStorageScope);
-    const draftCategoryId = currentDraft?.draftMetadata?.primaryCategoryId;
-    dispatchDraftConflict({
-      type: 'sync',
-      categoryId:
-        categories.find((category) => category.id === draftCategoryId)?.id ??
-        defaultCategoryId,
-      currentHref: currentDraftHref,
-      conflict: shouldResumeCurrentCreateDraft
-        ? null
-        : nextDraftConflict &&
-            (mode === 'create' || nextDraftConflict.href !== currentDraftHref)
-          ? nextDraftConflict
-          : null,
-    });
-  }, [
-    categories,
-    currentDraftHref,
-    defaultCategoryId,
-    draftStorageScope,
-    mode,
-    shouldResumeCurrentCreateDraft,
-  ]);
-
-  /**
-   * Clears stale draft slots from another authoring route before continuing.
-   *
-   * @returns Nothing. The current route keeps rendering after cleanup.
-   */
-  function handleReplaceDraft() {
-    if (mode === 'create') {
-      clearCreateDraft();
-    } else {
-      clearEditDraft();
-    }
-
-    dispatchDraftConflict({
-      type: 'resolve',
-      categoryId: defaultCategoryId,
-      currentHref: currentDraftHref,
-    });
+  function selectCategory(id: string) {
+    replaceDraftToken(ready ? token : newDraftToken(), id);
   }
 
-  /**
-   * Returns to the already-open authoring route instead of replacing it.
-   *
-   * @returns Nothing. Navigation stays inside the current dashboard shell.
-   */
-  function handleKeepExistingDraft() {
-    if (!draftConflict || draftConflict.href === currentDraftHref) {
-      dispatchDraftConflict({ type: 'resolve', currentHref: currentDraftHref });
-      return;
-    }
-    router.push(href(draftConflict.href));
-  }
-
-  const checked = draftConflictState.checkedHref === currentDraftHref;
-  const showConflict =
-    checked &&
-    draftConflict !== null &&
-    draftConflictState.resolvedHref !== currentDraftHref;
   return {
+    ready,
+    warning: draftStorage?.unavailable ? 'unavailable' : warning,
     selectedCategoryId,
-    selectCategory: (categoryId: string) =>
-      dispatchDraftConflict({ type: 'selectCategory', categoryId }),
-    draftStorageScope,
-    draftConflict,
-    showConflict,
-    ready: checked && !showConflict,
-    handleReplaceDraft,
-    handleKeepExistingDraft,
+    selectCategory,
+    draftStorageScope: legacy ? scope : (key ?? scope),
+    draftStorage,
   };
 }

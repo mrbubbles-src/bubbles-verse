@@ -4,8 +4,10 @@ import { cache } from 'react';
 export const getCachedCategories = cache(async () => {
   const { getCategories } = await import('./db');
   const categories = await getCategories();
-  return categories.map((category) => ({
-    ...category,
-    vaultEntries: category.vaultEntries?.filter((entry) => entry.published),
-  }));
+  return categories.flatMap((category) => {
+    const vaultEntries = category.vaultEntries?.filter(
+      (entry) => entry.published === true
+    );
+    return vaultEntries?.length ? [{ ...category, vaultEntries }] : [];
+  });
 });

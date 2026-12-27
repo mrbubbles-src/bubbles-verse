@@ -19,25 +19,25 @@ const NotFound = async () => {
   const { t, href } = await getCopy();
 
   return (
-    <section className="flex h-screen flex-col items-center justify-center gap-8 p-4">
-      <h1 className="flex items-center justify-center gap-4">
+    <section className="flex flex-1 flex-col items-center justify-center gap-(--page-gap)">
+      <h1 className="flex flex-col items-center justify-center gap-4 text-center sm:flex-row sm:text-left">
         <span className="text-7xl font-extrabold text-destructive motion-safe:animate-pulse">
           404
         </span>
-        <span className="text-9xl font-extralight">|</span>
+        <span className="hidden text-9xl font-extralight sm:inline">|</span>
         <span className="text-xl">
           {t('Vaulty konnte den Eintrag nicht finden')}
         </span>
       </h1>
       <article className="relative flex flex-col items-center">
-        <div className="relative max-w-xs rounded-lg bg-muted px-4 py-2 text-center text-muted-foreground shadow">
+        <div className="relative max-w-xs rounded-xs bg-muted px-4 py-2 text-center text-muted-foreground">
           <p className="z-10 text-center text-lg font-semibold text-pretty">
             {t(
               'Hey! Der Eintrag den Du suchst ist vermutlich noch nicht fertig. Schau doch später nochmal vorbei!'
             )}
           </p>
           <div className="absolute -bottom-8 left-1/2 -z-10 -translate-x-1/2">
-            <div className="absolute bottom-3 left-1/2 h-12 w-12 -translate-x-1/2 rotate-45 bg-muted shadow-md" />
+            <div className="absolute bottom-3 left-1/2 h-12 w-12 -translate-x-1/2 rotate-45 bg-muted" />
           </div>
         </div>
         <Image
@@ -70,7 +70,7 @@ const NotFound = async () => {
               </Link>
             }
           />
-          <TooltipContent className="TooltipContent z-[1001] max-w-[20rem] font-bold text-pretty md:max-w-full">
+          <TooltipContent className="z-[1001] text-pretty">
             <p>{t('Zurück zum Vault-Eingang')}</p>
           </TooltipContent>
         </Tooltip>

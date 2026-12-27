@@ -21,6 +21,7 @@ type EditorOptions = Pick<
   MarkdownEditorProps,
   | 'autofocus'
   | 'imageUploader'
+  | 'draftStorage'
   | 'onChange'
   | 'onReady'
   | 'placeholder'
@@ -39,6 +40,7 @@ type DocumentSnapshot = {
 /** Own one EditorJS holder. Ignore stale saves and serialize document replacements for this session. */
 export function useEditorInstance({
   autofocus,
+  draftStorage,
   hydrated,
   initial,
   imageUploader,
@@ -92,6 +94,44 @@ export function useEditorInstance({
     let ready = false;
     let instance: EditorJS | undefined;
 
+    const holder = holderRef.current;
+    let pendingInput = false;
+
+    async function capture(save: () => Promise<OutputData>) {
+      if (cancelled) return;
+      const request = ++revision.current;
+      try {
+        const output = await save();
+        if (cancelled || revision.current !== request) return;
+        pendingInput = false;
+        const previous = current.current;
+        const scroll = editorScrollRef.current;
+        if (scroll && output.blocks.length > previous.content.blocks.length)
+          scroll.scrollTop = scroll.scrollHeight;
+        current.current = { source: previous.source, content: output };
+        setSnapshot(current.current);
+        callbacks.current.onChange?.(output);
+      } catch {
+        // A transient save failure must not discard the last successful preview.
+      }
+    }
+
+    // EditorJS batches changes. Capture a final edit before a link can unmount this holder.
+    function markInput() {
+      pendingInput = true;
+    }
+    function flush(event: FocusEvent) {
+      const editor = instance;
+      if (
+        !editor ||
+        !pendingInput ||
+        (event.relatedTarget instanceof Node &&
+          holder?.contains(event.relatedTarget))
+      )
+        return;
+      void capture(() => editor.save());
+    }
+
     /** Initialize only after the previous instance released this holder. */
     async function initialize() {
       await teardown.current;
@@ -118,31 +158,21 @@ export function useEditorInstance({
           if (start === current.current) setSnapshot(start);
           callbacks.current.onReady?.(editor);
         },
-        async onChange(api) {
-          if (cancelled) return;
-          const request = ++revision.current;
-          try {
-            const output = await api.saver.save();
-            if (cancelled || revision.current !== request) return;
-            const previous = current.current;
-            const scroll = editorScrollRef.current;
-            if (scroll && output.blocks.length > previous.content.blocks.length)
-              scroll.scrollTop = scroll.scrollHeight;
-            current.current = { source: previous.source, content: output };
-            setSnapshot(current.current);
-            callbacks.current.onChange?.(output);
-          } catch {
-            // A transient save failure must not discard the last successful preview.
-          }
-        },
+        onChange: (api) => capture(() => api.saver.save()),
       });
       instance = editor;
       editorRef.current = editor;
     }
 
+    if (draftStorage && !readOnly) {
+      holder?.addEventListener('input', markInput, true);
+      holder?.addEventListener('focusout', flush, true);
+    }
     void initialize();
     return () => {
       cancelled = true;
+      holder?.removeEventListener('input', markInput, true);
+      holder?.removeEventListener('focusout', flush, true);
       const editor = instance;
       if (!editor) return;
       editorRef.current = null;
@@ -164,6 +194,7 @@ export function useEditorInstance({
     };
   }, [
     autofocus,
+    draftStorage,
     hydrated,
     imageUploader,
     language,

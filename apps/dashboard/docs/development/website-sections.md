@@ -20,6 +20,8 @@ The preview opens the organization to show its roles. Each role starts in its co
 
 `POST /api/website/sections` accepts a validated action and section. Updates require the current ID and revision. The server verifies the environment, origin, active owner session and binding. A successful publish or withdrawal triggers the [shared Website refresh](../../../website/docs/contracts/dashboard-content.md). Retry a failed notification with **Website aktualisieren**.
 
+Within a station, **Anordnen** lets you drag roles or use the keyboard. **Fertig** returns to the selected role. Both languages move together in the draft. Save and publish the station as usual.
+
 Use [Anordnen](website-projects.md#publishing-a-new-order) in either published list to move entries together. The ordering controls start at one, even for older records with gaps.
 
 Projects may reference a published mascot by ID. Publishing a project locks the referenced mascot for reading while checking copy lengths. A rename checks all linked publications. A withdrawal requires removing the reference from every linked publication first. Unpublished projects must revalidate their references on publication.

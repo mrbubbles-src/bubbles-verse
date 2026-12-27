@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Separate parent headers from the inset rows of subcategories. Move subcategories between parent groups. Update the affected post URLs in the same transaction. Preview parent icons before enabling storage with migration 0014. Accept dropped images in website upload fields.
+
+- Search posts while typing and combine removable filters for tags, status and categories. Arrange category groups, their children and roles within a career entry using drag or keyboard controls.
+
+- Align page actions with the breadcrumb, filter posts by status and category, and choose a subcategory before writing. Protect the URL prefix, suggest saved tags and show the latest edit and new draft in the sidebar.
+
+- Group shortcuts by Website and Coding Vault, center icons next to their labels and add keyboard search. Trim repeated page descriptions and AI usage dividers.
+- Save multiple local posts and edits per account, including category, preview and language changes.
+
 - Remove the unused profile and statistics panels from the home components. Quick actions, published content and the home data model are unchanged.
 
 - Keep the editor and Markdown preview out of initial navigation scripts by using the draft helpers directly.
@@ -14,7 +23,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Run server and logic tests without creating a DOM or loading React Testing Library. Keep browser setup for component tests.
 
-- Publish the order of existing projects, mascots and career entries together. Keep pinned and other projects separate and preserve private drafts.
+- Publish the order of existing projects, mascots and career entries together. Swap pinned and other projects or move them into free slots while keeping private drafts separate.
 
 - Reject failed Orbit requests even if the response looks like a successful suggestion. Keep usage receipts from structured errors.
 - Show career symbols, group roles by title and date and preview the Website’s links, Markdown, disclosures and durations.

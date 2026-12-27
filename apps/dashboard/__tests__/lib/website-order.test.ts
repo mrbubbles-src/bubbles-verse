@@ -26,11 +26,33 @@ describe('published website order', () => {
       []
     );
   });
-  it('never accepts a partial set, duplicate, group change, draft, or stale revision', () => {
+  it('exchanges published projects across groups and removes the old pin', () => {
+    expect(
+      planOrder({ section: 'projects', pinned: [a, c], entries: [b] }, live)
+    ).toEqual([
+      { id: 'a', previous: 1, patch: { order: 1, pin: 1 } },
+      { id: 'c', previous: null, patch: { order: 2, pin: 2 } },
+      { id: 'b', previous: 4, patch: { order: 1 } },
+    ]);
+    expect(
+      planOrder({ section: 'projects', pinned: [], entries: [c, a, b] }, live)
+    ).toEqual([
+      { id: 'a', previous: 1, patch: { order: 2 } },
+      { id: 'b', previous: 4, patch: { order: 3 } },
+    ]);
+    expect(() =>
+      planOrder({ section: 'mascots', entries: [a] }, [live[0]!])
+    ).toThrow(expect.objectContaining({ status: 409 }));
+  });
+  it('never accepts a partial set, duplicate across groups, draft, or stale revision', () => {
     for (const [pinned, entries] of [
       [[a, b], []],
       [[a, a], [c]],
-      [[a, c], [b]],
+      [
+        [a, c],
+        [b, c],
+      ],
+      [[a, { ...c, revision: 1 }], [b]],
       [
         [a, b],
         [c, { ...c, id: 'draft' }],

@@ -24,18 +24,12 @@ export default async function DashboardNotFoundPage() {
 
   return (
     <DashboardRouteState
-      eyebrow={t('404 im Dashboard')}
-      title={t('Diesen Bereich gibt es hier nicht oder nicht mehr.')}
+      status="404"
+      title={t('Seite nicht gefunden')}
       description={t(
-        'Die angeforderte Seite wurde verschoben, gelöscht oder der Link war unvollständig. Über die Hauptnavigation kommst du schnell zurück in einen gültigen Bereich.'
+        'Prüfe den Link oder öffne den Bereich über die Seitenleiste.'
       )}
-      visual={
-        <HugeiconsIcon
-          icon={BookOpen02Icon}
-          strokeWidth={2}
-          className="size-8 sm:size-10"
-        />
-      }
+      visual={<HugeiconsIcon icon={BookOpen02Icon} strokeWidth={2} />}
       actions={
         <>
           <Button render={<Link href={href('/')} />} nativeButton={false}>
@@ -49,20 +43,6 @@ export default async function DashboardNotFoundPage() {
             <HugeiconsIcon icon={ArrowLeft01Icon} strokeWidth={2} />
             <span>{t('Zu den Einträgen')}</span>
           </Button>
-        </>
-      }
-      details={
-        <>
-          <p className="text-sm font-semibold tracking-[0.18em] text-muted-foreground uppercase">
-            {t('Häufig sinnvoll')}
-          </p>
-          <ul className="flex list-disc flex-col gap-2 pl-4 text-sm leading-relaxed text-muted-foreground">
-            <li>{t('Sidebar nutzen und den Bereich neu öffnen')}</li>
-            <li>{t('Gespeicherte alte Links kurz prüfen')}</li>
-            <li>
-              {t('Bei gelöschten Einträgen auf die Listenansicht zurückgehen')}
-            </li>
-          </ul>
         </>
       }
     />

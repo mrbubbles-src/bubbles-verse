@@ -25,9 +25,10 @@ describe('VaultEntryList', () => {
     routerRefreshMock.mockReset();
   });
 
-  it('renders a real table with the agreed columns and icon actions', () => {
+  it('renders a real table with the agreed columns, tag filters and icon actions', async () => {
     render(
       <VaultEntryList
+        onFilter={vi.fn()}
         entries={[
           {
             id: 'entry-1',
@@ -36,6 +37,7 @@ describe('VaultEntryList', () => {
             description: 'Alles rund um Rendering und Streaming.',
             status: 'published',
             categoryId: 'react-rendering',
+            tags: ['React', 'HTML', 'C++', 'A&B'],
             categoryLabel: 'React / Rendering',
             updatedAt: '2026-04-18T18:00:00.000Z',
             updatedAtLabel: '18.04.2026, 18:00',
@@ -60,25 +62,51 @@ describe('VaultEntryList', () => {
       />
     );
 
+    expect(screen.getByRole('table')).toHaveClass('vault-posts');
     expect(
-      screen
-        .getByRole('table')
-        .parentElement?.parentElement?.className.includes('overflow-x-hidden')
-    ).toBe(true);
+      screen.getByRole('table').closest('[class*="@container/posts"]')
+    ).toBeInTheDocument();
 
     expect(
       screen.getByRole('columnheader', { name: 'Titel' })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('columnheader', { name: 'Kategorie' })
+      screen.getByRole('columnheader', { name: 'Tags' })
     ).toBeInTheDocument();
+    expect(
+      screen
+        .getAllByRole('columnheader')
+        .slice(0, 3)
+        .map((cell) => cell.textContent)
+    ).toEqual(['Titel', 'Status', 'Tags']);
+    expect(
+      screen.getByRole('link', { name: 'Nach Tag React filtern' })
+    ).toHaveAttribute('href', '/de/vault/entries?tag=React');
+    expect(screen.queryByText('C++')).not.toBeInTheDocument();
+    const more = screen.getByRole('button', {
+      name: '2 weitere Tags anzeigen',
+    });
+    expect(more).toHaveTextContent('+2');
+    fireEvent.click(more);
+    expect(
+      await screen.findByRole('link', { name: 'Nach Tag C++ filtern' })
+    ).toHaveAttribute('href', '/de/vault/entries?tag=C%2B%2B');
+    expect(
+      screen.getByRole('link', { name: 'Nach Tag A&B filtern' })
+    ).toHaveAttribute('href', '/de/vault/entries?tag=A%26B');
+    fireEvent.click(more);
     expect(screen.getByText('React Rendering')).toBeInTheDocument();
     const descriptionTrigger = screen.getByText(
       'Alles rund um Rendering und Streaming.'
     );
 
     expect(descriptionTrigger.tagName).toBe('SPAN');
-    expect(screen.getByText('React / Rendering')).toBeInTheDocument();
+    expect(screen.queryByText('React / Rendering')).not.toBeInTheDocument();
+    expect(screen.getByText('React')).toBeInTheDocument();
+    expect(screen.getByText('HTML')).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Nur veröffentlicht' })
+    ).toHaveAttribute('href', '/de/vault/entries?status=published');
     expect(screen.getByText('Veröffentlicht')).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Vorschau öffnen' })
@@ -91,6 +119,7 @@ describe('VaultEntryList', () => {
   it('shows classic pagination controls when multiple pages are available', () => {
     render(
       <VaultEntryList
+        onFilter={vi.fn()}
         entries={[
           {
             id: 'entry-1',
@@ -99,6 +128,7 @@ describe('VaultEntryList', () => {
             description: 'Alles rund um Rendering und Streaming.',
             status: 'draft',
             categoryId: 'react-rendering',
+            tags: ['React', 'HTML'],
             categoryLabel: 'React / Rendering',
             updatedAt: '2026-04-18T18:00:00.000Z',
             updatedAtLabel: '18.04.2026, 18:00',
@@ -140,6 +170,7 @@ describe('VaultEntryList', () => {
 
     render(
       <VaultEntryList
+        onFilter={vi.fn()}
         entries={[
           {
             id: 'entry-1',
@@ -148,6 +179,7 @@ describe('VaultEntryList', () => {
             description: 'Alles rund um Rendering und Streaming.',
             status: 'draft',
             categoryId: 'react-rendering',
+            tags: ['React', 'HTML'],
             categoryLabel: 'React / Rendering',
             updatedAt: '2026-04-18T18:00:00.000Z',
             updatedAtLabel: '18.04.2026, 18:00',
@@ -197,6 +229,7 @@ describe('VaultEntryList', () => {
   it('renders a custom empty state when filters return no results', () => {
     render(
       <VaultEntryList
+        onFilter={vi.fn()}
         entries={[]}
         filters={{
           query: '',

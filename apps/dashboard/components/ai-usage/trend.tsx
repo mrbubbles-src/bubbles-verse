@@ -69,7 +69,7 @@ export function UsageTrend({ series }: { series: Series }) {
     );
   };
   return (
-    <Card className="min-w-0">
+    <Card className="min-w-0 ring-0">
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <CardTitle>
@@ -124,11 +124,7 @@ export function UsageTrend({ series }: { series: Series }) {
                 {t('Höchstwert')} {format(max)}
               </span>
             </div>
-            <div className="relative flex h-36 items-end justify-around border-y border-border/70 bg-muted/15">
-              <div
-                className="absolute inset-x-0 top-1/2 border-t border-dashed border-border"
-                aria-hidden="true"
-              />
+            <div className="relative flex h-36 items-end justify-around border-b border-border/70 bg-muted/15">
               {series.map((d, i) => (
                 <div
                   key={d.day}

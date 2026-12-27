@@ -1,5 +1,7 @@
 import { DASHBOARD_LOGIN_ATTEMPT_STORAGE_KEY } from '@/lib/auth/login-feedback';
 
+import { ThemeProvider } from '@bubbles/theme';
+import { LanguageProvider } from '@bubbles/ui/components/language-provider';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -33,6 +35,24 @@ vi.mock('@bubbles/ui/lib/sonner', () => ({
   },
 }));
 
+function LoginInLayout() {
+  return (
+    <LanguageProvider language="de">
+      <ThemeProvider attribute="class" defaultTheme="dark">
+        <LoginPage />
+      </ThemeProvider>
+    </LanguageProvider>
+  );
+}
+
+/** The theme provider includes a script in the initial document. */
+function hydrateLogin() {
+  const ui = <LoginInLayout />;
+  const container = document.body.appendChild(document.createElement('div'));
+  container.innerHTML = renderToString(ui);
+  return render(ui, { container, hydrate: true });
+}
+
 describe('LoginPage', () => {
   beforeEach(() => {
     signInWithOAuthMock.mockReset();
@@ -56,14 +76,36 @@ describe('LoginPage', () => {
 
   it('does not expose a return fragment in server markup', () => {
     window.location.hash = '#error=access_denied&error_description=private';
-    const html = renderToString(<LoginPage />);
+    const html = renderToString(<LoginInLayout />);
     expect(html).toContain('Mit GitHub anmelden');
     expect(html).not.toContain('role="alert"');
     expect(html).not.toContain('private');
   });
 
+  it('opens the app menu without submitting the GitHub login form', async () => {
+    hydrateLogin();
+    fireEvent.click(screen.getByRole('button', { name: 'App wechseln' }));
+    expect(
+      await screen.findByRole('menu', { name: 'App wechseln' })
+    ).toBeVisible();
+    const links = screen.getAllByRole('menuitem', { current: false });
+    expect(links).toHaveLength(4);
+    for (const link of links) expect(link).toHaveAttribute('target', '_blank');
+    const dashboard = screen.getByRole('menuitem', {
+      current: true,
+      name: /Dashboard/,
+    });
+    expect(dashboard).toHaveAttribute('aria-disabled', 'true');
+    expect(dashboard).not.toHaveAttribute('href');
+    fireEvent.click(dashboard);
+    expect(signInWithOAuthMock).not.toHaveBeenCalled();
+    expect(
+      window.localStorage.getItem(DASHBOARD_LOGIN_ATTEMPT_STORAGE_KEY)
+    ).toBeNull();
+  });
+
   it('starts GitHub OAuth with the configured dashboard redirect', async () => {
-    render(<LoginPage />);
+    hydrateLogin();
 
     fireEvent.click(
       screen.getByRole('button', { name: /mit github anmelden/i })
@@ -87,7 +129,7 @@ describe('LoginPage', () => {
     signInWithOAuthMock.mockResolvedValueOnce({
       error: { message: 'provider detail' },
     });
-    render(<LoginPage />);
+    hydrateLogin();
     fireEvent.click(
       screen.getByRole('button', { name: /mit github anmelden/i })
     );
@@ -108,7 +150,7 @@ describe('LoginPage', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('blocked');
     });
-    render(<LoginPage />);
+    hydrateLogin();
     fireEvent.click(
       screen.getByRole('button', { name: /mit github anmelden/i })
     );
@@ -127,7 +169,7 @@ describe('LoginPage', () => {
       throw new Error('missing env');
     });
 
-    render(<LoginPage />);
+    hydrateLogin();
 
     fireEvent.click(
       screen.getByRole('button', { name: /mit github anmelden/i })
@@ -155,7 +197,7 @@ describe('LoginPage', () => {
     window.location.hash =
       '#error=access_denied&error_description=GitHub-Konto+nicht+erlaubt.&sb=';
 
-    render(<LoginPage />);
+    hydrateLogin();
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Dieser User ist nicht autorisiert, das Dashboard zu betreten. Wenn du denkst, das ist ein Fehler, melde dich bitte beim Admin.'

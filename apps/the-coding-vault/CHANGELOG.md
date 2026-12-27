@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Align nested post links with the outer edge of the sidebar. Run theme initialization before the first paint and avoid a duplicate executable script on client remounts.
+
+- Use the shared sidebar and group published posts under their parent. Support the configured local Vault port. Hide empty groups and sync the sidebar when readers return to All posts after a publication or withdrawal. Keep the list visible without JavaScript.
+
+- Keep the library, articles and loading states in the same reading column. Match the alert, code and author presentation across older articles and editor content.
+
 - Reserve space for the article from the first paint. Replace the growing terminal log with one localized status line. Explain how to open articles if JavaScript is off.
 - Translate the public and legacy admin interface, redirects, dates and previews into German and English.
 

@@ -8,6 +8,9 @@ const VAULT_CATEGORY_FEEDBACK_MESSAGES = {
   created: 'Kategorie erstellt.',
   updated: 'Kategorie aktualisiert.',
   deleted: 'Kategorie entfernt.',
+  stale: 'Die Liste wurde inzwischen geändert. Lade die Seite neu.',
+  'path-conflict':
+    'Ein Beitragspfad wäre ungültig, zu lang oder doppelt. Es wurde nichts geändert.',
   duplicate: 'Dieser Slug ist schon belegt. Bitte wähle einen anderen.',
   invalid: 'Bitte prüfe die Kategorie-Daten und versuche es noch einmal.',
   protected:

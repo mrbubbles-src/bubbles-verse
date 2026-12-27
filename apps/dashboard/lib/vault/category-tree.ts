@@ -7,6 +7,7 @@ export type VaultCategoryTreeItem = {
   name: string;
   slug: string;
   description: string;
+  iconKey?: string | null;
   parentId: string | null;
   sortOrder: number;
   createdAt: string;
@@ -275,4 +276,38 @@ function matchesVaultCategoryQuery(
   return [category.name, category.description].some((value) =>
     value.toLocaleLowerCase('de').includes(normalizedQuery)
   );
+}
+
+export type VaultEntryCategoryOption = {
+  id: string;
+  label: string;
+  name: string;
+  topLevelSlug: string;
+  childSlug: string | null;
+};
+
+export function vaultCategoryOptions(tree: VaultCategoryTreeNode[]) {
+  const options: VaultEntryCategoryOption[] = [];
+
+  for (const category of tree) {
+    options.push({
+      id: category.id,
+      label: category.name,
+      name: category.name,
+      topLevelSlug: category.slug,
+      childSlug: null,
+    });
+
+    for (const child of category.children) {
+      options.push({
+        id: child.id,
+        label: `${category.name} / ${child.name}`,
+        name: child.name,
+        topLevelSlug: category.slug,
+        childSlug: child.slug,
+      });
+    }
+  }
+
+  return options;
 }

@@ -7,7 +7,6 @@ import { cn } from '@bubbles/ui/lib/utils';
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@bubbles/ui/shadcn/card';
@@ -43,6 +42,7 @@ function EditorSession({
   autofocus = true,
   className,
   draftMetadata,
+  draftStorage,
   draftStorageScope,
   imageUploader,
   initialData,
@@ -54,6 +54,9 @@ function EditorSession({
   plugins,
   readOnly = false,
   renderForm,
+  slugPrefix,
+  existingSlug,
+  tagSuggestions,
   slugStrategy,
   slugStrategyContext,
 }: MarkdownEditorProps) {
@@ -62,10 +65,11 @@ function EditorSession({
   const hydrated = useHydrated();
   const draft = useMemo(() => {
     if (!hydrated || readOnly) return null;
+    if (draftStorage) return draftStorage.load();
     return isEditMode
       ? loadEditDraft(draftStorageScope)
       : loadCreateDraft(draftStorageScope);
-  }, [draftStorageScope, hydrated, isEditMode, readOnly]);
+  }, [draftStorage, draftStorageScope, hydrated, isEditMode, readOnly]);
   const source = draft ?? initialData;
   const initial = useMemo(() => normalizeInitialEditorData(source), [source]);
   const normalizedInitialFormData = useMemo(
@@ -81,6 +85,7 @@ function EditorSession({
     importMarkdown,
   } = useEditorInstance({
     initial,
+    draftStorage,
     hydrated,
     autofocus,
     imageUploader,
@@ -94,17 +99,14 @@ function EditorSession({
   return (
     <section className="markdown-editor-shell grid grid-cols-1 gap-4 xl:grid-cols-2">
       <Card className="markdown-editor-pane min-h-[60dvh]">
-        <CardHeader className="markdown-editor-pane__header relative">
+        <CardHeader className="markdown-editor-pane__header flex flex-wrap items-center justify-between gap-3">
+          <CardTitle>{t('Editor')}</CardTitle>
           {!readOnly && (
             <ImportMarkdownModal
               hasExistingContent={editorContent.blocks.length > 0}
               onImport={importMarkdown}
             />
           )}
-          <CardTitle>{t('Editor')}</CardTitle>
-          <CardDescription>
-            {t('Compose content with the shared EditorJS toolset.')}
-          </CardDescription>
         </CardHeader>
         <CardContent
           ref={editorScrollRef}
@@ -135,6 +137,7 @@ function EditorSession({
         <div className="xl:col-span-2">
           <EditorForm
             draftMetadata={draftMetadata}
+            draftStorage={draftStorage}
             draftStorageScope={draftStorageScope}
             editorOutput={editorOutput}
             editorContent={editorContent}
@@ -142,6 +145,9 @@ function EditorSession({
             initialData={normalizedInitialFormData}
             isEditMode={isEditMode}
             onSuccess={onSuccess}
+            slugPrefix={slugPrefix}
+            existingSlug={existingSlug}
+            tagSuggestions={tagSuggestions}
             slugStrategy={slugStrategy}
             slugStrategyContext={slugStrategyContext}
           />

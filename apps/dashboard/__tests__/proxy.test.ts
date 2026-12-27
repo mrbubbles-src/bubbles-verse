@@ -59,13 +59,18 @@ describe('proxy', () => {
     }
   );
 
-  it('redirects anonymous protected requests to login without checking Supabase', async () => {
-    const response = await proxy(createRequest('/en'));
-    expect(response.headers.get('location')).toBe(
-      'http://dashboard.mrbubbles.test:3004/en/login'
-    );
-    expect(serverClient).not.toHaveBeenCalled();
-  });
+  it.each(['/en', '/en/vault/drafts', '/de/vault/drafts'])(
+    'redirects anonymous requests for %s to login without checking Supabase',
+    async (path) => {
+      const request = createRequest(path);
+      const response = await proxy(request);
+      expect(response.headers.get('location')).toBe(
+        request.nextUrl.origin + path.slice(0, 3) + '/login'
+      );
+      expect(response.headers.get('cache-control')).toContain('no-store');
+      expect(serverClient).not.toHaveBeenCalled();
+    }
+  );
 
   it('redirects a verified user and forwards the refreshed cookies and cache headers', async () => {
     getUser.mockImplementation(async (cookies: CookieMethodsServer) => {
@@ -202,6 +207,7 @@ describe('proxy', () => {
       '/website/mascots',
       '/vault',
       '/vault/categories',
+      '/vault/drafts',
       '/vault/entries',
       '/vault/entries/new',
       '/vault/entries/:id',

@@ -15,6 +15,18 @@ The Dashboard owns the migrations for both apps. The [Vault section](../../app/%
 - Author identities, social links and module registration remain shared in `public`. Only production publications activate [public author cards](author-cards.md). Profile changes can affect both environments.
 - New editor uploads use `bubbles-verse/<development|production>/coding-vault/entries`. Existing URLs stay valid. A public Cloudinary URL remains accessible to anyone who has it.
 
+## Category links and icons
+
+A parent or child slug change and a move use a single writer transaction. The target path is `parent/child/post` or `parent/post` for a direct assignment. The post keeps its last segment, ID, content, timestamps, tags and publication state. Paths longer than 240 characters, invalid paths and collisions, including those with drafts, abort the change. There are no automatic redirects. Duplicating a post in a subcategory uses its current category path and the last segment of the original URL. The draft gets a unique copy suffix. The original keeps its URL.
+
+[Category path writes](../../lib/vault/category-paths.ts) acquire a [table lock](https://www.postgresql.org/docs/17/sql-lock.html) on the selected schema’s categories before looking up paths. Concurrent post writes share that lock. Tree edits take an exclusive writer lock. Public reads continue during edits. The order editor checks complete sibling lists, original parents, positions and edit times before writing.
+
+[Migration 0014](../../drizzle/0014_vault_category_icons.sql) adds an optional `iconKey` on parents only. A [view](https://www.postgresql.org/docs/17/sql-createview.html) exposes the ID, name, slug, order and icon of a parent only while it or an immediate child has a published Vault post. The existing per-environment reader retains its original category table restrictions. No drafts, descriptions or empty branches pass through the view.
+
+1. Rehearse the [migration procedure](database-migrations.md) on an isolated database. Include the [publication and role checks](../../__tests__/drizzle/vault-category-headers.sql) for both schemas and a rollback.
+2. After an approved migration and verification, build both apps with `NEXT_PUBLIC_VAULT_CATEGORY_ICONS_ENABLED=1`. Before then, the Dashboard can preview choices. The Vault derives missing parent names and symbols from published paths.
+3. For an application rollback, rebuild both apps with the flag unset before any schema change. Preserve saved keys. Turning the flag off does not restore previous article URLs.
+
 ## Applying and testing migration 0010
 
 Check the target against both the Drizzle and Supabase migration histories first. Stop on drift. Avoid replaying an entire journal on a database with separately installed migrations.

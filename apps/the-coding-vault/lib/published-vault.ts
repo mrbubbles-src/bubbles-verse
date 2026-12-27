@@ -7,18 +7,30 @@ import { headers } from 'next/headers';
 
 import { applicationStage } from '@bubbles/database-access/environment';
 import { getCachedBubblesPostgresClient } from '@bubbles/database-access/postgres';
+import { categoryIconKey } from '@bubbles/ui/lib/category-icons';
 
 type VaultSchema = 'coding_vault_dev' | 'coding_vault_prod';
 type PublishedArticle = Omit<IVaultEntry, 'content'> & {
   serializedContent: string;
 };
 
-const localHosts = new Set([
-  'vault.mrbubbles.test:3001',
-  'localhost:3001',
-  '127.0.0.1:3001',
-  '[::1]:3001',
-]);
+function isLocalVaultHost(host: string | null) {
+  if (!host) return false;
+  const port = process.env.PORT;
+  const alternate = new URLSearchParams(
+    process.env.NEXT_PUBLIC_BUBBLES_DEV_PORTS
+  ).get('the-coding-vault');
+  const validPort =
+    port &&
+    alternate === port &&
+    /^[1-9]\d{0,4}$/.test(port) &&
+    Number(port) <= 65535;
+
+  return ['vault.mrbubbles.test', 'localhost', '127.0.0.1', '[::1]'].some(
+    (name) =>
+      host === name + ':3001' || (validPort && host === name + ':' + port)
+  );
+}
 
 /** Use a fixed, read-only role per server target. A preview never inherits local data. */
 async function readPublished<T>(
@@ -31,7 +43,7 @@ async function readPublished<T>(
     const request = await headers();
     const peer = request.get('x-forwarded-for');
     if (
-      !localHosts.has(request.get('host') ?? '') ||
+      !isLocalVaultHost(request.get('host')) ||
       (peer && !['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(peer))
     )
       return empty;
@@ -58,6 +70,10 @@ type NavigationRow = {
   id: string;
   name: string;
   slug: string;
+  parentId: string | null;
+  heading?: string;
+  headingSlug?: string;
+  headingIcon?: string | null;
   sortOrder: number;
   entryId: string;
   title: string;
@@ -67,8 +83,19 @@ type NavigationRow = {
 /** A single join prevents empty and draft-only categories appearing in navigation. */
 export function publishedCategories() {
   return readPublished<ICategories[]>([], async (tx, schema) => {
-    const rows = await tx<NavigationRow[]>`
-      select k.id,k.name,k.slug,k."sortOrder",c.id as "entryId",c.title,c.slug as "entrySlug"
+    const rows =
+      process.env.NEXT_PUBLIC_VAULT_CATEGORY_ICONS_ENABLED === '1'
+        ? await tx<NavigationRow[]>`
+      select k.id,k."parentId",k.name,k.slug,k."sortOrder",c.id as "entryId",c.title,c.slug as "entrySlug",
+             p.name as heading,p.slug as "headingSlug",p."iconKey" as "headingIcon"
+      from ${tx(schema)}.vault_categories k
+      join ${tx(schema)}.vault_entries v on k.id=v."primaryCategoryId"
+      join ${tx(schema)}.content_items c on c.id=v."contentItemId"
+      join ${tx(schema)}.published_category_headers p on p.id=coalesce(k."parentId",k.id)
+      where c.status='published'
+      order by p."sortOrder",p.name,p.id,k."sortOrder",k.name,k.id,c.title,c.id`
+        : await tx<NavigationRow[]>`
+      select k.id,k."parentId",k.name,k.slug,k."sortOrder",c.id as "entryId",c.title,c.slug as "entrySlug"
       from ${tx(schema)}.vault_categories k
       join ${tx(schema)}.vault_entries v on k.id=v."primaryCategoryId"
       join ${tx(schema)}.content_items c on c.id=v."contentItemId"
@@ -80,10 +107,20 @@ export function publishedCategories() {
       if (!category) {
         category = {
           id: row.id,
+          parentId: row.parentId,
           name: row.name,
           slug: row.slug,
           order: row.sortOrder,
-          iconKey: 'folder',
+          iconKey: row.parentId
+            ? undefined
+            : categoryIconKey(row.headingIcon, row.slug),
+          parent:
+            row.parentId && row.heading && row.headingSlug
+              ? {
+                  name: row.heading,
+                  icon: categoryIconKey(row.headingIcon, row.headingSlug),
+                }
+              : undefined,
           vaultEntries: [],
         };
         groups.set(row.id, category);

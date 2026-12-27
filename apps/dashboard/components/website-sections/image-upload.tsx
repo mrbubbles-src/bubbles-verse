@@ -1,8 +1,8 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useId, useState } from 'react';
 
-import { HugeiconsIcon, Upload01Icon } from '@bubbles/ui/lib/hugeicons';
+import { FileDropInput } from '@bubbles/ui/components/file-drop-input';
 import { Button } from '@bubbles/ui/shadcn/button';
 
 import { useCopy } from '@/i18n/client';
@@ -24,7 +24,7 @@ export function WebsiteImageUpload({
 }: Props) {
   const { t, label } = useCopy();
 
-  const input = useRef<HTMLInputElement>(null);
+  const uploadHint = useId();
   const [error, setError] = useState('');
   async function upload(file: File) {
     if (uploading) return;
@@ -65,50 +65,38 @@ export function WebsiteImageUpload({
 
   return (
     <div className="space-y-2">
-      <input
-        ref={input}
-        hidden
-        type="file"
+      <FileDropInput
         aria-label={
           target === 'mascots' ? t('Maskottchenbild') : t('Projektbild')
         }
+        aria-describedby={uploadHint}
         accept="image/jpeg,image/png,image/webp"
-        onChange={(event) => {
-          const file = event.target.files?.[0];
-          event.target.value = '';
-          if (file) void upload(file);
-        }}
-      />
-      <div className="flex flex-wrap gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          aria-describedby="upload-hint"
-          onClick={() => input.current?.click()}
-          disabled={uploading}>
-          <HugeiconsIcon icon={Upload01Icon} data-icon="inline-start" />
-          {uploading
+        disabled={uploading}
+        action={
+          uploading
             ? t('Lädt hoch …')
             : image
               ? t('Neues Bild hochladen')
-              : t('Bild hochladen')}
+              : t('Bild hochladen')
+        }
+        onFile={upload}
+        onReject={setError}
+      />
+      {image && (
+        <Button
+          type="button"
+          variant="ghost"
+          disabled={uploading}
+          onClick={() => {
+            setError('');
+            onChange();
+          }}>
+          {t('Bild entfernen')}
         </Button>
-        {image && (
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={uploading}
-            onClick={() => {
-              setError('');
-              onChange();
-            }}>
-            {t('Bild entfernen')}
-          </Button>
-        )}
-      </div>
+      )}
       <p
         className="text-sm leading-relaxed text-muted-foreground"
-        id="upload-hint">
+        id={uploadHint}>
         {t(
           'JPEG, PNG oder WebP bis 4 MB. Die Auswahl lädt das Bild direkt zu Cloudinary hoch. Wer den Bildlink kennt, kann es schon im Entwurf sehen.'
         )}

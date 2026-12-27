@@ -14,7 +14,6 @@ import {
 
 import { useState } from 'react';
 
-import Image from 'next/image';
 import Link from 'next/link';
 
 import { ArrowUpRight01Icon, HugeiconsIcon } from '@bubbles/ui/lib/hugeicons';
@@ -36,7 +35,6 @@ import {
 } from '@bubbles/ui/shadcn/tabs';
 
 import { useCopy } from '@/i18n/client';
-import Orbit from '@/public/images/icon/bubbles-verse-dashboard-icon.webp';
 import { CreditBalance } from './credit-balance';
 import { UsageTrend } from './trend';
 
@@ -82,7 +80,7 @@ function Summary({ data }: { data: Report }) {
 
   const { sources, total } = data;
   return (
-    <dl className="grid gap-5 border-y border-border/75 py-5 sm:grid-cols-3">
+    <dl className="grid gap-5 py-2 sm:grid-cols-3">
       <div className="flex flex-col gap-1">
         <dt className="text-sm text-muted-foreground">{t('Anfragen')}</dt>
         <dd className="text-3xl font-semibold tabular-nums">
@@ -170,13 +168,13 @@ function Budget({ groups }: { groups: Report['groups'] }) {
           )}
         </p>
       )}
-      <ul className="divide-y divide-border" aria-live="polite">
+      <ul className="space-y-2" aria-live="polite">
         {groups.map((g) => {
           const est = projectBudget(g, cents);
           return (
             <li
               key={[g.label, g.model, g.source].join('/')}
-              className="grid min-w-0 items-center gap-2 py-4 sm:grid-cols-[minmax(0,1fr)_auto]">
+              className="grid min-w-0 items-center gap-2 py-2 sm:grid-cols-[minmax(0,1fr)_auto]">
               <div className="flex min-w-0 flex-col gap-1">
                 <h3 className="flex flex-wrap items-center gap-2 font-medium">
                   {label(g.label)}
@@ -224,9 +222,11 @@ function Recent({ recent }: { recent: RecentUsage[] }) {
       <h2 id="recent-usage" className="text-xl font-semibold">
         {t('Letzte Anfragen')}
       </h2>
-      <ul className="divide-y divide-border">
+      <ul className="space-y-1">
         {recent.map((r, i) => (
-          <li key={r.day + r.time + i} className="min-w-0 py-3">
+          <li
+            key={r.day + r.time + i}
+            className="min-w-0 rounded-xs px-3 py-2.5 odd:bg-card/50 has-[[open]]:bg-card">
             <details>
               <summary className="cursor-pointer rounded-sm text-sm focus-visible:outline-2 focus-visible:outline-ring">
                 <span className="inline-flex max-w-full flex-wrap gap-x-3 gap-y-1 align-top">
@@ -365,34 +365,22 @@ export function UsageOverview({
   const { t } = useCopy();
 
   return (
-    <section className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-6">
-      <header className="flex items-center gap-3 sm:gap-5">
-        <Image
-          src={Orbit}
-          alt=""
-          unoptimized
-          className="size-14 shrink-0 object-contain sm:size-20"
-        />
-        <div className="flex flex-col gap-1">
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-            {t('KI-Verbrauch')}
-          </h1>
-          <p className="text-sm text-muted-foreground sm:text-base">
-            {t(
-              'Deine Anfragen nach App, Aufgabe und Modell. Zeiten in Berlin.'
-            )}
-          </p>
-        </div>
-      </header>
+    <section className="dashboard-collection">
+      <h1 className="sr-only">{t('KI-Verbrauch')}</h1>
       <CreditBalance history={history} initial={allowance} />
       <Tabs defaultValue={30} className="min-w-0 gap-4">
-        <TabsList aria-label={t('Zeitraum')}>
-          {periods.map((n) => (
-            <TabsTrigger key={n} value={n}>
-              {n} {t('Tage')}
-            </TabsTrigger>
-          ))}
-        </TabsList>
+        <div className="dashboard-list-actions">
+          <TabsList aria-label={t('Zeitraum')}>
+            {periods.map((n) => (
+              <TabsTrigger key={n} value={n}>
+                {n} {t('Tage')}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          <span className="text-sm text-muted-foreground">
+            {t('Zeitzone Berlin')}
+          </span>
+        </div>
         {periods.map((n) => (
           <TabsContent key={n} value={n} className="min-w-0">
             <ReportBody data={summarize(history, n)} />

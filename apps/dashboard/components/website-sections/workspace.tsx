@@ -7,8 +7,6 @@ import type { Section, SectionDraft } from '@bubbles/website-content/sections';
 
 import { useRef, useState } from 'react';
 
-import Image from 'next/image';
-
 import { OverflowTooltip } from '@bubbles/ui/components/text-hint';
 import {
   Add01Icon,
@@ -25,6 +23,8 @@ import {
   DropdownMenuTrigger,
 } from '@bubbles/ui/shadcn/dropdown-menu';
 
+import { DashboardToolbar } from '@/components/dashboard-toolbar';
+import { useCreateShortcut } from '@/components/home/use-create-shortcut';
 import { OrderEditor } from '@/components/website-order/order-editor';
 import {
   applyOrder,
@@ -32,7 +32,6 @@ import {
   orderItem,
 } from '@/components/website-order/placement';
 import { useCopy } from '@/i18n/client';
-import Orbit from '@/public/images/icon/bubbles-verse-dashboard-icon.webp';
 import { CareerMarker } from './career-marker';
 import { SectionEditor } from './editor';
 import { MascotArtwork } from './mascot-fields';
@@ -128,25 +127,25 @@ function Entry({
         type="button"
         aria-label={name + t(' bearbeiten')}
         onClick={open}
-        className="group relative grid w-full min-w-0 cursor-pointer grid-cols-[auto_1fr_auto] items-start gap-x-3 gap-y-1 rounded-lg py-5 text-left outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring sm:gap-x-5 md:grid-cols-[8rem_auto_1fr_auto_auto] md:items-center md:py-7">
-        <span className="col-start-2 text-sm leading-snug font-medium wrap-anywhere text-primary tabular-nums md:col-start-1 md:text-base">
+        className="group relative grid w-full min-w-0 cursor-pointer grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1 rounded-lg py-5 text-left outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring @min-[42rem]:grid-cols-[8rem_auto_1fr_auto_auto] @min-[42rem]:gap-x-5 @min-[42rem]:py-7">
+        <span className="col-start-2 text-sm leading-snug font-medium wrap-anywhere text-primary tabular-nums @min-[42rem]:col-start-1 @min-[42rem]:text-base">
           {draft.copy[language].periodLabel ||
             draft.copy[fallback].periodLabel ||
             t('Ohne Zeitraum')}
         </span>
         <span
           className={
-            'relative col-start-1 row-span-3 row-start-1 grid size-10 place-items-center rounded-full md:col-start-2 md:row-span-1 md:size-12 ' +
+            'relative col-start-1 row-span-3 row-start-1 grid size-10 place-items-center @min-[42rem]:col-start-2 @min-[42rem]:row-span-1 @min-[42rem]:size-12 ' +
             (company && draft.isCurrentEmployer
-              ? 'bg-primary/15 text-primary'
-              : 'bg-muted text-muted-foreground')
+              ? 'text-primary'
+              : 'text-muted-foreground')
           }>
           <CareerMarker
             kind={company ? draft.marker : 'milestone'}
-            className="size-5 md:size-6"
+            className="size-5 @min-[42rem]:size-6"
           />
         </span>
-        <span className="col-start-2 flex min-w-0 flex-col gap-1 md:col-start-3">
+        <span className="col-start-2 flex min-w-0 flex-col gap-1 @min-[42rem]:col-start-3">
           <span className="font-heading text-lg font-semibold wrap-anywhere group-hover:text-primary sm:text-xl">
             {name}
           </span>
@@ -159,10 +158,10 @@ function Entry({
             </span>
           )}
         </span>
-        <span className="col-start-2 md:col-start-4">
+        <span className="col-start-2 @min-[42rem]:col-start-4">
           <Status row={row} />
         </span>
-        <span className="col-start-3 row-start-1 self-center md:col-start-5">
+        <span className="col-start-3 row-span-3 row-start-1 @min-[42rem]:col-start-5 @min-[42rem]:row-span-1">
           {pencil}
         </span>
       </button>
@@ -186,7 +185,7 @@ function Entries({
       className={
         mascot
           ? 'grid grid-cols-2 gap-x-5 gap-y-10 sm:gap-8 lg:grid-cols-4'
-          : 'divide-y divide-border/60'
+          : '@container divide-y divide-border/60'
       }>
       {items.map((row) => (
         <Entry
@@ -211,7 +210,19 @@ export function SectionWorkspace({
 
   const [records, setRecords] = useState(initial);
   const [arranging, setArranging] = useState(false);
-  const [selected, select] = useState<{ id?: string; kind: Kind }>();
+  const shortcut = useCreateShortcut();
+  const [selected, select] = useState<{ id?: string; kind: Kind } | undefined>(
+    () => {
+      if (section === 'mascots' && shortcut === 'mascot')
+        return { kind: 'mascot' };
+      if (
+        section === 'career' &&
+        (shortcut === 'organization' || shortcut === 'milestone')
+      )
+        return { kind: shortcut };
+      return undefined;
+    }
+  );
   const heading = useRef<HTMLHeadingElement>(null);
   const mascot = section === 'mascots';
   const title = mascot ? t('Maskottchen') : t('Werdegang');
@@ -284,81 +295,67 @@ export function SectionWorkspace({
     );
   const add = <HugeiconsIcon icon={Add01Icon} data-icon="inline-start" />;
   return (
-    <section className="mx-auto flex w-full max-w-7xl min-w-0 flex-col gap-8 pb-12 sm:gap-10">
-      <header className="flex flex-wrap items-center justify-between gap-5">
-        <div className="flex min-w-0 items-center gap-3 sm:gap-5">
-          <Image
-            src={Orbit}
-            alt=""
-            className="size-14 shrink-0 object-contain sm:size-20"
-            unoptimized
-          />
-          <div className="min-w-0 space-y-1">
-            <h1
-              ref={heading}
-              tabIndex={-1}
-              className="scroll-mt-32 font-heading text-2xl font-semibold tracking-tight outline-none sm:text-4xl">
-              {title}
-            </h1>
-            <p className="text-sm text-muted-foreground sm:text-base">
-              {stage === 'development'
-                ? t('Entwicklung · Nur auf deiner lokalen Website')
-                : t('Produktion · Öffentliche Website')}
-            </p>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-          {live.length > 0 && (
-            <a
-              className={buttonVariants({ variant: 'ghost', size: 'lg' })}
-              href={
-                website +
-                '/' +
-                language +
-                '#' +
-                (mascot ? 'bubbles-verse' : 'werdegang')
-              }
-              target="_blank"
-              rel="noopener noreferrer">
-              Website{' '}
-              <HugeiconsIcon icon={ArrowUpRight01Icon} data-icon="inline-end" />
-            </a>
-          )}
-          {live.length > 1 && (
-            <Button
-              size="lg"
-              variant="outline"
-              onClick={() => setArranging(true)}>
-              {t('Anordnen')}
-            </Button>
-          )}
-          {mascot ? (
-            <Button size="lg" onClick={() => navigate({ kind: 'mascot' })}>
-              {add}
-              {t('Neues Maskottchen')}
-            </Button>
-          ) : (
-            <DropdownMenu>
-              <DropdownMenuTrigger render={<Button size="lg" />}>
+    <section className="dashboard-collection">
+      <DashboardToolbar
+        title={title}
+        headingRef={heading}
+        actions={
+          <>
+            {live.length > 0 && (
+              <a
+                className={buttonVariants({ variant: 'ghost' })}
+                href={
+                  website +
+                  '/' +
+                  language +
+                  '#' +
+                  (mascot ? 'bubbles-verse' : 'werdegang')
+                }
+                target="_blank"
+                rel="noopener noreferrer">
+                <span className="sr-only sm:not-sr-only">Website</span>{' '}
+                <HugeiconsIcon
+                  icon={ArrowUpRight01Icon}
+                  data-icon="inline-end"
+                />
+              </a>
+            )}
+            {live.length > 1 && (
+              <Button variant="outline" onClick={() => setArranging(true)}>
+                {t('Anordnen')}
+              </Button>
+            )}
+            {mascot ? (
+              <Button onClick={() => navigate({ kind: 'mascot' })}>
                 {add}
-                {t('Neue Station')}
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuGroup>
-                  <DropdownMenuItem
-                    onClick={() => navigate({ kind: 'organization' })}>
-                    {t('Beruf oder Ausbildung')}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() => navigate({ kind: 'milestone' })}>
-                    {t('Persönliche Station')}
-                  </DropdownMenuItem>
-                </DropdownMenuGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
-        </div>
-      </header>
+                {t('Neues Maskottchen')}
+              </Button>
+            ) : (
+              <DropdownMenu>
+                <DropdownMenuTrigger render={<Button />}>
+                  {add}
+                  {t('Neue Station')}
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuGroup>
+                    <DropdownMenuItem
+                      onClick={() => navigate({ kind: 'organization' })}>
+                      {t('Beruf oder Ausbildung')}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => navigate({ kind: 'milestone' })}>
+                      {t('Persönliche Station')}
+                    </DropdownMenuItem>
+                  </DropdownMenuGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+          </>
+        }>
+        {stage === 'development'
+          ? t('Entwicklung · Nur auf deiner lokalen Website')
+          : t('Produktion · Öffentliche Website')}
+      </DashboardToolbar>
       {live.length > 0 ? (
         <Entries
           items={live}

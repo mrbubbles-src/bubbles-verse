@@ -99,6 +99,7 @@ async function AuthenticatedDashboardShell({
         <DashboardRedirectFeedbackToast />
       </Suspense>
       <AppShell
+        draftOwner={user.id}
         user={metadata}
         showUsage={showUsage}
         role={toDashboardAccessRole(accessEntry.userRole)}>

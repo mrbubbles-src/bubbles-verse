@@ -19,6 +19,27 @@ describe('ImportMarkdownModal', () => {
     ).toBeVisible();
   });
 
+  it('accepts a drop inside the dialog but never imports an earlier file after rejecting a replacement', async () => {
+    const onImport = vi.fn();
+    render(
+      <ImportMarkdownModal hasExistingContent={false} onImport={onImport} />
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Markdown importieren' })
+    );
+    const input = screen.getByLabelText('Markdown-Datei auswählen');
+    const file = new File(['# Markdown'], 'datei.md');
+    fireEvent.drop(input, { dataTransfer: { files: [file] } });
+    expect(await screen.findByText('datei.md')).toBeVisible();
+    fireEvent.drop(input, { dataTransfer: { files: [file, file] } });
+    expect(await screen.findByRole('alert')).toBeVisible();
+    expect(screen.queryByText('datei.md')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Importieren' })
+    ).not.toBeInTheDocument();
+    expect(onImport).not.toHaveBeenCalled();
+  });
+
   it('ignores a late file read after a new selection', async () => {
     const onImport = vi.fn();
     const first = new File(['# Old'], 'slow.md');

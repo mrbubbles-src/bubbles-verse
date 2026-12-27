@@ -4,13 +4,15 @@
 
 `/robots.txt` links to the bilingual `/sitemap.xml`. The request uses the sidebar’s published categories and includes the home page, library and current article URLs. Nested slugs keep their path segments. There is no cross-request list to retain a withdrawn URL. A failing Dashboard reader fails the request instead of serving a previous list. Preview deployments advertise no links.
 
-The library and sitemap share the sidebar's published entries. The library skips article prefetches. Next 16.5 supplies encoded path segments to the page and decoded segments to metadata and image handlers. When upgrading, check the article body, title, preview image and canonical URL on a path such as `css/Größen & Maße`.
+The library and sitemap share the sidebar's published entries. Opening **All posts** updates the persistent sidebar from that same response. It needs no extra API call or polling. To verify, open a post in a test Vault, withdraw the last published post in its category and select **All posts** without reloading. The link and its empty branch must disappear in both places, even if drafts remain.
+
+The article loading boundary lives under `vault/[...slug]`. Keeping it off the library route lets readers see **All posts** in the HTML even when JavaScript is off. The library skips article prefetches. Next 16.5 supplies encoded path segments to the page and decoded segments to metadata and image handlers. When upgrading, check the article body, title, preview image and canonical URL on a path such as `css/Größen & Maße`.
 
 Open `/de/vault` or `/en/vault`. Bare links keep their slug and use the browser language. The language changes the controls, date labels and fallback copy. Published articles keep their original content, title and description in both languages. The public page and `/api/og/{lang}/vault/{slug}` read the same publication state. A missing or private post shows a not-found page with no indexing and its image returns HTTP 404.
 
 ## Vaulty
 
-The knowledge keeper has three exports in `public/images/`. Use `homelogo.png` for the full wordmark, `vaulty.png` for the character with the journal and key, and `icon.png` for small spaces. The two sidebars share `VaultBrand`. The app icons use the simplified face. [Link previews](../../packages/social-cards/README.md) at `/api/og` and `/api/og/vault` use Vaulty. A public entry has its own image at `/api/og/vault/<slug>`. The image endpoint returns 404 for drafts, withdrawn content and unknown paths. A streamed HTML response can show the noindex not-found page with HTTP 200. Admin views keep the generic image.
+The knowledge keeper has three exports in `public/images/`. Use `homelogo.png` for the full wordmark, `vaulty.png` for the character with the journal and key, and `icon.png` for small spaces. The public library uses `BubblesSidebarLayout`. The legacy admin retains `VaultBrand`. The app icons use the simplified face. [Link previews](../../packages/social-cards/README.md) at `/api/og` and `/api/og/vault` use Vaulty. A public entry has its own image at `/api/og/vault/<slug>`. The image endpoint returns 404 for drafts, withdrawn content and unknown paths. A streamed HTML response can show the noindex not-found page with HTTP 200. Admin views keep the generic image.
 
 Knowledge / CMS-style application: **Next.js 16**, shared **`@bubbles/markdown-renderer`** + **MDX**, **Editor.js**, **Drizzle ORM**, **PostgreSQL** (often via Supabase or any hosted Postgres), **JWT** auth (**jose**), **bcryptjs**, **Cloudinary** media, and shared **`@bubbles/ui`**.
 
@@ -25,6 +27,8 @@ Vault articles render editor embeds from supported HTTPS player URLs. Older GitH
 Enable `VAULT_CONTENT_ENABLED=1` and provide the server's `DATABASE_URL` for the [Dashboard-managed schemas](../dashboard/docs/development/vault-environments.md). Restart the server after changing the environment.
 
 - Local `next dev` reads `coding_vault_dev` at [vault.mrbubbles.test:3001](http://vault.mrbubbles.test:3001) or [localhost:3001](http://localhost:3001) from loopback. Vercel Production reads `coding_vault_prod`. Previews, local production builds and other targets have no reader.
+- For a different local port, set `NEXT_PUBLIC_BUBBLES_DEV_PORTS=the-coding-vault=3101` and start Next with `--port 3101`. The alternative must match the running server’s `PORT`. Host and loopback checks still apply.
+- The sidebar and **All posts** group published entries under their parent. Only the parent has an icon. Each branch opens independently. A legacy post directly assigned to a parent stays reachable. To load exact parent labels, order and icons, follow the [Dashboard migration steps](../dashboard/docs/development/vault-environments.md#category-links-and-icons).
 - The sidebar and `/vault/[...slug]` share request-scoped reads. Published articles can use nested slugs. Drafts and draft-only categories are omitted. Only the Dashboard edits entries.
 - This mode disables legacy credentials, sign-up and article writes. With the reader off, the default fallback supports UI work without a database. Keep credentials, user records and tokens out of logs.
 

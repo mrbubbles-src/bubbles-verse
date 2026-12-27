@@ -251,4 +251,89 @@ describe('EditorForm metadata derivation', () => {
       );
     });
   });
+  it('only edits a leaf under a fixed prefix, including pasted paths', async () => {
+    const submit = vi.fn();
+    render(
+      <EditorForm
+        editorContent={FIRST_OUTPUT}
+        editorOutput={async () => FIRST_OUTPUT}
+        editorReady
+        isEditMode={false}
+        slugPrefix="basics/html"
+        onSuccess={submit}
+      />
+    );
+    const input = screen.getByLabelText('Slug');
+    await waitFor(() => expect(input).toHaveValue('story-driven-editor'));
+    expect(screen.getByText('/basics/html/story-driven-editor')).toBeVisible();
+    fireEvent.change(input, { target: { value: 'Other / Über Tabellen' } });
+    fireEvent.blur(input);
+    expect(input).toHaveValue('other-ueber-tabellen');
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(submit).toHaveBeenCalledWith(
+        expect.objectContaining({ slug: 'basics/html/other-ueber-tabellen' })
+      )
+    );
+  });
+
+  it('shows and preserves existing links until the author changes the final segment', async () => {
+    const submit = vi.fn();
+    render(
+      <EditorForm
+        editorContent={FIRST_OUTPUT}
+        editorOutput={async () => FIRST_OUTPUT}
+        editorReady
+        isEditMode
+        slugPrefix="basics/html"
+        existingSlug="old/legacy"
+        initialData={{ slug: 'old/legacy', slugManuallyEdited: true }}
+        onSuccess={submit}
+      />
+    );
+    const input = screen.getByLabelText('Slug');
+    await waitFor(() => expect(input).toHaveValue('legacy'));
+    fireEvent.blur(input);
+    expect(screen.getByText('/old/legacy')).toBeVisible();
+    fireEvent.change(input, { target: { value: 'Tables' } });
+    expect(screen.getByText('/basics/html/tables')).toBeVisible();
+    fireEvent.change(input, { target: { value: 'legacy' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(submit).toHaveBeenCalledWith(
+        expect.objectContaining({ slug: 'old/legacy' })
+      )
+    );
+  });
+
+  it('keeps restored tags and supports manual additions, duplicates and removal', async () => {
+    const submit = vi.fn();
+    render(
+      <EditorForm
+        editorContent={FIRST_OUTPUT}
+        editorOutput={async () => FIRST_OUTPUT}
+        editorReady
+        isEditMode={false}
+        onSuccess={submit}
+        initialData={{ tags: ['React', 'TypeScript'] }}
+        tagSuggestions={['HTML', 'React', 'react', 'CSS']}
+      />
+    );
+    const input = screen.getByRole('combobox', { name: 'Tags' });
+    fireEvent.change(input, { target: { value: 'react,Custom Tag,html' } });
+    expect(
+      await screen.findByRole('button', { name: 'Remove Custom Tag' })
+    ).toBeInTheDocument();
+    fireEvent.change(input, { target: { value: 'react' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(input).toHaveValue('');
+    expect(submit).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove TypeScript' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(submit).toHaveBeenCalledWith(
+        expect.objectContaining({ tags: ['React', 'Custom Tag', 'HTML'] })
+      )
+    );
+  });
 });

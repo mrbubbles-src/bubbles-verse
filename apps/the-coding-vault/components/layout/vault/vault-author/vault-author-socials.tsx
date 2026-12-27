@@ -65,7 +65,7 @@ const VaultAuthorSocials = ({ authorSocials }: VaultAuthorSocialsProps) => {
                   </a>
                 }
               />
-              <TooltipContent className="TooltipContent z-[1001] max-w-[20rem] font-bold text-pretty md:max-w-full">
+              <TooltipContent className="z-[1001] text-pretty">
                 {value}
               </TooltipContent>
             </Tooltip>

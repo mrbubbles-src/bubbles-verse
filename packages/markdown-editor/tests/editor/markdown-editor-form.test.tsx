@@ -166,6 +166,58 @@ describe('MarkdownEditor form surface', () => {
     window.localStorage.clear();
   });
 
+  it('flushes pending text when leaving a host-owned editor and only clears that slot after a successful retry', async () => {
+    const session = { load: vi.fn(() => null), save: vi.fn(), clear: vi.fn() };
+    const submit = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce(undefined);
+    const old = JSON.stringify({ title: 'Different document', scope: 'entry' });
+    localStorage.setItem(CREATE_DRAFT_KEY, old);
+    render(
+      <MarkdownEditor
+        draftStorage={session}
+        draftStorageScope="entry"
+        initialData={INITIAL_DATA}
+        onSuccess={submit}
+      />
+    );
+    const save = await screen.findByRole('button', { name: 'Save' });
+    await waitFor(() => expect(save).toBeEnabled());
+    expect(session.load).toHaveBeenCalled();
+    const editor = MockEditorJs.instances.at(-1)!;
+    const updated = {
+      blocks: [
+        {
+          id: 'one',
+          type: 'header',
+          data: { level: 1, text: 'Last minute title' },
+        },
+      ],
+    };
+    const read = vi.spyOn(editor, 'save').mockResolvedValue(updated);
+    const holder = screen.getByTestId('markdown-editor');
+    fireEvent.focusOut(holder, { relatedTarget: save });
+    expect(read).not.toHaveBeenCalled();
+    fireEvent.input(holder);
+    fireEvent.focusOut(holder, { relatedTarget: save });
+    await waitFor(() =>
+      expect(session.save).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: 'Last minute title',
+          content: expect.objectContaining({ blocks: updated.blocks }),
+        })
+      )
+    );
+    expect(read).toHaveBeenCalledTimes(1);
+    fireEvent.click(save);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Save failed');
+    expect(session.clear).not.toHaveBeenCalled();
+    fireEvent.click(save);
+    await waitFor(() => expect(session.clear).toHaveBeenCalledTimes(1));
+    expect(localStorage.getItem(CREATE_DRAFT_KEY)).toEqual(old);
+  });
+
   it('passes typed editor state into the renderForm callback', async () => {
     render(
       <MarkdownEditor

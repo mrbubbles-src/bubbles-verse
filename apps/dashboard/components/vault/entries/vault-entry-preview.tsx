@@ -2,7 +2,11 @@
 
 import type { MarkdownEditorDraft } from '@bubbles/markdown-editor';
 
-import { useEffect, useMemo, useState } from 'react';
+import { localDraftKey, readLocalDraft } from '@/lib/vault/local-draft-storage';
+
+import { useContext, useEffect, useState } from 'react';
+
+import { useSearchParams } from 'next/navigation';
 
 import {
   CREATE_DRAFT_KEY,
@@ -15,6 +19,7 @@ import { MdxRenderer } from '@bubbles/markdown-renderer/preview';
 import { Badge } from '@bubbles/ui/shadcn/badge';
 
 import { useCopy } from '@/i18n/client';
+import { DraftOwner } from './draft-context';
 
 type VaultEntryPreviewProps = {
   draftScope: string;
@@ -44,17 +49,29 @@ export function VaultEntryPreview({
   const { t } = useCopy();
 
   const [draft, setDraft] = useState<MarkdownEditorDraft | null>(null);
-  const storageKey = useMemo(
-    () => (mode === 'edit' ? EDIT_DRAFT_KEY : CREATE_DRAFT_KEY),
-    [mode]
-  );
+  const owner = useContext(DraftOwner);
+  const token = useSearchParams().get('draft');
+  const legacy = token === 'resume';
+  const storageKey = legacy
+    ? mode === 'edit'
+      ? EDIT_DRAFT_KEY
+      : CREATE_DRAFT_KEY
+    : localDraftKey(
+        owner,
+        mode,
+        mode === 'edit' ? draftScope.slice('vault-entry:'.length) : token
+      );
 
   useEffect(() => {
     const loadDraft = () => {
       setDraft(
-        mode === 'edit'
-          ? loadEditDraft(draftScope)
-          : loadCreateDraft(draftScope)
+        !storageKey
+          ? null
+          : !legacy
+            ? readLocalDraft(storageKey)
+            : mode === 'edit'
+              ? loadEditDraft(draftScope)
+              : loadCreateDraft(draftScope)
       );
     };
 
@@ -72,7 +89,7 @@ export function VaultEntryPreview({
     return () => {
       window.removeEventListener('storage', handleStorage);
     };
-  }, [draftScope, mode, storageKey]);
+  }, [draftScope, mode, storageKey, legacy]);
 
   const serializedContent = draft?.content
     ? serializeToMdx(draft.content)

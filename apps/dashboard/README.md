@@ -29,16 +29,10 @@ Use `getCopy()` in Server Components and `useCopy()` in client components. Germa
 - [Website projects](docs/development/website-projects.md) at `/website/project-texts` let the owner manage bilingual descriptions, images, links, mascots, pin slots and explicit publication. [Optional text suggestions and translations](docs/development/project-texts.md) use the local API by default when configured. Translation also covers the homepage (including the portrait location), career entries and mascots. Local ChatGPT access requires an explicit selection. Vercel Production requires a dedicated API key and a specific owner.
 - [Private AI usage](docs/development/ai-usage.md) at `/ai-usage` shows token counts, estimated API costs and a separate plan comparison.
 - `/login` starts the owner-only GitHub OAuth flow through Supabase.
-- `/` now renders a live protected dashboard home with current identity context, Vault stats, profile readiness, and recent editorial activity.
-- The shared shell already uses `BubblesSidebar`, the shared app header, theme toggle, and footer.
-- The shared shell navigation now follows the redesign playbook: `Profil` lives in the sidebar footer menu, `Account` is now `Zugangsverwaltung`, and Vault entry drafts can appear as temporary child links below `Einträge`.
-- The desktop shell now uses the full available content width instead of a fixed centered max-width rail, while shared `@bubbles/ui` controls render at a larger default text scale.
-- The main dashboard screens now also raise their own local headings, table text, metadata, and preview widths so the desktop UI actually feels larger in day-to-day use instead of shrinking back through page-level overrides.
-- The next visual direction is documented in `docs/design/calm-creative-dashboard-visual-spec.md`: a calm creative admin redesign with checked-in visual references that keeps global `@bubbles/ui` colors and fonts as the source of truth while allowing dashboard-specific layout recipes.
-- The dashboard shell, home, and Vault overview now use the first calm creative visual slice: app-local studio panels, command-center spacing, token-based typography recipes, and flatter work queues.
-- The dashboard home now has a functional topbar search into `/vault/entries`, linked `Alle ansehen` affordances, and token-colored recent-content status badges.
-- Future app selection for the home quick-start actions is tracked in `docs/development/dashboard-todo.md`.
-- Protected routes exist for `/profile`, `/account`, `/vault`, `/vault/categories`, `/vault/entries`, and `/vault/entries/new`.
+- [Home](#dashboard-home) groups permitted Website and Coding Vault actions. Search opens pages and creation forms or finds posts. The header's [app menu](../../packages/ui/README.md#app-navigation) opens another app in a new tab.
+- The sidebar groups collapse independently. Find the profile in the footer and local edits under `Entwürfe`.
+- See the [dashboard design notes](docs/design/calm-creative-dashboard-visual-spec.md) for shared colors, typography and visual references.
+- Protected routes include `/profile`, `/account`, `/vault`, `/vault/categories`, `/vault/drafts`, `/vault/entries` and `/vault/entries/new`.
 - `/profile` now gives every legit dashboard user a dedicated author-profile screen for display data, slug, avatar, bio, and the first fixed social links.
 - `/account` now lets Owners manage the private dashboard allowlist, including `dashboard_access` and `user_role`.
 - `/vault` now acts as the real landing page for the Coding Vault area with editorial stats, recent activity, and direct shortcuts into authoring.
@@ -130,7 +124,7 @@ The dashboard checks a [bound GitHub identity and live Supabase session](docs/de
 
 The home page, sidebar and search follow the current allowlist role. Guest authors can open their profile, editors can manage Vault content and owners can also manage dashboard access.
 
-The dashboard and Vault overview show the five latest drafts independently of the five latest updates.
+The dashboard lists recent saved drafts under Continue working. The adjacent list omits posts already shown there. The Vault overview keeps its separate lists.
 
 New user profiles are created on demand. Reloading the profile page or opening it in two tabs reuses the same profile.
 
@@ -186,9 +180,9 @@ The home feed, access table and Vault lists use German dates in `Europe/Berlin` 
 
 ## Dashboard home
 
-- `/` reads live server data instead of hardcoded mock content.
-- The home combines current identity info, role-aware quick actions, compact Vault stats, profile completeness, and recent editorial work.
-- Quick actions adapt to the current role, so Owners also get direct access to `/account`, while editorial roles stay focused on content work.
+The home screen (`Zentrale` in German) offers website and Vault shortcuts to owners. Editors see Vault tools. Guest authors keep their profile link. The AI usage shortcut uses the same server-side visibility check as the sidebar. Totals reflect saved Vault entries.
+
+The search box lists permitted pages and creation shortcuts. Free text can search Vault posts. A shortcut for a new project, mascot or career entry opens its form once and removes the `create` query parameter. Opening a form never publishes content. Collapse a sidebar section with its heading. The icon rail keeps the links reachable.
 
 ## Vault categories
 
@@ -197,17 +191,20 @@ The home feed, access table and Vault lists use German dates in `Europe/Berlin` 
 - V1 enforces a strict two-level tree: top-level categories plus one child layer.
 - Categories with children cannot be moved below another parent.
 - Positions start at one within each sibling group and stay stable during filtering. Signed sort values still order each group by value and then name. A new category suggests the next value for its chosen parent, capped at 999. Changing parents leaves a manually entered value intact.
-- One shared dialog serves the row actions. Parent choices are prepared when the form mounts. Cancelling discards unsaved edits.
+- Select the parent first. Only top-level categories have an icon. Use the whole heading to expand a group. Larger trees start collapsed. Search reveals matching children.
+- **Arrange** uses complete groups, even from a filtered view. Select a child list and another parent to move a subcategory. Drag a handle or use arrows, Home, End and the move button. Cancel discards the unsaved order. Save renumbers the changed lists from one and rejects stale snapshots.
+- Moving a category or changing its slug also changes all affected post URLs, including drafts. Previous URLs stop resolving. Review [URL and category icon rollout](docs/development/vault-environments.md#category-links-and-icons) before enabling custom icons.
 - Categories that still have child categories or linked Vault entries cannot be deleted.
 
 ## Vault entries
 
 - Dashboard home uses the draft and published counts from `getRecentVaultActivity()`. Only the Vault overview (`/vault`) adds a category count to these figures. Both pages show recent edits and links to editorial tools.
 - `lib/vault/entries.ts` owns the cached reads and remains the import path for callers. It re-exports request validation and the create, update, duplicate and delete operations from `lib/vault/entry-writes.ts`.
-- `/vault/entries` is available for `owner` and `editor` roles and now supports URL-based filters for title search, status, and category.
+- Title search on `/vault/entries` runs after a 250 ms pause or immediately on Enter. Changing a filter includes any pending text and resets to page one. A parent includes its children. Removing the subcategory alone keeps its parent. Status totals and row badges toggle filters.
+- Each row shows up to two tags. Open `+N` for the rest. Repeated `tag` parameters match all selected tags case-insensitively. The server applies these filters before counting and paging. Each active filter has a remove button.
 - The `/account` and `/vault/entries` management lists now build on the shared `@bubbles/ui/components/management-table` shell, which itself wraps the shadcn CLI-installed `table` primitive from `@bubbles/ui/shadcn/table`.
 - Existing rows in `/vault/entries` now open the internal fullscreen `/vault/preview/[id]` route directly, so the list-level preview action stays usable even when no separate public Vault app URL is configured locally.
-- The entry list keeps horizontal table scrolling as a fallback through tablet widths and only suppresses the scrollbar rail again on larger desktop layouts where the table already fits comfortably.
+- The entry list shows tags and switches to stacked rows in narrow containers. Keep actions accessible without horizontal scrolling.
 - Table and tree actions now prefer the shared tooltip component over browser default `title` tooltips, so icon actions and disabled owner controls stay consistent with the rest of the dashboard.
 - Long entry descriptions still truncate in the list, but their tooltip anchor now stays attached to the text itself instead of the full table-cell width.
 - The list footer now uses the shared `@bubbles/ui/components/pagination` shell, including the shared page-size selector and compact chip logic.
@@ -215,17 +212,12 @@ The home feed, access table and Vault lists use German dates in `Europe/Berlin` 
 - `/vault/entries/new` uses `@bubbles/markdown-editor` for shared authoring, metadata, draft handling, preview, and image uploads.
 - `/vault/entries/[id]` reuses the same editor in edit mode, including current category, tags, metadata, and saved editor content.
 - The dashboard route group now owns its own loading, error, and not-found surfaces, while the app root also provides a small global 404 page for unmatched URLs outside the authenticated shell.
-- The editor routes keep the shared package editor but now use a much flatter dashboard header with inline category selection plus a dedicated `Vorschau` action that opens the independent `/vault/preview/...` fullscreen preview route in a new tab.
-- When temporary draft links exist, the sidebar now shows them inside a separate `Entwürfe` collapsible below `Einträge` instead of overloading the main `Einträge` item itself.
-- Temporary sidebar draft items can still be dismissed through the trailing action, but now require the shared two-step destructive confirmation dialog before local draft state is removed.
-- The sidebar only ever reads the active create/edit draft slots from `@bubbles/markdown-editor`, so stale legacy per-entry keys no longer pile up behind the one visible draft affordance.
-- The Vault entry editor now warns only before replacing another draft of the
-  same mode, so one active `Neuer Eintrag` draft and one active
-  `Eintrag bearbeiten` draft can coexist without overwriting each other.
-- Opening `Neuer Eintrag` again while a create draft already exists now also asks whether that draft should be continued or replaced, instead of silently dropping straight back into the existing draft state.
-- The trailing draft-dismiss action now stays visible with clearer contrast and pointer affordance instead of disappearing into a hover-only low-contrast icon state.
-- Draft links inside `Entwürfe` now keep the same readable trailing `X` color as their surrounding label text, and the indented child row stretches across the full available subnav width instead of collapsing into a narrow chip.
-- The create-draft sidebar item now reopens `/vault/entries/new` through a small resume query flag, so clicking the existing draft item continues that draft directly while the normal `Neuer Eintrag` affordances still ask whether the open create draft should be replaced.
+- Pick a parent and subcategory before creating a post. A selected subcategory in the list skips this dialog. Direct visits to `/vault/entries/new` also require a valid selection. The editor keeps its live preview.
+- Authors edit only the final slug segment. The API validates the category path inside the write transaction. Changing text alone preserves legacy URLs, even for existing posts linked directly to a parent.
+- Suggestions combine starter tags with tags saved on Vault posts in this environment. Enter or comma adds a tag. Saving a post makes its tags available in other editors. Removing the last use of a custom tag removes it from future suggestions.
+- `/vault/drafts` lists every local draft for the current account and browser. The sidebar links directly to the only draft or opens the list when there are several. Its shortcuts show the latest new post and the latest edit. Discard requires two confirmation steps and removes only the selected browser copy.
+- `/vault/entries/new` assigns a fresh `?draft=` identifier. Language changes and previews keep it. Edits use the saved entry ID. Each local key includes the account ID. This separates normal navigation on a shared browser, without encrypting browser storage. Clearing site data removes these drafts.
+- Earlier unowned slots remain available through explicit `?draft=resume` links with generic labels. The editor checks the exact scope. A save error keeps the current draft. A newer copy in another tab stops automatic writes from the stale tab.
 - Dashboard selects now keep human-readable labels after selection instead of snapping back to raw UUIDs or internal filter values.
 - New entry saves go through `/api/vault/entries`, which resolves the registered `vault` module and creates the current author's shared profile on demand.
 - Entry updates go through `/api/vault/entries/[id]` and keep the original author while updating the latest editor, category, tags, and serialized content.

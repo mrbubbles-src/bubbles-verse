@@ -2,6 +2,19 @@ import { buildVaultOverviewModel } from '@/lib/vault/overview';
 
 import { describe, expect, it } from 'vitest';
 
+function categories(count: number) {
+  return Array.from({ length: count }, (_, index) => ({
+    id: 'group-' + index,
+    name: 'Group ' + index,
+    slug: 'group-' + index,
+    sortOrder: index + 1,
+    iconKey: null,
+    description: '',
+    parentId: index === 1 ? 'group-0' : null,
+    createdAt: '2026-04-19T13:15:00Z',
+    updatedAt: '2026-04-19T13:15:00Z',
+  }));
+}
 describe('buildVaultOverviewModel', () => {
   it.each([
     [0, 'Entwürfe', 'Kategorien'],
@@ -9,23 +22,23 @@ describe('buildVaultOverviewModel', () => {
     [2, 'Entwürfe', 'Kategorien'],
   ] as const)(
     'uses the correct labels for %i items',
-    (count, drafts, categories) => {
+    (count, drafts, categoryLabel) => {
       const { statusItems } = buildVaultOverviewModel({
         draftEntries: count,
         publishedEntries: 0,
-        totalCategories: count,
+        categories: categories(count),
         recentDrafts: [],
         recentUpdates: [],
       });
       expect(statusItems.map((item) => item.label)).toEqual([
         drafts,
         'Veröffentlicht',
-        categories,
+        categoryLabel,
       ]);
     }
   );
 
-  it('returns capped work queues, top actions, and a compact status line', () => {
+  it('returns capped work queues, category choices for both dialogs, and a compact status line', () => {
     const draft = {
       id: 'entry-1',
       title: 'One',
@@ -40,7 +53,7 @@ describe('buildVaultOverviewModel', () => {
     const model = buildVaultOverviewModel({
       draftEntries: 3,
       publishedEntries: 5,
-      totalCategories: 6,
+      categories: categories(6),
       recentDrafts: [draft],
       recentUpdates: [
         draft,
@@ -97,10 +110,13 @@ describe('buildVaultOverviewModel', () => {
       ],
     });
 
-    expect(model.quickActions).toEqual([
-      { label: 'Neuer Eintrag', href: '/vault/entries/new' },
-      { label: 'Neue Kategorie', href: '/vault/categories' },
-    ]);
+    expect(model.categories).toHaveLength(6);
+    expect(model.categories[1]).toMatchObject({
+      name: 'Group 1',
+      topLevelSlug: 'group-0',
+      childSlug: 'group-1',
+    });
+    expect(model.suggestions.get('group-0')).toBe(3);
     expect(model.statusItems).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ label: 'Entwürfe', value: '3' }),

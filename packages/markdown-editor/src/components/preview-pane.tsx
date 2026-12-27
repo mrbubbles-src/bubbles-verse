@@ -12,7 +12,6 @@ import {
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@bubbles/ui/shadcn/card';
@@ -94,9 +93,6 @@ export function PreviewPane({
     <Card className="markdown-editor-preview-card min-h-[60dvh]">
       <CardHeader>
         <CardTitle>{t('Live preview')}</CardTitle>
-        <CardDescription>
-          {t('Rendered from the current editor content.')}
-        </CardDescription>
       </CardHeader>
       <CardContent
         ref={previewScrollRef}
