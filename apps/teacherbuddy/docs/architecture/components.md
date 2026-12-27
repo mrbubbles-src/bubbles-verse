@@ -4,13 +4,11 @@ Reference for React components. All feature components are client components unl
 
 ## Layout
 
-| Component       | File                                    | Description                                                                                                                                                                                                                                                                             |
-| --------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `AppShell`      | `components/app-shell.tsx`              | Root layout: shared `BubblesSidebarLayout` plus injected `BubblesAppHeader`. TeacherBuddy wires in explicit breadcrumbs, route subtitle, **PageInfoDialog**, **QuizTimerCard**, and **ThemeToggle** without hard-coding those extras into the shared layout package. Optional `footer`. |
-| `PrivacyNotice` | `components/privacy-notice.tsx`         | One-time privacy notice bar (bottom center); explains local-only data, no tracking. Dismissal stored in localStorage; rendered in root layout.                                                                                                                                          |
-| `Toaster`       | `components/ui/sonner.tsx`              | Toast notifications (sonner). Rendered in root layout with `closeButton`, `position="bottom-center"`. Theme-aware icons.                                                                                                                                                                |
-| `SidebarNav`    | `components/navigation/sidebar-nav.tsx` | Primary navigation links; highlights current route by pathname.                                                                                                                                                                                                                         |
-| `AppSidebar`    | `components/app-sidebar.tsx`            | Alternative sidebar component (see app-shell for active layout).                                                                                                                                                                                                                        |
+| Component       | File                            | Description                                                                                                                                              |
+| --------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AppShell`      | `components/app-shell.tsx`      | Supplies the localized navigation to the shared `BubblesSidebarLayout`. The app header adds breadcrumbs, page help, the quiz timer and the theme switch. |
+| `PrivacyNotice` | `components/privacy-notice.tsx` | One-time privacy notice bar (bottom center); explains local-only data, no tracking. Dismissal stored in localStorage; rendered in root layout.           |
+| `Toaster`       | `components/ui/sonner.tsx`      | Toast notifications (sonner). Rendered in root layout with `closeButton`, `position="bottom-center"`. Theme-aware icons.                                 |
 
 ## Dashboard
 

@@ -85,7 +85,6 @@ teacherbuddy/
 ├── components/             # React components
 │   ├── ui/                 # Shared UI primitives (Button, Card, Sidebar, etc.)
 │   ├── loading/            # Hydration skeleton components
-│   ├── navigation/        # Sidebar-specific app wrappers and legacy nav pieces
 │   ├── dashboard/         # Dashboard cards (server component)
 │   ├── students/          # Student management
 │   ├── classes/           # Class selector
