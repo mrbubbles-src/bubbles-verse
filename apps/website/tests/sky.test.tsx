@@ -347,7 +347,7 @@ it('suspends the scenery outside the viewport and keeps a manual pause on return
   expect(disconnect).toHaveBeenCalledOnce();
 });
 
-it('keeps the original lettering with independent daylight filters for header and signature', () => {
+it('shares the small wordmark with independent daylight filters for header and signature', () => {
   const { container } = render(
     <>
       <Wordmark />
@@ -360,7 +360,7 @@ it('keeps the original lettering with independent daylight filters for header an
     new Set(images.map((image) => image.getAttribute('filter'))).size
   ).toBe(2);
   for (const image of images) {
-    expect(image).toHaveAttribute('href', '/images/bubbles-logo-full.webp');
+    expect(image).toHaveAttribute('href', '/images/display/wordmark.webp');
     expect(image.getAttribute('filter')).toBe(
       `url(#${image.closest('svg')?.querySelector('filter')?.id})`
     );

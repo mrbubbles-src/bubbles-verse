@@ -1,6 +1,6 @@
 import { useId } from 'react';
 
-/** Frames the original lettering without the portrait for both logo sizes.
+/** Reuses the small lettering crop for the header and footer.
  * The day palette drops the dark keyline using the fill's higher brightness.
  */
 export function Wordmark() {
@@ -9,7 +9,7 @@ export function Wordmark() {
   return (
     <svg
       className="brand-letters"
-      viewBox="632 261 706 118"
+      viewBox="0 0 353 59"
       aria-hidden
       focusable="false">
       <defs>
@@ -24,9 +24,9 @@ export function Wordmark() {
         </filter>
       </defs>
       <image
-        href="/images/bubbles-logo-full.webp"
-        width="1338"
-        height="590"
+        href="/images/display/wordmark.webp"
+        width="353"
+        height="59"
         filter={`url(#${daylight})`}
       />
     </svg>

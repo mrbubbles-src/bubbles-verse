@@ -18,6 +18,8 @@
 
 - Der Browser kann das SVG-Favicon bei weiteren Seitenaufrufen eine Stunde lang wiederverwenden.
 
+- Lade für die Wortmarke und das mitgelieferte Orbit-Bild kleinere WebP-Dateien. Die Originale für Signaturen und andere Ansichten bleiben erhalten.
+
 - Erzeuge die Linkbilder auf Deutsch und Englisch mit `next/og`. Liefere die aktuellen Logos unter den bisherigen PNG-Adressen der Mail-Signatur aus.
 
 - Nenne alle fünf aktiven Apps im Impressum. Zeige pro App passende Datenschutztexte in beiden Sprachen und verwende die gemeinsame Fußzeile.
