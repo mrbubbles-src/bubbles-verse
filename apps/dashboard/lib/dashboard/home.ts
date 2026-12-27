@@ -11,7 +11,6 @@ import {
   DASHBOARD_CACHE_TAGS,
 } from '@/lib/cache/tags';
 import { getDashboardProfileByAuthUserId } from '@/lib/profile/profile';
-import { listVaultCategories } from '@/lib/vault/categories';
 import { getRecentVaultActivity } from '@/lib/vault/recent-activity';
 
 import { cacheLife, cacheTag } from 'next/cache';
@@ -70,9 +69,6 @@ type DashboardHomeInput = {
   recentDrafts: DashboardHomeRecentItem[];
   recentUpdates: DashboardHomeRecentItem[];
   appSummaries: DashboardHomeSummary[];
-  draftCount: number;
-  publishedCount: number;
-  categoryCount: number;
   profileStatus: {
     slug: string | null;
     bioComplete: boolean;
@@ -85,7 +81,6 @@ export type DashboardHomeModel = {
   greetingName: string;
   canManageVault: boolean;
   quickActions: DashboardHomeQuickAction[];
-  workspaceStats: DashboardHomeStat[];
   profileStatus: DashboardHomeProfileStatus;
   recentDrafts: DashboardHomeRecentItem[];
   recentUpdates: DashboardHomeRecentItem[];
@@ -237,20 +232,6 @@ export function buildDashboardHomeModel(
       role: input.identity.role,
       profileComplete,
     }),
-    workspaceStats: [
-      {
-        label: 'Offene Entwürfe',
-        value: String(input.draftCount),
-      },
-      {
-        label: 'Veröffentlicht',
-        value: String(input.publishedCount),
-      },
-      {
-        label: 'Kategorien',
-        value: String(input.categoryCount),
-      },
-    ],
     profileStatus: {
       isComplete: profileComplete,
       completedFields: completedProfileFields,
@@ -279,10 +260,8 @@ function toHomeRecentItem({
 
 /** Loads the two work queues and summary counts for Vault managers. */
 async function getHomeVaultData() {
-  const [
-    { recentDrafts, recentUpdates, draftCount, publishedCount },
-    categories,
-  ] = await Promise.all([getRecentVaultActivity(), listVaultCategories()]);
+  const { recentDrafts, recentUpdates, draftCount, publishedCount } =
+    await getRecentVaultActivity();
   return {
     recentDrafts: recentDrafts.map(toHomeRecentItem),
     recentUpdates: recentUpdates.map(toHomeRecentItem),
@@ -294,9 +273,6 @@ async function getHomeVaultData() {
         publishedCount,
       },
     ],
-    draftCount,
-    publishedCount,
-    categoryCount: categories.length,
   };
 }
 
@@ -331,9 +307,6 @@ export async function getDashboardHomeModel(
     recentDrafts: vault?.recentDrafts ?? [],
     recentUpdates: vault?.recentUpdates ?? [],
     appSummaries: vault?.appSummaries ?? [],
-    draftCount: vault?.draftCount ?? 0,
-    publishedCount: vault?.publishedCount ?? 0,
-    categoryCount: vault?.categoryCount ?? 0,
     profileStatus: {
       slug: profile?.slug ?? null,
       bioComplete: Boolean(profile?.bio.trim()),

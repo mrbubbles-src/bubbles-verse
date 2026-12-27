@@ -39,13 +39,10 @@ function modelFor(role: DashboardAccessRole) {
       {
         appSlug: 'vault',
         appName: 'Coding Vault',
-        draftCount: 1,
+        draftCount: 2,
         publishedCount: 4,
       },
     ],
-    draftCount: 1,
-    publishedCount: 4,
-    categoryCount: 3,
     profileStatus: {
       slug: 'manuel-fahrenholz',
       bioComplete: true,
@@ -89,6 +86,12 @@ describe('DashboardHome', () => {
     expect(
       screen.queryByText('Profil noch nicht vollständig')
     ).not.toBeInTheDocument();
+    expect(screen.getByText('2').parentElement).toHaveTextContent(
+      /Entwürfe\s*2/
+    );
+    expect(screen.getByText('4').parentElement).toHaveTextContent(
+      /Veröffentlicht\s*4/
+    );
     expect(screen.getAllByText('Coding Vault').length).toBeGreaterThan(1);
     expect(screen.getAllByText('Veröffentlicht').length).toBeGreaterThan(1);
     expect(screen.getAllByText('Entwurf')[0]).toHaveClass(
