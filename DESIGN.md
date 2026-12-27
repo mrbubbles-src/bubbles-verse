@@ -54,11 +54,11 @@ typography:
     lineHeight: 1.5
     letterSpacing: '0.12em'
 rounded:
-  sm: 'calc(0.45rem - 4px)'
-  md: 'calc(0.45rem - 2px)'
-  lg: '0.45rem'
-  xl: 'calc(0.45rem + 4px)'
-  '2xl': 'calc(0.45rem + 8px)'
+  sm: '0.125rem'
+  md: '0.125rem'
+  lg: '0.125rem'
+  xl: '0.125rem'
+  '2xl': '0.125rem'
 spacing:
   xs: '0.25rem'
   sm: '0.5rem'
@@ -111,7 +111,7 @@ Shared controls use Catppuccin Latte and Mocha. Use semantic tokens such as `bg-
 
 The [website palette](apps/website/app/globals.css) sets its own night and morning colors. Night uses a `#201b30` sky, `#d3b9ff` headings and `#ffac98` accents. Morning uses `#f4f3fc`, `#573d87` and `#b94536`. Preserve the portrait, the natural proportions of the skyline and the legibility of the wordmark against both skies.
 
-Buddy, Vaulty, Dotty and Orbit have different shapes and jobs. Their eyes, soft highlights and warm outlines connect them. MrBubbles represents Manuel. Use the [mascot skill](.agents/skills/bubbles-verse-mascots/SKILL.md) for reference art, lettering, icon exports and the checks for each new sibling.
+Buddy, Vaulty, Dotty, Orbit and Shellby have different shapes and jobs. Their eyes, soft highlights and warm outlines connect them. MrBubbles represents Manuel. Use the [mascot skill](.agents/skills/bubbles-verse-mascots/SKILL.md) for reference art, lettering, icon exports and the checks for each new sibling.
 
 ## 3. Typography
 
@@ -121,9 +121,9 @@ Use one clear page title. Let headings wrap at small widths. A short label shoul
 
 ## 4. Layout and depth
 
-Start with the smallest viewport. Keep a readable measure and group related actions. Use space and headings before adding containers. A card suits a project with an image, description and links, or a tool with a single task. The website uses a small `0.2rem` radius and few dividers. Shared tool controls derive their corners from `--radius: 0.45rem`.
+Start with the smallest viewport. Keep a readable measure and group related actions. Use space and headings before adding containers. A card suits a project with an image, description and links, or a tool with a single task. Cards, images, menus and ordinary controls share `--radius: 0.125rem`. Preserve circles for portraits, planets, indicators and other intentional round shapes.
 
-Use subtle rings or a tonal change for persistent tools. Reserve larger shadows for floating controls, popovers, sheets and dialogs. The website header gains a translucent background as the page scrolls to maintain contrast over content.
+Keep standalone icons unframed. A button can use a tonal background to clarify its action. Reserve larger shadows for floating controls, popovers, sheets and dialogs. The website header gains a translucent background as the page scrolls to maintain contrast over content.
 
 ## 5. Components
 

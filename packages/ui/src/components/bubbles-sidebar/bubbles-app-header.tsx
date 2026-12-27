@@ -22,23 +22,25 @@ export function BubblesAppHeader({
   classNames,
 }: BubblesAppHeaderProps) {
   const hasBreadcrumbs = breadcrumbs && breadcrumbs.length > 0;
-  const hasSubtitleRow = Boolean(subtitle || subtitleAction);
+  const hasSubtitleRow = Boolean(
+    subtitle || (!hasBreadcrumbs && subtitleAction)
+  );
 
   return (
     <header
       className={cn(
-        'sticky top-0 z-30 shrink-0 bg-background/90 backdrop-blur-sm supports-[backdrop-filter]:bg-background/75',
+        '@container/toolbar sticky top-0 z-30 shrink-0 bg-background/90 backdrop-blur-sm supports-[backdrop-filter]:bg-background/75',
         classNames?.root
       )}>
       <div
         className={cn(
-          'flex flex-col gap-3 px-4 py-3 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-6 md:px-6',
+          'flex flex-col gap-3 px-4 py-3 md:px-6 @3xl/toolbar:grid @3xl/toolbar:grid-cols-[minmax(0,1fr)_auto] @3xl/toolbar:items-center @3xl/toolbar:gap-6',
           classNames?.inner
         )}>
-        <div className="flex items-start justify-between gap-3 md:min-w-0 md:items-center md:gap-4">
+        <div className="flex min-w-0 items-center justify-between gap-1 md:gap-4">
           <div
             className={cn(
-              'flex min-w-0 flex-1 items-start gap-3 md:items-center md:gap-4',
+              'flex min-w-0 flex-1 items-center gap-1 sm:gap-3 md:gap-4',
               classNames?.leading
             )}>
             <div
@@ -48,18 +50,23 @@ export function BubblesAppHeader({
               )}>
               <SidebarTrigger
                 size="icon"
-                className="-ml-1 size-11 rounded-full [&>svg]:size-6"
+                className="-ml-1 size-11 rounded-xs [&>svg]:size-6"
               />
-              {hasBreadcrumbs ? <Separator orientation="vertical" /> : null}
+              {hasBreadcrumbs ? (
+                <Separator className="hidden sm:block" orientation="vertical" />
+              ) : null}
             </div>
 
             <div className={cn('min-w-0 flex-1 space-y-1.5', classNames?.meta)}>
               {hasBreadcrumbs ? (
-                <div className="min-w-0">
-                  <BubblesBreadcrumbs
-                    breadcrumbs={breadcrumbs}
-                    className={classNames?.breadcrumbs}
-                  />
+                <div className="flex min-w-0 items-center gap-1 sm:gap-2">
+                  <div className="min-w-0 flex-1">
+                    <BubblesBreadcrumbs
+                      breadcrumbs={breadcrumbs}
+                      className={classNames?.breadcrumbs}
+                    />
+                  </div>
+                  {!subtitle && subtitleAction}
                 </div>
               ) : null}
 
@@ -91,7 +98,7 @@ export function BubblesAppHeader({
           {mobileTopActions ? (
             <div
               className={cn(
-                'shrink-0 items-center gap-3 self-center max-md:flex md:hidden',
+                'flex shrink-0 items-center gap-1 self-center @3xl/toolbar:hidden',
                 classNames?.mobileTopActions
               )}>
               {mobileTopActions}
@@ -102,7 +109,7 @@ export function BubblesAppHeader({
         {actions ? (
           <div
             className={cn(
-              'flex min-w-0 justify-center md:items-center md:justify-self-end',
+              'flex min-w-0 justify-center @3xl/toolbar:items-center @3xl/toolbar:justify-self-end',
               classNames?.actions
             )}>
             {actions}

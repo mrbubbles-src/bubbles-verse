@@ -34,11 +34,13 @@ describe('ManagementTable', () => {
 
     expect(screen.getByRole('table')).toHaveClass('w-full', 'text-base');
     expect(screen.getByRole('columnheader', { name: 'Titel' })).toHaveClass(
-      'uppercase',
+      'font-medium',
+      'px-3',
       'whitespace-normal'
     );
     expect(screen.getByRole('cell', { name: 'Eintrag A' })).toHaveClass(
-      'align-top',
+      'align-middle',
+      'px-3',
       'whitespace-normal'
     );
   });

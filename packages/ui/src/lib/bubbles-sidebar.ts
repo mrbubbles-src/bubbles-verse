@@ -19,6 +19,8 @@ export type BubblesSidebarBrandAsset = {
  */
 export type BubblesSidebarBrand = {
   href: string;
+  prefetch?: false;
+  label?: string;
   compactLogo: BubblesSidebarBrandAsset;
   fullLogo: BubblesSidebarBrandAsset;
 };
@@ -32,6 +34,8 @@ export type BubblesSidebarItem = {
   href?: string;
   navigateHref?: string;
   icon?: IconSvgElement;
+  count?: number;
+  prefetch?: false;
   match?: BubblesSidebarMatch;
   action?: BubblesSidebarItemAction;
   children?: BubblesSidebarItem[];
@@ -78,6 +82,8 @@ export type BubblesSidebarItemActionConfirmSecondStep = {
  * Groups sidebar items under one shared section label.
  */
 export type BubblesSidebarSection = {
+  leading?: ReactNode;
+  collapsible?: boolean;
   id: string;
   title: string;
   items: BubblesSidebarItem[];

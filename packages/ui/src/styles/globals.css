@@ -77,6 +77,7 @@ html {
   --popover: oklch(var(--ctp-latte-mantle));
   --popover-foreground: oklch(var(--ctp-latte-text));
   --primary: oklch(var(--ctp-latte-mauve));
+  --link-hover: #a63d30;
   --primary-foreground: oklch(var(--ctp-latte-base));
   --secondary: oklch(var(--ctp-latte-surface-2));
   --secondary-foreground: oklch(var(--ctp-latte-subtext-1));
@@ -98,7 +99,9 @@ html {
   --chart-3: oklch(var(--ctp-latte-yellow));
   --chart-4: oklch(var(--ctp-latte-peach));
   --chart-5: oklch(var(--ctp-latte-mauve));
-  --radius: 0.45rem;
+  --radius: 0.125rem;
+  --overlay-color: oklch(var(--ctp-mocha-crust) / 0.72);
+  --overlay-blur: 10px;
   --sidebar: oklch(var(--ctp-latte-crust));
   --sidebar-foreground: oklch(var(--ctp-latte-text));
   --sidebar-primary: oklch(var(--ctp-latte-mauve));
@@ -116,6 +119,7 @@ html {
   --popover: oklch(var(--ctp-mocha-mantle));
   --popover-foreground: oklch(var(--ctp-mocha-text));
   --primary: oklch(var(--ctp-mocha-mauve));
+  --link-hover: #ffac98;
   --primary-foreground: oklch(var(--ctp-mocha-base));
   --secondary: oklch(var(--ctp-mocha-surface-2));
   --secondary-foreground: oklch(var(--ctp-mocha-subtext-1));
@@ -222,13 +226,13 @@ html {
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
-  --radius-4xl: calc(var(--radius) + 16px);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+  --radius-4xl: var(--radius);
 
   --color-ctp-latte-rosewater: oklch(var(--ctp-latte-rosewater));
   --color-ctp-latte-flamingo: oklch(var(--ctp-latte-flamingo));
@@ -303,6 +307,123 @@ html {
     }
   }
 }
+/* Shared reading edge for full-width app pages and their sticky headers. */
+@layer base {
+  :root {
+    --page-width: 88rem;
+    --page-inset: 1rem;
+    --page-start: 1.25rem;
+    --page-gap: 1.5rem;
+  }
+
+  @media (min-width: 40rem) {
+    :root {
+      --page-inset: 1.5rem;
+      --page-start: 1.5rem;
+      --page-gap: 2rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    :root {
+      --page-inset: 2rem;
+    }
+  }
+}
+
+@utility bubbles-frame {
+  width: 100%;
+  min-width: 0;
+  max-width: var(--page-width);
+  margin-inline: auto;
+  padding-inline: var(--page-inset);
+}
+
+/* Text links and toolbar controls share a hover cue. Keep active navigation and filled buttons intact. */
+:where(main, [data-slot='breadcrumb'], [role='dialog'])
+  a[href]:not(
+    :where(
+      [data-slot='button'],
+      [aria-current='page'],
+      [role='tab'],
+      [aria-disabled='true']
+    )
+  ):is(:hover, :focus-visible) {
+  color: var(--link-hover);
+}
+
+[data-switch] {
+  color: var(--primary);
+  transition: color 180ms ease-out;
+}
+
+:where(:root:not(.dark)) [data-switch='theme'] {
+  color: var(--link-hover);
+  --switch-hover: var(--primary);
+}
+
+[data-switch]:is(:hover, :focus-visible, [aria-expanded='true']) {
+  color: var(--switch-hover, var(--link-hover));
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-switch='language'] img,
+  [data-switch='theme'] svg {
+    transition:
+      transform 480ms cubic-bezier(0.22, 1, 0.36, 1),
+      rotate 300ms,
+      scale 300ms,
+      opacity 240ms;
+  }
+  @media (hover: hover) {
+    [data-switch='language']:hover img {
+      transform: rotate(-18deg) scale(1.09);
+    }
+    [data-switch='theme']:hover svg {
+      transform: rotate(-14deg) scale(1.07);
+    }
+    .dark [data-switch='theme']:hover svg {
+      transform: rotate(38deg) scale(1.09);
+    }
+  }
+}
+
+@layer base {
+  [data-slot='collapsible-trigger']:enabled {
+    cursor: pointer;
+  }
+  [data-slot='collapsible-trigger']:enabled:is(:hover, :focus-visible) {
+    background-color: color-mix(in srgb, var(--primary) 7%, transparent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-slot='collapsible-trigger'] {
+      transition:
+        background-color 160ms ease-out,
+        color 160ms ease-out;
+    }
+    [data-slot='collapsible-content'] {
+      height: var(--collapsible-panel-height);
+      overflow: clip;
+      transition:
+        height 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 160ms ease-out;
+    }
+    [data-slot='collapsible-content']:is(
+      [data-starting-style],
+      [data-ending-style]
+    ) {
+      height: 0;
+      opacity: 0;
+    }
+  }
+}
+
+@utility bubbles-overlay {
+  background-color: var(--overlay-color);
+  backdrop-filter: blur(var(--overlay-blur));
+}
+
 @utility touch-hitbox {
   position: relative;
   &:before {
@@ -358,16 +479,6 @@ html {
   }
   to {
     --r: 185%;
-  }
-}
-@keyframes scaleIn {
-  from {
-    opacity: 0;
-    transform: scale(0);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
   }
 }
 @layer base {
@@ -432,10 +543,6 @@ html {
   samp {
     font-family: var(--font-code);
   }
-}
-.TooltipContent {
-  transform-origin: var(--radix-tooltip-content-transform-origin);
-  animation: scaleIn 0.3s ease-in-out;
 }
 
 /* Sonner success/error toast colors (Catppuccin) */

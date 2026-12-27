@@ -23,9 +23,15 @@ vi.mock('next/link', () => ({
   default: ({
     children,
     href,
+    prefetch,
+    onNavigate,
     ...props
-  }: ComponentProps<'a'> & { href: string }) => (
-    <a href={href} {...props}>
+  }: ComponentProps<'a'> & {
+    href: string;
+    prefetch?: boolean;
+    onNavigate?: () => void;
+  }) => (
+    <a href={href} data-prefetch={prefetch} onClick={onNavigate} {...props}>
       {children}
     </a>
   ),
@@ -170,6 +176,56 @@ describe('BubblesSidebarLayout', () => {
     expect(screen.getByRole('link', { name: 'Intro' })).toBeVisible();
   });
 
+  it('uses the parent icon in the rail, opens only the active children and keeps the groups independent', async () => {
+    usePathnameMock.mockReturnValue('/a/react/intro');
+    const user = userEvent.setup();
+    const data: BubblesSidebarData = {
+      brand: sidebarData.brand,
+      sections: ['a', 'b'].map((id) => ({
+        id,
+        title: 'Branch ' + id,
+        leading: <span aria-hidden data-testid={'icon-' + id} />,
+        collapsible: true,
+        items: [
+          {
+            id: 'react-' + id,
+            title: 'React ' + id,
+            count: 1,
+            children: [
+              {
+                id: 'post-' + id,
+                title: 'Intro ' + id,
+                href: '/' + id + '/react/intro',
+                prefetch: false,
+              },
+            ],
+          },
+        ],
+      })),
+    };
+    render(
+      <BubblesSidebarLayout sidebarData={data} defaultOpen={false}>
+        <div>Body</div>
+      </BubblesSidebarLayout>
+    );
+    const button = (name: string) => screen.getByRole('button', { name });
+    expect(screen.queryByRole('button', { name: 'React a' })).toBeNull();
+    expect(button('Branch a')).toContainElement(screen.getByTestId('icon-a'));
+    await user.click(button('Branch a'));
+    expect(button('React a')).toHaveAttribute('aria-expanded', 'true');
+    const link = screen.getByRole('link', { name: 'Intro a' });
+    expect(link).toHaveAttribute('aria-current', 'page');
+    expect(link).toHaveAttribute('data-prefetch', 'false');
+    expect(link.closest('[data-sidebar="menu-sub"]')).toHaveClass(
+      'mr-0',
+      'pr-0',
+      'translate-x-0'
+    );
+    expect(button('React b')).toHaveAttribute('aria-expanded', 'false');
+    await user.click(button('Branch b'));
+    expect(button('Branch b')).toHaveAttribute('aria-expanded', 'false');
+    expect(link).toBeVisible();
+  });
   it('auto-expands recursive groups for an active descendant', () => {
     usePathnameMock.mockReturnValue('/docs/guides/intro');
 
