@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import Home from '@/app/[lang]/page';
@@ -132,6 +132,18 @@ describe('Dashboard Shell', () => {
   it('renders the unlocked abilities section', () => {
     render(<Home />);
     expect(screen.getByText(/unlocked/i)).toBeInTheDocument();
+  });
+
+  it('keeps progress visible and reveals details for the current level on demand', () => {
+    render(<Home />);
+    const button = screen.getByRole('button', { name: 'Level details' });
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByText('Requirements')).not.toBeVisible();
+    expect(screen.getByLabelText('0 of 100 XP')).toBeVisible();
+    fireEvent.click(button);
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('Requirements')).toBeVisible();
+    expect(screen.getByText('Unlocked')).toBeVisible();
   });
 
   it('uses single-column mobile layout with max-w-md on desktop', () => {

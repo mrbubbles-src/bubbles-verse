@@ -86,7 +86,7 @@ export default async function RootLayout({
           <ThemeProvider attribute="class" defaultTheme="dark">
             <ServiceWorkerRegistration />
             <StoreHydrator />
-            <div className="flex min-h-svh flex-col bg-background">
+            <div className="flex min-h-svh flex-col bg-background [--page-inset:1rem]">
               <Header />
               {children}
               <BottomNav />

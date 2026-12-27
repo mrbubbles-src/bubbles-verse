@@ -39,7 +39,7 @@ export function StatusBadge({ overXp }: { overXp: number }) {
 
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium ${PACE_STYLES[pace]}`}>
+      className={`inline-flex items-center rounded-xs border px-3 py-1 text-xs font-medium ${PACE_STYLES[pace]}`}>
       {label(PACE_LABELS[pace])}
     </span>
   );

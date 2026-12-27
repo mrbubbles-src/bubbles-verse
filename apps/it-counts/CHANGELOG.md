@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Use a full-width trigger for level requirements and respect reduced motion.
+
+- Use the same reading width and starting position on the daily view, log, history and About page. Keep the activity sheet within the available height when typing or turning the phone.
+
+- Keep progress and the weekly goal visible and put requirements and unlocks in the expandable level details.
+
 - Publish a bilingual sitemap for the home and About pages using the same origin as page metadata.
 
 - Return fresh pages and assets when the service worker cannot save a copy. Keep cached pages available offline.

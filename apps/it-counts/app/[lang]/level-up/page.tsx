@@ -56,7 +56,7 @@ export default function LevelUpPage() {
   }
 
   return (
-    <div className="relative min-h-svh">
+    <div className="relative flex flex-1 flex-col">
       <MainWrapper>
         <ConfettiBurst />
         <h1 className="font-heading text-3xl font-extrabold tracking-tight">
@@ -64,8 +64,8 @@ export default function LevelUpPage() {
         </h1>
 
         {/* Completed level summary */}
-        <div className="w-full space-y-2 rounded-xl bg-muted/40 px-4 py-4 text-sm">
-          <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
+        <div className="w-full space-y-2 rounded-xs bg-muted/40 px-4 py-4 text-sm">
+          <p className="text-sm font-semibold">
             Level {level} {t('summary')}
           </p>
           <div className="flex items-baseline gap-1">
@@ -85,7 +85,7 @@ export default function LevelUpPage() {
 
         {/* Next level requirements */}
         {nextDefinition && (
-          <div className="w-full space-y-3 rounded-xl bg-muted/40 px-4 py-4 text-sm">
+          <div className="w-full space-y-3 rounded-xs bg-muted/40 px-4 py-4 text-sm">
             <p className="font-medium text-foreground">
               Level {nextLevel} {t('requirements')}
             </p>
