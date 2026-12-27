@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Remove the unused internal `usePreviewScroll` prototype. Live previews still use `useScrollSync` in both directions.
+
 - Expose the existing peek and clear helpers through `@bubbles/markdown-editor/drafts` for navigation outside the editor.
 
 - Run server and selected helper tests in the Node environment. Keep jsdom for browser and DOM parsing tests.
