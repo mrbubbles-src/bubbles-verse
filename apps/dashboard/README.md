@@ -2,6 +2,10 @@
 
 The Dashboard manages Bubbles-Verse content, editorial permissions and the owner's optional AI tools. See [migration history and access checks](docs/development/database-migrations.md) before making database changes.
 
+## Private discovery
+
+The public `/llms.txt` says only that the Dashboard is private. There is no sitemap or public directory. Keep both the HTML robots metadata and the site-wide `X-Robots-Tag` header. The sign-in page remains crawlable so readers can see `noindex`. Access checks still run independently.
+
 ## Stack
 
 - Next.js 16 App Router
