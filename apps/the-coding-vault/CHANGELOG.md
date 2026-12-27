@@ -9,6 +9,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Show the animated loading messages in the selected language.
 - Translate the public and legacy admin interface, redirects, dates and previews into German and English.
 
+- Show the same Vaulty illustration and signature in older alert blocks and the editor preview.
+
 - Use the shared footer with the Vault privacy notice on the public and legacy admin layouts.
 
 ### Added

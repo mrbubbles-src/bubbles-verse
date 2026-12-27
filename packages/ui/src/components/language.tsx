@@ -1,8 +1,9 @@
 'use client';
 
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 
-import { GlobeIcon, HugeiconsIcon } from '../lib/hugeicons';
+import Earth from '../assets/earth.svg';
 import { localPath } from '../lib/languages';
 import { useLanguage } from './language-provider';
 import { Button } from './shadcn/button';
@@ -52,10 +53,13 @@ export function LanguageSwitch({
                   }}
                 />
               }>
-              <HugeiconsIcon
-                icon={GlobeIcon}
-                className="size-4"
-                aria-hidden="true"
+              <Image
+                src={Earth}
+                width={26}
+                height={26}
+                alt=""
+                unoptimized
+                className="size-6 shrink-0"
               />
               {target.toUpperCase()}
             </Button>
