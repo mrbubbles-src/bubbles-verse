@@ -29,6 +29,12 @@ import {
   DropdownMenuTrigger,
 } from '@bubbles/ui/shadcn/dropdown-menu';
 
+import { OrderEditor } from '@/components/website-order/order-editor';
+import {
+  applyOrder,
+  byPublication,
+  orderItem,
+} from '@/components/website-order/placement';
 import { useCopy } from '@/i18n/client';
 import Orbit from '@/public/images/icon/bubbles-verse-dashboard-icon.webp';
 import { SectionEditor } from './editor';
@@ -205,11 +211,13 @@ export function SectionWorkspace({
   const { t, language } = useCopy();
 
   const [records, setRecords] = useState(initial);
+  const [arranging, setArranging] = useState(false);
   const [selected, select] = useState<{ id?: string; kind: Kind }>();
   const heading = useRef<HTMLHeadingElement>(null);
   const mascot = section === 'mascots';
   const title = mascot ? t('Maskottchen') : t('Werdegang');
   function navigate(next?: typeof selected) {
+    setArranging(false);
     select(next);
     requestAnimationFrame(() => {
       heading.current?.focus({ preventScroll: true });
@@ -241,7 +249,12 @@ export function SectionWorkspace({
         record={records.find((row) => row.id === selected.id)}
         nextOrder={Math.min(
           9999,
-          Math.max(0, ...records.map((row) => row.draft.order)) + 10
+          Math.max(
+            0,
+            ...records.map((row) =>
+              Math.max(row.draft.order, row.publishedOrder ?? 0)
+            )
+          ) + 1
         )}
         onBack={() => navigate()}
         onChange={(row) => {
@@ -253,11 +266,23 @@ export function SectionWorkspace({
         }}
       />
     );
-  const sorted = [...records].sort(
-    (a, b) => a.draft.order - b.draft.order || a.id.localeCompare(b.id)
-  );
+  const sorted = [...records].sort(byPublication);
   const live = sorted.filter((r) => r.publishedRevision != null);
   const drafts = sorted.filter((r) => r.publishedRevision == null);
+  if (arranging)
+    return (
+      <OrderEditor
+        stage={stage}
+        section={section}
+        title={title}
+        items={live.map((row) => orderItem(row, language))}
+        onBack={() => navigate()}
+        onSaved={(changes) => {
+          setRecords((current) => applyOrder(current, changes));
+          navigate();
+        }}
+      />
+    );
   const add = <HugeiconsIcon icon={Add01Icon} data-icon="inline-start" />;
   return (
     <section className="mx-auto flex w-full max-w-7xl min-w-0 flex-col gap-8 pb-12 sm:gap-10">
@@ -299,6 +324,14 @@ export function SectionWorkspace({
               Website{' '}
               <HugeiconsIcon icon={ArrowUpRight01Icon} data-icon="inline-end" />
             </a>
+          )}
+          {live.length > 1 && (
+            <Button
+              size="lg"
+              variant="outline"
+              onClick={() => setArranging(true)}>
+              {t('Anordnen')}
+            </Button>
           )}
           {mascot ? (
             <Button size="lg" onClick={() => navigate({ kind: 'mascot' })}>

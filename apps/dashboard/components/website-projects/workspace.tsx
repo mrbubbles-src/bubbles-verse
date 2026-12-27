@@ -20,6 +20,12 @@ import {
 import { Button, buttonVariants } from '@bubbles/ui/shadcn/button';
 
 import { ProjectTextEditor } from '@/components/project-texts/editor';
+import { OrderEditor } from '@/components/website-order/order-editor';
+import {
+  applyOrder,
+  byPublication,
+  orderItem,
+} from '@/components/website-order/placement';
 import { useCopy } from '@/i18n/client';
 import Orbit from '@/public/images/icon/bubbles-verse-dashboard-icon.webp';
 import { ProjectCover } from './project-media';
@@ -135,9 +141,11 @@ export function ProjectWorkspace({
   const { t, language } = useCopy();
 
   const [rows, setRows] = useState(initial);
+  const [arranging, setArranging] = useState(false);
   const [selected, select] = useState<string | null>();
   const heading = useRef<HTMLHeadingElement>(null);
   function navigate(id?: string | null) {
+    setArranging(false);
     select(id);
     requestAnimationFrame(() => {
       heading.current?.focus({ preventScroll: true });
@@ -173,8 +181,23 @@ export function ProjectWorkspace({
     .filter(
       (row) => row.publishedPin === null && row.publishedRevision !== null
     )
-    .sort((a, b) => a.draft.order - b.draft.order || a.id.localeCompare(b.id));
+    .sort(byPublication);
   const drafts = rows.filter((row) => row.publishedRevision === null);
+  if (arranging)
+    return (
+      <OrderEditor
+        stage={stage}
+        section="projects"
+        title={t('Projekte')}
+        featured={featured.map((row) => orderItem(row, language))}
+        items={others.map((row) => orderItem(row, language))}
+        onBack={() => navigate()}
+        onSaved={(changes) => {
+          setRows((current) => applyOrder(current, changes));
+          navigate();
+        }}
+      />
+    );
   const local = stage === 'development';
   function entry(row: ProjectRecord) {
     return (
@@ -219,6 +242,14 @@ export function ProjectWorkspace({
             Website{' '}
             <HugeiconsIcon icon={ArrowUpRight01Icon} data-icon="inline-end" />
           </a>
+          {(featured.length > 1 || others.length > 1) && (
+            <Button
+              size="lg"
+              variant="outline"
+              onClick={() => setArranging(true)}>
+              {t('Anordnen')}
+            </Button>
+          )}
           <Button size="lg" onClick={() => navigate(null)}>
             <HugeiconsIcon icon={Add01Icon} data-icon="inline-start" />
             {t('Neues Projekt')}

@@ -1,3 +1,5 @@
+import { publishedPlacement } from '@/lib/website-order/contract';
+
 import { projectDraft, projectId } from '@bubbles/website-content/projects';
 import { z } from 'zod';
 
@@ -17,6 +19,7 @@ export type ProjectEdit = z.infer<typeof editProject>;
 export const projectRecord = z.strictObject({
   ...current,
   draft: projectDraft,
+  ...publishedPlacement,
   publishedRevision: z.int().nullable(),
   publishedPin: z.int().nullable(),
 });

@@ -14,6 +14,8 @@ These owner-only editors use the [same environment and publishing settings](webs
 
 `POST /api/website/sections` accepts a validated action and section. Updates require the current ID and revision. The server verifies the environment, origin, active owner session and binding. A successful publish or withdrawal triggers the [shared Website refresh](../../../website/docs/contracts/dashboard-content.md). Retry a failed notification with **Website aktualisieren**.
 
+Use [Anordnen](website-projects.md#publishing-a-new-order) in either published list to move entries together. The ordering controls start at one, even for older records with gaps.
+
 Projects may reference a published mascot by ID. Publishing a project locks the referenced mascot for reading while checking copy lengths. A rename checks all linked publications. A withdrawal requires removing the reference from every linked publication first. Unpublished projects must revalidate their references on publication.
 
 ## Database

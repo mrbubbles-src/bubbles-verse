@@ -201,7 +201,7 @@ describe('website section editor', () => {
     expect(input('Titel')).toHaveValue('Familie');
     const draft = {
       kind: 'milestone',
-      order: 10,
+      order: 1,
       copy: {
         de: {
           periodLabel: 'Seit 2022',
