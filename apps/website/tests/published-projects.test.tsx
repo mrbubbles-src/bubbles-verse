@@ -9,7 +9,11 @@ import { careerFor } from '@/data/career';
 import { mascotsFor } from '@/data/mascots';
 import { projectsFor } from '@/data/projects';
 import { publishedContent } from '@/data/published-content';
-import { getWebsiteContent, visibleSections } from '@/data/website-content';
+import {
+  getMarkdownContent,
+  getWebsiteContent,
+  visibleSections,
+} from '@/data/website-content';
 
 vi.mock('next/cache', () => ({
   cacheLife: vi.fn(),
@@ -118,6 +122,14 @@ describe('editorial project source', () => {
       expect(fetcher).not.toHaveBeenCalled();
     }
   );
+  it('expires Markdown at the next refresh or outage retry without a stale window', async () => {
+    fetcher.mockResolvedValueOnce(Response.json({ ...data, projects: [] }));
+    expect((await getMarkdownContent('en')).projects).toEqual([]);
+    expect(cacheLife).toHaveBeenLastCalledWith({ stale: 60, expire: 300 });
+    fetcher.mockRejectedValueOnce(new Error('offline'));
+    expect((await getMarkdownContent('en')).projects).toEqual([]);
+    expect(cacheLife).toHaveBeenLastCalledWith({ stale: 0, expire: 10 });
+  });
   it('never restores withdrawn projects on errors or misconfigured previews', async () => {
     fetcher.mockRejectedValueOnce(new Error('offline'));
     expect((await getWebsiteContent('de')).projects).toEqual([]);

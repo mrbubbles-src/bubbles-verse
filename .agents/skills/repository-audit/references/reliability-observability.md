@@ -1,0 +1,3 @@
+# Reliability: silent failures — RELIABILITY WINS
+
+Choose the most consequential user flows based on actual use and risk, not a mandatory count. Look for ordinary failures that leave misleading success states, inaccessible content, missing notifications or stale views without a useful user-facing error or operator signal. Reproduce permitted failures locally or in a controlled staging environment using synthetic data and mocked providers. State what is currently visible and who can act. Propose the smallest meaningful error or actionable, rate-limited signal, with relevant context and no secrets/personal data; avoid alert spam and expensive logging. Do not send real alerts during tests. Review any monitoring spend and product changes separately.

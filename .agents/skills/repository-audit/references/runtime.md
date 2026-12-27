@@ -1,0 +1,3 @@
+# Runtime & hosting — RUNTIME WINS
+
+Measure representative startup, navigation, rendering, API round-trips, database query count, payload sizes, cache behavior, memory, jobs and logs. Look for expensive work and genuinely large gains, not a predetermined 10x claim. For plausible wins, compare cold/warm, mobile/desktop, slow network, large data and failure/recovery paths. For database projection/index changes, inspect real query shape, permissions, writes, index existence and migration implications; no unnecessary compatibility or destructive cleanup. For hosting, distinguish provider measurements, plan limits and actual usage from extrapolation. Don't alter billing, infrastructure, auth or migrations without permission. A local benchmark is not deployment validation.

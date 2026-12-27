@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Nutze den geprüften Dashboard-Feed für Markdown über mehrere Serverinstanzen hinweg. Nach einem Ausfall wartet der erste Abruf ab zehn Sekunden auf den neuen Stand.
+
 - Unterscheide auf Vercel HTML und Markdown im Browsercache für `/de` und `/en`. Prüfe beide Wechselrichtungen mit Chromium.
 
 - Prüfe veröffentlichte Projekte und die Cache-Aktualisierung ohne simulierten Browser.

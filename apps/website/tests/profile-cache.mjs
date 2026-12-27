@@ -21,9 +21,15 @@ const languages = ['de', 'en'];
 async function warmProfiles(t) {
   const documents = new Map();
   for (const lang of languages) {
-    for (const accept of [html, markdown]) {
+    for (const [method, accept] of [
+      ['GET', html],
+      ['GET', markdown],
+      ['HEAD', html],
+      ['HEAD', markdown],
+    ]) {
       const path = '/' + lang;
       const response = await fetch(origin + path, {
+        method,
         headers: { accept },
         redirect: 'error',
       });
@@ -36,7 +42,7 @@ async function warmProfiles(t) {
       for (const route of config.routes) {
         if (
           !route.continue ||
-          !route.methods?.includes('GET') ||
+          !route.methods?.includes(method) ||
           !new RegExp(route.src).test(path)
         )
           continue;
@@ -48,7 +54,7 @@ async function warmProfiles(t) {
             headers.append(transform.target.key, transform.args);
         }
       }
-      documents.set(path + accept, {
+      documents.set(method + path + accept, {
         headers: Object.fromEntries(headers),
         body: await response.text(),
       });
@@ -61,7 +67,7 @@ async function warmProfiles(t) {
       return response
         .writeHead(200, { 'Content-Type': 'text/plain' })
         .end('ok');
-    const key = request.url + request.headers.accept;
+    const key = request.method + request.url + request.headers.accept;
     const document = documents.get(key);
     if (!document) return response.writeHead(404).end();
     requests++;
@@ -76,8 +82,9 @@ async function warmProfiles(t) {
   };
 }
 
-async function readProfile({ path, accept }) {
+async function readProfile({ path, accept, method }) {
   const res = await fetch(path, {
+    method,
     headers: { accept },
     credentials: 'omit',
     redirect: 'error',
@@ -100,13 +107,24 @@ async function checkSwitch(t, browser, { url, count }, lang, first, second) {
   assert.equal(new URL(page.url()).origin, url);
   const path = '/' + lang;
   let previous;
-  for (const accept of [first, first, second, second, first]) {
+  for (const [method, accept] of [
+    ['GET', first],
+    ['GET', first],
+    ['GET', second],
+    ['GET', second],
+    ['GET', first],
+    ['HEAD', second],
+    ['HEAD', first],
+    ['HEAD', second],
+  ]) {
     const before = count?.();
-    const result = await page.evaluate(readProfile, { path, accept });
+    const result = await page.evaluate(readProfile, { path, accept, method });
     assert.equal(result.status, 200);
     assert.equal(result.type, accept);
     assert.equal(result.language, lang);
-    if (accept === html) {
+    if (method === 'HEAD') {
+      assert.equal(result.body, '');
+    } else if (accept === html) {
       assert.ok(result.body.includes('<html lang="' + lang + '"'));
     } else {
       assert.ok(result.body.startsWith('# Manuel Fahrenholz'));

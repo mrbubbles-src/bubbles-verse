@@ -9,7 +9,7 @@ import {
 import { isLanguage, languages, paths } from '@/data/languages';
 import { profileMarkdown } from '@/data/markdown';
 import { siteUrl } from '@/data/profile';
-import { getWebsiteContent } from '@/data/website-content';
+import { getMarkdownContent } from '@/data/website-content';
 import { getDictionary } from '@/i18n/dictionaries';
 
 /** Keep both supported language paths known to the build. */
@@ -28,7 +28,7 @@ export async function GET(
   await connection();
   const [copy, content] = await Promise.all([
     getDictionary(lang),
-    getWebsiteContent(lang),
+    getMarkdownContent(lang),
   ]);
   return new Response(profileMarkdown(lang, copy, content), {
     headers: {
