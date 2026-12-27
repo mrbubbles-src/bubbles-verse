@@ -13,6 +13,7 @@ import { Suspense } from 'react';
 
 import { headers } from 'next/headers';
 
+import { DashboardRouteLoadingDetails } from '@/components/dashboard-route-loading-details';
 import { ProjectTextEditor } from '@/components/project-texts/editor';
 import { ProjectWorkspace } from '@/components/website-projects/workspace';
 import { getCopy } from '@/i18n/server';
@@ -21,7 +22,13 @@ export default async function ProjectPage() {
   const { t } = await getCopy();
 
   return (
-    <Suspense fallback={<p role="status">{t('Projekte werden geladen …')}</p>}>
+    <Suspense
+      fallback={
+        <DashboardRouteLoadingDetails
+          layout="projects"
+          message={t('Projekte werden geladen …')}
+        />
+      }>
       <OwnerProjects />
     </Suspense>
   );

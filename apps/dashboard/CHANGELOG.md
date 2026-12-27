@@ -30,6 +30,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Match loading placeholders to the session, list, project, section, usage and profile views. Announce loading once and honor reduced motion.
+
 - Let browsers reuse the public SVG tab icon for one hour across page changes in production.
 
 - Report invalid public Dashboard settings at the start of `next build`, before compiling and prerendering routes.

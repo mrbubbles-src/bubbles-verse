@@ -11,6 +11,7 @@ import { Button } from '@bubbles/ui/shadcn/button';
 
 import MainWrapper from '@/components/global/main-wrapper';
 import { ConfettiBurst } from '@/components/level-up/confetti-burst';
+import { ActivitySkeleton } from '@/components/shared/activity-snapshot';
 import { useLevelStore } from '@/hooks/use-level-store';
 import { useUiStore } from '@/hooks/use-ui-store';
 import { useCopy } from '@/i18n/client';
@@ -36,7 +37,8 @@ export default function LevelUpPage() {
 
   const ready = useUiStore((s) => s.hydration === 'ready');
   const [advancing, setAdvancing] = useState(false);
-  if (!ready || advancing) return null;
+  if (!ready) return <ActivitySkeleton />;
+  if (advancing) return null;
   if (!isEligible) return redirect(href());
 
   const { level, xp, overXp } = levelState;
