@@ -1,6 +1,6 @@
 'use client';
 
-import type { FocusEvent, PointerEvent } from 'react';
+import type { FocusEvent, PointerEvent, ReactNode } from 'react';
 
 import { useId, useState } from 'react';
 
@@ -36,7 +36,7 @@ export function useMovingUnderline(selected?: string) {
       },
       onBlur: () => setFocus(undefined),
     }),
-    label: (id: string, text: string) => (
+    label: (id: string, text: ReactNode) => (
       <span className="moving-label">
         {text}
         {current === id && (

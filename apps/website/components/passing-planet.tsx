@@ -153,7 +153,7 @@ const planets: Planet[] = [
   },
 ];
 
-interface Flyby {
+export interface Flyby {
   planet: Planet;
   remaining: Planet[];
   direction: 'normal' | 'reverse';
@@ -181,22 +181,40 @@ function nextPass(previous?: Flyby): Flyby {
   };
 }
 
+/** Share a shuffled round below the skyline, even across section boundaries. */
+export function createVisitorSequence() {
+  let last: Flyby | undefined;
+  let crossings = 0;
+  return (): Flyby | 'dragon' => {
+    if (crossings >= 3 && Math.random() < 0.12) {
+      crossings = 0;
+      return 'dragon';
+    }
+    crossings++;
+    last = nextPass(last);
+    return { ...last, delay: 0 };
+  };
+}
+
 /** Draws the first visitor after hydration, then waits for each complete crossing. */
 export function PassingPlanet({
   onComplete,
   onDragon,
+  visitor,
 }: {
+  visitor?: Flyby;
   /** A distant visitor leaves the section after one crossing. */
   onComplete?: () => void;
   /** Invite the dragon halfway through a full round in the hero. */
   onDragon?: () => void;
 } = {}) {
-  const [pass, setPass] = useState<Flyby | null>(null);
+  const [pass, setPass] = useState<Flyby | null>(visitor ?? null);
 
   useEffect(() => {
+    if (visitor) return;
     const frame = requestAnimationFrame(() => setPass(nextPass()));
     return () => cancelAnimationFrame(frame);
-  }, []);
+  }, [visitor]);
 
   if (!pass) return null;
   const { planet } = pass;

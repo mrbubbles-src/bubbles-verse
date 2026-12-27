@@ -10,12 +10,13 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { ArrowDown, ArrowUpRight, MapPin } from 'lucide-react';
 
 import { WorkExperience } from '@/components/career/work-experience';
+import { Crew } from '@/components/crew';
 import { LogbookSketch } from '@/components/logbook-sketch';
 import { MascotFamily } from '@/components/mascot-family';
 import { Projects } from '@/components/projects/projects';
 import { Contact, SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
-import { Sky } from '@/components/sky';
+import { SectionSky, Sky } from '@/components/sky';
 import { CareerText, MascotStories } from '@/components/static-profile';
 import { profile } from '@/data/profile';
 import { visibleSections } from '@/data/website-content';
@@ -103,7 +104,7 @@ export function HomePage({
                 alt={intro.portrait}
                 width={724}
                 height={1086}
-                sizes="(max-width: 640px) 40vw, (max-width: 1100px) 28vw, 320px"
+                sizes="(max-width: 640px) 46vw, (max-width: 1100px) 28vw, 320px"
                 preload
               />
               <figcaption>
@@ -132,10 +133,12 @@ export function HomePage({
           items={content.mascots}
         />
         {available.mascots && <MascotStories items={content.mascots} />}
+        <Crew labels={dictionary.crew} />
         {available.career && (
-          <div className="wrap">
+          <div className="career-band">
+            <SectionSky />
             <section
-              className="career"
+              className="career wrap"
               id="werdegang"
               tabIndex={-1}
               aria-labelledby="career-title">

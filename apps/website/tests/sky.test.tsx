@@ -10,6 +10,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { LogbookSketch } from '@/components/logbook-sketch';
+import { createVisitorSequence } from '@/components/passing-planet';
 import { SectionSky, Sky } from '@/components/sky';
 import { SkyMotionProvider } from '@/components/sky-motion';
 import { Wordmark } from '@/components/wordmark';
@@ -129,6 +130,22 @@ it('lets a planet finish its crossing and the next one start while the dragon is
   expect(planet).not.toBeInTheDocument();
   expect(dragon).toBeInTheDocument();
   expect(dragon?.previousElementSibling).toHaveClass('planet');
+});
+
+it('shares unique visitors across sections and leaves several worlds between dragons', () => {
+  const random = vi.spyOn(Math, 'random').mockReturnValue(0);
+  try {
+    const visit = createVisitorSequence();
+    const sequence = Array.from({ length: 10 }, () => visit());
+    expect(sequence[3]).toBe('dragon');
+    expect(sequence[7]).toBe('dragon');
+    const planets = sequence
+      .filter((item) => item !== 'dragon')
+      .map((item) => item.planet.name);
+    expect(new Set(planets).size).toBe(8);
+  } finally {
+    random.mockRestore();
+  }
 });
 
 it('only schedules a distant visitor in view and leaves a long pause between visits', () => {

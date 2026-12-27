@@ -23,7 +23,6 @@
 .light .draco,
 .light .summon-dragon,
 .light .night-sky,
-.light .section-sky,
 .dark .morning-sky,
 .sky-control {
   display: none;
@@ -46,12 +45,12 @@
   mask-composite: subtract;
 }
 
-/* Draco fits above the mobile greeting or in the outer margin on wide screens. */
+/* Keep the constellation and its button on the same spot above the cathedral. */
 .draco,
 .summon-dragon {
   position: absolute;
   inset-inline-start: 22%;
-  inset-block-start: 0.3rem;
+  inset-block-end: calc(var(--sky-height) * 0.67);
   width: 3rem;
   aspect-ratio: 154 / 186;
   --rotation: 44deg;
@@ -173,7 +172,7 @@
 }
 
 /* The upper strip stays clear of text even when the sidebar gutters collapse. */
-.dark :is(.mascots, #kontakt) {
+:is(#projekte, .mascots, .crew, .career-band, #kontakt) {
   position: relative;
   isolation: isolate;
 }
@@ -184,19 +183,19 @@
   pointer-events: none;
   inset: 0;
   overflow: clip;
-  --strip: clamp(2.8rem, 5vw, 4.25rem);
+  --strip: clamp(2.85rem, 5vw, 4.15rem);
 }
 
 .section-sky .starlight {
   inset: 0;
   background-position: 32% 30%;
-  opacity: 0.8;
+  opacity: 0.95;
   mask-image:
     linear-gradient(
       to right,
       black,
-      transparent max(7%, (100% - var(--page-width)) / 2),
-      transparent min(93%, (100% + var(--page-width)) / 2),
+      transparent max(var(--gutter), (100% - var(--page-width)) / 2),
+      transparent min(100% - var(--gutter), (100% + var(--page-width)) / 2),
       black
     ),
     linear-gradient(
@@ -213,6 +212,26 @@
   content: none;
 }
 
+.light .section-sky .starlight {
+  filter: brightness(0.55) saturate(1.8);
+  opacity: 0.65;
+}
+
+.crew .starlight {
+  background-position: 64% 67%;
+  transform: scaleX(-1);
+}
+
+.career-band .starlight {
+  background-position: 85% 12%;
+  transform: scaleY(-1);
+}
+
+#projekte .section-sky .starlight {
+  background-position: 13% 74%;
+  background-size: 584px auto;
+}
+
 #kontakt .starlight {
   background-position: 70% 85%;
   transform: scaleX(-1);
@@ -222,6 +241,13 @@
   height: var(--strip);
   mask-image: none;
   opacity: 0.78;
+}
+
+.section-sky .dragon-flight {
+  inset-block-end: 50%;
+  width: clamp(3.5rem, 7vw, 5.2rem);
+  animation-name: fly-over-cologne;
+  animation-duration: 15s;
 }
 
 .section-sky .planet {
@@ -277,10 +303,17 @@
   opacity: 0.74;
 }
 
+@media (width < 40rem) {
+  .city-sky .planet {
+    --diameter: min(2.85rem, 12vw);
+  }
+}
+
 @media (min-width: 40rem) {
   /* Keep the tap target inside the gap between the copy and the photo. */
   .draco,
   .summon-dragon {
+    inset-block-end: auto;
     inset-inline-start: 56.75%;
     inset-block-start: 40%;
     width: max(2.75rem, 6.1%);
@@ -349,6 +382,12 @@
     }
   }
 
+  /* One global motion shortcut for keyboard and assistive technology. */
+  .sky-control:not(:focus-visible) {
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+
   .sky-control {
     display: inline-flex;
     position: absolute;
@@ -363,6 +402,23 @@
 
   .starlight span {
     animation: glimmer ease-in-out infinite;
+  }
+
+  .section-sky .starlight span {
+    animation-name: margin-glimmer;
+  }
+
+  @keyframes margin-glimmer {
+    0%,
+    19%,
+    100% {
+      scale: 0.48;
+      opacity: 0.5;
+    }
+    9% {
+      scale: 1.08;
+      opacity: 1;
+    }
   }
 
   .swifts {

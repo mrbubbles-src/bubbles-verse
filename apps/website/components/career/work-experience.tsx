@@ -222,9 +222,7 @@ export function ExperiencePositionItem({
           <span className="relative z-1 mb-1 flex items-start gap-3 text-base">
             <span
               className={cn(
-                'flex size-6 shrink-0 items-center justify-center rounded-sm',
-                'bg-muted text-muted-foreground',
-                'border border-muted-foreground/15 ring-1 ring-border ring-offset-1 ring-offset-background',
+                'flex size-6 shrink-0 items-center justify-center text-muted-foreground',
                 "[&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
               )}>
               {position.icon ?? <BriefcaseBusinessIcon />}

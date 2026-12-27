@@ -9,6 +9,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { ArrowUpRight, Globe } from 'lucide-react';
 
 import { LogbookSketch } from '@/components/logbook-sketch';
+import { SectionSky } from '@/components/sky';
 import { mascotAnchors } from '@/data/mascot-anchors';
 import { groupProjects, projectDescription, projectUrl } from '@/data/projects';
 import { ProjectBand } from './project-band';
@@ -172,6 +173,7 @@ export function Projects({
       id="projekte"
       tabIndex={-1}
       aria-labelledby={bandOnly ? undefined : 'projects-title'}>
+      <SectionSky />
       {!bandOnly && (
         <div className="wrap">
           <h2 id="projects-title">

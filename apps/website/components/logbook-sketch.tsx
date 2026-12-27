@@ -11,6 +11,7 @@ const viewBoxes = {
   route: '0 0 196 85',
   letter: '0 0 144 54',
   orbit: '0 0 160 108',
+  mug: '0 0 100 72',
 };
 
 /** Small margin drawings for the logbook headings. They carry no link or label. */
@@ -101,6 +102,20 @@ export function LogbookSketch({ motif }: { motif: keyof typeof viewBoxes }) {
             d="M119 14q0 11 10 11-10 0-10 11 0-11-10-11 10 0 10-11Z"
           />
         </g>
+      )}
+      {motif === 'mug' && (
+        <>
+          <path d="M17 29q25 4 51-1l-2 16q-3 17-22 18Q20 64 17 29Zm51 4c18-7 17 16-3 16M10 60q34 14 67-2" />
+          <g className="steam">
+            <path d="M32 23c8-9-9-7 0-19" />
+            <path d="M43 23c-7-8 9-12 3-20" />
+            <path d="M54 23c-4-7 6-7 4-15" />
+          </g>
+          <path
+            className="ink"
+            d="M42 35q2 8 11 8-9 2-10 10-2-9-10-9 9-2 9-9Zm36-30q1 10 10 10-9 1-10 10-1-10-10-10 9-1 10-10Z"
+          />
+        </>
       )}
       {motif === 'letter' && (
         <>

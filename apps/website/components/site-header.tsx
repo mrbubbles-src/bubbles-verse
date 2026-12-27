@@ -4,7 +4,6 @@ import type { Language, SitePage } from '@/data/languages';
 import type { VisibleSections } from '@/data/website-content';
 import type { Dictionary } from '@/i18n/dictionaries';
 import type { LegalApp } from '@bubbles/footer/legal';
-import type { ReactElement } from 'react';
 
 import { useEffect, useRef, useState } from 'react';
 
@@ -13,6 +12,7 @@ import Link from 'next/link';
 
 import { privacyPath } from '@bubbles/footer/legal';
 import { startVt, useTheme } from '@bubbles/theme';
+import { SwitchHint } from '@bubbles/ui/components/switch-hint';
 import { Button } from '@bubbles/ui/shadcn/button';
 import {
   Sheet,
@@ -23,12 +23,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@bubbles/ui/shadcn/sheet';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@bubbles/ui/shadcn/tooltip';
+import { TooltipProvider } from '@bubbles/ui/shadcn/tooltip';
 import { Folders, Mail, Menu, Moon, Orbit, Route, Sun, X } from 'lucide-react';
 import { flushSync } from 'react-dom';
 
@@ -135,33 +130,8 @@ function MobileMenu(navigation: Navigation) {
   );
 }
 
-/** Keep the actual link or button as the single focusable tooltip trigger. */
-function SwitchHint({
-  children,
-  label,
-  language,
-}: {
-  children: ReactElement;
-  label: string;
-  language: Language;
-}) {
-  return (
-    <Tooltip>
-      <TooltipTrigger render={children} />
-      <TooltipContent
-        className="switch-hint"
-        side="bottom"
-        sideOffset={10}
-        lang={language}>
-        {label}
-      </TooltipContent>
-    </Tooltip>
-  );
-}
-
-/** Keep explicit links, including mascot IDs. When scrolling without a link,
- * use the section in the upper part of the viewport as the reading position.
- */
+/** Keep explicit fragments. Otherwise follow the reading order, including
+ * sections like The Crew without their own entry in the main menu. */
 function languageFragment(page: SitePage) {
   const { hash } = window.location;
   if (hash || page !== 'home' || window.scrollY === 0) return hash;
@@ -170,10 +140,9 @@ function languageFragment(page: SitePage) {
     document.documentElement.scrollHeight;
   const readingLine = window.innerHeight * (atEnd ? 1 : 0.4);
   let fragment = '';
-  for (const { id } of sections) {
-    const section = document.getElementById(id);
-    if (section && section.getBoundingClientRect().top <= readingLine)
-      fragment = id;
+  for (const section of document.querySelectorAll('section[id]')) {
+    if (section.getBoundingClientRect().top <= readingLine)
+      fragment = section.id;
   }
   return fragment;
 }
@@ -217,6 +186,7 @@ function LanguageLink({
         variant="ghost"
         nativeButton={false}
         role="link"
+        data-switch="language"
         className="language-link"
         aria-label={label}
         lang={target}
@@ -310,6 +280,7 @@ export function SiteHeader({
           />
           <SwitchHint label={themeLabel} language={language}>
             <Button
+              data-switch="theme"
               className="theme-toggle"
               variant="ghost"
               size="icon"

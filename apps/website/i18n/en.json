@@ -43,7 +43,17 @@
   },
   "mascots": {
     "heading": "The Bubbles-Verse",
-    "tabs": "The mascots"
+    "tabs": "The mascots",
+    "previous": "Previous mascots",
+    "next": "More mascots",
+    "discover": "Meet all {count}"
+  },
+  "crew": {
+    "heading": "The Crew",
+    "portrait": "Lio on the left, me in the middle, Pip the little bird in front and Mika on the right, gathered around a desk with coffee mugs and laptops.",
+    "intro": "Those three around me are my little AI crew. Lio, Pip, Mika and I bounce ideas around, write code and fuss over the details.",
+    "setup": "There’s one thing they’ve heard me say far too many times.",
+    "quote": "“Just one more tiny change.”"
   },
   "career": {
     "heading": "My story",
