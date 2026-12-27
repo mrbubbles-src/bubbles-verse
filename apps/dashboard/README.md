@@ -195,7 +195,7 @@ The home feed, access table and Vault lists use German dates in `Europe/Berlin` 
 
 ## Vault entries
 
-- `/vault` gives owners and editors one compact overview with entry counts, category counts, recent edits, and direct links into the main Vault workflows.
+- Dashboard home uses the draft and published counts from `getRecentVaultActivity()`. Only the Vault overview (`/vault`) adds a category count to these figures. Both pages show recent edits and links to editorial tools.
 - `lib/vault/entries.ts` owns the cached reads and remains the import path for callers. It re-exports request validation and the create, update, duplicate and delete operations from `lib/vault/entry-writes.ts`.
 - `/vault/entries` is available for `owner` and `editor` roles and now supports URL-based filters for title search, status, and category.
 - The `/account` and `/vault/entries` management lists now build on the shared `@bubbles/ui/components/management-table` shell, which itself wraps the shadcn CLI-installed `table` primitive from `@bubbles/ui/shadcn/table`.
