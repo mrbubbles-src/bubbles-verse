@@ -20,6 +20,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Show Vaulty in link previews and check publication before sharing a specific article title and description.
 
+- Link to the library from the home page and two public Markdown guides.
+
 - Read published Dashboard articles through environment-specific, read-only roles. Support nested article paths and keep drafts and withdrawn articles out of the navigation.
 
 ### Fixed

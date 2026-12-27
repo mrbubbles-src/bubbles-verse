@@ -1,0 +1,13 @@
+# It Counts
+
+> A movement tracker. The public guide explains the daily XP rules. Activity and progress stay in the browser.
+
+## Guides
+
+- [Wie werden Bewegungsminuten in XP umgerechnet?](https://it-counts.mrbubbles-src.dev/de/index.md)
+- [How do minutes of movement turn into XP?](https://it-counts.mrbubbles-src.dev/en/index.md)
+
+## Privacy
+
+- [Datenschutz](https://mrbubbles-src.dev/de/datenschutz/it-counts)
+- [Privacy](https://mrbubbles-src.dev/en/privacy/it-counts)

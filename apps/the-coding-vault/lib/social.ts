@@ -68,6 +68,9 @@ export function vaultMetadata(
   return {
     ...metadata,
     alternates: {
+      ...(slug === undefined && {
+        types: { 'text/markdown': localPath(language, '/index.md') },
+      }),
       canonical: localPath(language, path),
       languages: { de: localPath('de', path), en: localPath('en', path) },
     },

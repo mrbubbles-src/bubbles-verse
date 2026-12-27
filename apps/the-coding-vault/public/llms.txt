@@ -1,0 +1,13 @@
+# The Coding Vault
+
+> Notes and examples from web development. The interface is bilingual. Posts keep their original language.
+
+## Guides
+
+- [Beiträge zu Webentwicklung finden](https://thecodingvault.mrbubbles-src.dev/de/index.md)
+- [Find articles about web development](https://thecodingvault.mrbubbles-src.dev/en/index.md)
+
+## Privacy
+
+- [Datenschutz](https://mrbubbles-src.dev/de/datenschutz/the-coding-vault)
+- [Privacy](https://mrbubbles-src.dev/en/privacy/the-coding-vault)
