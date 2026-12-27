@@ -1,10 +1,12 @@
 import type { NextConfig } from 'next';
 
 import { withSocialCards } from '@bubbles/social-cards/prepare';
+import { appGuideRedirects } from '@bubbles/ui/lib/app-guide';
 import { appIconHeaders } from '@bubbles/ui/lib/app-icon-headers';
 import createMDX from '@next/mdx';
 
 const nextConfig: NextConfig = {
+  redirects: appGuideRedirects,
   headers: appIconHeaders,
   // next-cloudinary passes this string to a truthiness check, where even "false" opts in.
   env: {

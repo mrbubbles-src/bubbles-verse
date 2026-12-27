@@ -2,12 +2,12 @@ import { catalog, metadataFor } from '@/lib/social';
 
 import { expect, it } from 'vitest';
 
-import { GET } from '@/app/[lang]/index.md/route';
+import { GET } from '@/app/[lang]/guide.md/route';
 
 it.each(['de', 'en'] as const)(
   'guides teachers to each %s tool without using request data',
   async (lang) => {
-    const path = '/' + lang + '/index.md';
+    const path = '/' + lang + '/guide.md';
     expect(metadataFor('', lang).alternates.types?.['text/markdown']).toBe(
       path
     );
