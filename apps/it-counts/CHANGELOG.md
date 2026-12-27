@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Return fresh pages and assets when the service worker cannot save a copy. Keep cached pages available offline.
 
+- Check the original defaults for activity, level, settings and UI stores before testing changes to their live state.
 - Run pure logic, manifest and service worker tests without jsdom.
 - Check the logging confirmation just before and at its 900 ms dismissal using a test clock.
 
