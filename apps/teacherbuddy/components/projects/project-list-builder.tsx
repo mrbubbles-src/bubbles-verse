@@ -4,13 +4,7 @@ import { useMemo, useState } from 'react';
 
 import { toast } from '@bubbles/ui/lib/sonner';
 import { Button } from '@bubbles/ui/shadcn/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@bubbles/ui/shadcn/card';
+import { CardContent, CardHeader } from '@bubbles/ui/shadcn/card';
 import {
   Field,
   FieldContent,
@@ -27,7 +21,7 @@ import {
   SelectValue,
 } from '@bubbles/ui/shadcn/select';
 
-import ClassSelector from '@/components/classes/class-selector';
+import { ToolPanel } from '@/components/ui/tool-panel';
 import { useAppStore } from '@/context/app-store';
 import { useCopy } from '@/i18n/client';
 import {
@@ -160,23 +154,13 @@ function ProjectForm() {
   };
 
   return (
-    <Card className="relative overflow-hidden rounded-xl border-border/50 py-6 shadow-md lg:gap-6 xl:gap-8 xl:py-8">
-      <div
-        className="absolute top-0 left-0 h-full w-1 rounded-l-xl"
-        style={{ backgroundColor: 'var(--chart-5)', opacity: 0.6 }}
-      />
-      <CardHeader className="px-6 xl:px-8">
-        <CardTitle className="text-xl font-bold tracking-tight">
+    <ToolPanel>
+      <CardHeader>
+        <h2 className="text-xl font-semibold tracking-tight wrap-anywhere">
           {t('Create a project list')}
-        </CardTitle>
-        <CardDescription className="text-base/relaxed">
-          {t(
-            'Choose students from your roster and save them as a project-ready list or group set.'
-          )}
-        </CardDescription>
-        <ClassSelector compact />
+        </h2>
       </CardHeader>
-      <CardContent className="flex flex-col gap-4 px-6 text-base/relaxed text-muted-foreground lg:gap-5 xl:gap-6 xl:px-8">
+      <CardContent className="flex flex-col gap-4 text-base/relaxed text-muted-foreground lg:gap-5 xl:gap-6">
         <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
           <div className="flex flex-col gap-4">
             <ProjectDetails
@@ -279,6 +263,6 @@ function ProjectForm() {
           </Button>
         </div>
       </CardContent>
-    </Card>
+    </ToolPanel>
   );
 }

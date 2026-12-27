@@ -15,16 +15,13 @@ import {
 import { toast } from '@bubbles/ui/lib/sonner';
 import { Button } from '@bubbles/ui/shadcn/button';
 import {
-  Card,
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
 } from '@bubbles/ui/shadcn/card';
 import {
   Field,
   FieldContent,
-  FieldDescription,
   FieldError,
   FieldLabel,
   FieldSeparator,
@@ -33,6 +30,7 @@ import { Input } from '@bubbles/ui/shadcn/input';
 import { Textarea } from '@bubbles/ui/shadcn/textarea';
 
 import QuizSelector from '@/components/quizzes/quiz-selector';
+import { ToolPanel } from '@/components/ui/tool-panel';
 import { DeleteConfirmation } from '@/components/utility/delete-confirmation';
 import { useAppStore } from '@/context/app-store';
 import { useCopy } from '@/i18n/client';
@@ -179,22 +177,9 @@ export default function QuizEditorForm({ quiz, quizId }: QuizEditorFormProps) {
   return (
     <>
       <div ref={builderCardRef} className="w-full min-w-0">
-        <Card className="relative h-full w-full min-w-0 overflow-hidden rounded-xl border-border/50 py-6 shadow-md lg:gap-6 xl:gap-8 xl:py-8">
-          <div
-            className="absolute top-0 left-0 h-full w-1 rounded-l-xl"
-            style={{ backgroundColor: 'var(--chart-3)', opacity: 0.6 }}
-          />
-          <CardHeader className="px-6 xl:px-8">
-            <CardTitle className="text-xl font-bold tracking-tight">
-              {t('Quiz Builder')}
-            </CardTitle>
-            <CardDescription className="text-base/relaxed">
-              {t(
-                'Select a saved quiz, build new questions, or import JSON into the current draft.'
-              )}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4 px-6 text-base/relaxed text-muted-foreground lg:gap-5 xl:gap-6 xl:px-8">
+        <ToolPanel className="h-full w-full">
+          <h1 className="sr-only">{t('Quiz Builder')}</h1>
+          <CardContent className="flex flex-col gap-4 text-base/relaxed text-muted-foreground lg:gap-5 xl:gap-6">
             <QuizSelector
               label={t('Saved quizzes')}
               value={quizId}
@@ -213,9 +198,6 @@ export default function QuizEditorForm({ quiz, quizId }: QuizEditorFormProps) {
                   className="h-9 text-base/relaxed placeholder:text-base/relaxed placeholder:text-muted-foreground/70"
                   placeholder={t('e.g. Geography Review')}
                 />
-                <FieldDescription className="text-base/relaxed text-muted-foreground/70">
-                  {t('Titles are display-only and can be edited later.')}
-                </FieldDescription>
               </FieldContent>
             </Field>
             <Field>
@@ -264,13 +246,10 @@ export default function QuizEditorForm({ quiz, quizId }: QuizEditorFormProps) {
                   placeholder="Paris"
                   className="text-base/relaxed placeholder:text-base/relaxed placeholder:text-muted-foreground/70"
                 />
-                <FieldDescription className="text-base/relaxed text-muted-foreground/70">
-                  {t('Add prompts and answers before saving the quiz.')}
-                </FieldDescription>
               </FieldContent>
             </Field>
             {questionError ? <FieldError>{questionError}</FieldError> : null}
-            <div className="flex flex-col gap-2 sm:flex-row">
+            <div className="flex flex-col gap-2 @min-[26rem]/tool:flex-row @min-[26rem]/tool:flex-wrap">
               <Button
                 onClick={handleAddOrUpdateQuestion}
                 className="h-9 text-base font-semibold sm:min-w-32">
@@ -303,7 +282,7 @@ export default function QuizEditorForm({ quiz, quizId }: QuizEditorFormProps) {
               }}
             />
           </CardContent>
-        </Card>
+        </ToolPanel>
       </div>
 
       <QuestionList
@@ -370,36 +349,30 @@ function QuestionList({
   }, [builderCardRef]);
 
   return (
-    <Card
-      className="relative flex min-h-0 w-full min-w-0 flex-col overflow-hidden rounded-xl border-border/50 py-6 shadow-md lg:gap-6 xl:gap-8 xl:py-8"
+    <ToolPanel
+      className="min-h-0 w-full"
       style={
         builderCardHeight ? { maxHeight: `${builderCardHeight}px` } : undefined
       }>
-      <div
-        className="absolute top-0 left-0 h-full w-1 rounded-l-xl"
-        style={{ backgroundColor: 'var(--chart-3)', opacity: 0.6 }}
-      />
-      <CardHeader className="px-6 xl:px-8">
-        <CardTitle className="text-xl font-bold tracking-tight">
+      <CardHeader>
+        <h2 className="text-xl font-semibold tracking-tight wrap-anywhere">
           {t('Questions')}
-        </CardTitle>
-        <CardDescription className="text-base/relaxed">
-          {questions.length
-            ? t(
-                questions.length === 1 ? '{0} question' : '{0} questions',
-                questions.length
-              )
-            : t('Add questions to build your quiz.')}
-        </CardDescription>
+        </h2>
+        {questions.length > 0 && (
+          <CardDescription>
+            {t(
+              questions.length === 1 ? '{0} question' : '{0} questions',
+              questions.length
+            )}
+          </CardDescription>
+        )}
       </CardHeader>
-      <CardContent className="flex min-h-0 flex-1 flex-col px-6 text-base/relaxed text-muted-foreground xl:px-8">
+      <CardContent className="flex min-h-0 flex-1 flex-col text-base/relaxed text-muted-foreground">
         {questions.length ? (
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1 shadow-inner">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1">
             <div className="flex flex-col gap-2">
               {questions.map((question) => (
-                <div
-                  key={question.id}
-                  className="rounded-lg border border-border/60 bg-background/40 p-3">
+                <div key={question.id} className="rounded-xs bg-card p-3">
                   <div className="flex items-start justify-between gap-2">
                     <p className="line-clamp-2 flex-1 text-base/relaxed font-medium text-foreground">
                       {question.prompt}
@@ -444,7 +417,7 @@ function QuestionList({
           </p>
         )}
       </CardContent>
-    </Card>
+    </ToolPanel>
   );
 }
 
@@ -478,7 +451,7 @@ function QuizActions({
   return (
     <>
       {' '}
-      <div className="flex flex-col gap-2 sm:flex-row">
+      <div className="flex flex-col gap-2 @min-[26rem]/tool:flex-row @min-[26rem]/tool:flex-wrap">
         <Button
           onClick={handleSaveQuiz}
           className="h-9 text-base font-semibold sm:min-w-32">

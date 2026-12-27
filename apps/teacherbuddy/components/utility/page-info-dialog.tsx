@@ -4,14 +4,15 @@ import type { PageInfo } from '@/lib/page-info';
 
 import { useMemo, useState } from 'react';
 
+import { SwitchHint } from '@bubbles/ui/components/switch-hint';
 import { useIsMobile } from '@bubbles/ui/hooks/use-mobile';
 import {
   BookOpen01Icon,
   BulbIcon,
   CheckListIcon,
+  CheckmarkCircle02Icon,
   HelpCircleIcon,
   HugeiconsIcon,
-  SparklesIcon,
 } from '@bubbles/ui/lib/hugeicons';
 import { Button } from '@bubbles/ui/shadcn/button';
 import {
@@ -87,7 +88,7 @@ const HelpGuide = ({ help, id }: { help: PageInfo['help']; id: string }) => {
       <section className="space-y-1.5">
         <div className="flex items-center gap-2 text-primary">
           <HugeiconsIcon
-            icon={SparklesIcon}
+            icon={CheckmarkCircle02Icon}
             strokeWidth={2}
             className="size-4 shrink-0"
           />
@@ -133,21 +134,23 @@ const PageInfoDialog = ({ currentPath, pages }: PageInfoDialogProps) => {
 
   return (
     <Sheet>
-      <SheetTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="icon"
-            className="shrink-0"
-            aria-label={t('Open page info')}
+      <SwitchHint label={t('Open page info')}>
+        <SheetTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon"
+              className="shrink-0"
+              aria-label={t('Open page info')}
+            />
+          }>
+          <HugeiconsIcon
+            icon={HelpCircleIcon}
+            strokeWidth={2}
+            className="size-4"
           />
-        }>
-        <HugeiconsIcon
-          icon={HelpCircleIcon}
-          strokeWidth={2}
-          className="size-4"
-        />
-      </SheetTrigger>
+        </SheetTrigger>
+      </SwitchHint>
       <SheetContent
         side={useBottomSheet ? 'bottom' : 'right'}
         className={

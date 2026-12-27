@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -23,6 +23,48 @@ describe('StudentForm', () => {
   });
 
   const setupUser = () => userEvent.setup();
+
+  it('keeps the replacement warning visible while class examples are collapsed', async () => {
+    const user = setupUser();
+    await renderRoster();
+    const file = screen.getByLabelText(/import full classes/i);
+    const examples = screen.getByRole('button', {
+      name: 'Class file examples',
+    });
+
+    expect(file).toHaveAccessibleDescription(/its roster is replaced/i);
+    expect(screen.getByText(/its roster is replaced/i)).toBeVisible();
+    expect(examples).toHaveAttribute('aria-expanded', 'false');
+    await user.click(examples);
+    expect(
+      await screen.findByText(/"classId": "optional-class-id"/)
+    ).toBeVisible();
+    expect(
+      screen.getByRole('button', { name: 'Sample name list' })
+    ).toHaveAttribute('aria-expanded', 'false');
+    await user.click(examples);
+    expect(screen.getByText(/its roster is replaced/i)).toBeVisible();
+  });
+
+  it('drops one roster at a time and leaves other drags alone', async () => {
+    await renderRoster();
+    const roster = await screen.findByLabelText(/import students from/i);
+    const file = new File(['Lina, Leo'], 'roster.txt', { type: 'text/plain' });
+    expect(
+      fireEvent.drop(roster, {
+        dataTransfer: { types: ['text/plain'], files: [] },
+      })
+    ).toBe(true);
+    fireEvent.drop(roster, { dataTransfer: { files: [file, file] } });
+    expect(await screen.findByText('Drop one file at a time.')).toBeVisible();
+    expect(screen.queryByText('Lina')).not.toBeInTheDocument();
+    fireEvent.drop(roster, { dataTransfer: { files: [file] } });
+    expect(await screen.findByText('Lina')).toBeVisible();
+    expect(screen.getByText('Leo')).toBeVisible();
+    expect(
+      screen.queryByText('Drop one file at a time.')
+    ).not.toBeInTheDocument();
+  });
 
   it('clears file inputs after class and roster imports, including repeated student files', async () => {
     const user = setupUser();
