@@ -2,6 +2,12 @@
 
 These owner-only editors use the [same environment and publishing settings](website-projects.md#runtime-setup) as projects. All require the Dashboard connection. Manual editing is always available. The [translation panel](project-texts.md) is optional and available only to the configured AI owner.
 
+## Career preview
+
+Select a symbol directly. The station list and preview use the Website’s briefcase, rocket, graduation cap and personal milestone icons. Select a role by title and period to edit its translation. The role order and removal controls still act on both languages. Shortcuts connect the fields and preview on small screens.
+
+The preview opens the organization to show its roles. Each role starts in its configured state. It uses the same allowed Markdown elements, HTTPS link checks and month calculation as the Website. Formatting and widths follow the Dashboard. Nothing is published by switching the preview.
+
 ## Editing
 
 - **Website → Startseitentexte** at `/website/texts` edits the greeting, introduction, city and country under the photo, and Bubbles-Verse preface. This never updates the legal address. The first draft starts from [shared defaults](../../../../packages/website-content/src/home-copy.ts). **Standardtexte wiederherstellen** withdraws the published copy and retains the draft. The family preface appears with the first published mascot.

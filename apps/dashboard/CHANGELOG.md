@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Publish the order of existing projects, mascots and career entries together. Keep pinned and other projects separate and preserve private drafts.
 
 - Reject failed Orbit requests even if the response looks like a successful suggestion. Keep usage receipts from structured errors.
+- Show career symbols, group roles by title and date and preview the Website’s links, Markdown, disclosures and durations.
 - Add German and English routes for sign-in, editorial work, account management and private usage. Preserve filters, content IDs and the OAuth callback, refresh both languages after writes and localize the generic public link preview.
 
 ### Security

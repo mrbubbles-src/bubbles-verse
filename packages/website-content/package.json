@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./career-presentation": "./src/career-presentation.ts",
     "./home-copy": "./src/home-copy.ts",
     "./project-copy": "./src/project-copy.ts",
     "./projects": "./src/projects.ts",
@@ -18,6 +19,7 @@
   },
   "dependencies": {
     "@bubbles/database-access": "workspace:*",
+    "date-fns": "^4.4.0",
     "server-only": "^0.0.1",
     "zod": "catalog:forms-validation"
   },

@@ -24,7 +24,6 @@
     "@fortawesome/fontawesome-svg-core": "catalog:icons",
     "@fortawesome/free-brands-svg-icons": "catalog:icons",
     "@fortawesome/react-fontawesome": "catalog:icons",
-    "date-fns": "^4.4.0",
     "lucide-react": "^1.88.0",
     "motion": "^15.0.1",
     "negotiator": "^1.1.0",
