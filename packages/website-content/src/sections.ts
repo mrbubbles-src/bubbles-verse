@@ -22,8 +22,9 @@ export function validMascotImage(
   cloud?: string
 ) {
   return (
-    /^\/images\/mascots\/(?:buddy|vaulty|dotty|dashboard)\.webp$/.test(src) ||
-    validWebsiteAsset(src, mascotFolder(stage), cloud)
+    /^\/images\/mascots\/(?:buddy|vaulty|dotty|dashboard|shellby)\.webp$/.test(
+      src
+    ) || validWebsiteAsset(src, mascotFolder(stage), cloud)
   );
 }
 
@@ -35,6 +36,7 @@ const roleCopy = z.strictObject({ title, description });
 const milestoneCopy = roleCopy.extend({ periodLabel });
 const organizationCopy = z.strictObject({ summary: title, periodLabel });
 const mascotCopy = z.strictObject({
+  alt: z.string().trim().max(240).optional(),
   line: z.string().trim().max(100),
   story: z.string().trim().max(600),
 });
@@ -102,6 +104,7 @@ export type PositionDraft = z.infer<typeof roleDraft>;
 export const publicMascot = mascot.extend({
   id: projectId,
   image: z.string().min(1).max(512),
+  alt: mascotCopy.shape.alt,
   line: mascotCopy.shape.line.min(1),
   story: mascotCopy.shape.story.min(1),
 });

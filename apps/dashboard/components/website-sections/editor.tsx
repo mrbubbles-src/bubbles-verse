@@ -114,7 +114,15 @@ function Preview({
       <div lang={language} className="space-y-3 wrap-anywhere">
         <div className="relative mx-auto flex h-40 items-center justify-center sm:h-52">
           <span className="absolute inset-6 rounded-full bg-primary/10 blur-2xl" />
-          <MascotArtwork website={website} image={draft.image} />
+          <MascotArtwork
+            website={website}
+            image={draft.image}
+            alt={
+              draft.copy[language].alt?.trim() ||
+              draft.name.trim() ||
+              (language === 'de' ? 'Maskottchen' : 'Mascot')
+            }
+          />
         </div>
         <h3 className="text-center font-heading text-xl font-semibold text-primary">
           {label || (de ? 'Dein Maskottchen' : 'Your mascot')}

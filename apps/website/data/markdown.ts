@@ -4,6 +4,7 @@ import type { WebsiteContent } from '@/data/website-content';
 import type { Dictionary } from '@/i18n/dictionaries';
 
 import { paths } from '@/data/languages';
+import { mascotAnchors } from '@/data/mascot-anchors';
 import { profile, profileTitle } from '@/data/profile';
 import { groupProjects, projectDescription, projectUrl } from '@/data/projects';
 
@@ -88,9 +89,10 @@ export function profileMarkdown(
       `## ${copy.mascots.heading}`,
       prose(content.texts?.family ?? copy.mascots.intro)
     );
+    const anchors = mascotAnchors(content.mascots);
     for (const mascot of content.mascots) {
       paragraphs.push(
-        `### ${link(mascot.name, pages.home + '#' + encodeURIComponent(mascot.id))}`,
+        `### ${link(mascot.name, pages.home + '#' + encodeURIComponent(anchors.get(mascot.id)!))}`,
         `> ${prose(mascot.line)}`,
         prose(mascot.story)
       );

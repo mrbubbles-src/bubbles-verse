@@ -24,7 +24,8 @@ export function useMovingUnderline(selected?: string) {
       onPointerCancel: () => setHover(undefined),
     },
     itemProps: (id: string) => ({
-      onPointerEnter: (event: PointerEvent) => {
+      // A tab can move under a stationary pointer when the family rearranges.
+      onPointerMove: (event: PointerEvent) => {
         if (event.pointerType !== 'touch') setHover(id);
       },
       onFocus: (event: FocusEvent) => {

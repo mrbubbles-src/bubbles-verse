@@ -90,7 +90,15 @@ function Entry({
         className="group flex min-w-0 cursor-pointer flex-col gap-2 rounded-lg text-left outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring">
         <span className="relative mb-2 flex aspect-[5/4] w-full items-center justify-center">
           <span className="absolute inset-2 rounded-full bg-primary/10 blur-2xl transition-colors group-hover:bg-primary/20" />
-          <MascotArtwork website={website} image={draft.image} />
+          <MascotArtwork
+            website={website}
+            image={draft.image}
+            alt={
+              draft.copy[language].alt?.trim() ||
+              draft.name.trim() ||
+              (language === 'de' ? 'Maskottchen' : 'Mascot')
+            }
+          />
         </span>
         <span className="flex w-full items-center justify-between gap-2 font-heading text-lg font-semibold wrap-anywhere group-hover:text-primary sm:text-xl">
           {draft.name}

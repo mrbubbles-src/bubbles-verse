@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Keep the editor and Markdown preview out of initial navigation scripts by using the draft helpers directly.
 
+- Edit image descriptions for each mascot in German and English. Show a name when no description is available.
+
 - Run server and logic tests without creating a DOM or loading React Testing Library. Keep browser setup for component tests.
 
 - Reject failed Orbit requests even if the response looks like a successful suggestion. Keep usage receipts from structured errors.

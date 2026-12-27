@@ -80,7 +80,7 @@ it('switches descriptions by displayed placement, including the fifth ranked pin
   expect(article().getByRole('paragraph')).toHaveTextContent(
     'Ein Plan mit Tag.'
   );
-  expect(article().getByRole('link')).toHaveAttribute('href', '#helper');
+  expect(article().getByRole('link')).toHaveAttribute('href', '#tag');
   rerender(
     <Projects
       labels={de.projects}
@@ -97,7 +97,7 @@ it('switches descriptions by displayed placement, including the fifth ranked pin
   );
 });
 
-it('updates the visible name on rename, keeps the fragment stable and falls back to plain copy on removal', () => {
+it('updates both name and fragment on rename and falls back to plain copy on removal', () => {
   const { rerender } = render(
     <Projects
       labels={de.projects}
@@ -107,7 +107,7 @@ it('updates the visible name on rename, keeps the fragment stable and falls back
   );
   expect(screen.getByRole('link', { name: 'Übermorgen' })).toHaveAttribute(
     'href',
-    '#helper'
+    '#ubermorgen'
   );
   rerender(<Projects labels={de.projects} items={[example]} mascots={[]} />);
   expect(screen.queryByRole('link')).toBeNull();
