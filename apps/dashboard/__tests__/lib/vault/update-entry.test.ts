@@ -101,20 +101,53 @@ it('creates an entry from structured blocks when the client supplies different M
   expectDerivedContent('insert into');
 });
 
-it('derives a fresh draft from the source blocks without copying its stored MDX', async () => {
-  query
-    .mockResolvedValueOnce({
-      rows: [
-        ['source', 'Title', 'basics/html/title', '', editorContent, 'category'],
-      ],
-    })
-    .mockResolvedValueOnce({ rows: [] })
-    .mockResolvedValueOnce({ rows: [] });
-  mockCreateQueries();
-  await duplicateVaultEntry({ ...identity, id: 'source' });
-  expect(query.mock.calls[0]?.[0]).not.toContain('serializedContent');
-  expectDerivedContent('insert into');
-});
+it.each(['basics/html/title', 'title', 'old/path/title'])(
+  'copies %s into a fresh draft under its current category, keeping the original untouched',
+  async (slug) => {
+    query
+      .mockResolvedValueOnce({
+        rows: [
+          [
+            'source',
+            'Title',
+            slug,
+            '',
+            editorContent,
+            'category',
+            'html',
+            'basics',
+          ],
+        ],
+      })
+      .mockResolvedValueOnce({ rows: [['taken']] })
+      .mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rows: [] });
+    mockCreateQueries();
+    await duplicateVaultEntry({ ...identity, id: 'source' });
+    expect(query.mock.calls[0]?.[0]).not.toContain('serializedContent');
+    const probes = query.mock.calls.filter(
+      ([, params]) => params.includes('vault_entry') && params.includes('vault')
+    );
+    expect(probes.map(([, params]) => params[2])).toEqual([
+      'basics/html/title-kopie',
+      'basics/html/title-kopie-2',
+    ]);
+    const insert = query.mock.calls.find(([sql]) =>
+      sql.startsWith('insert into "coding_vault_dev"."content_items"')
+    );
+    expect(insert?.[1]).toEqual(
+      expect.arrayContaining([
+        'basics/html/title-kopie-2',
+        'Title (Kopie 2)',
+        'draft',
+      ])
+    );
+    expect(query.mock.calls.some(([sql]) => sql.startsWith('update '))).toBe(
+      false
+    );
+    expectDerivedContent('insert into');
+  }
+);
 
 it('stops duplicating when a stored block has an unsupported shape', async () => {
   const malformed = { blocks: [{ type: 'header', data: { level: 2 } }] };

@@ -16,7 +16,11 @@ import type { VaultTransaction } from './database';
 import { appModules } from '@/drizzle/db/schema';
 import { lockCategoryPaths } from './category-paths';
 import { requireVaultStage, withVault } from './database';
-import { validateVaultEntryPath } from './entry-path';
+import {
+  validateVaultEntryPath,
+  VaultEntryPathError,
+  vaultEntryPrefix,
+} from './entry-path';
 
 const VAULT_APP_MODULE_SLUG = 'vault';
 const VAULT_CONTENT_TYPE = 'vault_entry';
@@ -395,7 +399,11 @@ export async function duplicateVaultEntry(input: {
   accessEntry: DashboardAccessEntry;
 }) {
   const copy = await withVault(
-    async (db, { contentItems, contentItemTags, vaultEntries }) => {
+    async (
+      db,
+      { contentItems, contentItemTags, vaultEntries, vaultCategories }
+    ) => {
+      const parent = alias(vaultCategories, 'parent');
       const [sourceEntry] = await db
         .select({
           id: contentItems.id,
@@ -404,8 +412,15 @@ export async function duplicateVaultEntry(input: {
           description: contentItems.description,
           editorContent: contentItems.editorContent,
           primaryCategoryId: vaultEntries.primaryCategoryId,
+          childSlug: vaultCategories.slug,
+          topLevelSlug: parent.slug,
         })
         .from(vaultEntries)
+        .innerJoin(
+          vaultCategories,
+          eq(vaultEntries.primaryCategoryId, vaultCategories.id)
+        )
+        .leftJoin(parent, eq(vaultCategories.parentId, parent.id))
         .innerJoin(
           contentItems,
           eq(vaultEntries.contentItemId, contentItems.id)
@@ -424,13 +439,23 @@ export async function duplicateVaultEntry(input: {
         throw new Error('Der gespeicherte Editor-Inhalt ist ungültig.');
       }
 
+      // A legacy URL can omit the category or use a former prefix. Only the
+      // new draft takes the current path, which createVaultEntry rechecks under lock.
+      const { topLevelSlug, childSlug, slug } = sourceEntry;
+      if (!topLevelSlug) {
+        throw new VaultEntryPathError(
+          'Bitte wähle eine Ober- und eine Unterkategorie.'
+        );
+      }
+      const prefix = vaultEntryPrefix({ topLevelSlug, childSlug });
+      const leaf = slug.slice(slug.lastIndexOf('/') + 1);
       const [tagRows, duplicateSlug] = await Promise.all([
         db
           .select({ tag: contentItemTags.tag })
           .from(contentItemTags)
           .where(eq(contentItemTags.contentItemId, input.id))
           .orderBy(contentItemTags.tag),
-        resolveDuplicateVaultEntrySlug(db, contentItems, sourceEntry.slug),
+        resolveDuplicateVaultEntrySlug(db, contentItems, `${prefix}/${leaf}`),
       ]);
       const duplicateTitle =
         duplicateSlug.copyIndex === 1

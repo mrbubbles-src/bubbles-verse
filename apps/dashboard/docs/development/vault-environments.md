@@ -17,7 +17,7 @@ The Dashboard owns the migrations for both apps. The [Vault section](../../app/%
 
 ## Category links and icons
 
-A parent or child slug change and a move use a single writer transaction. The target path is `parent/child/post` or `parent/post` for a direct assignment. The post keeps its last segment, ID, content, timestamps, tags and publication state. Paths longer than 240 characters, invalid paths and collisions, including those with drafts, abort the change. There are no automatic redirects.
+A parent or child slug change and a move use a single writer transaction. The target path is `parent/child/post` or `parent/post` for a direct assignment. The post keeps its last segment, ID, content, timestamps, tags and publication state. Paths longer than 240 characters, invalid paths and collisions, including those with drafts, abort the change. There are no automatic redirects. Duplicating a post in a subcategory uses its current category path and the last segment of the original URL. The draft gets a unique copy suffix. The original keeps its URL.
 
 [Category path writes](../../lib/vault/category-paths.ts) acquire a [table lock](https://www.postgresql.org/docs/17/sql-lock.html) on the selected schema’s categories before looking up paths. Concurrent post writes share that lock. Tree edits take an exclusive writer lock. Public reads continue during edits. The order editor checks complete sibling lists, original parents, positions and edit times before writing.
 
