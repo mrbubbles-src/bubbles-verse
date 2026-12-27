@@ -266,6 +266,7 @@ export default function AppShell({
               root: 'border-b border-border/35 bg-background/80 shadow-sm shadow-black/5 dark:shadow-black/20',
               inner: 'px-4 py-3 sm:px-5 lg:px-7 xl:px-9 2xl:px-10',
               subtitle: 'dashboard-meta',
+              actions: 'hidden @3xl/toolbar:flex',
             }}
             mobileTopActions={
               <>
@@ -274,7 +275,7 @@ export default function AppShell({
               </>
             }
             actions={
-              <div className="hidden items-center gap-4 md:flex">
+              <div className="flex items-center gap-4">
                 <Separator
                   orientation="vertical"
                   className="data-vertical:h-8"
