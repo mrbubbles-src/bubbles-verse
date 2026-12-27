@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Share explicit redirects for the two localized Markdown guides across the public tools.
+
 - Support parent icons, item counts and per-link prefetch settings in the sidebar. Share single-file drops with keyboard-accessible native inputs.
 
 - Allow long breadcrumb labels to wrap on narrow screens.

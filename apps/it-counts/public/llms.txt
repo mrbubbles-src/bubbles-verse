@@ -4,8 +4,8 @@
 
 ## Guides
 
-- [Wie werden Bewegungsminuten in XP umgerechnet?](https://it-counts.mrbubbles-src.dev/de/index.md)
-- [How do minutes of movement turn into XP?](https://it-counts.mrbubbles-src.dev/en/index.md)
+- [Wie werden Bewegungsminuten in XP umgerechnet?](https://it-counts.mrbubbles-src.dev/de/guide.md)
+- [How do minutes of movement turn into XP?](https://it-counts.mrbubbles-src.dev/en/guide.md)
 
 ## Privacy
 

@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Keep the German and English home pages separate from the static Markdown guides. Existing guide links redirect to `guide.md`.
+
 - Use a full-width trigger for level requirements and respect reduced motion.
 
 - Use the same reading width and starting position on the daily view, log, history and About page. Keep the activity sheet within the available height when typing or turning the phone.

@@ -4,8 +4,8 @@
 
 ## Guides
 
-- [Unterricht mit TeacherBuddy vorbereiten](https://teacherbuddy.mrbubbles-src.dev/de/index.md)
-- [Plan a lesson with TeacherBuddy](https://teacherbuddy.mrbubbles-src.dev/en/index.md)
+- [Unterricht mit TeacherBuddy vorbereiten](https://teacherbuddy.mrbubbles-src.dev/de/guide.md)
+- [Plan a lesson with TeacherBuddy](https://teacherbuddy.mrbubbles-src.dev/en/guide.md)
 
 ## Privacy
 

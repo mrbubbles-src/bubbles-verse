@@ -3,12 +3,12 @@ import { XP_TIERS } from '@/lib/xp';
 
 import { expect, it } from 'vitest';
 
-import { GET } from '@/app/[lang]/index.md/route';
+import { GET } from '@/app/[lang]/guide.md/route';
 
 it.each(['de', 'en'] as const)(
   'explains XP in %s without linking to personal activity',
   async (lang) => {
-    const path = '/' + lang + '/index.md';
+    const path = '/' + lang + '/guide.md';
     expect(metadataFor('', lang).alternates.types?.['text/markdown']).toBe(
       path
     );

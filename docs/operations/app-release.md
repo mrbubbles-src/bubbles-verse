@@ -20,6 +20,12 @@ Each app has its own Vercel project. Check the Git connection, release branch, r
 
 ## Check each release
 
+Before switching domains, request `/de` and `/en` on each deployed build. Check the content type as well as the status. Vercel can serve a static `index.md` before the dynamic home page at the same path. TeacherBuddy, The Coding Vault and It Counts use `guide.md` instead. Verify both languages again after promotion. Run this from the repository root with each app’s public origin.
+
+```sh
+APP_GUIDE_ORIGIN=https://teacherbuddy.mrbubbles-src.dev node --test scripts/check-app-guides.mjs
+```
+
 - For the Dashboard and future invite-only apps such as the recipe library, verify `noindex` on the public sign-in response. Keep `/llms.txt` to a privacy notice with no data or account links and omit sitemaps. Test anonymous access separately. Search directives do not enforce access control.
 - Open a deep link under `/de` and `/en` on a phone and a desktop. Try a legacy URL with a query and a fragment. A language change keeps the selected tool or post. Check the page language, labels, dates, forms, navigation, legal links and [social image](../../packages/social-cards/README.md).
 - Check a local class in TeacherBuddy and an activity in It Counts in both languages on the same origin. Use disposable test data. These records live in the browser. A new hostname has separate storage.
