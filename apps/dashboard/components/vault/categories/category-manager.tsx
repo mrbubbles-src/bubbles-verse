@@ -7,12 +7,12 @@ import type {
 
 import {
   filterVaultCategoryTree,
+  getVaultCategoryOrder,
   getVaultCategoryTreeSummary,
 } from '@/lib/vault/category-tree';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
-import { Add01Icon, HugeiconsIcon } from '@bubbles/ui/lib/hugeicons';
 import { Button } from '@bubbles/ui/shadcn/button';
 import {
   Field,
@@ -29,36 +29,58 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@bubbles/ui/shadcn/select';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@bubbles/ui/shadcn/tooltip';
 
-import { createVaultCategoryAction } from '@/app/[lang]/(dashboard)/vault/categories/actions';
-import { CategoryDialog } from '@/components/vault/categories/category-dialog';
+import { DashboardToolbar } from '@/components/dashboard-toolbar';
+import { NewCategoryButton } from '@/components/vault/categories/category-dialog';
+import { CategoryOrderEditor } from '@/components/vault/categories/category-order-editor';
 import { CategoryTreeList } from '@/components/vault/categories/category-tree-list';
 import { useCopy } from '@/i18n/client';
 
 type CategoryManagerProps = {
+  notice: string;
   categories: VaultCategoryTreeNode[];
   parentOptions: Array<{ id: string; name: string }>;
 };
 
-/**
- * Coordinates the flat categories management view with local search/filter
- * state while keeping create/edit flows inside dialogs.
- */
 export function CategoryManager({
+  notice,
   categories,
   parentOptions,
 }: CategoryManagerProps) {
   const { t } = useCopy();
 
+  const arrange = useRef<HTMLButtonElement>(null);
+  const [arranging, setArranging] = useState(false);
   const [query, setQuery] = useState('');
   const [levelFilter, setLevelFilter] =
     useState<VaultCategoryTreeLevelFilter>('all');
+  if (arranging) {
+    return (
+      <CategoryOrderEditor
+        categories={categories}
+        notice={notice}
+        onClose={() => {
+          setArranging(false);
+          requestAnimationFrame(() => arrange.current?.focus());
+        }}
+      />
+    );
+  }
+  const sortable =
+    categories.length > 1 ||
+    categories.some((parent) => parent.children.length > 1);
   const levelFilterLabel =
     levelFilter === 'top-level'
       ? t('Nur Oberkategorien')
       : levelFilter === 'children'
         ? t('Nur Unterkategorien')
         : t('Alle Ebenen');
+  const order = getVaultCategoryOrder(categories);
   const summary = getVaultCategoryTreeSummary(categories);
   const filteredCategories = filterVaultCategoryTree(categories, {
     query,
@@ -66,46 +88,53 @@ export function CategoryManager({
   });
 
   return (
-    <section className="flex flex-col gap-4 sm:gap-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-            {t('Kategorien')}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {summary.total}{' '}
-            {summary.total === 1 ? t('Kategorie') : t('Kategorien')} ·{' '}
-            {summary.topLevel}{' '}
-            {summary.topLevel === 1 ? t('Oberkategorie') : t('Oberkategorien')}{' '}
-            · {summary.child}{' '}
-            {summary.child === 1 ? t('Unterkategorie') : t('Unterkategorien')}
-          </p>
-        </div>
+    <section className="dashboard-collection">
+      <DashboardToolbar
+        notice={notice}
+        title={t('Kategorien')}
+        actions={
+          <>
+            {categories.length > 0 && (
+              <Tooltip disabled={sortable}>
+                <TooltipTrigger
+                  closeOnClick={false}
+                  render={
+                    <Button
+                      ref={arrange}
+                      type="button"
+                      disabled={!sortable}
+                      focusableWhenDisabled
+                      variant="outline"
+                      className="aria-disabled:cursor-help aria-disabled:opacity-60"
+                      onClick={() => setArranging(true)}
+                    />
+                  }>
+                  {t('Anordnen')}
+                </TooltipTrigger>
+                <TooltipContent
+                  role="tooltip"
+                  side="bottom"
+                  className="max-w-60">
+                  {t(
+                    'Zum Anordnen brauchst du zwei Oberkategorien oder zwei Unterkategorien derselben Gruppe.'
+                  )}
+                </TooltipContent>
+              </Tooltip>
+            )}
+            <NewCategoryButton
+              parentOptions={parentOptions}
+              suggestions={order.suggestions}
+            />
+          </>
+        }>
+        {summary.topLevel}{' '}
+        {summary.topLevel === 1 ? t('Oberkategorie') : t('Oberkategorien')} ·{' '}
+        {summary.child}{' '}
+        {summary.child === 1 ? t('Unterkategorie') : t('Unterkategorien')}
+      </DashboardToolbar>
 
-        <CategoryDialog
-          action={createVaultCategoryAction}
-          dialogId="vault-category-create"
-          title={t('Neue Kategorie')}
-          description={t(
-            'Lege eine neue Oberkategorie oder direkte Unterkategorie an.'
-          )}
-          submitLabel={t('Kategorie anlegen')}
-          parentOptions={parentOptions}
-          trigger={
-            <Button type="button" className="w-full sm:w-auto">
-              <HugeiconsIcon
-                icon={Add01Icon}
-                strokeWidth={2}
-                data-icon="inline-start"
-              />
-              {t('Neue Kategorie')}
-            </Button>
-          }
-        />
-      </div>
-
-      <div className="py-4 sm:py-5">
-        <FieldGroup className="grid gap-3 md:grid-cols-[minmax(0,1.2fr)_minmax(12rem,0.7fr)] md:items-end">
+      <div className="dashboard-filters">
+        <FieldGroup className="grid gap-3 @lg/filters:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] @lg/filters:items-end">
           <Field>
             <FieldLabel htmlFor="vault-category-query">{t('Suche')}</FieldLabel>
             <FieldContent>
@@ -113,7 +142,7 @@ export function CategoryManager({
                 id="vault-category-query"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder={t('Nach Name oder Beschreibung suchen')}
+                placeholder={t('Name oder Beschreibung')}
               />
             </FieldContent>
           </Field>
@@ -124,7 +153,7 @@ export function CategoryManager({
             </FieldLabel>
             <FieldContent>
               <Select
-                defaultValue={levelFilter}
+                value={levelFilter}
                 name="level"
                 onValueChange={(value) =>
                   setLevelFilter(value as VaultCategoryTreeLevelFilter)
@@ -152,7 +181,11 @@ export function CategoryManager({
       </div>
 
       <CategoryTreeList
+        key={JSON.stringify([query.trim(), levelFilter])}
+        filtering={!!query.trim() || levelFilter !== 'all'}
         categories={filteredCategories}
+        fullTree={categories}
+        order={order}
         parentOptions={parentOptions}
         emptyState={
           query || levelFilter !== 'all'

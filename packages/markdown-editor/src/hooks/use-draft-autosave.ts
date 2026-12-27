@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 
 import type {
   MarkdownEditorContentData,
+  MarkdownEditorDraftStorage,
   MarkdownEditorInitialData,
   MarkdownEditorStatus,
 } from '../types/editor';
@@ -20,6 +21,7 @@ type DraftFormValues = {
 };
 
 type UseDraftAutosaveOptions = {
+  draftStorage?: MarkdownEditorDraftStorage;
   draftStorageScope?: string;
   draftMetadata?: Record<string, string>;
   editorContent: OutputData | null;
@@ -90,6 +92,7 @@ function buildDraftFromFormValues(
  */
 export function useDraftAutosave({
   editorContent,
+  draftStorage,
   draftStorageScope,
   draftMetadata,
   formValues,
@@ -107,6 +110,11 @@ export function useDraftAutosave({
       draftMetadata: draftMetadata ?? initialData?.draftMetadata,
     };
 
+    if (draftStorage) {
+      draftStorage.save(draft);
+      return;
+    }
+
     if (isEditMode) {
       saveEditDraft(draft, draftStorageScope);
       return;
@@ -116,6 +124,7 @@ export function useDraftAutosave({
   }, [
     disabled,
     draftMetadata,
+    draftStorage,
     draftStorageScope,
     editorContent,
     formValues,

@@ -97,7 +97,7 @@ export function ManagementTableHead({
   return (
     <TableHead
       className={cn(
-        'h-auto px-3 py-3 text-sm font-semibold tracking-[0.18em] whitespace-normal text-muted-foreground uppercase',
+        'h-auto px-3 py-3 text-sm font-medium whitespace-normal text-muted-foreground',
         className
       )}
       {...props}
@@ -117,7 +117,7 @@ export function ManagementTableCell({
 }: React.ComponentProps<typeof TableCell>) {
   return (
     <TableCell
-      className={cn('px-3 py-5 align-top whitespace-normal', className)}
+      className={cn('px-3 py-3 align-middle whitespace-normal', className)}
       {...props}
     />
   );

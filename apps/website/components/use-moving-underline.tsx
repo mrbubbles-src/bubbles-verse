@@ -1,6 +1,6 @@
 'use client';
 
-import type { FocusEvent, PointerEvent } from 'react';
+import type { FocusEvent, PointerEvent, ReactNode } from 'react';
 
 import { useId, useState } from 'react';
 
@@ -24,7 +24,8 @@ export function useMovingUnderline(selected?: string) {
       onPointerCancel: () => setHover(undefined),
     },
     itemProps: (id: string) => ({
-      onPointerEnter: (event: PointerEvent) => {
+      // A tab can move under a stationary pointer when the family rearranges.
+      onPointerMove: (event: PointerEvent) => {
         if (event.pointerType !== 'touch') setHover(id);
       },
       onFocus: (event: FocusEvent) => {
@@ -35,7 +36,7 @@ export function useMovingUnderline(selected?: string) {
       },
       onBlur: () => setFocus(undefined),
     }),
-    label: (id: string, text: string) => (
+    label: (id: string, text: ReactNode) => (
       <span className="moving-label">
         {text}
         {current === id && (

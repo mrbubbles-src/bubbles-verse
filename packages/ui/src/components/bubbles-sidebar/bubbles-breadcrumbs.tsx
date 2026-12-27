@@ -1,6 +1,7 @@
 'use client';
 
 import type { BubblesBreadcrumb } from '@bubbles/ui/lib/bubbles-sidebar';
+import type { Route } from 'next';
 
 import * as React from 'react';
 
@@ -40,21 +41,24 @@ export function BubblesBreadcrumbs({
     segments.push({ breadcrumb, key: trail });
   }
   return (
-    <Breadcrumb>
+    <Breadcrumb className="@container">
       <BreadcrumbList className={cn('text-sm md:text-base', className)}>
         {segments.map(({ breadcrumb, key }, index) => {
           const isLast = index === breadcrumbs.length - 1;
 
           return (
             <React.Fragment key={key}>
-              <BreadcrumbItem>
+              <BreadcrumbItem
+                className={
+                  isLast ? 'min-w-0' : 'hidden @min-[23rem]:inline-flex'
+                }>
                 {isLast ? (
-                  <BreadcrumbPage className="text-base font-semibold text-primary">
+                  <BreadcrumbPage className="line-clamp-2 text-sm leading-5 font-semibold wrap-anywhere hyphens-auto whitespace-normal text-primary sm:text-base">
                     {breadcrumb.label}
                   </BreadcrumbPage>
                 ) : breadcrumb.href ? (
                   <BreadcrumbLink
-                    render={<Link href={breadcrumb.href} />}
+                    render={<Link href={breadcrumb.href as Route} />}
                     className="font-medium text-muted-foreground/80 hover:text-foreground">
                     {breadcrumb.label}
                   </BreadcrumbLink>
@@ -62,7 +66,9 @@ export function BubblesBreadcrumbs({
                   breadcrumb.label
                 )}
               </BreadcrumbItem>
-              {!isLast ? <BreadcrumbSeparator /> : null}
+              {!isLast ? (
+                <BreadcrumbSeparator className="hidden @min-[23rem]:inline-flex" />
+              ) : null}
             </React.Fragment>
           );
         })}

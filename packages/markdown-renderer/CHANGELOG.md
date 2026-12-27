@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Animate disclosure transitions and keep headings clickable across their width.
+
+- Size tables to their reading column. Extra-wide tables scroll independently of the surrounding text.
+
+- Align alert labels with their icons and let long inline code wrap in reading columns.
+
+- Keep Shiki code isolated from editor syntax plugins so importing and reopening a document preserves colors, line numbers and React-owned nodes.
+
+- Sign all four alert types with Vaulty and the current vault illustration in stored documents and editor previews.
+
 - Check the stylesheet directly in the Node test environment.
 
 - Localize controls for alerts, code, images and links with the app language.

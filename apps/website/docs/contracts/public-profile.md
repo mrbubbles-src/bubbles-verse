@@ -2,6 +2,10 @@
 
 Die HTML-Startseiten enthalten bereits beim ersten Abruf die Vorstellung, veröffentlichte Projekte und direkte Kontaktmöglichkeiten. Beide Sprachen verwenden dieselbe Person und dieselben öffentlichen Profil-Links in [data/profile.ts](../../data/profile.ts). Das strukturierte Profil beschreibt Manuel Fahrenholz als MrBubbles. Es enthält keine private Telefonnummer oder Straßenanschrift.
 
+Ohne JavaScript zeigen die Profilseiten dieselben veröffentlichten Geschichten und Stationen als Liste. `static-profile.tsx` verwendet dafür den bereits geladenen Stand. Der Text der Rollen erlaubt grundlegende Markdown-Formatierung ohne eingebettete Bilder und HTML.
+
+Die JSON-LD-Daten verbinden die Sprachfassungen und verweisen auf Vorstellung, Kontakt und Datenschutz. Eine Berufsbezeichnung und Organisation erscheinen nur bei genau einer offenen Rolle eines als aktuell markierten Arbeitgebers. Bei fehlender Veröffentlichung entfallen beide Angaben.
+
 ## Adressen und Quellen
 
 | Adresse                         | Antwort                                                                                                   |
@@ -14,7 +18,7 @@ Die HTML-Startseiten enthalten bereits beim ersten Abruf die Vorstellung, veröf
 
 [profileMarkdown](../../data/markdown.ts) verwendet dieselben Übersetzungen, Projektplätze, Maskottchen und Stationen wie die HTML-Seite. Texte in Tabs und aufklappbaren Rollen stehen vollständig zur Verfügung. Beispielprojekte, Dekoration und Schalter entfallen. Links zu den Rechtstexten führen zur jeweiligen HTML-Quelle. Beide Rechtstexte bleiben als Entwürfe auf `noindex`. Das schützt die Seiten nicht vor direktem Zugriff. Vor Veröffentlichung müssen die Angaben und die öffentliche Sichtbarkeit der Kontaktdaten geprüft werden.
 
-Der [Dashboard-Abruf](dashboard-content.md) versorgt beide Darstellungen über `getWebsiteContent`. Das Datum in `app/sitemap.ts` bezieht sich weiterhin auf die letzte manuell erfasste Änderung. Vor der Suchfreigabe nachführen. Für eine automatische Aktualisierung von `lastModified` fehlt ein gemeinsamer Zeitstempel, der auch zurückgezogene Einträge berücksichtigt.
+Beide Darstellungen nutzen denselben [Dashboard-Abruf mit getrennten Caches](dashboard-content.md). Das Datum in `app/sitemap.ts` bezieht sich weiterhin auf die letzte manuell erfasste Änderung. Vor der Suchfreigabe nachführen. Für eine automatische Aktualisierung von `lastModified` fehlt ein gemeinsamer Zeitstempel, der auch zurückgezogene Einträge berücksichtigt.
 
 ## HTTP und Caching
 
@@ -47,7 +51,7 @@ bunx --no-install playwright-core install chromium --only-shell --no-remove
 bun run test:cache
 ```
 
-Der Test wechselt in Chromium auf derselben URL in beiden Reihenfolgen zwischen HTML und Markdown. Lokal prüft er zuerst die unveränderten Antworten von `next start`. Ein zweiter lokaler Server liefert dieselben Dokumente mit der Regel aus `vercel.json` und nur im Test mit `private, max-age=60`. Wiederholte Abrufe desselben Formats müssen ohne weiteren Serverzugriff auskommen.
+Der Test wechselt in Chromium auf derselben URL für GET und HEAD in beiden Reihenfolgen zwischen HTML und Markdown. Lokal prüft er zuerst die unveränderten Antworten von `next start`. Ein zweiter lokaler Server liefert dieselben Dokumente mit der Regel aus `vercel.json` und nur im Test mit `private, max-age=60`. Wiederholte GET-Abrufe desselben Formats müssen ohne weiteren Serverzugriff auskommen.
 
 Für eine zugängliche Vorschau des geprüften Commits oder nach der Freigabe für `https://mrbubbles-src.dev` bei beiden Tests `WEBSITE_TEST_ORIGIN` auf den jeweiligen Ursprung setzen. Dort prüfen die Tests direkt die ausgelieferten Antworten. `Vary` muss `Accept` als eigenen Eintrag neben den Next.js-Feldern enthalten. `Accept-Encoding` allein genügt dafür nicht.
 

@@ -45,19 +45,17 @@ export function WeeklySummary() {
 
   return (
     <div className="w-full space-y-2">
-      <p className="text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+      <p className="text-sm font-medium text-muted-foreground">
         {t('This week')}
       </p>
-      <div className="flex items-end justify-between gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <p className="font-heading text-[2rem] leading-none font-extrabold text-foreground">
           {weeklyXp}
           <span className="ml-1 text-xs font-medium text-muted-foreground">
             / {WEEKLY_XP_GOAL} {t('XP target')}
           </span>
         </p>
-        <span className="inline-flex items-center rounded-full border border-border/70 bg-muted/60 px-3 py-1 text-xs font-medium text-muted-foreground">
-          {targetLabel}
-        </span>
+        <span className="text-sm text-muted-foreground">{targetLabel}</span>
       </div>
     </div>
   );

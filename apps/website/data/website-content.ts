@@ -29,24 +29,46 @@ export async function getWebsiteContent(
   includeSamples = false
 ): Promise<WebsiteContent> {
   'use cache';
+  const { content, life } = await loadWebsiteContent(language, includeSamples);
+  cacheLife(life);
+  return content;
+}
+
+/** Reuse the public feed across Markdown requests without nesting the HTML cache. */
+export async function getMarkdownContent(
+  language: Language
+): Promise<WebsiteContent> {
+  'use cache: remote';
+  const { content, life } = await loadWebsiteContent(language, false);
+  // Block on the next read at the retry boundary instead of serving stale data.
+  cacheLife({ stale: life.stale, expire: life.revalidate });
+  return content;
+}
+
+async function loadWebsiteContent(language: Language, includeSamples: boolean) {
   cacheTag('website:content', `website:content:${language}`);
 
   const managed = await publishedContent(language).catch(() => null);
   // A transient outage must not resurrect withdrawn content or hide the list for five minutes.
-  cacheLife(
+  const life =
     managed === null
       ? { stale: 0, revalidate: 10, expire: 30 }
-      : { stale: 60, revalidate: 300, expire: 3600 }
-  );
+      : { stale: 60, revalidate: 300, expire: 3600 };
   if (managed !== undefined)
-    return managed ?? { projects: [], mascots: [], career: [] };
+    return {
+      life,
+      content: managed ?? { projects: [], mascots: [], career: [] },
+    };
   const projects = projectsFor(language);
   if (includeSamples && process.env.NODE_ENV === 'development')
     projects.push(...projectsFor(language, 'preview'));
   return {
-    projects,
-    mascots: mascotsFor(language),
-    career: careerFor(language),
+    life,
+    content: {
+      projects,
+      mascots: mascotsFor(language),
+      career: careerFor(language),
+    },
   };
 }
 

@@ -5,15 +5,19 @@ import { Suspense } from 'react';
 import { connection } from 'next/server';
 
 import { applicationStage } from '@bubbles/database-access/environment';
-import { Badge } from '@bubbles/ui/shadcn/badge';
 
 import { getCopy } from '@/i18n/server';
 import DashboardLoading from '../loading';
 
+type VaultSectionProps = {
+  /** List pages place the environment next to their primary actions. */
+  children: ReactNode | ((notice: string) => ReactNode);
+};
+
 /** Keep the boundary below the shared layout during in-app navigation.
  * Each page still authorizes the manager directly before loading its data.
  */
-export function VaultSection({ children }: { children: ReactNode }) {
+export function VaultSection({ children }: VaultSectionProps) {
   return (
     <Suspense fallback={<DashboardLoading />}>
       <VaultEnvironment>{children}</VaultEnvironment>
@@ -21,7 +25,7 @@ export function VaultSection({ children }: { children: ReactNode }) {
   );
 }
 
-async function VaultEnvironment({ children }: { children: ReactNode }) {
+async function VaultEnvironment({ children }: VaultSectionProps) {
   const { t } = await getCopy();
 
   await connection();
@@ -29,21 +33,14 @@ async function VaultEnvironment({ children }: { children: ReactNode }) {
   if (!stage) {
     return <p>{t('Für diese Umgebung ist kein Coding Vault freigegeben.')}</p>;
   }
-  const local = stage === 'development';
+  const notice =
+    stage === 'development'
+      ? t('Entwicklung · Nur im lokalen Vault')
+      : t('Produktion · Veröffentlichte Beiträge sind öffentlich');
+  if (typeof children === 'function') return children(notice);
   return (
     <>
-      <p className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-        <Badge variant={local ? 'secondary' : 'default'}>
-          {local ? t('Entwicklung') : t('Produktion')}
-        </Badge>
-        <span>
-          {local
-            ? t(
-                'Veröffentlichte Beiträge sind nur im lokalen Coding Vault sichtbar.'
-              )
-            : t('Veröffentlichte Beiträge sind öffentlich sichtbar.')}
-        </span>
-      </p>
+      <p className="mb-3 text-sm text-muted-foreground">{notice}</p>
       {children}
     </>
   );

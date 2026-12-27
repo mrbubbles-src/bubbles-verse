@@ -60,6 +60,7 @@ function entry(
     description: '',
     status,
     categoryId: 'guides',
+    tags: ['React', 'HTML'],
     categoryLabel: 'Guides',
     updatedAt: new Date(Date.UTC(2026, 3, 25 - index)).toISOString(),
     updatedAtLabel: id,
@@ -94,6 +95,37 @@ describe('dashboard home model', () => {
     });
     expect(home.recentDrafts).toEqual([]);
     expect(getVaultEntries).not.toHaveBeenCalled();
+    expect(listVaultCategories).not.toHaveBeenCalled();
+  });
+
+  it('uses the entry summary on home without loading the category list', async () => {
+    vi.mocked(getDashboardProfileByAuthUserId).mockResolvedValue(null);
+    vi.mocked(getVaultEntryListSummary).mockResolvedValue({
+      totalEntries: 9,
+      draftEntries: 1,
+      publishedEntries: 8,
+    });
+    vi.mocked(getVaultEntries).mockResolvedValue(
+      Array.from({ length: 5 }, (_, i) =>
+        entry(i, i === 0 ? 'draft' : 'published')
+      )
+    );
+    vi.mocked(listVaultCategories).mockResolvedValue([]);
+
+    const home = await getDashboardHomeModel({
+      ...guestSession,
+      accessEntry: { ...guestSession.accessEntry, userRole: 'owner' },
+    });
+
+    expect(home.appSummaries).toEqual([
+      {
+        appSlug: 'vault',
+        appName: 'Coding Vault',
+        draftCount: 1,
+        publishedCount: 8,
+      },
+    ]);
+    expect(getVaultEntryListSummary).toHaveBeenCalledTimes(1);
     expect(listVaultCategories).not.toHaveBeenCalled();
   });
 
@@ -140,6 +172,9 @@ describe('dashboard home model', () => {
         '3',
         '4',
       ]);
+      expect(listVaultCategories).toHaveBeenCalledTimes(
+        surface === 'home' ? 0 : 1
+      );
       expect(getVaultEntries).toHaveBeenCalledTimes(2);
       expect(getVaultEntries).toHaveBeenCalledWith(
         expect.objectContaining({ status: 'draft', page: 1, pageSize: 5 })
@@ -206,9 +241,6 @@ describe('dashboard home model', () => {
           publishedCount: 7,
         },
       ],
-      draftCount: 1,
-      publishedCount: 7,
-      categoryCount: 5,
       profileStatus: {
         slug: 'manuel-fahrenholz',
         bioComplete: true,
@@ -227,14 +259,14 @@ describe('dashboard home model', () => {
       ])
     );
     expect(model.greetingName).toBe('Manuel');
-    expect(model.workspaceStats).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ label: 'Offene Entwürfe', value: '1' }),
-        expect.objectContaining({ label: 'Veröffentlicht', value: '7' }),
-        expect.objectContaining({ label: 'Kategorien', value: '5' }),
-      ])
-    );
-    expect(model.workspaceStats).toHaveLength(3);
+    expect(model.appSummaries).toEqual([
+      {
+        appSlug: 'vault',
+        appName: 'Coding Vault',
+        draftCount: 1,
+        publishedCount: 7,
+      },
+    ]);
     expect(model.profileStatus.isComplete).toBe(false);
     expect(model.profileStatus.summary).toContain('Noch 1 Bereich');
     expect(model.recentDrafts).toHaveLength(1);

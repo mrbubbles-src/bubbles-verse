@@ -40,7 +40,7 @@ const VaultLink = ({ href, children, ...props }: AnchorProps) => {
             </Link>
           }
         />
-        <TooltipContent className="TooltipContent z-[1001] max-w-[20rem] font-bold text-pretty md:max-w-full">
+        <TooltipContent className="z-[1001] text-pretty">
           {href === '/' ? t('Zum Vault-Eingang') : t('Navigiere zu {0}', href)}
         </TooltipContent>
       </Tooltip>
@@ -56,7 +56,7 @@ const VaultLink = ({ href, children, ...props }: AnchorProps) => {
             </a>
           }
         />
-        <TooltipContent className="TooltipContent z-[1001] max-w-[20rem] font-bold text-pretty md:max-w-full">
+        <TooltipContent className="z-[1001] text-pretty">
           {t('Scroll zur {0} Sektion', href)}
         </TooltipContent>
       </Tooltip>
@@ -76,7 +76,7 @@ const VaultLink = ({ href, children, ...props }: AnchorProps) => {
           </a>
         }
       />
-      <TooltipContent className="TooltipContent z-[1001] max-w-[20rem] font-bold text-pretty md:max-w-full">
+      <TooltipContent className="z-[1001] text-pretty">
         {t("Öffne '{0}' in einem neuen Tab", href)}
       </TooltipContent>
     </Tooltip>

@@ -162,6 +162,19 @@ it('carries links to the current story across the language switch', async () => 
   );
 });
 
+it('keeps the crew in view after scrolling to it without a menu link', () => {
+  renderHeader();
+  render(<section id="the-crew" />);
+  vi.stubGlobal('scrollY', 1200);
+  const link = screen.getByRole('link', { name: 'Switch to English' });
+  link.addEventListener('click', (event) => event.preventDefault());
+  fireEvent.click(link);
+  expect(link).toHaveAttribute(
+    'href',
+    new URL('/en#the-crew', location.origin).href
+  );
+});
+
 it('keeps the visible section after scrolling without a fragment and clears it back at the top', () => {
   renderHeader();
   render(

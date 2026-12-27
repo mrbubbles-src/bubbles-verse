@@ -15,9 +15,5 @@ export async function generateMetadata() {
  * Displays the generator card with a server-rendered loading fallback.
  */
 export default function Page() {
-  return (
-    <div className="mx-auto max-w-6xl">
-      <GeneratorCard skeleton={<GeneratorCardSkeleton />} />
-    </div>
-  );
+  return <GeneratorCard skeleton={<GeneratorCardSkeleton />} />;
 }

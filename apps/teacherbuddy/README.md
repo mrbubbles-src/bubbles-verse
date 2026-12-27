@@ -6,6 +6,8 @@ Use `/de` or `/en` before the page path. Existing links use the browser language
 
 TeacherBuddy is a Next.js app for managing students, building quizzes, and running quick classroom activities from a single dashboard.
 
+The home page and `/llms.txt` link to `/de/index.md` and `/en/index.md`. These static guides use the same public descriptions as the link previews. Classes, names and quiz content stay in the browser.
+
 ## Monorepo
 
 Source lives in **bubbles-verse** at `apps/teacherbuddy`. From the repo root:
@@ -83,7 +85,6 @@ teacherbuddy/
 ├── components/             # React components
 │   ├── ui/                 # Shared UI primitives (Button, Card, Sidebar, etc.)
 │   ├── loading/            # Hydration skeleton components
-│   ├── navigation/        # Sidebar-specific app wrappers and legacy nav pieces
 │   ├── dashboard/         # Dashboard cards (server component)
 │   ├── students/          # Student management
 │   ├── classes/           # Class selector

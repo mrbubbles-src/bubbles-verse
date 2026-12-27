@@ -10,12 +10,10 @@ import { headers } from 'next/headers';
 import { connection } from 'next/server';
 
 import { ThemeProvider } from '@bubbles/theme';
-import { HugeiconsIcon, Rotate01Icon } from '@bubbles/ui/lib/hugeicons';
 
 import AppShell from '@/components/app-shell';
 import { LoginSuccessToast } from '@/components/auth/login-success-toast';
 import { DashboardRouteLoadingDetails } from '@/components/dashboard-route-loading-details';
-import { DashboardRouteState } from '@/components/dashboard-route-state';
 import { DashboardRedirectFeedbackToast } from '@/components/feedback/dashboard-redirect-feedback-toast';
 import { getCopy } from '@/i18n/server';
 
@@ -47,22 +45,10 @@ async function DashboardShellFallback() {
 
   return (
     <ThemeProvider attribute="class" defaultTheme="dark">
-      <main className="dashboard-page">
-        <DashboardRouteState
-          eyebrow={t('Dashboard prüft')}
-          title={t('Wir prüfen deine Sitzung.')}
-          description={t(
-            'Session, Rolle und Navigation werden vorbereitet. Sobald die Prüfung abgeschlossen ist, öffnet sich dein Dashboard.'
-          )}
-          tone="loading"
-          visual={
-            <HugeiconsIcon
-              icon={Rotate01Icon}
-              strokeWidth={2}
-              className="size-8 animate-spin sm:size-10"
-            />
-          }
-          details={<DashboardRouteLoadingDetails />}
+      <main>
+        <DashboardRouteLoadingDetails
+          layout="shell"
+          message={t('Wir prüfen deine Sitzung.')}
         />
       </main>
     </ThemeProvider>
@@ -113,6 +99,7 @@ async function AuthenticatedDashboardShell({
         <DashboardRedirectFeedbackToast />
       </Suspense>
       <AppShell
+        draftOwner={user.id}
         user={metadata}
         showUsage={showUsage}
         role={toDashboardAccessRole(accessEntry.userRole)}>

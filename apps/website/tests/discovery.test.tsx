@@ -191,6 +191,8 @@ describe('published profile', () => {
       const body = await response.text();
       expect(body).toContain(copy.intro.text);
       expect(body).toContain(copy.mascots.intro);
+      expect(body).toContain('#orbit)');
+      expect(body).not.toContain('#dashboard)');
       const { featured } = groupProjects(content.projects);
       for (const entry of content.projects) {
         expect(body).toContain('### ' + entry.title);
@@ -265,6 +267,8 @@ describe('published profile', () => {
       const metadata = profileMetadata(language, copy);
       const home = paths[language].home;
       expect(text).toContain(siteUrl(home) + '.md');
+      expect(text).toContain(siteUrl(home) + '#about');
+      expect(text).toContain(siteUrl(home) + '#kontakt');
       expect(text).toContain(copy.description);
       expect(metadata.alternates?.types).toEqual({
         'text/markdown': home + '.md',
@@ -290,6 +294,12 @@ describe('published profile', () => {
       expect(JSON.parse(serialized)).toMatchObject({
         '@type': 'ProfilePage',
         description: hostile,
+        sameAs: siteUrl(language === 'de' ? '/en' : '/de'),
+        significantLink: [
+          siteUrl(home) + '#about',
+          siteUrl(home) + '#kontakt',
+          siteUrl(paths[language].privacy),
+        ],
         url: siteUrl(home),
         inLanguage: language,
         mainEntity: {
@@ -302,6 +312,38 @@ describe('published profile', () => {
       expect(serialized + text).not.toMatch(/streetAddress|telephone|\+49/);
     }
   });
+});
+
+it('only describes one unambiguous current role from the published snapshot', () => {
+  const role = {
+    id: 'role',
+    title: 'Teacher </script>',
+    employmentPeriod: { start: '2024' },
+  };
+  const entry = {
+    id: 'org',
+    companyName: 'Sample <Company>',
+    isCurrentEmployer: true,
+    periodLabel: '2024',
+    positions: [role],
+  };
+  const serialized = profileJsonLd('en', 'Profile', [entry]);
+  expect(serialized).not.toMatch(/[<>&]/);
+  expect(JSON.parse(serialized).mainEntity).toMatchObject({
+    jobTitle: role.title,
+    worksFor: { '@type': 'Organization', name: entry.companyName },
+  });
+  const ended = { ...role, employmentPeriod: { end: '2025' } };
+  for (const published of [
+    [],
+    [{ ...entry, isCurrentEmployer: false }],
+    [{ ...entry, positions: [ended] }],
+    [{ ...entry, positions: [role, { ...role, id: 'also-active' }] }],
+  ]) {
+    expect(profileJsonLd('en', 'Profile', published)).not.toMatch(
+      /worksFor|jobTitle|Sample/
+    );
+  }
 });
 
 describe('publication policy', () => {

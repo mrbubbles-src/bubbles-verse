@@ -38,6 +38,7 @@ async function EditVaultEntry({ params }: EditVaultEntryPageProps) {
   return (
     <VaultEntryEditor
       categories={editModel.categories}
+      tagSuggestions={editModel.tagSuggestions}
       initialData={editModel.initialData}
       mode="edit"
     />

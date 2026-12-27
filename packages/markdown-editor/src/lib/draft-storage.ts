@@ -1,7 +1,6 @@
-import type {
-  MarkdownEditorContentData,
-  MarkdownEditorInitialData,
-} from '../types/editor';
+import type { MarkdownEditorDraft } from '../types/editor';
+
+export type { MarkdownEditorDraft } from '../types/editor';
 
 /** Storage key for create-mode editor drafts. */
 export const CREATE_DRAFT_KEY = 'editor-create-draft';
@@ -14,16 +13,6 @@ export const CREATE_DRAFT_UPDATED_EVENT = 'create-draft-updated';
 
 const LEGACY_CREATE_DRAFT_KEY = 'topic-editor-create-draft';
 const LEGACY_EDIT_DRAFT_KEY = 'topic-editor-edit-draft';
-
-/**
- * Internal draft payload persisted by the package.
- *
- * The shape mirrors the reference metadata envelope while storing normalized
- * EditorJS content so the editor can restore without app-specific adapters.
- */
-export type MarkdownEditorDraft = Omit<MarkdownEditorInitialData, 'content'> & {
-  content?: MarkdownEditorContentData;
-};
 
 /**
  * Stored draft payload with optional ownership scope metadata.

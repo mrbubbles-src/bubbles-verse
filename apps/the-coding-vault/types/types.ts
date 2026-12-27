@@ -1,3 +1,5 @@
+import type { CategoryIconKey } from '@bubbles/ui/lib/category-icons';
+
 import { JWTPayload } from 'jose';
 
 export type TRole = 'SUPERADMIN' | 'MODERATOR' | 'GUEST';
@@ -61,24 +63,15 @@ export interface IVaultEntrySidebar {
   isFeatured?: boolean;
   order?: number;
 }
-export type TIconKey =
-  | 'folder'
-  | 'git'
-  | 'github'
-  | 'node'
-  | 'html'
-  | 'css'
-  | 'js'
-  | 'react'
-  | 'backend'
-  | 'database'
-  | 'default';
+export type TIconKey = CategoryIconKey | 'default';
 
 export interface ICategories {
   id: string;
+  parentId?: string | null;
+  parent?: { name: string; icon: CategoryIconKey };
   name: string;
   slug: string;
-  iconKey: TIconKey;
+  iconKey?: TIconKey;
   order: number;
   vaultEntries?: IVaultEntrySidebar[];
 }

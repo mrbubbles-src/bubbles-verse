@@ -1,15 +1,11 @@
+import type { TSocialIcons } from '@/types/types';
+
 import {
   faCodepen,
-  faCss3Alt,
   faDiscord,
-  faGit,
   faGithub,
-  faHtml5,
   faInstagram,
-  faJs,
   faLinkedin,
-  faNodeJs,
-  faReact,
   faSquareFacebook,
   faStackOverflow,
   faTiktok,
@@ -18,29 +14,7 @@ import {
   faYoutube,
   IconDefinition,
 } from '@fortawesome/free-brands-svg-icons';
-import {
-  faDatabase,
-  faFolder,
-  faGlobe,
-  faQuestionCircle,
-  faServer,
-} from '@fortawesome/free-solid-svg-icons';
-
-import { TIconKey, TSocialIcons } from '@/types/types';
-
-export const iconMap: Record<TIconKey, IconDefinition> = {
-  git: faGit,
-  github: faGithub,
-  node: faNodeJs,
-  html: faHtml5,
-  css: faCss3Alt,
-  js: faJs,
-  react: faReact,
-  backend: faServer,
-  database: faDatabase,
-  folder: faFolder,
-  default: faQuestionCircle,
-};
+import { faGlobe } from '@fortawesome/free-solid-svg-icons';
 
 export const socialIcons: Record<TSocialIcons, IconDefinition> = {
   website: faGlobe,

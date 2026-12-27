@@ -27,6 +27,21 @@ describe('QuizEditorForm', () => {
   const renderForm = () =>
     renderWithProvider(<QuizEditorForm quiz={null} quizId={null} />);
 
+  it('keeps the saving behavior at the import field and the example optional', async () => {
+    const user = userEvent.setup();
+    renderForm();
+    const file = screen.getByLabelText(/import quiz from json/i);
+    const example = screen.getByRole('button', { name: 'Quiz file example' });
+
+    expect(file).toHaveAccessibleDescription(/as a draft.*saves immediately/i);
+    expect(screen.getByText(/saves immediately/i)).toBeVisible();
+    expect(example).toHaveAttribute('aria-expanded', 'false');
+    await user.click(example);
+    expect(await screen.findByText(/"title": "Math Quiz"/)).toBeVisible();
+    expect(screen.getByLabelText(/quiz title/i)).toHaveValue('');
+    expect(toast.success).not.toHaveBeenCalled();
+  });
+
   it('renders a unified builder card with question and import controls', () => {
     const { container } = renderForm();
 

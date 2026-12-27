@@ -9,12 +9,7 @@ import { useMemo, useState } from 'react';
 
 import { Badge } from '@bubbles/ui/shadcn/badge';
 import { Button } from '@bubbles/ui/shadcn/button';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@bubbles/ui/shadcn/card';
+import { CardContent, CardHeader } from '@bubbles/ui/shadcn/card';
 import { FieldError } from '@bubbles/ui/shadcn/field';
 import {
   Select,
@@ -24,7 +19,7 @@ import {
   SelectValue,
 } from '@bubbles/ui/shadcn/select';
 
-import ClassSelector from '@/components/classes/class-selector';
+import { ToolPanel } from '@/components/ui/tool-panel';
 import { DeleteConfirmation } from '@/components/utility/delete-confirmation';
 import { useAppStore } from '@/context/app-store';
 import { useCopy } from '@/i18n/client';
@@ -91,17 +86,14 @@ function ProjectMembers({
     const name = formatStudentName(student.name);
     if (!onChange)
       return (
-        <Badge
-          key={id}
-          variant="default"
-          className="border-card/50 p-2.5 text-base/relaxed shadow-sm">
+        <Badge key={id} variant="default" className="px-2 py-1 text-sm">
           {name}
         </Badge>
       );
     return (
       <div
         key={id}
-        className="flex flex-wrap items-center gap-2 rounded-md border border-border/60 px-2 py-1 text-base/relaxed">
+        className="flex flex-wrap items-center gap-2 rounded-xs bg-muted/50 px-2 py-1 text-base/relaxed">
         <span className="font-medium">{name}</span>
         {group !== undefined && (
           <Select
@@ -150,7 +142,7 @@ function ProjectMembers({
         const group =
           groups[index]?.filter((memberId) => students.has(memberId)) ?? [];
         return (
-          <div key={id} className="rounded-lg border border-border/60 p-3">
+          <div key={id} className="rounded-xs bg-card p-3">
             <p className="text-base/relaxed font-semibold text-muted-foreground">
               {label}
             </p>
@@ -192,29 +184,26 @@ export default function ProjectListView() {
   if (!state.ui.isHydrated) return null;
   if (!lists.length) {
     return (
-      <Card className="relative overflow-hidden rounded-xl border-border/50 py-6 shadow-md lg:gap-6 xl:gap-8 xl:py-8">
-        <div
-          className="absolute top-0 left-0 h-full w-1 rounded-l-xl"
-          style={{ backgroundColor: 'var(--chart-5)', opacity: 0.6 }}
-        />
-        <CardHeader className="px-6 xl:px-8">
-          <CardTitle className="text-xl font-bold tracking-tight">
+      <ToolPanel>
+        <CardHeader>
+          <h2 className="text-xl font-semibold tracking-tight wrap-anywhere">
             {t('Saved project lists')}
-          </CardTitle>
-          <ClassSelector compact />
+          </h2>
         </CardHeader>
-        <CardContent className="px-6 text-base/relaxed text-muted-foreground xl:px-8">
+        <CardContent className="text-base/relaxed text-muted-foreground">
           <p className="text-sm">
             {t('Your saved project lists will appear here.')}
           </p>
         </CardContent>
-      </Card>
+      </ToolPanel>
     );
   }
 
   return (
     <div className="flex flex-col gap-4">
-      <ClassSelector />
+      <h2 className="text-xl font-semibold tracking-tight">
+        {t('Saved project lists')}
+      </h2>
       {lists.map((list) => (
         <SavedProject
           key={list.id}
@@ -293,25 +282,17 @@ function SavedProject({
   }
 
   return (
-    <Card className="relative overflow-hidden rounded-xl border-border/50 py-6 shadow-md lg:gap-6 xl:gap-8 xl:py-8">
-      <div
-        className="absolute top-0 left-0 h-full w-1 rounded-l-xl"
-        style={{ backgroundColor: 'var(--chart-5)', opacity: 0.6 }}
-      />
-      <CardHeader className="flex flex-col gap-2 px-6 sm:flex-row sm:items-center sm:justify-between xl:px-8">
+    <ToolPanel>
+      <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-1">
-          <CardTitle className="text-xl font-bold tracking-tight">
-            {list.name}
-          </CardTitle>
+          <h3 className="text-lg font-semibold wrap-anywhere">{list.name}</h3>
           <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             <span className="text-base/relaxed">
               {localRecordDate(list.createdAt, language)}
             </span>
             <span aria-hidden="true">•</span>
             <span className="text-base/relaxed">{list.projectType}</span>
-            <Badge
-              variant="outline"
-              className="border-accent/50 p-2.5 text-sm shadow-sm">
+            <Badge variant="outline" className="px-2 py-1 text-sm">
               {list.groups.length ? t('Grouped') : t('Individual list')}
             </Badge>
           </div>
@@ -355,7 +336,7 @@ function SavedProject({
           />
         </div>
       </CardHeader>
-      <CardContent className="flex flex-col gap-4 px-6 text-base/relaxed text-muted-foreground lg:gap-5 xl:gap-6 xl:px-8">
+      <CardContent className="flex flex-col gap-4 text-base/relaxed text-muted-foreground lg:gap-5 xl:gap-6">
         {current ? (
           <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
             <div className="flex flex-col gap-4">
@@ -394,6 +375,6 @@ function SavedProject({
           }
         />
       </CardContent>
-    </Card>
+    </ToolPanel>
   );
 }

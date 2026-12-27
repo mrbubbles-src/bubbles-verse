@@ -27,7 +27,9 @@ import { editor, ProjectError, reader } from './database';
 
 export { ProjectError };
 
-const fields = sql`id,revision,draft,published_revision as "publishedRevision",(published->>'pin')::int as "publishedPin"`;
+const fields = sql`id,revision,draft,published_revision as "publishedRevision",
+  (published->>'order')::integer as "publishedOrder",
+  case when published is not null then jsonb_build_object('de', published->>'title', 'en', published->>'title') end as "publishedLabel",(published->>'pin')::int as "publishedPin"`;
 
 function parseDraft(stage: ProjectStage, raw: unknown) {
   const draft = projectDraft.parse(raw);
@@ -47,13 +49,16 @@ export function listProjects(stage: ProjectStage, session: DashboardSession) {
   return db.transaction(async (tx) => {
     const area = await editor(tx, stage, session);
     const table = area.projects;
-    const rows = await tx.execute(
-      sql`select ${fields} from ${table} order by (draft->>'order')::integer,id`
-    );
+    const [rows, mascots] = await Promise.all([
+      tx.execute(
+        sql`select ${fields} from ${table} order by (draft->>'order')::integer,id`
+      ),
+      publishedMascotOptions(tx, area),
+    ]);
     const records = Array.from(rows, (row) =>
       projectRecord.parse({ ...row, draft: parseDraft(stage, row.draft) })
     );
-    return { records, mascots: await publishedMascotOptions(tx, area) };
+    return { records, mascots };
   });
 }
 
@@ -122,10 +127,13 @@ export function publishedWebsite(stage: ProjectStage, locale: ProjectLocale) {
   return db.transaction(
     async (tx) => {
       const area = await reader(tx, stage);
-      const sections = await publicSections(tx, area, stage, locale);
-      const rows = await tx.execute(
-        sql`select id,published from ${area.projects} where published is not null order by (published->>'order')::integer,id`
-      );
+      // Queue independent reads on this transaction's connection before validating links.
+      const [sections, rows] = await Promise.all([
+        publicSections(tx, area, stage, locale),
+        tx.execute(
+          sql`select id,published from ${area.projects} where published is not null order by (published->>'order')::integer,id`
+        ),
+      ]);
       const projects = Array.from(rows, (row) => {
         const draft = parseDraft(stage, row.published);
         if (projectIssue(draft, sections.mascots))

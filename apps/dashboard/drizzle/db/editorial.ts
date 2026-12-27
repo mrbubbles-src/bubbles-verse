@@ -114,6 +114,7 @@ function defineVault(scope: PgSchema) {
         name: text().notNull(),
         slug: text().notNull(),
         description: text().notNull().default(''),
+        iconKey: text(),
         parentId: text().references((): AnyPgColumn => vaultCategories.id, {
           onDelete: 'restrict',
         }),
@@ -127,6 +128,10 @@ function defineVault(scope: PgSchema) {
       },
       (table) => ({
         slugIdx: uniqueIndex('vault_categories_slug_idx').on(table.slug),
+        parentIcon: check(
+          'vault_categories_parent_icon',
+          sql`${table.iconKey} is null or ${table.parentId} is null`
+        ),
       })
     )
     .enableRLS();

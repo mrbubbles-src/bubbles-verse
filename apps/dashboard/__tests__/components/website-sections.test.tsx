@@ -101,6 +101,17 @@ describe('website section editor', () => {
     expect(input('Unternehmen oder Einrichtung')).toHaveValue('DCI');
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
+  it('edits separate image descriptions without leaking one language into the other', async () => {
+    const user = mount('mascots', [dotty]);
+    await user.click(button('Dotty bearbeiten'));
+    edit('Alternativtext', 'Eine gelbe Figur');
+    await user.click(button('Englisch'));
+    expect(input('Alternativtext')).toHaveValue('');
+    edit('Alternativtext', 'A yellow character');
+    await user.click(button('Deutsch'));
+    expect(input('Alternativtext')).toHaveValue('Eine gelbe Figur');
+    expect(fetcher).not.toHaveBeenCalled();
+  });
   it('translates mascot copy from English without changing the source or publishing', async () => {
     const user = mount('mascots', [dotty], true);
     await user.click(button('Dotty bearbeiten'));
@@ -190,7 +201,7 @@ describe('website section editor', () => {
     expect(input('Titel')).toHaveValue('Familie');
     const draft = {
       kind: 'milestone',
-      order: 10,
+      order: 1,
       copy: {
         de: {
           periodLabel: 'Seit 2022',
@@ -233,6 +244,30 @@ describe('website section editor', () => {
       revision: 1,
     });
   });
+  it('moves a role by its handle while retaining both translations and the active selection', async () => {
+    const user = mount('career');
+    await user.click(button('Neue Station'));
+    await user.click(
+      await screen.findByRole('menuitem', { name: 'Beruf oder Ausbildung' })
+    );
+    edit('Rollenbezeichnung', 'Tutor');
+    await user.click(button('Rolle hinzufügen'));
+    edit('Rollenbezeichnung', 'Dozent');
+    await user.click(button('Englisch'));
+    edit('Rollenbezeichnung', 'Instructor');
+    await user.click(button('Anordnen'));
+    fireEvent.keyDown(
+      screen.getByRole('button', { name: /Instructor.*verschieben/ }),
+      { key: 'Home' }
+    );
+    await user.click(button('Fertig'));
+    expect(button('Rolle nach oben')).toBeDisabled();
+    expect(input('Rollenbezeichnung')).toHaveValue('Instructor');
+    await user.click(button('Deutsch'));
+    expect(input('Rollenbezeichnung')).toHaveValue('Dozent');
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
   it('reorders and removes roles with their translations, and keeps unfinished drafts out of publication', async () => {
     const user = mount('career');
     await user.click(button('Neue Station'));

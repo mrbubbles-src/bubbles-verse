@@ -7,6 +7,7 @@ export type VaultCategoryTreeItem = {
   name: string;
   slug: string;
   description: string;
+  iconKey?: string | null;
   parentId: string | null;
   sortOrder: number;
   createdAt: string;
@@ -123,6 +124,32 @@ export function buildVaultCategoryTree(
   }
 
   return rootNodes;
+}
+
+// Keep positions relative to the full sorted group, including hidden search results.
+export function getVaultCategoryOrder(categories: VaultCategoryTreeNode[]) {
+  const positions = new Map<string, number>();
+  const suggestions = new Map<string | null, number>();
+
+  function indexGroup(
+    parentId: string | null,
+    siblings: VaultCategoryTreeNode[]
+  ) {
+    suggestions.set(
+      parentId,
+      Math.min(
+        999,
+        Math.max(siblings.length, siblings.at(-1)?.sortOrder ?? 0) + 1
+      )
+    );
+    siblings.forEach((node, index) => {
+      positions.set(node.id, index + 1);
+      if (node.children.length) indexGroup(node.id, node.children);
+    });
+  }
+
+  indexGroup(null, categories);
+  return { positions, suggestions };
 }
 
 /**
@@ -249,4 +276,38 @@ function matchesVaultCategoryQuery(
   return [category.name, category.description].some((value) =>
     value.toLocaleLowerCase('de').includes(normalizedQuery)
   );
+}
+
+export type VaultEntryCategoryOption = {
+  id: string;
+  label: string;
+  name: string;
+  topLevelSlug: string;
+  childSlug: string | null;
+};
+
+export function vaultCategoryOptions(tree: VaultCategoryTreeNode[]) {
+  const options: VaultEntryCategoryOption[] = [];
+
+  for (const category of tree) {
+    options.push({
+      id: category.id,
+      label: category.name,
+      name: category.name,
+      topLevelSlug: category.slug,
+      childSlug: null,
+    });
+
+    for (const child of category.children) {
+      options.push({
+        id: child.id,
+        label: `${category.name} / ${child.name}`,
+        name: child.name,
+        topLevelSlug: category.slug,
+        childSlug: child.slug,
+      });
+    }
+  }
+
+  return options;
 }

@@ -7,7 +7,7 @@ The root [`package.json`](../../package.json) defines two workspace groups:
 - The five active app paths under `apps/` (listed explicitly)
 - `packages/*`
 
-There are **14 active workspaces**. The previous website in `apps/portfolio_old` is kept as a source archive outside the workspace graph.
+There are **14 active workspaces**.
 
 ```text
 bubbles-verse

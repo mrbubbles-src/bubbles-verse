@@ -1,5 +1,7 @@
 import { library, vaultMetadata } from '@/lib/social';
 
+import { getPublishedLibrary } from '@/components/layout/vault/published-library';
+import VaultIndex from '@/components/layout/vault/vault-index';
 import { getCopy } from '@/i18n/server';
 
 export async function generateMetadata() {
@@ -7,16 +9,6 @@ export async function generateMetadata() {
   return vaultMetadata(library, [], language);
 }
 
-const VaultPage = async () => {
-  const { t } = await getCopy();
-
-  return (
-    <div>
-      <h1>
-        {t('Wähle einen Beitrag aus den Kategorien in der Seitenleiste.')}
-      </h1>
-    </div>
-  );
-};
-
-export default VaultPage;
+export default async function VaultPage() {
+  return <VaultIndex sections={await getPublishedLibrary()} />;
+}

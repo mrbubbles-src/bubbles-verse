@@ -30,6 +30,22 @@ describe('MdxRenderer', () => {
       await screen.findByRole('heading', { name: 'Hello world' })
     ).toBeInTheDocument();
     expect(await screen.findByText('Heads up')).toBeInTheDocument();
+    expect(screen.getByText(/Vaulty/)).toBeInTheDocument();
+    expect(
+      screen.getByRole('img', { name: /violetter Tresor/ })
+    ).toHaveAttribute('src', expect.stringContaining('vaulty.webp'));
+  });
+
+  it('shows the same signature for legacy Vault content in the shared editor preview', () => {
+    render(
+      <MdxRenderer
+        content={'<VaultAlerts type="warning">Careful</VaultAlerts>'}
+        components={previewComponents}
+      />
+    );
+    expect(screen.getByText('Careful')).toBeInTheDocument();
+    expect(screen.getByText(/Vaulty/)).toBeInTheDocument();
+    expect(screen.getByAltText(/violetter Tresor/)).toBeInTheDocument();
   });
 
   it('keeps a legacy inline Vault alert out of surrounding paragraphs with links and emphasis', () => {
@@ -175,6 +191,24 @@ describe('MdxRenderer', () => {
     ).toHaveTextContent('K');
     expect(screen.getByRole('cell', { name: 'right' })).toBeInTheDocument();
     expect(screen.getByText(code)).toBeInTheDocument();
+  });
+
+  it('keeps wide tables in their own scrollable area in the editor preview', () => {
+    render(
+      <MdxRenderer
+        components={previewComponents}
+        content={
+          'Before\n\n| A | B | C |\n|---|---|---|\n| cell | before **bold** after | end |\n\nAfter'
+        }
+      />
+    );
+    const table = screen.getByRole('table');
+    expect(table).toHaveClass('w-full', 'wrap-anywhere');
+    const region = table.parentElement;
+    expect(region).toHaveClass('max-w-full', 'overflow-x-auto');
+    expect(region).toContainElement(screen.getByRole('cell', { name: 'end' }));
+    expect(region).not.toContainElement(screen.getByText('Before'));
+    expect(region).not.toContainElement(screen.getByText('After'));
   });
 
   it('keeps parser whitespace out of table structure and preserves spaces inside cells', () => {

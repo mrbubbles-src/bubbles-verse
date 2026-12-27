@@ -12,6 +12,8 @@ import {
   useSyncExternalStore,
 } from 'react';
 
+import { createVisitorSequence } from './passing-planet';
+
 /** Listen once for changes affecting all of the page's ambient animations. */
 function subscribe(notify: () => void) {
   const preference = window.matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -32,6 +34,7 @@ function shouldRest() {
 }
 
 const SkySettings = createContext({
+  visit: createVisitorSequence(),
   paused: false,
   resting: false,
   toggle: () => {},
@@ -39,15 +42,17 @@ const SkySettings = createContext({
 
 /** Connects the skyline's pause control to all sky and sketch animations on this page. */
 export function SkyMotionProvider({ children }: { children: ReactNode }) {
+  const [visit] = useState(createVisitorSequence);
   const [paused, setPaused] = useState(false);
   const resting = useSyncExternalStore(subscribe, shouldRest, () => false);
   const value = useMemo(
     () => ({
       paused,
+      visit,
       resting,
       toggle: () => setPaused((current) => !current),
     }),
-    [paused, resting]
+    [paused, resting, visit]
   );
   return <SkySettings.Provider value={value}>{children}</SkySettings.Provider>;
 }
@@ -59,7 +64,7 @@ export function useSkyScene<T extends Element>({
 }: { initiallyVisible?: boolean; rootMargin?: string } = {}) {
   const ref = useRef<T>(null);
   const [visible, setVisible] = useState(initiallyVisible);
-  const { paused, resting, toggle } = useContext(SkySettings);
+  const { paused, resting, toggle, visit } = useContext(SkySettings);
   useEffect(() => {
     if (!ref.current) return;
     if (typeof IntersectionObserver === 'undefined') {
@@ -75,5 +80,5 @@ export function useSkyScene<T extends Element>({
     observer.observe(ref.current);
     return () => observer.disconnect();
   }, [rootMargin]);
-  return { ref, paused, toggle, still: !visible || paused || resting };
+  return { ref, paused, toggle, visit, still: !visible || paused || resting };
 }

@@ -5,6 +5,7 @@ import {
   createVaultEntry,
   parseCreateVaultEntryRequest,
 } from '@/lib/vault/entries';
+import { VaultEntryPathError } from '@/lib/vault/entry-path';
 
 import { revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
@@ -84,6 +85,8 @@ export async function POST(request: Request) {
       { status: 201 }
     );
   } catch (error) {
+    if (error instanceof VaultEntryPathError)
+      return NextResponse.json({ message: error.message }, { status: 400 });
     if (
       typeof error === 'object' &&
       error !== null &&

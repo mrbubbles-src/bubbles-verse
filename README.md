@@ -1,6 +1,8 @@
-# bubbles-verse
+# Bubbles-Verse
 
 Monorepo for personal web apps and shared frontend packages. Installs run through **Bun workspaces**; cross-workspace tasks run through **Turborepo**.
+
+![Bubbles-Verse lettering beside colourful planets orbiting a star](docs/assets/bubbles-verse-social-preview.jpg)
 
 ## Requirements
 
@@ -93,7 +95,6 @@ See [app data in Supabase](docs/contracts/application-data.md) for per-app devel
 apps/
   it-counts/          Local-first walking XP tracker (Next.js 16, Zustand, Vitest, PWA)
   website/            Personal website (career timeline and projects)
-  portfolio_old/      Previous site, retained as an inactive reference
   teacherbuddy/       Classroom tools (localStorage, reducer/context, Vitest)
   the-coding-vault/   CMS-style app (Drizzle, PostgreSQL, MDX, Editor.js)
 packages/

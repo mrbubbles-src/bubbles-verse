@@ -21,38 +21,13 @@ Only the DOM project loads the setup file. It provides the following helpers.
 
 ## Test Categories
 
-### Unit Tests (lib/)
+Read the current case counts from the Vitest report. Choose the test setup by the behaviour under test.
 
-Pure function tests with no React dependencies.
-
-| File                  | Tests | Description                                                  |
-| --------------------- | ----- | ------------------------------------------------------------ |
-| `type-guards.test.ts` | 85    | Validates all type guard functions with valid/invalid inputs |
-| `students.test.ts`    | 28    | Tests name normalization, key generation, formatting         |
-| `storage.test.ts`     | 38    | Tests localStorage operations, data migration, validation    |
-
-### Hook Tests (hooks/)
-
-Tests for custom React hooks using `renderHook`.
-
-| File                            | Tests | Description                                            |
-| ------------------------------- | ----- | ------------------------------------------------------ |
-| `use-timer.test.ts`             | 28    | Timer state, countdown, persistence, alert thresholds  |
-| `use-copy-to-clipboard.test.ts` | 11    | Clipboard operations, state management, reset behavior |
-
-### Integration Tests (context/)
-
-[Reducer tests](../../context/__tests__/app-reducer.test.ts) exercise classes, students, quizzes, the generator, breakout groups and project lists through `AppStoreProvider`. Use `await renderAppStore()` to wait for `state.ui.isHydrated` before dispatching actions. A missing hydration signal fails the setup.
-
-### Component Tests (components/)
-
-Integration tests for React components with user interactions.
-
-| File                        | Tests | Description                                                                           |
-| --------------------------- | ----- | ------------------------------------------------------------------------------------- |
-| `student-form.test.tsx`     | 8     | Form submission, validation, error states                                             |
-| `quiz-selector.test.tsx`    | 10    | Selection, disabled states, dropdown behavior                                         |
-| `page-info-dialog.test.tsx` | —     | PageInfoDialog: help modal, tabs, page selection (in `components/utility/__tests__/`) |
+- Library tests cover name normalization, type guards, storage and migration. Hook tests cover timers, the clipboard and student selection.
+- [Reducer tests](../../context/__tests__/app-reducer.test.ts) exercise classes, students, quizzes, the generator, breakout groups and project lists through `AppStoreProvider`. Use `await renderAppStore()` to wait for `state.ui.isHydrated` before dispatching actions. A missing hydration signal fails the setup.
+- When creating two quizzes, check which quiz opens in the editor independently of timestamp ordering. When drawing a student, require the ID to belong to the active class.
+- [Student form tests](../../components/students/__tests__/student-form.test.tsx) render the form and roster with the same provider. Check the names and class size after a click, Enter or a comma-separated submission. An empty field alone cannot prove that the names were saved.
+- Quiz selector tests cover selection and disabled states. Page info dialog tests cover help tabs and page selection.
 
 ## Running Tests
 

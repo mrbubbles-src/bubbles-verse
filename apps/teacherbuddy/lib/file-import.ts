@@ -31,8 +31,10 @@ const pendingReads = new WeakMap<HTMLInputElement, Promise<string>>();
 /** Capture the selection before awaiting I/O so the same file can be selected again.
  * Ignore late results if the form changed class, was unmounted or started a new import.
  */
-export async function readSelection(input: HTMLInputElement) {
-  const file = input.files?.[0];
+export async function readSelection(
+  input: HTMLInputElement,
+  file = input.files?.[0]
+) {
   if (!file) return;
   input.value = '';
   const pending = readFileAsText(file);

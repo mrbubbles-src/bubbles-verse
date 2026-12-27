@@ -4,23 +4,28 @@ import { ProjectError } from '@/lib/website-projects/store';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { POST as order } from '@/app/api/website/order/route';
 import { POST as upload } from '@/app/api/website/projects/image/route';
 import { GET, POST } from '@/app/api/website/projects/route';
 import { POST as editSection } from '@/app/api/website/sections/route';
 
-const { authorize, change, section, read, uploadCover } = vi.hoisted(() => ({
-  authorize: vi.fn(),
-  change: vi.fn(),
-  section: vi.fn(),
-  read: vi.fn(),
-  uploadCover: vi.fn(),
-}));
+const { authorize, change, section, read, uploadCover, reorder } = vi.hoisted(
+  () => ({
+    authorize: vi.fn(),
+    reorder: vi.fn(),
+    change: vi.fn(),
+    section: vi.fn(),
+    read: vi.fn(),
+    uploadCover: vi.fn(),
+  })
+);
 vi.mock('@/lib/auth/session', () => ({ checkDashboardAccess: authorize }));
 vi.mock('@/lib/website-projects/store', async () => ({
   changeProject: change,
   publishedWebsite: read,
   ProjectError: (await import('@/lib/website-projects/database')).ProjectError,
 }));
+vi.mock('@/lib/website-order/store', () => ({ publishOrder: reorder }));
 vi.mock('@/lib/website-sections/store', () => ({ changeSection: section }));
 vi.mock('@bubbles/cloudinary/images', () => ({
   uploadCover,
@@ -345,5 +350,53 @@ describe('paired Website reader', () => {
     expect(res.headers.get('cache-control')).toContain('no-store');
     expect(read).toHaveBeenCalledWith('development', 'en');
     expect(authorize).not.toHaveBeenCalled();
+  });
+});
+
+describe('publication order', () => {
+  const body = {
+    section: 'career',
+    entries: [
+      { id: 'a', revision: 2 },
+      { id: 'b', revision: 3 },
+    ],
+  };
+  const send = (data: unknown = body, headers: Record<string, string> = {}) =>
+    order(post(data, headers, dev, 'order'));
+
+  it('requires same-origin owner access before accepting a bounded, strict order', async () => {
+    expect((await send(body, { origin: 'https://example.test' })).status).toBe(
+      403
+    );
+    expect((await send({ ...body, stage: 'production' })).status).toBe(400);
+    expect((await send(body, { 'content-length': '200000' })).status).toBe(400);
+    authorize.mockResolvedValue({
+      status: 200,
+      session: { accessEntry: { userRole: 'editor', dashboardAccess: true } },
+    });
+    expect((await send()).status).toBe(403);
+    expect(reorder).not.toHaveBeenCalled();
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+  it('refreshes once per changed list and distinguishes a delayed refresh from an uncommitted edit', async () => {
+    reorder
+      .mockResolvedValueOnce([])
+      .mockRejectedValueOnce(new ProjectError('Veraltet', 409));
+    expect(await (await send()).json()).toEqual({
+      changes: [],
+      refreshPending: false,
+    });
+    expect((await send()).status).toBe(409);
+    expect(fetcher).not.toHaveBeenCalled();
+    reorder.mockResolvedValueOnce([{ id: 'b' }]);
+    fetcher.mockRejectedValueOnce(new Error('unreachable'));
+    const res = await send();
+    expect(res.headers.get('cache-control')).toBe('private, no-store');
+    expect(await res.json()).toEqual({
+      changes: [{ id: 'b' }],
+      refreshPending: true,
+    });
+    expect(reorder).toHaveBeenLastCalledWith('development', owner, body);
+    expect(fetcher).toHaveBeenCalledTimes(1);
   });
 });

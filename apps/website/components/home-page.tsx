@@ -10,12 +10,14 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { ArrowDown, ArrowUpRight, MapPin } from 'lucide-react';
 
 import { WorkExperience } from '@/components/career/work-experience';
+import { Crew } from '@/components/crew';
 import { LogbookSketch } from '@/components/logbook-sketch';
 import { MascotFamily } from '@/components/mascot-family';
 import { Projects } from '@/components/projects/projects';
 import { Contact, SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
-import { Sky } from '@/components/sky';
+import { SectionSky, Sky } from '@/components/sky';
+import { CareerText, MascotStories } from '@/components/static-profile';
 import { profile } from '@/data/profile';
 import { visibleSections } from '@/data/website-content';
 
@@ -23,7 +25,7 @@ import { visibleSections } from '@/data/website-content';
 export function HomePage({
   language,
   dictionary,
-  content,
+  content: published,
   referenceIntro,
   emptyPreview,
 }: {
@@ -34,6 +36,15 @@ export function HomePage({
   referenceIntro?: Dictionary['intro'];
 }) {
   const { intro, navigation } = dictionary;
+  // Only the bundled artwork has a smaller copy. Editors can replace it.
+  const content = {
+    ...published,
+    mascots: published.mascots.map((item) =>
+      item.image === '/images/mascots/dashboard.webp'
+        ? { ...item, image: '/images/display/orbit.webp' }
+        : item
+    ),
+  };
   const available = visibleSections(content);
   return (
     <>
@@ -47,7 +58,7 @@ export function HomePage({
         emptyPreview={emptyPreview}
       />
       <main id="inhalt">
-        <div className="intro">
+        <div className="intro" id="about">
           <div className="intro-content wrap">
             <div className="intro-copy">
               <h1>
@@ -93,7 +104,7 @@ export function HomePage({
                 alt={intro.portrait}
                 width={724}
                 height={1086}
-                sizes="(max-width: 640px) 40vw, (max-width: 1100px) 28vw, 320px"
+                sizes="(max-width: 640px) 46vw, (max-width: 1100px) 28vw, 320px"
                 preload
               />
               <figcaption>
@@ -121,10 +132,13 @@ export function HomePage({
           }}
           items={content.mascots}
         />
+        {available.mascots && <MascotStories items={content.mascots} />}
+        <Crew labels={dictionary.crew} />
         {available.career && (
-          <div className="wrap">
+          <div className="career-band">
+            <SectionSky />
             <section
-              className="career"
+              className="career wrap"
               id="werdegang"
               tabIndex={-1}
               aria-labelledby="career-title">
@@ -132,6 +146,7 @@ export function HomePage({
                 {dictionary.career.heading}
                 <LogbookSketch motif="route" />
               </h2>
+              <CareerText entries={content.career} labels={dictionary.career} />
               <WorkExperience
                 experiences={content.career}
                 language={language}

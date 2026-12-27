@@ -30,7 +30,11 @@ import { db } from '@/drizzle/db';
 import { sectionRecord } from './contract';
 
 type Area = ReturnType<typeof tables>;
-const fields = sql`id,revision,draft,published_revision as "publishedRevision"`;
+const fields = sql`id,revision,draft,published_revision as "publishedRevision",
+  (published->>'order')::integer as "publishedOrder",
+  case when published is not null and published->>'kind' <> 'intro' then jsonb_build_object(
+   'de',coalesce(published->>'name',published->>'companyName',published#>>'{copy,de,title}'),
+   'en',coalesce(published->>'name',published->>'companyName',published#>>'{copy,en,title}')) end as "publishedLabel"`;
 const conflict = () =>
   new ProjectError(
     'Dieser Eintrag wurde inzwischen geändert. Sichere deine Eingaben und lade die Seite neu.',
@@ -180,15 +184,20 @@ export async function publicSections(
       return { id: projectId.parse(row.id), draft };
     });
   }
-  const mascots = (await published('mascots')).flatMap(({ id, draft }) =>
+  const [mascotRows, careerRows, texts] = await Promise.all([
+    published('mascots'),
+    published('career'),
+    published('texts'),
+  ]);
+  const mascots = mascotRows.flatMap(({ id, draft }) =>
     draft.kind === 'mascot' ? [localizeMascot(id, draft, locale)] : []
   );
-  const career = (await published('career')).flatMap(({ id, draft }) =>
+  const career = careerRows.flatMap(({ id, draft }) =>
     draft.kind === 'organization' || draft.kind === 'milestone'
       ? [localizeCareer(id, draft, locale)]
       : []
   );
-  const home = (await published('texts'))[0]?.draft;
+  const home = texts[0]?.draft;
   return {
     mascots,
     career,

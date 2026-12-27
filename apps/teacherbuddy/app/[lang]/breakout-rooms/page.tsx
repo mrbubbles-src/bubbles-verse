@@ -12,9 +12,5 @@ export async function generateMetadata() {
  * Lets teachers generate and copy randomized student groups.
  */
 export default function Page() {
-  return (
-    <div className="mx-auto max-w-6xl">
-      <BreakoutGroupsCard />
-    </div>
-  );
+  return <BreakoutGroupsCard />;
 }

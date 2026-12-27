@@ -1,9 +1,10 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useId, useMemo } from 'react';
 
 import Link from 'next/link';
 
+import { Field, FieldContent, FieldLabel } from '@bubbles/ui/shadcn/field';
 import {
   Select,
   SelectContent,
@@ -27,6 +28,7 @@ export default function ClassSelector({
   compact?: boolean;
 }) {
   const { t, href } = useCopy();
+  const id = useId();
   const label = customLabel ?? t('Class');
 
   const { state, actions } = useAppStore();
@@ -60,29 +62,37 @@ export default function ClassSelector({
   }
 
   return (
-    <div className={compact ? 'w-full sm:w-56' : 'w-full sm:w-72'}>
-      <p className="mb-1 text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
-        {label}
-      </p>
-      <Select
-        value={selectedClass?.id ?? ''}
-        onValueChange={(value) => actions.selectActiveClass(value)}>
-        <SelectTrigger className="h-9 text-base/relaxed">
-          <SelectValue placeholder={t('Select class')}>
-            {selectedClass?.name ?? t('Select class')}
-          </SelectValue>
-        </SelectTrigger>
-        <SelectContent>
-          {classes.map((entry) => (
-            <SelectItem
-              key={entry.id}
-              value={entry.id}
-              className="text-base/relaxed">
-              {entry.name}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
+    <Field
+      className={
+        compact ? 'min-w-0 flex-1 sm:max-w-56' : 'min-w-0 sm:max-w-72'
+      }>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <FieldContent>
+        <Select
+          value={selectedClass?.id ?? ''}
+          onValueChange={(value) => actions.selectActiveClass(value)}>
+          <SelectTrigger
+            id={id}
+            aria-label={label}
+            className="h-9 w-full min-w-0 text-base/relaxed">
+            <SelectValue
+              className="min-w-0 truncate"
+              placeholder={t('Select class')}>
+              {selectedClass?.name ?? t('Select class')}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {classes.map((entry) => (
+              <SelectItem
+                key={entry.id}
+                value={entry.id}
+                className="text-base/relaxed">
+                {entry.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </FieldContent>
+    </Field>
   );
 }

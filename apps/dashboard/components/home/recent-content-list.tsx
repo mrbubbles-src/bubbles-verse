@@ -140,7 +140,7 @@ export function RecentContentList({
                 />
               </span>
               <div className="dashboard-work-content min-w-0">
-                <span className="block truncate text-lg leading-tight font-semibold tracking-normal text-foreground sm:text-xl">
+                <span className="block truncate text-base leading-tight font-semibold tracking-normal text-foreground sm:text-lg">
                   {item.title}
                 </span>
                 <span className="dashboard-work-meta mt-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">

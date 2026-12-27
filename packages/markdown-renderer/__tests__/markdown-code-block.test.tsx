@@ -44,6 +44,24 @@ describe('MarkdownCodeBlock', () => {
     expect(screen.getByText('2')).toBeInTheDocument();
   });
 
+  it('keeps React-owned lines out of the editor’s global Prism scan', async () => {
+    const { container, rerender } = render(
+      <MarkdownCodeBlock code="<img>" language="html" />
+    );
+    const prismSelector =
+      'code[class*="language-"], [class*="language-"] code, code[class*="lang-"], [class*="lang-"] code';
+    expect(container.querySelector(prismSelector)).toBeNull();
+    await screen.findByText('const');
+    expect(container.querySelector('code')).toHaveAttribute(
+      'data-language',
+      'html'
+    );
+    expect(container.querySelector(prismSelector)).toBeNull();
+    rerender(<MarkdownCodeBlock code="<p>new</p>" language="html" />);
+    expect(screen.getByText('<p>new</p>')).toBeInTheDocument();
+    await screen.findByText('const');
+  });
+
   it('shows the language and optional filename in the header', async () => {
     render(
       <MarkdownCodeBlock

@@ -1,18 +1,19 @@
 'use server';
 
 import type { VaultCategoryFeedbackStatus } from '@/lib/vault/category-feedback';
+import type { CategoryOrder } from '@/lib/vault/category-order';
 
 import { requireDashboardManagerSession } from '@/lib/auth/session';
 import { DASHBOARD_CACHE_TAGS } from '@/lib/cache/tags';
 import {
-  canAssignVaultCategoryParent,
   countVaultCategoryChildren,
   countVaultCategoryEntries,
-  getVaultCategoryById,
   parseCreateVaultCategory,
   parseUpdateVaultCategory,
 } from '@/lib/vault/categories';
 import { getVaultCategoryFeedbackHref } from '@/lib/vault/category-feedback';
+import { saveCategoryOrder } from '@/lib/vault/category-order';
+import { writeCategory } from '@/lib/vault/category-writes';
 import { withVault } from '@/lib/vault/database';
 
 import { updateTag } from 'next/cache';
@@ -25,6 +26,21 @@ import {
   revalidateDashboardPath,
 } from '@/i18n/destination';
 
+function refreshCategories() {
+  updateTag(DASHBOARD_CACHE_TAGS.home);
+  updateTag(DASHBOARD_CACHE_TAGS.vaultCategories);
+  updateTag(DASHBOARD_CACHE_TAGS.vaultEntries);
+  updateTag(DASHBOARD_CACHE_TAGS.vaultOverview);
+  revalidateDashboardPath('/vault/categories');
+}
+
+export async function saveCategoryOrderAction(input: CategoryOrder) {
+  await requireDashboardManagerSession();
+  const result = await saveCategoryOrder(input);
+  if (result === 'saved') refreshCategories();
+  return result;
+}
+
 /**
  * Redirects back to the categories page after a finished mutation.
  *
@@ -33,128 +49,29 @@ import {
 async function redirectToVaultCategoryFeedback(
   status: VaultCategoryFeedbackStatus
 ): Promise<never> {
-  updateTag(DASHBOARD_CACHE_TAGS.home);
-  updateTag(DASHBOARD_CACHE_TAGS.vaultCategories);
-  updateTag(DASHBOARD_CACHE_TAGS.vaultEntries);
-  updateTag(DASHBOARD_CACHE_TAGS.vaultOverview);
-  revalidateDashboardPath('/vault/categories');
+  refreshCategories();
   redirect(await dashboardDestination(getVaultCategoryFeedbackHref(status)));
 }
 
-/**
- * Detects a Postgres error code on thrown DB errors.
- *
- * @param error Thrown DB error from the current mutation.
- * @param code Postgres error code to match.
- * @returns `true` when the error exposes the requested code.
- */
-function hasPostgresErrorCode(error: unknown, code: string) {
-  return (
-    typeof error === 'object' &&
-    error !== null &&
-    'code' in error &&
-    typeof error.code === 'string' &&
-    error.code === code
+export async function createVaultCategoryAction(formData: FormData) {
+  await requireDashboardManagerSession();
+  const parsed = parseCreateVaultCategory(formData);
+  return redirectToVaultCategoryFeedback(
+    parsed.success ? await writeCategory(parsed.data) : 'invalid'
   );
 }
 
-/**
- * Creates a new Vault category.
- *
- * @param formData Submitted category form payload.
- */
-export async function createVaultCategoryAction(formData: FormData) {
-  await requireDashboardManagerSession();
-
-  const parsedCategory = parseCreateVaultCategory(formData);
-
-  if (!parsedCategory.success || !parsedCategory.data.slug) {
-    return redirectToVaultCategoryFeedback('invalid');
-  }
-
-  const canAssignParent = await canAssignVaultCategoryParent({
-    currentCategory: null,
-    nextParentId: parsedCategory.data.parentId,
-  });
-
-  if (!canAssignParent) {
-    return redirectToVaultCategoryFeedback('protected');
-  }
-
-  try {
-    await withVault((db, { vaultCategories }) =>
-      db.insert(vaultCategories).values({
-        name: parsedCategory.data.name,
-        slug: parsedCategory.data.slug,
-        description: parsedCategory.data.description,
-        parentId: parsedCategory.data.parentId,
-        sortOrder: parsedCategory.data.sortOrder,
-      })
-    );
-  } catch (error) {
-    if (hasPostgresErrorCode(error, '23505')) {
-      return redirectToVaultCategoryFeedback('duplicate');
-    }
-
-    console.error('Failed to create Vault category.', error);
-    return redirectToVaultCategoryFeedback('error');
-  }
-
-  return redirectToVaultCategoryFeedback('created');
-}
-
-/**
- * Updates a Vault category while preserving the two-level tree limit.
- *
- * @param formData Submitted category edit payload.
- */
 export async function updateVaultCategoryAction(formData: FormData) {
   await requireDashboardManagerSession();
-
-  const parsedCategory = parseUpdateVaultCategory(formData);
-
-  if (!parsedCategory.success || !parsedCategory.data.slug) {
-    return redirectToVaultCategoryFeedback('invalid');
-  }
-
-  const currentCategory = await getVaultCategoryById(parsedCategory.data.id);
-
-  if (!currentCategory) {
-    return redirectToVaultCategoryFeedback('error');
-  }
-
-  const canAssignParent = await canAssignVaultCategoryParent({
-    currentCategory,
-    nextParentId: parsedCategory.data.parentId,
-  });
-
-  if (!canAssignParent) {
-    return redirectToVaultCategoryFeedback('protected');
-  }
-
-  try {
-    await withVault((db, { vaultCategories }) =>
-      db
-        .update(vaultCategories)
-        .set({
-          name: parsedCategory.data.name,
-          slug: parsedCategory.data.slug,
-          description: parsedCategory.data.description,
-          parentId: parsedCategory.data.parentId,
-          sortOrder: parsedCategory.data.sortOrder,
+  const parsed = parseUpdateVaultCategory(formData);
+  return redirectToVaultCategoryFeedback(
+    parsed.success
+      ? await writeCategory(parsed.data, {
+          updatedAt: String(formData.get('updatedAt') ?? ''),
+          sortOrder: String(formData.get('previousOrder') ?? ''),
         })
-        .where(eq(vaultCategories.id, parsedCategory.data.id))
-    );
-  } catch (error) {
-    if (hasPostgresErrorCode(error, '23505')) {
-      return redirectToVaultCategoryFeedback('duplicate');
-    }
-
-    console.error('Failed to update Vault category.', error);
-    return redirectToVaultCategoryFeedback('error');
-  }
-
-  return redirectToVaultCategoryFeedback('updated');
+      : 'invalid'
+  );
 }
 
 /**

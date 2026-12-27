@@ -6,14 +6,32 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Separate parent headers from the inset rows of subcategories. Move subcategories between parent groups. Update the affected post URLs in the same transaction. Preview parent icons before enabling storage with migration 0014. Accept dropped images in website upload fields.
+
+- Search posts while typing and combine removable filters for tags, status and categories. Arrange category groups, their children and roles within a career entry using drag or keyboard controls.
+
+- Align page actions with the breadcrumb, filter posts by status and category, and choose a subcategory before writing. Protect the URL prefix, suggest saved tags and show the latest edit and new draft in the sidebar.
+
+- Group shortcuts by Website and Coding Vault, center icons next to their labels and add keyboard search. Trim repeated page descriptions and AI usage dividers.
+- Save multiple local posts and edits per account, including category, preview and language changes.
+
+- Remove the unused profile and statistics panels from the home components. Quick actions, published content and the home data model are unchanged.
+
 - Keep the editor and Markdown preview out of initial navigation scripts by using the draft helpers directly.
+
+- Edit image descriptions for each mascot in German and English. Show a name when no description is available.
 
 - Run server and logic tests without creating a DOM or loading React Testing Library. Keep browser setup for component tests.
 
+- Publish the order of existing projects, mascots and career entries together. Swap pinned and other projects or move them into free slots while keeping private drafts separate.
+
 - Reject failed Orbit requests even if the response looks like a successful suggestion. Keep usage receipts from structured errors.
+- Show career symbols, group roles by title and date and preview the Website’s links, Markdown, disclosures and durations.
 - Add German and English routes for sign-in, editorial work, account management and private usage. Preserve filters, content IDs and the OAuth callback, refresh both languages after writes and localize the generic public link preview.
 
 ### Security
+
+- Mark Dashboard responses as non-indexable and serve a static bilingual privacy notice for agents. Keep the existing access checks.
 
 - Restrict direct API roles to scoped reads on shared Dashboard tables. Verify the isolated Dashboard migration history with `bun run db:check`.
 
@@ -25,9 +43,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Match loading placeholders to the session, list, project, section, usage and profile views. Announce loading once and honor reduced motion.
+
 - Let browsers reuse the public SVG tab icon for one hour across page changes in production.
 
 - Report invalid public Dashboard settings at the start of `next build`, before compiling and prerendering routes.
+
+- Restore Vault category editing and subcategory creation from row buttons. Keep positions stable across search and mount only the active form.
 
 - Explain published pin reservations, career highlights and withdrawals. Reveal clipped navigation, account and content labels on demand.
 
@@ -102,9 +124,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Queue independent Website reads together on the existing transaction connection. Keep the editor checks and the public feed’s single read-only snapshot.
+
 - Separated Vault entry validation and writes from cached reads while preserving the existing entry service exports.
 - Reused the shared `@bubbles/supabase-access` cookie and optimistic session-cookie helpers while keeping dashboard authorization inside the app.
 - Updated dashboard management dialogs, Vault status badges, and row action icons to use the shared larger dialog typography plus token-colored `@bubbles/ui` status/action variants.
+- Removed an unused category query from the dashboard home page. The Vault overview still shows the category count.
 - Aligned dashboard home `Entwurf` and `Veröffentlicht` badges with the same shared status variants used across Vault screens.
 - Reduced the dashboard proxy to explicit page-route matching plus cookie-presence routing so API, asset, and Next.js development requests no longer perform proxy-level Supabase auth work.
 - Added a visible dashboard shell fallback while request-time session and role checks resolve.

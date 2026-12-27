@@ -2,15 +2,25 @@
 
 ## Unreleased
 
+- Verbinde auf dem Handy den Namen, das Porträt und Köln zu einem eigenen Einstieg. Der Sternenhimmel begleitet alle Abschnitte. Tasse, Lichtpunkte und Sterne lassen sich gemeinsam pausieren.
+
+- Zeige Porträt und Namen direkt am Spruch. Im Orbit wechseln bei größeren Familien die äußeren Figuren, während die ausgewählte Geschichte stehen bleibt. „The Crew“ stellt die vier am Schreibtisch in einem eigenen Abschnitt vor.
+
+- Nutze den geprüften Dashboard-Feed für Markdown über mehrere Serverinstanzen hinweg. Nach einem Ausfall wartet der erste Abruf ab zehn Sekunden auf den neuen Stand.
+
 - Unterscheide auf Vercel HTML und Markdown im Browsercache für `/de` und `/en`. Prüfe beide Wechselrichtungen mit Chromium.
 
 - Prüfe veröffentlichte Projekte und die Cache-Aktualisierung ohne simulierten Browser.
 
 - Liefere bei einem Dashboard-Ausfall beide Markdown-Profile mit leeren redaktionellen Listen aus. Zurückgezogene Einträge bleiben ausgeblendet.
 
+- Wähle die Maskottchen im Orbit aus und teile ihre Namen als Links. Die Bilder verwenden die passende Sprachfassung des Alternativtexts.
+
 - Lade für Links im Werdegang nur die URL-Prüfung. Die vollständigen Projektschemata bleiben auf dem Server.
 
 - Zeige Ausbildungszeiträume als verstrichene Monate und berufliche Zeiträume einschließlich beider angegebenen Monate. Organisationslinks im Werdegang übernehmen den animierten Linkstil der Website.
+
+- Reserviere beim Laden der Rechtsseiten Platz für Titel, Symbol und Inhalt. Kündige den Seitenwechsel in der aktuellen Sprache an.
 
 - Animiere die Symbole auf Impressum und Datenschutz einmal beim Einblenden. Berücksichtige die Pause auf der Startseite und die Systemeinstellung für reduzierte Bewegung.
 
@@ -18,9 +28,13 @@
 
 - Der Browser kann das SVG-Favicon bei weiteren Seitenaufrufen eine Stunde lang wiederverwenden.
 
+- Lade für die Wortmarke und das mitgelieferte Orbit-Bild kleinere WebP-Dateien. Die Originale für Signaturen und andere Ansichten bleiben erhalten.
+
 - Erzeuge die Linkbilder auf Deutsch und Englisch mit `next/og`. Liefere die aktuellen Logos unter den bisherigen PNG-Adressen der Mail-Signatur aus.
 
 - Nenne alle fünf aktiven Apps im Impressum. Zeige pro App passende Datenschutztexte in beiden Sprachen und verwende die gemeinsame Fußzeile.
+
+- Zeige ohne JavaScript alle veröffentlichten Maskottchen und Rollen. Verknüpfe Vorstellung und Kontakt aus `llms.txt` und beschreibe eine eindeutige aktuelle Tätigkeit im öffentlichen Profil.
 
 - Übernimm Ort und Land unter dem Porträt sowie im Markdown aus der jeweiligen Sprachfassung. Die Anschrift im Impressum bleibt separat.
 - Zeige veröffentlichte Startseitentexte aus dem Dashboard und biete lokal unter `/{de,en}/empty-preview` eine Vorschau ohne redaktionelle Inhalte an.

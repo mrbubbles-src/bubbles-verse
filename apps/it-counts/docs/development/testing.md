@@ -42,6 +42,7 @@ bun run test:ui
 
 ## Notes
 
+- Use `getInitialState()` for Zustand defaults. Each test resets the live store in `beforeEach`, so `getState()` reflects the fixture. Use it for actions and hydration checks.
 - `vitest.setup.ts` clears `localStorage` after each DOM test.
 - The suite relies heavily on business-rule testing because XP and level progression are data-sensitive.
 - PWA tests exist specifically to catch stale-cache regressions.

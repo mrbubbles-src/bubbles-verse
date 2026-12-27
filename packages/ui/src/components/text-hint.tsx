@@ -69,7 +69,7 @@ export function HelpTip({
         closeOnClick={false}
         onClick={() => setOpen(true)}
         onBlur={() => setOpen(false)}
-        className="inline-flex size-7 shrink-0 cursor-help items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+        className="inline-flex size-7 shrink-0 cursor-help items-center justify-center rounded-xs text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
         <HugeiconsIcon
           icon={HelpCircleIcon}
           aria-hidden="true"

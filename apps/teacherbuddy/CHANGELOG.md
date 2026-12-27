@@ -6,14 +6,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Bring back short tool descriptions and remove the extra source link. Drop class, student and quiz files onto the corresponding import fields.
+
+- Align class tools and their loading states with the page header. Keep one class picker and adapt the tool controls to the space beside the sidebar.
+
+- Show class, roster and quiz file examples on demand. Keep replacement and immediate save notices connected to the file inputs.
+
+- Show one localized action per tool on the home page. Keep the full instructions in the page help.
+
+- Check roster names and class sizes after submissions, quiz selection after a second creation and the IDs of drawn students in tests.
 - Run pure library tests without jsdom or browser mocks.
 - Wait for store hydration in the reducer tests so they can start as soon as local state is ready.
+
+- Link to public Markdown summaries of the classroom tools in both languages and identify the home page heading.
 
 - Localize all seven classroom tools, their help panels and link previews in German and English.
 
 ### Changed
 
+- Fit loading cards to narrow screens and announce the wait in the selected language. Without JavaScript, explain the tools and local storage.
+
 - Let browsers reuse the public SVG tab icon for one hour across page changes in production.
+
+- Remove the retired local stylesheet and both unused sidebar components. The app shell uses the shared navigation and styles.
 
 - Generate public Buddy previews for all six classroom tools and the home page from local assets.
 

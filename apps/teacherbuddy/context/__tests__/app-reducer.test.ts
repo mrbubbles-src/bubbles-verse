@@ -260,7 +260,7 @@ describe('appReducer', () => {
       expect(result.current.state.persisted.quizIndex).toHaveLength(0);
     });
 
-    it('CREATE_QUIZ sets activeQuizId', async () => {
+    it('CREATE_QUIZ switches the editor from the previous quiz to the new one', async () => {
       const { result } = await renderAppStore();
 
       act(() => {
@@ -269,6 +269,17 @@ describe('appReducer', () => {
 
       const quizId = result.current.state.persisted.quizIndex[0]!.id;
       expect(result.current.state.ui.quizEditor.activeQuizId).toBe(quizId);
+
+      act(() => {
+        result.current.actions.createQuiz('Science Quiz', []);
+      });
+
+      const second = result.current.state.persisted.quizIndex.find(
+        (quiz) => quiz.title === 'Science Quiz'
+      );
+      expect(second).toBeDefined();
+      expect(second!.id).not.toBe(quizId);
+      expect(result.current.state.ui.quizEditor.activeQuizId).toBe(second!.id);
     });
 
     it('CREATE_QUIZ stores optional description', async () => {
@@ -371,15 +382,18 @@ describe('appReducer', () => {
       expect(result.current.state.ui.quizEditor.activeQuizId).toBeNull();
     });
 
-    it('SELECT_QUIZ_FOR_EDITOR sets activeQuizId', async () => {
+    it('SELECT_QUIZ_FOR_EDITOR switches back to the first quiz', async () => {
       const { result } = await renderAppStore();
 
       act(() => {
         result.current.actions.createQuiz('Quiz 1', []);
+      });
+      const quiz1Id = result.current.state.persisted.quizIndex[0]!.id;
+
+      act(() => {
         result.current.actions.createQuiz('Quiz 2', []);
       });
-
-      const quiz1Id = result.current.state.persisted.quizIndex[1]!.id; // older one
+      expect(result.current.state.ui.quizEditor.activeQuizId).not.toBe(quiz1Id);
 
       act(() => {
         result.current.actions.selectQuizForEditor(quiz1Id);
@@ -478,9 +492,10 @@ describe('appReducer', () => {
       });
 
       expect(result.current.state.domain.quizPlay.currentQuestionId).toBe('q1');
-      expect(
-        result.current.state.domain.quizPlay.currentStudentId
-      ).toBeDefined();
+      const studentId = result.current.state.persisted.students[0]!.id;
+      expect(result.current.state.domain.quizPlay.currentStudentId).toBe(
+        studentId
+      );
       expect(result.current.state.domain.quizPlay.usedQuestionIds).toContain(
         'q1'
       );
@@ -573,9 +588,14 @@ describe('appReducer', () => {
         result.current.actions.drawStudent();
       });
 
-      expect(
+      const { students, activeClassId } = result.current.state.persisted;
+      const eligible = students.filter(
+        (student) =>
+          student.classId === activeClassId && student.status === 'active'
+      );
+      expect(eligible.map((student) => student.id)).toContain(
         result.current.state.domain.generator.currentStudentId
-      ).toBeDefined();
+      );
       expect(result.current.state.domain.generator.usedStudentIds).toHaveLength(
         1
       );

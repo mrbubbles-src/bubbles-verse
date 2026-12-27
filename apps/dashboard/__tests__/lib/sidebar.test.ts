@@ -50,9 +50,38 @@ describe('dashboard sidebar helpers', () => {
     );
 
     expect(overviewSection?.items.map((item) => item.title)).toEqual([
-      'Dashboard',
+      'Zentrale',
       'Zugangsverwaltung',
     ]);
+  });
+
+  it('shows only the latest new post and latest edit even when an older one is open', () => {
+    const drafts = (['edit', 'edit', 'create', 'create'] as const).map(
+      (kind, i) => ({
+        key: String(i),
+        kind,
+        title: 'Post ' + i,
+        updatedAt: 50 - i,
+        href: '/vault/entries/new' as const,
+        navigateHref: '/vault/entries/new?draft=' + i,
+      })
+    );
+    const group = getDashboardSidebarData(
+      'editor',
+      drafts,
+      false,
+      'en',
+      drafts[3]!.navigateHref
+    )
+      .sections.flatMap((section) => section.items)
+      .find((item) => item.id === 'vault-entry-drafts');
+    expect(group?.children?.map((item) => item.title)).toEqual([
+      'Post 0',
+      'Post 2',
+    ]);
+    expect(group?.navigateHref).toBe('/en/vault/drafts');
+    expect(group?.children?.every((item) => !item.href)).toBe(true);
+    expect(drafts).toHaveLength(4);
   });
 
   it('injects one separate draft group below the Vault entries item', () => {
@@ -61,11 +90,13 @@ describe('dashboard sidebar helpers', () => {
         key: 'create',
         kind: 'create',
         href: '/vault/entries/new',
+        navigateHref: '/vault/entries/new?draft=resume',
       },
       {
         key: 'edit',
         kind: 'edit',
         href: '/vault/entries/entry-123',
+        navigateHref: '/vault/entries/entry-123',
       },
     ]);
     const vaultSection = sidebarData.sections.find(

@@ -1,5 +1,6 @@
 import 'server-only';
 
+import type { CareerEntry } from '@/data/career';
 import type { Language } from '@/data/languages';
 import type { Dictionary } from '@/i18n/dictionaries';
 import type { Metadata } from 'next';
@@ -55,8 +56,22 @@ export function profileMetadata(
 }
 
 /** Keep both language variants tied to one person. Escape script delimiters before embedding. */
-export function profileJsonLd(language: Language, description: string) {
+export function profileJsonLd(
+  language: Language,
+  description: string,
+  career: CareerEntry[] = []
+) {
   const url = siteUrl(paths[language].home);
+  const current = career.flatMap((entry) =>
+    'positions' in entry && entry.isCurrentEmployer
+      ? entry.positions
+          .filter((role) => !role.employmentPeriod.end)
+          .map((role) => ({
+            jobTitle: role.title,
+            worksFor: { '@type': 'Organization', name: entry.companyName },
+          }))
+      : []
+  );
   const page = {
     '@context': 'https://schema.org',
     '@type': 'ProfilePage',
@@ -65,10 +80,17 @@ export function profileJsonLd(language: Language, description: string) {
     name: profileTitle,
     description,
     inLanguage: language,
+    sameAs: siteUrl(paths[language === 'de' ? 'en' : 'de'].home),
+    significantLink: [
+      url + '#about',
+      url + '#kontakt',
+      siteUrl(paths[language].privacy),
+    ],
     mainEntity: {
       '@type': 'Person',
       '@id': siteUrl('/#manuel'),
       name: profile.name,
+      ...(current.length === 1 ? current[0] : {}),
       alternateName: profile.alias,
       image: siteUrl(profile.portrait),
       url: siteUrl('/'),

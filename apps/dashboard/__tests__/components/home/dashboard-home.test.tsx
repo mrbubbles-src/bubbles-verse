@@ -2,12 +2,13 @@ import type { DashboardAccessRole } from '@/lib/account/dashboard-access.shared'
 
 import { buildDashboardHomeModel } from '@/lib/dashboard/home';
 
+import { LanguageProvider } from '@bubbles/ui/components/language-provider';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { DashboardHome } from '@/components/home/dashboard-home';
 
-function modelFor(role: DashboardAccessRole) {
+function modelFor(role: DashboardAccessRole, showUsage = false) {
   const draft = {
     id: 'entry-1',
     title: 'Async rendering notes',
@@ -17,6 +18,7 @@ function modelFor(role: DashboardAccessRole) {
   };
 
   return buildDashboardHomeModel({
+    showUsage,
     identity: {
       displayName: 'Manuel Fahrenholz',
       githubUsername: 'mrbubbles-src',
@@ -39,13 +41,10 @@ function modelFor(role: DashboardAccessRole) {
       {
         appSlug: 'vault',
         appName: 'Coding Vault',
-        draftCount: 1,
+        draftCount: 2,
         publishedCount: 4,
       },
     ],
-    draftCount: 1,
-    publishedCount: 4,
-    categoryCount: 3,
     profileStatus: {
       slug: 'manuel-fahrenholz',
       bioComplete: true,
@@ -67,12 +66,43 @@ describe('DashboardHome', () => {
     expect(screen.queryByText('Coding Vault')).not.toBeInTheDocument();
   });
 
+  it.each([
+    ['owner', true],
+    ['owner', false],
+    ['editor', true],
+  ] as const)(
+    'shows only permitted shortcuts on the English home for %s (usage %s)',
+    (role, showUsage) => {
+      render(
+        <LanguageProvider language="en">
+          <DashboardHome model={modelFor(role, showUsage)} />
+        </LanguageProvider>
+      );
+      expect(screen.getByRole('heading', { name: 'Home' })).toBeInTheDocument();
+      expect(
+        screen.getByRole('link', { name: /Local drafts/ })
+      ).toHaveAttribute('href', '/en/vault/drafts');
+      expect(screen.getAllByText('Async rendering notes')).toHaveLength(1);
+      expect(document.querySelector('a[href="/en/ai-usage"]') !== null).toEqual(
+        role === 'owner' && showUsage
+      );
+      expect(document.querySelector('a[href="/en/account"]') !== null).toEqual(
+        role === 'owner'
+      );
+      expect(
+        document.querySelector('a[href="/en/website/texts"]') !== null
+      ).toEqual(role === 'owner');
+      if (role === 'owner')
+        expect(screen.getByText('Homepage text')).toBeInTheDocument();
+    }
+  );
+
   it('renders the flatter home work area and hides profile completion UI', () => {
     const model = modelFor('owner');
     render(<DashboardHome model={model} />);
 
     expect(
-      screen.getByRole('heading', { name: 'Dashboard' })
+      screen.getByRole('heading', { name: 'Zentrale' })
     ).toBeInTheDocument();
     expect(
       screen.getAllByRole('link', { name: /Neuer Eintrag/i })[0]
@@ -89,8 +119,32 @@ describe('DashboardHome', () => {
     expect(
       screen.queryByText('Profil noch nicht vollständig')
     ).not.toBeInTheDocument();
+    expect(screen.getByText('2').parentElement).toHaveTextContent(
+      /Entwürfe\s*2/
+    );
+    expect(screen.getByText('4').parentElement).toHaveTextContent(
+      /Veröffentlicht\s*4/
+    );
     expect(screen.getAllByText('Coding Vault').length).toBeGreaterThan(1);
-    expect(screen.getAllByText('Veröffentlicht').length).toBeGreaterThan(1);
+    expect(
+      screen.getByRole('link', { name: 'Veröffentlicht 4' })
+    ).toHaveAttribute('href', '/de/vault/entries?status=published');
+    expect(
+      screen.getByRole('link', { name: /Released design review/ })
+    ).toHaveTextContent('Veröffentlicht');
+    expect(screen.getByText('Async rendering notes')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Maskottchen/ })).toHaveAttribute(
+      'href',
+      '/de/website/mascots'
+    );
+    expect(screen.getByRole('link', { name: /Projekte/ })).toHaveAttribute(
+      'href',
+      '/de/website/project-texts'
+    );
+    expect(screen.getByRole('link', { name: /Werdegang/ })).toHaveAttribute(
+      'href',
+      '/de/website/career'
+    );
     expect(screen.getAllByText('Entwurf')[0]).toHaveClass(
       'bg-ctp-latte-yellow/35'
     );

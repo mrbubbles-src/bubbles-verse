@@ -21,8 +21,11 @@ import {
 } from '@bubbles/ui/components/shadcn/collapsible';
 import { Separator } from '@bubbles/ui/components/shadcn/separator';
 import { cn } from '@bubbles/ui/lib/utils';
+import {
+  careerMarkdownElements,
+  formatDuration,
+} from '@bubbles/website-content/career-presentation';
 import { webDestination } from '@bubbles/website-content/web-destination';
-import { differenceInMonths, parse } from 'date-fns';
 import {
   ArrowUpRight,
   BriefcaseBusinessIcon,
@@ -219,9 +222,7 @@ export function ExperiencePositionItem({
           <span className="relative z-1 mb-1 flex items-start gap-3 text-base">
             <span
               className={cn(
-                'flex size-6 shrink-0 items-center justify-center rounded-sm',
-                'bg-muted text-muted-foreground',
-                'border border-muted-foreground/15 ring-1 ring-border ring-offset-1 ring-offset-background',
+                'flex size-6 shrink-0 items-center justify-center text-muted-foreground',
                 "[&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
               )}>
               {position.icon ?? <BriefcaseBusinessIcon />}
@@ -287,17 +288,7 @@ export function ExperiencePositionItem({
           <Prose className="pt-2 pl-9">
             <ReactMarkdown
               skipHtml
-              allowedElements={[
-                'p',
-                'em',
-                'strong',
-                'ul',
-                'ol',
-                'li',
-                'a',
-                'code',
-                'br',
-              ]}
+              allowedElements={careerMarkdownElements}
               components={{
                 a: ({ href, children }) =>
                   !href || !webDestination(href) ? (
@@ -350,58 +341,5 @@ function Skill({ className, ...props }: ComponentProps<'span'>) {
       )}
       {...props}
     />
-  );
-}
-
-/** Formats a completed period using the precision supplied by the author. */
-function formatDuration(
-  start: string,
-  end: string,
-  { year, month }: Dictionary['career'],
-  countEndMonth: boolean
-): string {
-  const startHasMonth = start.includes('.');
-  const endHasMonth = end.includes('.');
-
-  // Both year-only: granularity is years, no month arithmetic needed.
-  if (!startHasMonth && !endHasMonth) {
-    const years = parseInt(end, 10) - parseInt(start, 10);
-    if (years <= 0) {
-      return '';
-    }
-    return `${years} ${year}`;
-  }
-
-  const startDate = parsePeriodDate(start, 'first');
-  const endDate = parsePeriodDate(end, 'last');
-
-  // Employment covers both stated calendar months; education uses the elapsed month range.
-  const totalMonths =
-    differenceInMonths(endDate, startDate) + (countEndMonth ? 1 : 0);
-  if (totalMonths <= 0) {
-    return '';
-  }
-
-  if (totalMonths < 12) {
-    return `${totalMonths} ${month}`;
-  }
-
-  const years = Math.floor(totalMonths / 12);
-  const months = totalMonths % 12;
-  if (months === 0) {
-    return `${years} ${year}`;
-  }
-  return `${years} ${year} ${months} ${month}`;
-}
-
-/** Normalizes year-only dates to the relevant first or last month. */
-function parsePeriodDate(str: string, fallbackMonth: 'first' | 'last'): Date {
-  if (str.includes('.')) {
-    return parse(str, 'MM.yyyy', new Date(2000, 0, 1));
-  }
-  return parse(
-    `${fallbackMonth === 'last' ? '12' : '01'}.${str}`,
-    'MM.yyyy',
-    new Date(2000, 0, 1)
   );
 }

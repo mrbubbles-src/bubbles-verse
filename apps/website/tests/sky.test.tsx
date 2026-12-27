@@ -10,6 +10,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { LogbookSketch } from '@/components/logbook-sketch';
+import { createVisitorSequence } from '@/components/passing-planet';
 import { SectionSky, Sky } from '@/components/sky';
 import { SkyMotionProvider } from '@/components/sky-motion';
 import { Wordmark } from '@/components/wordmark';
@@ -129,6 +130,22 @@ it('lets a planet finish its crossing and the next one start while the dragon is
   expect(planet).not.toBeInTheDocument();
   expect(dragon).toBeInTheDocument();
   expect(dragon?.previousElementSibling).toHaveClass('planet');
+});
+
+it('shares unique visitors across sections and leaves several worlds between dragons', () => {
+  const random = vi.spyOn(Math, 'random').mockReturnValue(0);
+  try {
+    const visit = createVisitorSequence();
+    const sequence = Array.from({ length: 10 }, () => visit());
+    expect(sequence[3]).toBe('dragon');
+    expect(sequence[7]).toBe('dragon');
+    const planets = sequence
+      .filter((item) => item !== 'dragon')
+      .map((item) => item.planet.name);
+    expect(new Set(planets).size).toBe(8);
+  } finally {
+    random.mockRestore();
+  }
 });
 
 it('only schedules a distant visitor in view and leaves a long pause between visits', () => {
@@ -347,7 +364,7 @@ it('suspends the scenery outside the viewport and keeps a manual pause on return
   expect(disconnect).toHaveBeenCalledOnce();
 });
 
-it('keeps the original lettering with independent daylight filters for header and signature', () => {
+it('shares the small wordmark with independent daylight filters for header and signature', () => {
   const { container } = render(
     <>
       <Wordmark />
@@ -360,7 +377,7 @@ it('keeps the original lettering with independent daylight filters for header an
     new Set(images.map((image) => image.getAttribute('filter'))).size
   ).toBe(2);
   for (const image of images) {
-    expect(image).toHaveAttribute('href', '/images/bubbles-logo-full.webp');
+    expect(image).toHaveAttribute('href', '/images/display/wordmark.webp');
     expect(image.getAttribute('filter')).toBe(
       `url(#${image.closest('svg')?.querySelector('filter')?.id})`
     );

@@ -24,20 +24,14 @@ export default async function RootNotFoundPage() {
   const { t, href } = await getCopy();
 
   return (
-    <main className="flex min-h-dvh px-6 py-10 sm:px-8">
+    <main className="bubbles-frame flex min-h-dvh items-center py-(--page-start)">
       <DashboardRouteState
-        eyebrow="404"
-        title={t('Diese Dashboard-Adresse hat ins Leere geführt.')}
+        status="404"
+        title={t('Seite nicht gefunden')}
         description={t(
-          'Unter dieser URL gibt es im Dashboard nichts. Wenn du von außen gekommen bist, starte am besten wieder am Login oder direkt auf der Hauptübersicht.'
+          'Prüfe den Link oder öffne das Dashboard über die Startseite.'
         )}
-        visual={
-          <HugeiconsIcon
-            icon={Home01Icon}
-            strokeWidth={2}
-            className="size-8 sm:size-10"
-          />
-        }
+        visual={<HugeiconsIcon icon={Home01Icon} strokeWidth={2} />}
         actions={
           <>
             <Button
@@ -53,18 +47,6 @@ export default async function RootNotFoundPage() {
               <HugeiconsIcon icon={ArrowLeft01Icon} strokeWidth={2} />
               <span>{t('Zum Dashboard')}</span>
             </Button>
-          </>
-        }
-        details={
-          <>
-            <p className="text-sm font-semibold tracking-[0.18em] text-muted-foreground uppercase">
-              {t('Tipp')}
-            </p>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              {t(
-                'Wenn du diese URL gespeichert hast, lohnt sich ein kurzer Abgleich mit der aktuellen Sidebar-Struktur.'
-              )}
-            </p>
           </>
         }
       />

@@ -4,10 +4,11 @@
  */
 
 .markdown-editor-preview-scroll {
-  scrollbar-gutter: stable both-edges;
+  scrollbar-gutter: stable;
 }
 
 .markdown-editor-preview-content {
+  overflow-wrap: anywhere;
   min-height: 100%;
   padding-bottom: 0.5rem;
 }

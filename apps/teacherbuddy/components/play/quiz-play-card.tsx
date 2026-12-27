@@ -6,17 +6,11 @@ import { useMemo } from 'react';
 
 import { Badge } from '@bubbles/ui/shadcn/badge';
 import { Button } from '@bubbles/ui/shadcn/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@bubbles/ui/shadcn/card';
+import { CardContent, CardFooter } from '@bubbles/ui/shadcn/card';
 
 import ClassSelector from '@/components/classes/class-selector';
 import QuizSelector from '@/components/quizzes/quiz-selector';
+import { ToolPanel } from '@/components/ui/tool-panel';
 import { useAppStore } from '@/context/app-store';
 import { useCopy } from '@/i18n/client';
 
@@ -78,32 +72,24 @@ export default function QuizPlayCard({
   }
 
   return (
-    <Card className="relative overflow-hidden rounded-xl border-border/50 py-6 shadow-md lg:gap-6 xl:gap-8 xl:py-8">
-      <div
-        className="absolute top-0 left-0 h-full w-1 rounded-l-xl"
-        style={{ backgroundColor: 'var(--chart-4)', opacity: 0.6 }}
-      />
-      <CardHeader className="px-6 xl:px-8">
-        <CardTitle className="text-xl font-bold tracking-tight">
-          {t('Quiz Play Mode')}
-        </CardTitle>
-        <CardDescription className="text-base/relaxed">
-          {t('Draw a random student and question. Reveal answers when ready.')}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4 px-6 text-base/relaxed text-muted-foreground lg:gap-5 xl:gap-6 xl:px-8">
-        <ClassSelector compact />
-        <QuizSelector
-          label={t('Select quiz')}
-          value={selectedQuizId}
-          onChange={actions.selectQuizForPlay}
-          quizzes={state.persisted.quizIndex}
-          placeholder={t('Choose a quiz to play')}
-        />
+    <ToolPanel>
+      <h1 className="sr-only">{t('Quiz Play Mode')}</h1>
+      <CardContent className="flex flex-col gap-4 text-base/relaxed text-muted-foreground lg:gap-5 xl:gap-6">
+        <div className="grid grid-cols-1 items-start gap-4 @min-[32rem]/tool:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
+          <ClassSelector compact />
+          <QuizSelector
+            label={t('Select quiz')}
+            compact
+            value={selectedQuizId}
+            onChange={actions.selectQuizForPlay}
+            quizzes={state.persisted.quizIndex}
+            placeholder={t('Choose a quiz to play')}
+          />
+        </div>
 
         <div className="grid gap-4 lg:grid-cols-2">
-          <div className="flex min-h-[100px] flex-col justify-center rounded-lg border border-dashed border-border/60 bg-background/60 px-4 py-6 md:min-h-[140px]">
-            <p className="text-base/relaxed font-semibold tracking-[0.2em] text-muted-foreground uppercase">
+          <div className="flex min-h-[100px] flex-col justify-center rounded-xs bg-card px-4 py-6 md:min-h-[140px]">
+            <p className="text-base/relaxed font-medium text-muted-foreground">
               {t('Selected Student')}
             </p>
             <p className="mt-3 line-clamp-2 text-xl font-semibold sm:text-2xl lg:text-3xl">
@@ -115,8 +101,8 @@ export default function QuizPlayCard({
               {availableStudentIds.length} {t('remaining')}
             </Badge>
           </div>
-          <div className="flex min-h-[100px] flex-col justify-center rounded-lg border border-dashed border-border/60 bg-background/60 px-4 py-6 md:min-h-[140px]">
-            <p className="text-base/relaxed font-semibold tracking-[0.2em] text-muted-foreground uppercase">
+          <div className="flex min-h-[100px] flex-col justify-center rounded-xs bg-card px-4 py-6 md:min-h-[140px]">
+            <p className="text-base/relaxed font-medium text-muted-foreground">
               {t('Question')}
             </p>
             <p className="mt-3 line-clamp-3 text-base font-medium lg:text-lg">
@@ -130,8 +116,8 @@ export default function QuizPlayCard({
           </div>
         </div>
 
-        <div className="rounded-lg border border-border/60 bg-background/60 p-4">
-          <p className="text-base/relaxed font-semibold tracking-[0.2em] text-muted-foreground uppercase">
+        <div className="rounded-xs bg-card p-4">
+          <p className="text-base/relaxed font-medium text-muted-foreground">
             {t('Answer')}
           </p>
           <p className="mt-2 text-base/relaxed">
@@ -141,30 +127,30 @@ export default function QuizPlayCard({
           </p>
         </div>
       </CardContent>
-      <CardFooter className="px-6 xl:px-8">
-        <div className="flex w-full flex-col gap-2 sm:flex-row">
+      <CardFooter>
+        <div className="flex w-full flex-col gap-2 @min-[38rem]/tool:flex-row @min-[38rem]/tool:flex-wrap">
           <Button
             onClick={actions.drawQuizPair}
             disabled={!canDraw}
-            className="h-9 w-full text-base font-semibold sm:w-auto sm:min-w-32">
+            className="h-9 w-full text-base font-semibold @min-[38rem]/tool:w-auto @min-[38rem]/tool:min-w-32">
             {t('Draw Student + Question')}
           </Button>
           <Button
             variant="secondary"
             onClick={actions.revealAnswer}
             disabled={!currentQuestion || state.domain.quizPlay.answerRevealed}
-            className="h-9 w-full text-base font-semibold sm:w-auto sm:min-w-32">
+            className="h-9 w-full text-base font-semibold @min-[38rem]/tool:w-auto @min-[38rem]/tool:min-w-32">
             {t('Reveal Answer')}
           </Button>
           <Button
             variant="ghost"
             onClick={actions.resetQuizPlay}
             disabled={!selectedQuizId}
-            className="h-9 w-full text-base font-semibold sm:w-auto sm:min-w-32">
+            className="h-9 w-full text-base font-semibold @min-[38rem]/tool:w-auto @min-[38rem]/tool:min-w-32">
             {t('Reset Round')}
           </Button>
         </div>
       </CardFooter>
-    </Card>
+    </ToolPanel>
   );
 }

@@ -61,6 +61,31 @@ const snapshot = {
 };
 
 describe('website sections', () => {
+  it('accepts legacy mascots and exposes only the chosen image description', () => {
+    expect(
+      parsePublication(snapshot, 'development', 'en').mascots[0]?.alt
+    ).toBeUndefined();
+    const draft = {
+      ...mascot,
+      copy: {
+        de: { ...mascot.copy.de, alt: 'Gelbe Figur' },
+        en: { ...mascot.copy.en, alt: '  Yellow character  ' },
+      },
+    };
+    const image = localizeMascot('dotty', draft, 'en');
+    expect(
+      parsePublication({ ...snapshot, mascots: [image] }, 'development', 'en')
+        .mascots[0]?.alt
+    ).toBe('Yellow character');
+    expect(localizeMascot('dotty', draft, 'de').alt).toBe('Gelbe Figur');
+    expect(() =>
+      parsePublication(
+        { ...snapshot, mascots: [{ ...image, alt: 'x'.repeat(241) }] },
+        'development',
+        'en'
+      )
+    ).toThrow();
+  });
   it('keeps partially translated home copy in the editor and parses only the published locale', () => {
     const intro = { kind: 'intro', order: 1, copy: defaultHomeTexts } as const;
     expect(sectionIssue(intro)).toBeUndefined();

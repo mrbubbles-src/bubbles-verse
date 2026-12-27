@@ -6,6 +6,7 @@ import { useState } from 'react';
 
 import { Button } from '@bubbles/ui/shadcn/button';
 
+import { DashboardToolbar } from '@/components/dashboard-toolbar';
 import { ProfileEditForm } from '@/components/profile/profile-edit-form';
 import { ProfileView } from '@/components/profile/profile-view';
 import { useCopy } from '@/i18n/client';
@@ -32,21 +33,18 @@ export function ProfileEditor({ model }: ProfileEditorProps) {
   }
 
   return (
-    <section className="flex flex-col gap-6">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex min-w-0 flex-col">
-          <h1 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
-            {t('Autorenprofil')}
-          </h1>
-        </div>
-
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => setIsEditing(true)}>
-          {t('Bearbeiten')}
-        </Button>
-      </header>
+    <section className="dashboard-collection">
+      <DashboardToolbar
+        title={t('Autorenprofil')}
+        actions={
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setIsEditing(true)}>
+            {t('Bearbeiten')}
+          </Button>
+        }
+      />
 
       <ProfileView model={model} />
     </section>

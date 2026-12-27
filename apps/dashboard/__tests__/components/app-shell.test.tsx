@@ -1,5 +1,7 @@
 import type { ComponentProps, ReactElement } from 'react';
 
+import { listLocalDrafts } from '@/lib/vault/local-draft-storage';
+
 import { ThemeProvider } from '@bubbles/theme';
 import { LanguageProvider } from '@bubbles/ui/components/language-provider';
 import { render, screen } from '@testing-library/react';
@@ -10,10 +12,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import AppShell from '@/components/app-shell';
 
 const usePathnameMock = vi.fn();
+const searchParams = new URLSearchParams();
 const pushMock = vi.fn();
 
 vi.mock('next/navigation', () => ({
   usePathname: () => usePathnameMock(),
+  useSearchParams: () => searchParams,
   useRouter: () => ({
     push: pushMock,
   }),
@@ -37,11 +41,13 @@ vi.mock('next/image', () => ({
       src: string;
       alt: string;
       priority?: boolean;
+      unoptimized?: boolean;
     }
   ) => {
-    const { alt, priority, src, ...imageProps } = props;
+    const { alt, priority, src, unoptimized, ...imageProps } = props;
 
     void priority;
+    void unoptimized;
 
     return <span data-alt={alt} data-src={src} {...imageProps} />;
   },
@@ -65,14 +71,17 @@ describe('AppShell', () => {
   beforeEach(() => {
     usePathnameMock.mockReturnValue('/de');
     pushMock.mockReset();
+    searchParams.delete('draft');
     window.localStorage.clear();
     vi.spyOn(window, 'confirm').mockReturnValue(true);
   });
 
   it('resumes the same new post when changing language in the editor', () => {
+    searchParams.set('draft', '99abc099abc099abc099abc0');
     usePathnameMock.mockReturnValue('/de/vault/entries/new');
     renderShell(
       <AppShell
+        draftOwner="author"
         role="editor"
         user={{
           name: 'Editor',
@@ -88,13 +97,14 @@ describe('AppShell', () => {
     for (const link of links)
       expect(link).toHaveAttribute(
         'href',
-        '/en/vault/entries/new?draft=resume'
+        '/en/vault/entries/new?draft=99abc099abc099abc099abc0'
       );
   });
 
   it('renders the shared sidebar navigation and owner footer menu', () => {
     renderShell(
       <AppShell
+        draftOwner="author"
         role="owner"
         user={{
           name: 'Mr Bubbles',
@@ -114,7 +124,7 @@ describe('AppShell', () => {
       'https://mrbubbles-src.dev/de/datenschutz/dashboard'
     );
     expect(
-      screen.getAllByRole('link', { name: 'Dashboard' }).length
+      screen.getAllByRole('link', { name: 'Zentrale' }).length
     ).toBeGreaterThan(0);
     expect(
       screen.getByRole('link', { name: 'Zugangsverwaltung' })
@@ -135,6 +145,7 @@ describe('AppShell', () => {
     );
     renderShell(
       <AppShell
+        draftOwner="author"
         role="guest_author"
         user={{
           name: 'Gastautor',
@@ -148,12 +159,39 @@ describe('AppShell', () => {
     );
 
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
     expect(
       document.querySelector('a[href^="/de/vault"], a[href="/de/account"]')
     ).toBeNull();
     expect(
-      screen.getAllByRole('link', { name: 'Dashboard' }).length
+      screen.getAllByRole('link', { name: 'Zentrale' }).length
     ).toBeGreaterThan(0);
+  });
+
+  it('collapses a sidebar section without hiding its permitted search shortcuts', async () => {
+    const user = userEvent.setup();
+    renderShell(
+      <AppShell
+        draftOwner="author"
+        role="owner"
+        user={{
+          name: 'Author',
+          email: 'author@example.test',
+          dashboardHref: '/',
+          settingsHref: '/de/profile',
+          logoutHref: '/auth/logout',
+        }}>
+        <div>Home</div>
+      </AppShell>
+    );
+    const website = screen.getByRole('button', { name: 'Website' });
+    await user.click(website);
+    expect(website).toHaveAttribute('aria-expanded', 'false');
+    await user.keyboard('{Enter}');
+    expect(website).toHaveAttribute('aria-expanded', 'true');
+    const bar = screen.getByRole('combobox');
+    await user.type(bar, 'neues maskottchen{enter}');
+    expect(pushMock).toHaveBeenCalledWith('/de/website/mascots?create=mascot');
   });
 
   it('submits the dashboard home search to the Vault entry list', async () => {
@@ -161,6 +199,7 @@ describe('AppShell', () => {
 
     renderShell(
       <AppShell
+        draftOwner="author"
         role="editor"
         user={{
           name: 'Mr Bubbles',
@@ -173,7 +212,7 @@ describe('AppShell', () => {
       </AppShell>
     );
 
-    const searchInput = screen.getByRole('searchbox', {
+    const searchInput = screen.getByRole('combobox', {
       name: 'Dashboard suchen oder erstellen',
     });
 
@@ -190,6 +229,7 @@ describe('AppShell', () => {
   });
 
   it('renders temporary Vault draft links below Einträge from local storage', async () => {
+    searchParams.set('draft', 'resume');
     usePathnameMock.mockReturnValue('/de/vault/entries/new');
     window.localStorage.setItem(
       'editor-create-draft',
@@ -202,6 +242,7 @@ describe('AppShell', () => {
 
     renderShell(
       <AppShell
+        draftOwner="author"
         role="editor"
         user={{
           name: 'Mr Bubbles',
@@ -219,7 +260,7 @@ describe('AppShell', () => {
     ).toHaveAttribute('href', '/de/vault/entries/new?draft=resume');
     expect(
       screen.getByRole('link', { name: 'Eintrag bearbeiten (Entwurf)' })
-    ).toHaveAttribute('href', '/de/vault/entries/entry-123');
+    ).toHaveAttribute('href', '/de/vault/entries/entry-123?draft=resume');
     expect(screen.getByRole('button', { name: 'Entwürfe' })).toHaveAttribute(
       'aria-expanded',
       'true'
@@ -229,12 +270,17 @@ describe('AppShell', () => {
   it('prefers the active edit route over an older stored edit draft', async () => {
     usePathnameMock.mockReturnValue('/de/vault/entries/entry-999');
     window.localStorage.setItem(
+      'vault-local:author:edit:entry-999',
+      JSON.stringify({ updatedAt: 10, draft: { title: 'Aktiver Eintrag' } })
+    );
+    window.localStorage.setItem(
       'editor-edit-draft',
       JSON.stringify({ scope: 'vault-entry:entry-123' })
     );
 
     renderShell(
       <AppShell
+        draftOwner="author"
         role="editor"
         user={{
           name: 'Mr Bubbles',
@@ -248,8 +294,22 @@ describe('AppShell', () => {
     );
 
     expect(
-      screen.getByRole('link', { name: 'Eintrag bearbeiten (Entwurf)' })
+      await screen.findByRole('link', { name: 'Aktiver Eintrag' })
     ).toHaveAttribute('href', '/de/vault/entries/entry-999');
+    expect(
+      screen.getByRole('link', { name: 'Aktiver Eintrag' })
+    ).toHaveAttribute('data-active', '');
+    expect(
+      screen.queryByRole('link', { name: 'Eintrag bearbeiten (Entwurf)' })
+    ).not.toBeInTheDocument();
+    expect(listLocalDrafts('author').map((item) => item.navigateHref)).toEqual([
+      '/vault/entries/entry-999',
+      '/vault/entries/entry-123?draft=resume',
+    ]);
+    expect(screen.getByRole('link', { name: 'Entwürfe' })).toHaveAttribute(
+      'href',
+      '/de/vault/drafts'
+    );
     expect(
       document.querySelector('a[href="/de/vault/entries/entry-123"]')
     ).not.toBeInTheDocument();
@@ -258,6 +318,7 @@ describe('AppShell', () => {
   it('lets editors discard the current draft from the sidebar action', async () => {
     const user = userEvent.setup();
 
+    searchParams.set('draft', 'resume');
     usePathnameMock.mockReturnValue('/de/vault/entries/new');
     window.localStorage.setItem(
       'editor-create-draft',
@@ -266,6 +327,7 @@ describe('AppShell', () => {
 
     renderShell(
       <AppShell
+        draftOwner="author"
         role="editor"
         user={{
           name: 'Mr Bubbles',
@@ -297,6 +359,7 @@ describe('AppShell', () => {
   it('keeps the draft when the discard confirmation is cancelled', async () => {
     const user = userEvent.setup();
 
+    searchParams.set('draft', 'resume');
     usePathnameMock.mockReturnValue('/de/vault/entries/new');
     window.localStorage.setItem(
       'editor-create-draft',
@@ -305,6 +368,7 @@ describe('AppShell', () => {
 
     renderShell(
       <AppShell
+        draftOwner="author"
         role="editor"
         user={{
           name: 'Mr Bubbles',

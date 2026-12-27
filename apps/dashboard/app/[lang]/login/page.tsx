@@ -11,6 +11,8 @@ import { createDashboardBrowserSupabaseClient } from '@/lib/supabase/client';
 
 import { Suspense, useActionState, useEffect, useState } from 'react';
 
+import { ThemeToggle } from '@bubbles/theme';
+import { AppSwitcher } from '@bubbles/ui/components/app-switcher';
 import { LanguageSwitch } from '@bubbles/ui/components/language';
 import { useHydrated } from '@bubbles/ui/hooks/use-hydrated';
 import { toast } from '@bubbles/ui/lib/sonner';
@@ -87,23 +89,17 @@ export default function LoginPage() {
 
   return (
     <main className="relative flex min-h-dvh flex-1 items-center justify-center px-6 py-16">
-      <div className="absolute top-4 right-4 sm:top-6 sm:right-6">
+      <div className="absolute top-4 right-4 flex items-center gap-1 sm:top-6 sm:right-6 sm:gap-2">
         <Suspense fallback={null}>
           <LanguageSwitch />
         </Suspense>
+        <ThemeToggle />
+        <AppSwitcher current="dashboard" />
       </div>
       <div className="space-y-6 text-center">
-        <div className="space-y-2">
-          <p className="text-sm font-medium tracking-[0.3em] text-muted-foreground uppercase">
-            Bubbles Verse
-          </p>
-          <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-            {t('Dashboard Login')}
-          </h1>
-          <p className="mx-auto max-w-md text-sm text-pretty text-muted-foreground sm:text-base">
-            {t('Melde dich mit GitHub an, um dein Dashboard zu öffnen.')}
-          </p>
-        </div>
+        <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
+          {t('Dashboard Login')}
+        </h1>
         {hydrated && !isPending ? <LoginFeedback status={status} /> : null}
         <form action={submit}>
           <Button type="submit" disabled={isPending}>

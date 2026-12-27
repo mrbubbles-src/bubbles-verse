@@ -22,5 +22,10 @@ async function NewVaultEntry() {
   await requireDashboardManagerSession();
   const creationModel = await getVaultEntryCreationModel();
 
-  return <VaultEntryEditor categories={creationModel.categories} />;
+  return (
+    <VaultEntryEditor
+      categories={creationModel.categories}
+      tagSuggestions={creationModel.tagSuggestions}
+    />
+  );
 }

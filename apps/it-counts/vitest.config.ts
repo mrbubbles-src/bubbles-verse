@@ -4,8 +4,9 @@ import react from '@vitejs/plugin-react';
 import { configDefaults, defineConfig } from 'vitest/config';
 
 const nodeTests = [
-  '__tests__/lib/{create-entry-id,dates,levels,messages,sum-level-xp,xp}.test.ts',
+  '__tests__/lib/{create-entry-id,dates,levels,messages,sitemap,sum-level-xp,xp}.test.ts',
   '__tests__/pwa/{manifest,service-worker}.test.ts',
+  '__tests__/lib/app-guide.test.ts',
 ];
 
 export default defineConfig({

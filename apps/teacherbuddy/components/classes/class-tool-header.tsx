@@ -1,9 +1,5 @@
 import { Badge } from '@bubbles/ui/shadcn/badge';
-import {
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@bubbles/ui/shadcn/card';
+import { CardHeader } from '@bubbles/ui/shadcn/card';
 
 import ClassSelector from '@/components/classes/class-selector';
 
@@ -22,27 +18,19 @@ export function ClassToolHeader({
   accent,
 }: ClassToolHeaderProps) {
   return (
-    <CardHeader className="flex flex-col gap-3 px-6 xl:px-8">
-      <div className="flex flex-row items-start justify-between gap-2">
-        <div className="flex flex-col gap-1">
-          <CardTitle className="text-xl font-bold tracking-tight">
-            {title}
-          </CardTitle>
-          <CardDescription className="text-base/relaxed">
-            {description}
-          </CardDescription>
-        </div>
-        <Badge
-          variant="outline"
-          className="shrink-0 rounded-full px-2 py-0.5 text-xs font-medium"
-          style={{
-            backgroundColor: `color-mix(in oklch, ${accent} 10%, transparent)`,
-            color: accent,
-          }}>
-          {countLabel}
-        </Badge>
-      </div>
+    <CardHeader className="flex flex-wrap items-end justify-between gap-3">
+      <h1 className="sr-only">{title}</h1>
+      <p className="sr-only">{description}</p>
       <ClassSelector compact />
+      <Badge
+        variant="secondary"
+        className="mb-1.5 px-2 py-1 text-sm font-medium"
+        style={{
+          backgroundColor: `color-mix(in oklch, ${accent} 10%, transparent)`,
+          color: `color-mix(in oklch, ${accent} 52%, var(--foreground))`,
+        }}>
+        {countLabel}
+      </Badge>
     </CardHeader>
   );
 }

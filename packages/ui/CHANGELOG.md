@@ -6,7 +6,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Support parent icons, item counts and per-link prefetch settings in the sidebar. Share single-file drops with keyboard-accessible native inputs.
+
+- Allow long breadcrumb labels to wrap on narrow screens.
+
+- Share page gutters, spacing and a dark blurred dialog backdrop. Keep table text inset from hover backgrounds.
+
+- Show transparent local app icons in the language-aware app menu and mark the current app as unavailable for navigation. Position compact header hints below their controls.
+
+- Allow sidebar sections to collapse. A group can provide a direct link next to its independent disclosure button.
+
+- Show the Website’s illustrated Earth next to the destination language. Preserve each application’s route, filters and deep link.
+
 - Load icons in the shared primitives through `@bubbles/ui/lib/hugeicons` so isolated test workers import only the curated set.
+
+- Keep the shared loading skeleton still for visitors who prefer reduced motion.
 
 - Use the Node test environment for CSS token and language routing checks.
 
@@ -14,9 +28,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Expose `FormDialogContent` for several triggers sharing a dialog while retaining the single-trigger `FormDialog` API.
+
 - Offer `@bubbles/ui/fonts/text` for layouts that only use the heading and body fonts.
 
+- Return language-specific Markdown with a noindex header for the public app guides.
+
 - Share German and English routing, typed UI dictionaries and an accessible language switch. Dialogs, sheets and sidebars use localized controls.
+
+- Provide reciprocal DE and EN sitemap entries and matching robots directives for public apps.
 
 ### Fixed
 

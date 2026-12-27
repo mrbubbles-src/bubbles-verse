@@ -8,6 +8,7 @@ export {
 export { MdxRenderer, type MdxRendererProps } from './mdx-renderer';
 export {
   MarkdownAlerts,
+  VaultySignature,
   type MarkdownAlertsProps,
 } from './components/markdown-alerts';
 export {

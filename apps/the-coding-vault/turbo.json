@@ -5,16 +5,17 @@
       "env": [
         "$TURBO_EXTENDS$",
         "VERCEL",
-        "VERCEL_TARGET_ENV",
-        "VAULT_CONTENT_ENABLED"
+        "VAULT_CONTENT_ENABLED",
+        "NEXT_PUBLIC_VAULT_CATEGORY_ICONS_ENABLED"
       ]
     },
     "dev": {
       "env": [
         "$TURBO_EXTENDS$",
         "VERCEL",
-        "VERCEL_TARGET_ENV",
-        "VAULT_CONTENT_ENABLED"
+        "VAULT_CONTENT_ENABLED",
+        "NEXT_PUBLIC_VAULT_CATEGORY_ICONS_ENABLED",
+        "PORT"
       ]
     }
   }

@@ -9,6 +9,8 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { ArrowUpRight, Globe } from 'lucide-react';
 
 import { LogbookSketch } from '@/components/logbook-sketch';
+import { SectionSky } from '@/components/sky';
+import { mascotAnchors } from '@/data/mascot-anchors';
 import { groupProjects, projectDescription, projectUrl } from '@/data/projects';
 import { ProjectBand } from './project-band';
 import { ProjectImage } from './project-image';
@@ -59,12 +61,14 @@ function Project({
   labels,
   project,
   mascots,
+  anchors,
   compact = false,
   copy = false,
 }: {
   labels: Dictionary['projects'];
   project: WebsiteProject;
   mascots: readonly Mascot[];
+  anchors: ReadonlyMap<string, string>;
   compact?: boolean;
   copy?: boolean;
 }) {
@@ -93,7 +97,7 @@ function Project({
               {text.slice(0, link.start)}
               <a
                 className="story-link"
-                href={`#${link.id}`}
+                href={`#${anchors.get(link.id)}`}
                 tabIndex={copy ? -1 : undefined}>
                 {link.name}
               </a>
@@ -148,6 +152,7 @@ export function Projects({
   if (!items.length) return null;
 
   const { featured, others } = groupProjects(items);
+  const anchors = mascotAnchors(mascots);
 
   const bandOnly = !featured.length && others.length >= 3;
   const compactProjects = (copy = false) =>
@@ -157,6 +162,7 @@ export function Projects({
         key={p.id}
         project={p}
         mascots={mascots}
+        anchors={anchors}
         compact
         copy={copy}
       />
@@ -167,6 +173,7 @@ export function Projects({
       id="projekte"
       tabIndex={-1}
       aria-labelledby={bandOnly ? undefined : 'projects-title'}>
+      <SectionSky />
       {!bandOnly && (
         <div className="wrap">
           <h2 id="projects-title">
@@ -181,6 +188,7 @@ export function Projects({
                   project={p}
                   key={p.id}
                   mascots={mascots}
+                  anchors={anchors}
                 />
               ))}
             </div>

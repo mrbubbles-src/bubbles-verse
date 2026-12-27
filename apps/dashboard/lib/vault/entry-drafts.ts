@@ -10,16 +10,7 @@ type VaultEntryDraftIdentity = {
   id?: string | null;
 };
 
-/**
- * Returns the stable markdown-editor draft scope for one Vault entry session.
- *
- * Create mode intentionally uses one shared draft slot, while edit mode stays
- * isolated per content item so switching between entries does not overwrite
- * local work in progress.
- *
- * @param input Draft identity for create or edit mode.
- * @returns Stable draft scope consumed by the shared markdown editor.
- */
+/** Resolve the identity of a draft saved before the dashboard had account-specific slots. */
 export function getVaultEntryDraftScope({
   id,
   mode,

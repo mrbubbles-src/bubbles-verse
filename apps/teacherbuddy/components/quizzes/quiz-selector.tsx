@@ -2,6 +2,8 @@
 
 import type { QuizIndexEntry } from '@/lib/models';
 
+import { useId } from 'react';
+
 import {
   Field,
   FieldContent,
@@ -29,14 +31,17 @@ export default function QuizSelector({
   onChange,
   quizzes,
   placeholder,
+  compact,
 }: {
   label: string;
   value: string | null;
   onChange: (id: string | null) => void;
   quizzes: QuizIndexEntry[];
   placeholder?: string;
+  compact?: boolean;
 }) {
   const { t } = useCopy();
+  const id = useId();
 
   const hasQuizzes = quizzes.length > 0;
   const selectedQuiz = value
@@ -44,15 +49,23 @@ export default function QuizSelector({
     : null;
 
   return (
-    <Field>
-      <FieldLabel className="text-lg/relaxed">{label}</FieldLabel>
+    <Field className="min-w-0">
+      <FieldLabel
+        htmlFor={id}
+        className={compact ? undefined : 'text-lg/relaxed'}>
+        {label}
+      </FieldLabel>
       <FieldContent>
         <Select
           value={value ?? ''}
           onValueChange={(next) => onChange(next || null)}
           disabled={!hasQuizzes}>
-          <SelectTrigger className="h-9 w-full text-base/relaxed placeholder:text-base/relaxed placeholder:text-muted-foreground/70">
-            <SelectValue placeholder={placeholder ?? t('Select a quiz')}>
+          <SelectTrigger
+            id={id}
+            className="h-9 w-full min-w-0 text-base/relaxed placeholder:text-base/relaxed placeholder:text-muted-foreground/70">
+            <SelectValue
+              className="min-w-0 truncate"
+              placeholder={placeholder ?? t('Select a quiz')}>
               {selectedQuiz ? selectedQuiz.title || t('Untitled quiz') : null}
             </SelectValue>
           </SelectTrigger>

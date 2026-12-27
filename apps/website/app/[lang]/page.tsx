@@ -37,7 +37,11 @@ export default async function Page() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: profileJsonLd(language, dictionary.description),
+          __html: profileJsonLd(
+            language,
+            dictionary.description,
+            content.career
+          ),
         }}
       />
       <HomePage

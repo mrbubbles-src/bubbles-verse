@@ -1,0 +1,13 @@
+# TeacherBuddy
+
+> Classroom tools for teachers. The guide links to the group generator, quizzes and other tools. Classes and quiz data stay in the browser.
+
+## Guides
+
+- [Unterricht mit TeacherBuddy vorbereiten](https://teacherbuddy.mrbubbles-src.dev/de/index.md)
+- [Plan a lesson with TeacherBuddy](https://teacherbuddy.mrbubbles-src.dev/en/index.md)
+
+## Privacy
+
+- [Datenschutz](https://mrbubbles-src.dev/de/datenschutz/teacherbuddy)
+- [Privacy](https://mrbubbles-src.dev/en/privacy/teacherbuddy)

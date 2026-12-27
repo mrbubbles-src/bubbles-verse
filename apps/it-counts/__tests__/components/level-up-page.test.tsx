@@ -4,7 +4,7 @@ import { StrictMode } from 'react';
 
 import { startVt } from '@bubbles/theme';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import LevelUpPage from '@/app/[lang]/level-up/page';
 import { StoreHydrator } from '@/components/shared/store-hydrator';
@@ -34,8 +34,26 @@ const eligibleState = {
 describe('LevelUpPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // Exercise the browser fallback when a drawing context is unavailable.
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     useUiStore.setState({ hydration: 'ready' });
     useLevelStore.setState(eligibleState);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it('skips the canvas work for reduced motion and keeps the level action available', () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === '(prefers-reduced-motion: reduce)',
+    }));
+    render(<LevelUpPage />);
+    expect(HTMLCanvasElement.prototype.getContext).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole('button', { name: /start level 3/i })
+    ).toBeEnabled();
   });
 
   it('waits for the local XP calculation on a direct visit', () => {
@@ -44,6 +62,7 @@ describe('LevelUpPage', () => {
     render(<LevelUpPage />);
     expect(mockRedirect).not.toHaveBeenCalled();
     expect(screen.queryByRole('heading')).toBeNull();
+    expect(screen.getByRole('status')).toHaveTextContent('Loading activity');
   });
 
   it('recomputes XP before redirecting on a real cold start, including Strict Mode replay', () => {
@@ -167,6 +186,7 @@ describe('LevelUpPage', () => {
 
   it('calls triggerLevelUp and navigates to dashboard on CTA click', () => {
     render(<LevelUpPage />);
+    expect(HTMLCanvasElement.prototype.getContext).toHaveBeenCalledWith('2d');
     const btn = screen.getByRole('button', { name: /start level 3/i });
     fireEvent.click(btn);
     expect(mockTriggerLevelUp).toHaveBeenCalledTimes(1);

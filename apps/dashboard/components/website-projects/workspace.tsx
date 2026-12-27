@@ -9,8 +9,6 @@ import type {
 
 import { useRef, useState } from 'react';
 
-import Image from 'next/image';
-
 import {
   Add01Icon,
   ArrowUpRight01Icon,
@@ -19,9 +17,16 @@ import {
 } from '@bubbles/ui/lib/hugeicons';
 import { Button, buttonVariants } from '@bubbles/ui/shadcn/button';
 
+import { DashboardToolbar } from '@/components/dashboard-toolbar';
+import { useCreateShortcut } from '@/components/home/use-create-shortcut';
 import { ProjectTextEditor } from '@/components/project-texts/editor';
+import { OrderEditor } from '@/components/website-order/order-editor';
+import {
+  applyOrder,
+  byPublication,
+  orderItem,
+} from '@/components/website-order/placement';
 import { useCopy } from '@/i18n/client';
-import Orbit from '@/public/images/icon/bubbles-verse-dashboard-icon.webp';
 import { ProjectCover } from './project-media';
 
 interface Props {
@@ -135,9 +140,14 @@ export function ProjectWorkspace({
   const { t, language } = useCopy();
 
   const [rows, setRows] = useState(initial);
-  const [selected, select] = useState<string | null>();
+  const [arranging, setArranging] = useState(false);
+  const shortcut = useCreateShortcut();
+  const [selected, select] = useState<string | null | undefined>(() =>
+    shortcut === 'project' ? null : undefined
+  );
   const heading = useRef<HTMLHeadingElement>(null);
   function navigate(id?: string | null) {
+    setArranging(false);
     select(id);
     requestAnimationFrame(() => {
       heading.current?.focus({ preventScroll: true });
@@ -173,9 +183,23 @@ export function ProjectWorkspace({
     .filter(
       (row) => row.publishedPin === null && row.publishedRevision !== null
     )
-    .sort((a, b) => a.draft.order - b.draft.order || a.id.localeCompare(b.id));
+    .sort(byPublication);
   const drafts = rows.filter((row) => row.publishedRevision === null);
-  const local = stage === 'development';
+  if (arranging)
+    return (
+      <OrderEditor
+        stage={stage}
+        section="projects"
+        title={t('Projekte')}
+        featured={featured.map((row) => orderItem(row, language))}
+        items={others.map((row) => orderItem(row, language))}
+        onBack={() => navigate()}
+        onSaved={(changes) => {
+          setRows((current) => applyOrder(current, changes));
+          navigate();
+        }}
+      />
+    );
   function entry(row: ProjectRecord) {
     return (
       <ProjectRow
@@ -187,44 +211,35 @@ export function ProjectWorkspace({
     );
   }
   return (
-    <section className="mx-auto flex w-full max-w-7xl min-w-0 flex-col gap-8 pb-12 sm:gap-10">
-      <header className="flex flex-wrap items-center justify-between gap-5">
-        <div className="flex min-w-0 items-center gap-3 sm:gap-5">
-          <Image
-            src={Orbit}
-            alt=""
-            className="size-16 shrink-0 object-contain sm:size-20"
-            unoptimized
-          />
-          <div className="min-w-0 space-y-1">
-            <h1
-              ref={heading}
-              tabIndex={-1}
-              className="scroll-mt-32 font-heading text-3xl font-semibold tracking-tight outline-none sm:text-4xl">
-              {t('Projekte')}
-            </h1>
-            <p className="text-sm text-muted-foreground sm:text-base">
-              {local
-                ? t('Entwicklung · Nur auf deiner lokalen Website')
-                : t('Produktion · Öffentliche Website')}
-            </p>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-          <a
-            className={buttonVariants({ variant: 'ghost', size: 'lg' })}
-            href={website + '/' + language + '#projekte'}
-            target="_blank"
-            rel="noopener noreferrer">
-            Website{' '}
-            <HugeiconsIcon icon={ArrowUpRight01Icon} data-icon="inline-end" />
-          </a>
-          <Button size="lg" onClick={() => navigate(null)}>
-            <HugeiconsIcon icon={Add01Icon} data-icon="inline-start" />
-            {t('Neues Projekt')}
-          </Button>
-        </div>
-      </header>
+    <section className="dashboard-collection">
+      <DashboardToolbar
+        title={t('Projekte')}
+        headingRef={heading}
+        actions={
+          <>
+            <a
+              className={buttonVariants({ variant: 'ghost' })}
+              href={website + '/' + language + '#projekte'}
+              target="_blank"
+              rel="noopener noreferrer">
+              <span className="sr-only sm:not-sr-only">Website</span>{' '}
+              <HugeiconsIcon icon={ArrowUpRight01Icon} data-icon="inline-end" />
+            </a>
+            {featured.length + others.length > 0 && (
+              <Button variant="outline" onClick={() => setArranging(true)}>
+                {t('Anordnen')}
+              </Button>
+            )}
+            <Button onClick={() => navigate(null)}>
+              <HugeiconsIcon icon={Add01Icon} data-icon="inline-start" />
+              {t('Neues Projekt')}
+            </Button>
+          </>
+        }>
+        {stage === 'development'
+          ? t('Entwicklung · Nur auf deiner lokalen Website')
+          : t('Produktion · Öffentliche Website')}
+      </DashboardToolbar>
       {Boolean(rows.length) && (
         <section className="space-y-4" aria-labelledby="pinned-heading">
           <div className="flex items-center gap-3">

@@ -77,6 +77,16 @@ export type MarkdownEditorInitialData = {
 };
 
 /**
+ * Internal draft payload persisted by the package.
+ *
+ * The shape mirrors the reference metadata envelope while storing normalized
+ * EditorJS content so the editor can restore without app-specific adapters.
+ */
+export type MarkdownEditorDraft = Omit<MarkdownEditorInitialData, 'content'> & {
+  content?: MarkdownEditorContentData;
+};
+
+/**
  * Primitive values allowed inside the package-level slug strategy context.
  *
  * Apps can pass lightweight metadata that influences slug generation without
@@ -163,6 +173,13 @@ export type EditorRenderFormProps = {
   isEditMode: boolean;
 };
 
+/** Optional host-owned session. Its identity must be stable until the editor changes scope. */
+export type MarkdownEditorDraftStorage = {
+  load: () => MarkdownEditorDraft | null;
+  save: (draft: MarkdownEditorDraft) => void;
+  clear: () => void;
+};
+
 /**
  * Props for the package's default metadata form.
  *
@@ -171,9 +188,16 @@ export type EditorRenderFormProps = {
  */
 export type EditorFormProps = EditorRenderFormProps & {
   draftStorageScope?: string;
+  draftStorage?: MarkdownEditorDraftStorage;
   /** App-owned string fields saved alongside the scoped local draft. */
   draftMetadata?: Record<string, string>;
   onSuccess?: (data: MarkdownEditorSubmitData) => void;
+  /** If present, the author can edit only the final segment of this path. */
+  slugPrefix?: string;
+  /** Keep an older public URL when the final segment is unchanged. */
+  existingSlug?: string;
+  /** Supply known tags to switch from comma-separated text to a tag picker. */
+  tagSuggestions?: readonly string[];
   slugStrategy?: MarkdownEditorSlugStrategy;
   slugStrategyContext?: MarkdownEditorSlugStrategyContext;
 };
@@ -247,6 +271,7 @@ export type MarkdownEditorProps = {
   initialData?: MarkdownEditorInitialDataInput;
   isEditMode?: boolean;
   draftStorageScope?: string;
+  draftStorage?: MarkdownEditorDraftStorage;
   /** App-owned string fields saved alongside the scoped local draft. */
   draftMetadata?: Record<string, string>;
   onChange?: MarkdownEditorChangeHandler;
@@ -256,6 +281,12 @@ export type MarkdownEditorProps = {
   plugins?: readonly PluginKey[];
   readOnly?: boolean;
   renderForm?: (props: EditorRenderFormProps) => ReactNode;
+  /** If present, the author can edit only the final segment of this path. */
+  slugPrefix?: string;
+  /** Keep an older public URL when the final segment is unchanged. */
+  existingSlug?: string;
+  /** Supply known tags to switch from comma-separated text to a tag picker. */
+  tagSuggestions?: readonly string[];
   slugStrategy?: MarkdownEditorSlugStrategy;
   slugStrategyContext?: MarkdownEditorSlugStrategyContext;
 };

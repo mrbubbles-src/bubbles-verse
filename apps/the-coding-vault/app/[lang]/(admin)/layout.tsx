@@ -6,13 +6,12 @@ import { home, vaultMetadata } from '@/lib/social';
 import { Fira_Code, Fira_Mono, Montserrat, Poppins } from 'next/font/google';
 import { cookies } from 'next/headers';
 
-import { Footer } from '@bubbles/footer';
 import { LanguageProvider } from '@bubbles/ui/components/language-provider';
 import { SidebarProvider } from '@bubbles/ui/shadcn/sidebar';
 import { Toaster } from '@bubbles/ui/shadcn/sonner';
 
 import AdminSidebar from '@/components/layout/admin/sidebar/admin-sidebar';
-import Navbar from '@/components/layout/general/navbar';
+import { VaultFrame } from '@/components/layout/general/vault-frame';
 import { ThemeProvider } from '@/context/theme-provider';
 import { getCopy } from '@/i18n/server';
 
@@ -74,13 +73,7 @@ export default async function RootLayout({
             disableTransitionOnChange>
             <SidebarProvider defaultOpen={defaultOpen}>
               <AdminSidebar />
-              <div className="flex min-w-0 flex-1 flex-col px-2 py-2 md:px-0 md:pr-2">
-                <Navbar />
-                <main className="flex flex-1 flex-col px-1 pt-2 md:px-0">
-                  {children}
-                </main>
-                <Footer app="the-coding-vault" language={language} />
-              </div>
+              <VaultFrame language={language}>{children}</VaultFrame>
             </SidebarProvider>
             <Toaster richColors position="top-right" />
           </ThemeProvider>

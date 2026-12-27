@@ -11,6 +11,10 @@
   },
   "dependencies": {
     "@base-ui/react": "catalog:ui-runtime",
+    "@fortawesome/fontawesome-svg-core": "catalog:icons",
+    "@fortawesome/free-brands-svg-icons": "catalog:icons",
+    "@fortawesome/free-solid-svg-icons": "catalog:icons",
+    "@fortawesome/react-fontawesome": "catalog:icons",
     "@hugeicons/core-free-icons": "catalog:ui-runtime",
     "@hugeicons/react": "catalog:ui-runtime",
     "@toolwind/corner-shape": "catalog:ui-runtime",

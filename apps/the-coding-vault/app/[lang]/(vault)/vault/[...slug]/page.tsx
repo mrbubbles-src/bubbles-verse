@@ -1,4 +1,5 @@
 import { getVaultEntryBySlug } from '@/lib/db';
+import { articlePageSlug } from '@/lib/library';
 import { articleCopy, vaultMetadata } from '@/lib/social';
 
 import { Suspense } from 'react';
@@ -34,7 +35,9 @@ export default async function VaultEntryPage({
   params: Promise<{ slug: string[] }>;
 }) {
   const { slug } = await params;
-  const entry = await getVaultEntryBySlug(slug.join('/'));
+  const path = articlePageSlug(slug);
+  if (!path) notFound();
+  const entry = await getVaultEntryBySlug(path);
   if (!entry || !entry.published) {
     return notFound();
   }
@@ -45,14 +48,15 @@ export default async function VaultEntryPage({
       : ConvertEditorJsToMDX({ blocks: entry.content.blocks });
 
   return (
-    <section className="container mx-auto flex min-w-0 flex-col gap-4 p-2 text-pretty [&_h1]:text-[clamp(1.5rem,7.5vw,2.25rem)] [&_h1]:wrap-anywhere [&_h2]:wrap-anywhere">
+    <section className="flex min-w-0 flex-col gap-(--page-gap) text-pretty [&_h1]:text-[clamp(1.5rem,7.5vw,2.25rem)] [&_h1]:wrap-anywhere [&_h2]:wrap-anywhere">
       <Suspense fallback={<VaultEntrySkeleton />}>
         <VaultAuthor
           author={entry.author}
           dates={{ createdAt: entry.createdAt, updatedAt: entry.updatedAt }}
         />
-        <hr className="rounded-md border-muted-foreground/15" />
-        <MdxRenderer content={mdx} components={components} />
+        <article className="min-w-0 wrap-anywhere">
+          <MdxRenderer content={mdx} components={components} />
+        </article>
       </Suspense>
     </section>
   );

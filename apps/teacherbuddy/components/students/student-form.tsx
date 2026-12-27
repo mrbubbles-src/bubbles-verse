@@ -12,15 +12,10 @@ import { normalizeStudentName, studentNameKey } from '@/lib/students';
 
 import { useMemo, useState } from 'react';
 
+import { FileDropInput } from '@bubbles/ui/components/file-drop-input';
 import { toast } from '@bubbles/ui/lib/sonner';
 import { Button } from '@bubbles/ui/shadcn/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@bubbles/ui/shadcn/card';
+import { CardContent } from '@bubbles/ui/shadcn/card';
 import {
   Field,
   FieldContent,
@@ -32,17 +27,15 @@ import {
 import { Input } from '@bubbles/ui/shadcn/input';
 
 import ClassSelector from '@/components/classes/class-selector';
+import { ToolPanel } from '@/components/ui/tool-panel';
 import { DeleteConfirmation } from '@/components/utility/delete-confirmation';
+import { ImportExamples } from '@/components/utility/import-examples';
 import { useAppStore } from '@/context/app-store';
 import { useCopy } from '@/i18n/client';
 
 /** Event type for form submit; avoids deprecated React.FormEvent. */
 type FormSubmitEvent = Parameters<
   NonNullable<React.ComponentProps<'form'>['onSubmit']>
->[0];
-/** Event type for input change; avoids deprecated React.ChangeEvent. */
-type InputChangeEvent = Parameters<
-  NonNullable<React.ComponentProps<'input'>['onChange']>
 >[0];
 
 /** Selection, count and destructive actions belong to the same active class. */
@@ -74,11 +67,10 @@ function ActiveClassField({
 
   return (
     <Field>
-      <FieldLabel className="text-lg/relaxed">{t('Active class')}</FieldLabel>
       <FieldContent className="gap-3">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-          <ClassSelector compact />
-          <div className="flex flex-wrap gap-2 lg:justify-end">
+        <div className="flex flex-col gap-3 @min-[32rem]/tool:flex-row @min-[32rem]/tool:items-end @min-[32rem]/tool:justify-between">
+          <ClassSelector compact label={t('Active class')} />
+          <div className="flex flex-wrap gap-2 @min-[32rem]/tool:justify-end">
             <DeleteConfirmation
               trigger={
                 <Button
@@ -242,9 +234,12 @@ function ClassFields() {
   /**
    * Imports class data from .txt or .json files.
    */
-  const handleClassFileImport = async (event: InputChangeEvent) => {
+  const handleClassFileImport = async (
+    source: File,
+    input: HTMLInputElement
+  ) => {
     try {
-      const selection = await readSelection(event.currentTarget);
+      const selection = await readSelection(input, source);
       if (!selection) return;
       const { text, file } = selection;
       const isJsonFile =
@@ -313,53 +308,43 @@ function ClassFields() {
                 {t('Add Class')}
               </Button>
             </div>
-            <FieldDescription className="text-base/relaxed text-muted-foreground/70">
+            <FieldDescription>
               {t('Separate multiple class names with commas.')}
             </FieldDescription>
             {classError ? <FieldError>{classError}</FieldError> : null}
           </FieldContent>
         </Field>
       </form>
-      <FieldSeparator>{t('Import classes')}</FieldSeparator>
       <Field>
         <FieldLabel htmlFor="class-import" className="text-lg/relaxed">
           {t('Import full classes (.txt or .json)')}
         </FieldLabel>
         <FieldContent className="gap-2">
-          <Input
+          <FileDropInput
             id="class-import"
-            type="file"
+            aria-describedby="class-import-warning"
             accept=".txt,.json,text/plain,application/json"
-            onChange={handleClassFileImport}
-            className="h-10 max-w-full text-base/relaxed file:my-1 file:mr-5 file:cursor-pointer file:rounded-md file:border-accent/50 file:bg-accent/10 file:px-5 file:text-base/relaxed file:text-muted-foreground/70"
+            onFile={handleClassFileImport}
+            onReject={(message) => {
+              setClassImportError(message);
+              setClassImportNotice(null);
+            }}
           />
-          <FieldDescription className="text-base/relaxed text-muted-foreground/70">
-            {t(
-              'This import includes everything for each class: class name + student roster.'
-            )}
-          </FieldDescription>
-          <FieldDescription className="text-base/relaxed text-muted-foreground/70">
+          <FieldDescription id="class-import-warning">
             {t(
               'If a class name already exists, its roster is replaced by the imported students.'
             )}
           </FieldDescription>
-          <FieldDescription className="text-base/relaxed text-muted-foreground/70">
-            {t(
-              '`.txt` format: one class per line, using `Class Name: Student One, Student Two`.'
-            )}
-          </FieldDescription>
-          <pre className="rounded-md border border-border/60 bg-muted/20 p-3 text-xs whitespace-pre-wrap text-muted-foreground">
-            {`${t('Math 101')}: Alex Johnson, Sam Lee, Priya Patel
+          <ImportExamples label={t('Class file examples')}>
+            <p>{t('Use one class per line in a text file.')}</p>
+            <pre>
+              {`${t('Math 101')}: Alex Johnson, Sam Lee, Priya Patel
 ${t('Science 2B')}: Omar Khan, Lina Cho
 ${t('History')}: Noah Rivera, Ava Johnson`}
-          </pre>
-          <FieldDescription className="text-base/relaxed text-muted-foreground/70">
-            {t(
-              '`.json` format supports one class object or an array of class objects.'
-            )}
-          </FieldDescription>
-          <pre className="rounded-md border border-border/60 bg-muted/20 p-3 text-xs whitespace-pre-wrap text-muted-foreground">
-            {`{
+            </pre>
+            <p>{t('JSON takes one class object or an array of classes.')}</p>
+            <pre>
+              {`{
   "classId": "optional-class-id",
   "className": "${t('Math 101')}",
   "students": [
@@ -367,10 +352,8 @@ ${t('History')}: Noah Rivera, Ava Johnson`}
     { "name": "Sam Lee", "id": "optional-student-id" }
   ]
 }`}
-          </pre>
-          <FieldDescription className="text-base/relaxed text-muted-foreground/70">
-            {t('For multiple classes, wrap class objects in an array.')}
-          </FieldDescription>
+            </pre>
+          </ImportExamples>
           {classImportError ? (
             <FieldError>{classImportError}</FieldError>
           ) : null}
@@ -465,9 +448,12 @@ function StudentFields({
   /**
    * Imports students from text into the selected class.
    */
-  const handleStudentFileImport = async (event: InputChangeEvent) => {
+  const handleStudentFileImport = async (
+    source: File,
+    input: HTMLInputElement
+  ) => {
     try {
-      const selection = await readSelection(event.currentTarget);
+      const selection = await readSelection(input, source);
       if (!selection) return;
       const { text } = selection;
       const addedCount = addStudentsToActiveClass(text);
@@ -529,9 +515,6 @@ function StudentFields({
                 {t('Add Student')}
               </Button>
             </div>
-            <FieldDescription className="text-base/relaxed text-muted-foreground/70">
-              {t('Students are added to the selected class.')}
-            </FieldDescription>
             {studentError ? <FieldError>{studentError}</FieldError> : null}
           </FieldContent>
         </Field>
@@ -541,27 +524,23 @@ function StudentFields({
           {t('Import students from .txt')}
         </FieldLabel>
         <FieldContent className="gap-2">
-          <Input
+          <FileDropInput
             id="student-import"
-            type="file"
+            aria-describedby="student-import-hint"
             accept=".txt,text/plain"
-            onChange={handleStudentFileImport}
+            onFile={handleStudentFileImport}
             disabled={!activeClassId}
-            className="h-10 max-w-full text-base/relaxed file:my-1 file:mr-5 file:cursor-pointer file:rounded-md file:border-accent/50 file:bg-accent/10 file:px-5 file:text-base/relaxed file:text-muted-foreground/70"
+            onReject={(message) => {
+              setStudentImportError(message);
+              setStudentImportNotice(null);
+            }}
           />
-          <FieldDescription className="text-base/relaxed text-muted-foreground/70">
-            {t(
-              'This import adds students only to the currently selected class.'
-            )}
+          <FieldDescription id="student-import-hint">
+            {t('Separate the names for the selected class with commas.')}
           </FieldDescription>
-          <FieldDescription className="text-base/relaxed text-muted-foreground/70">
-            {t(
-              '`.txt` format: comma-separated student names for the selected class.'
-            )}
-          </FieldDescription>
-          <pre className="rounded-md border border-border/60 bg-muted/20 p-3 text-xs whitespace-pre-wrap text-muted-foreground">
-            {`Alex Johnson, Sam Lee, Priya Patel`}
-          </pre>
+          <ImportExamples label={t('Sample name list')}>
+            <pre>Alex Johnson, Sam Lee, Priya Patel</pre>
+          </ImportExamples>
           {studentImportError ? (
             <FieldError>{studentImportError}</FieldError>
           ) : null}
@@ -606,24 +585,9 @@ export default function StudentForm({
   }
 
   return (
-    <Card
-      data-students-form-card
-      className="relative overflow-hidden rounded-xl border-border/50 py-6 shadow-md lg:gap-6 xl:gap-8 xl:py-8">
-      <div
-        className="absolute top-0 left-0 h-full w-1 rounded-l-xl"
-        style={{ backgroundColor: 'var(--chart-1)', opacity: 0.6 }}
-      />
-      <CardHeader className="px-6 xl:px-8">
-        <CardTitle className="text-xl font-bold tracking-tight">
-          {t('Classes and Students')}
-        </CardTitle>
-        <CardDescription className="text-base/relaxed">
-          {t(
-            'Create classes first, then add or import students into the selected class.'
-          )}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-5 px-6 text-base/relaxed xl:gap-6 xl:px-8">
+    <ToolPanel data-students-form-card>
+      <h1 className="sr-only">{t('Classes and Students')}</h1>
+      <CardContent className="flex flex-col gap-5 text-base/relaxed xl:gap-6">
         <ActiveClassField
           activeClass={activeClass}
           studentCount={studentsInActiveClass.length}
@@ -636,6 +600,6 @@ export default function StudentForm({
           studentsInActiveClass={studentsInActiveClass}
         />
       </CardContent>
-    </Card>
+    </ToolPanel>
   );
 }

@@ -8,6 +8,7 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { UsageOverview } from '@/components/ai-usage/overview';
+import { DashboardRouteLoadingDetails } from '@/components/dashboard-route-loading-details';
 import { getCopy } from '@/i18n/server';
 
 /** Read server-side for this request only. No model or billing API calls here. */
@@ -15,7 +16,13 @@ export default async function AiUsagePage() {
   const { t } = await getCopy();
 
   return (
-    <Suspense fallback={<p role="status">{t('Verbrauch wird geladen …')}</p>}>
+    <Suspense
+      fallback={
+        <DashboardRouteLoadingDetails
+          layout="usage"
+          message={t('Verbrauch wird geladen …')}
+        />
+      }>
       <UsageHistory />
     </Suspense>
   );

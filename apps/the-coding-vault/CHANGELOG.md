@@ -6,14 +6,27 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-- Show the animated loading messages in the selected language.
+- Align nested post links with the outer edge of the sidebar. Run theme initialization before the first paint and avoid a duplicate executable script on client remounts.
+
+- Use the shared sidebar and group published posts under their parent. Support the configured local Vault port. Hide empty groups and sync the sidebar when readers return to All posts after a publication or withdrawal. Keep the list visible without JavaScript.
+
+- Keep the library, articles and loading states in the same reading column. Match the alert, code and author presentation across older articles and editor content.
+
+- Reserve space for the article from the first paint. Replace the growing terminal log with one localized status line. Explain how to open articles if JavaScript is off.
 - Translate the public and legacy admin interface, redirects, dates and previews into German and English.
+
+- Show the same Vaulty illustration and signature in older alert blocks and the editor preview.
 
 - Use the shared footer with the Vault privacy notice on the public and legacy admin layouts.
 
 ### Added
 
+- Show the published articles by category on the library page. Open links containing spaces or accented characters without showing a 404 under a valid title.
+- Advertise both Vault languages and current published articles through robots.txt and a request-time sitemap.
+
 - Show Vaulty in link previews and check publication before sharing a specific article title and description.
+
+- Link to the library from the home page and two public Markdown guides.
 
 - Read published Dashboard articles through environment-specific, read-only roles. Support nested article paths and keep drafts and withdrawn articles out of the navigation.
 

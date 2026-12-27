@@ -21,8 +21,15 @@ Use the profile to find Manuel’s projects, their live sites and source reposit
 - [Deutsch](${siteUrl('/de.md')}): ${de.description}
 - [English](${siteUrl('/en.md')}): ${en.description}
 
+## About Manuel
+
+- [Über mich](${siteUrl('/de#about')})
+- [About me](${siteUrl('/en#about')})
+
 ## Contact
 
+- [Kontakt](${siteUrl('/de#kontakt')})
+- [Get in touch](${siteUrl('/en#kontakt')})
 - [Email](mailto:${profile.email})
 - [GitHub](${profile.github})
 - [LinkedIn](${profile.linkedin})

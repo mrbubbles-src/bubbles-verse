@@ -30,13 +30,29 @@ export async function GET() {
   }
 
   const { db } = await import('@/drizzle/db/index');
-  const dbCategories = await db.query.categories.findMany({
-    orderBy: (categories, { asc }) => asc(categories.order),
-  });
+  const { categories, vaultEntries } = await import('@/drizzle/db/schema');
+  const { and, eq, exists } = await import('drizzle-orm');
+  const dbCategories = await db
+    .select()
+    .from(categories)
+    .where(
+      exists(
+        db
+          .select({ id: vaultEntries.id })
+          .from(vaultEntries)
+          .where(
+            and(
+              eq(vaultEntries.categoryId, categories.id),
+              eq(vaultEntries.published, true)
+            )
+          )
+      )
+    )
+    .orderBy(categories.order);
 
   return NextResponse.json(dbCategories, {
     headers: {
-      'Cache-Control': 'public, max-age=3600, s-maxage=86400',
+      'Cache-Control': 'private, no-store',
     },
   });
 }

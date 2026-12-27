@@ -1,141 +1,113 @@
-import { iconMap } from '@/lib/icon-map';
+'use client';
 
-import Link from 'next/link';
+import type { BubblesSidebarItem } from '@bubbles/ui/lib/bubbles-sidebar';
+import type { ReactNode } from 'react';
 
-import { ArrowLeft01Icon, HugeiconsIcon } from '@bubbles/ui/lib/hugeicons';
 import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from '@bubbles/ui/shadcn/collapsible';
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuBadge,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarMenuSub,
-  SidebarMenuSubItem,
-  SidebarSeparator,
-} from '@bubbles/ui/shadcn/sidebar';
+  createContext,
+  useCallback,
+  useContext,
+  useLayoutEffect,
+  useState,
+} from 'react';
 
-import { VaultBrand } from '@/components/layout/general/vault-brand';
-import VaultSidebarEntryLink from '@/components/layout/vault/sidebar/vault-sidebar-entry-link';
-import { getCopy } from '@/i18n/server';
-import { ICategories } from '@/types/types';
-import { SidebarIconTrigger } from './sidebar-icon-trigger';
+import { BubblesSidebarLayout } from '@bubbles/ui/components/bubbles-sidebar-layout';
+import { BookOpen01Icon } from '@bubbles/ui/lib/hugeicons';
+
+import type { PublishedLibrary } from '../published-library';
+import { useCopy } from '@/i18n/client';
 import VaultSidebarFooter from './vault-sidebar-footer';
 
-const VaultSidebar = async ({
-  categories,
+const UpdateLibrary = createContext<
+  ((library: PublishedLibrary) => void) | null
+>(null);
+
+// App Router keeps the layout mounted across article visits. Use the list
+// already returned by All posts, including an empty one after a withdrawal.
+export function useSyncSidebar(library: PublishedLibrary) {
+  const update = useContext(UpdateLibrary);
+  useLayoutEffect(() => {
+    update?.(library);
+  }, [library, update]);
+}
+
+export default function VaultSidebar({
+  initial,
+  defaultOpen,
+  children,
 }: {
-  categories: Array<ICategories>;
-}) => {
-  const { t, href } = await getCopy();
+  initial: PublishedLibrary;
+  defaultOpen: boolean;
+  children: ReactNode;
+}) {
+  const { t, href } = useCopy();
+  const [snapshot, setSnapshot] = useState<{
+    initial: PublishedLibrary;
+    latest: PublishedLibrary;
+  }>();
+  const update = useCallback(
+    (latest: PublishedLibrary) => {
+      setSnapshot(latest === initial ? undefined : { initial, latest });
+    },
+    [initial]
+  );
+  // A full layout refresh supersedes a list from the previous layout.
+  const library = snapshot?.initial === initial ? snapshot.latest : initial;
+  const sections = library.map(({ id, name, icon, posts, groups }) => {
+    const postLinks = (rows: typeof posts): BubblesSidebarItem[] =>
+      rows.map(({ url, title }) => ({
+        id: url,
+        title,
+        href: href(url),
+        prefetch: false,
+      }));
+    return {
+      id: `category-${id}`,
+      title: name || t('Weitere Beiträge'),
+      leading: icon,
+      collapsible: true,
+      items: [
+        ...postLinks(posts),
+        ...groups.map((group) => ({
+          id: group.id,
+          title: group.name,
+          count: group.posts.length,
+          children: postLinks(group.posts),
+        })),
+      ],
+    };
+  });
 
   return (
-    <Sidebar collapsible="icon" variant="floating">
-      {/* ? Header Start */}
-      <SidebarHeader className="py-4">
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              size="lg"
-              tooltip={t('Zurück zum Vault-Eingang')}
-              className="h-auto min-h-8 py-1"
-              render={
-                <Link
-                  href={{ pathname: href() }}
-                  prefetch={false}
-                  aria-label={t('Zurück zum Vault-Eingang')}
-                  className="cursor-pointer"
-                />
-              }>
-              <VaultBrand />
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarHeader>
-      {/* ? Header End */}
-      <SidebarSeparator />
-      {/* ? Content Start */}
-      <SidebarContent>
-        {/* ? Group Start */}
-        {categories &&
-          categories
-            .filter(
-              (category) =>
-                category.vaultEntries && category.vaultEntries.length > 0
-            )
-            .map((category) => (
-              <Collapsible key={category.name} className="group/collapsible">
-                <SidebarGroup>
-                  <div className="flex items-center gap-2">
-                    <SidebarIconTrigger
-                      categoryName={category.name}
-                      iconToUse={iconMap[category.iconKey]}
-                    />
-                    <SidebarGroupLabel
-                      render={
-                        <CollapsibleTrigger className="flex flex-1 cursor-pointer place-items-center items-center gap-2 text-lg font-semibold transition-colors group-data-open/collapsible:text-primary" />
-                      }>
-                      <span className="text-lg font-semibold">
-                        {category.name}
-                      </span>
-                      <aside className="flex items-center justify-end">
-                        <SidebarMenuBadge className="text-sm">
-                          (
-                          {category?.vaultEntries?.filter(
-                            (entry) => entry.published
-                          ).length || 0}
-                          )
-                          <HugeiconsIcon
-                            icon={ArrowLeft01Icon}
-                            strokeWidth={2}
-                            className="mr-2 ml-auto transition-transform duration-500 group-data-open/collapsible:-rotate-z-90 motion-reduce:transition-none"
-                          />
-                        </SidebarMenuBadge>
-                      </aside>
-                    </SidebarGroupLabel>
-                  </div>
-                  <CollapsibleContent className="h-[var(--collapsible-panel-height)] overflow-hidden transition-[height] duration-200 ease-out data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none">
-                    <SidebarGroupContent>
-                      <SidebarMenuSub>
-                        <SidebarMenuSubItem
-                          className="flex flex-col gap-1.5"
-                          key={category.name}>
-                          {category.vaultEntries &&
-                            category.vaultEntries.map(
-                              (entry) =>
-                                entry.published && (
-                                  <VaultSidebarEntryLink
-                                    key={entry.slug}
-                                    slug={entry.slug}
-                                    title={entry.title}
-                                  />
-                                )
-                            )}
-                        </SidebarMenuSubItem>
-                      </SidebarMenuSub>
-                    </SidebarGroupContent>
-                  </CollapsibleContent>
-                </SidebarGroup>
-              </Collapsible>
-            ))}
-        {/* ? Group End */}
-      </SidebarContent>
-      {/* ? Content End */}
-      <SidebarSeparator />
-      {/* ? Footer Start */}
-      <VaultSidebarFooter />
-      {/* ? Footer End */}
-    </Sidebar>
+    <BubblesSidebarLayout
+      defaultOpen={defaultOpen}
+      sidebarData={{
+        brand: {
+          href: href(),
+          label: t('Zurück zum Vault-Eingang'),
+          prefetch: false,
+          compactLogo: { src: '/images/icon.png', alt: 'The Coding Vault' },
+          fullLogo: { src: '/images/homelogo.png', alt: 'The Coding Vault' },
+        },
+        sections: [
+          {
+            id: 'library',
+            title: '',
+            items: [
+              {
+                id: 'all',
+                title: t('Alle Beiträge'),
+                icon: BookOpen01Icon,
+                href: href('/vault'),
+                prefetch: false,
+              },
+            ],
+          },
+          ...sections,
+        ],
+      }}
+      sidebarFooter={<VaultSidebarFooter />}>
+      <UpdateLibrary value={update}>{children}</UpdateLibrary>
+    </BubblesSidebarLayout>
   );
-};
-
-export default VaultSidebar;
+}

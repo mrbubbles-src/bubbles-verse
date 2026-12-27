@@ -133,7 +133,7 @@ export function MarkdownLink({ href, children, ...props }: MarkdownLinkProps) {
             </Link>
           }
         />
-        <TooltipContent className="TooltipContent z-1001 max-w-[20rem] font-bold text-pretty md:max-w-full">
+        <TooltipContent className="z-1001 text-pretty">
           {href === '/'
             ? en
               ? 'Home'
@@ -156,7 +156,7 @@ export function MarkdownLink({ href, children, ...props }: MarkdownLinkProps) {
             </a>
           }
         />
-        <TooltipContent className="TooltipContent z-1001 max-w-[20rem] font-bold text-pretty md:max-w-full">
+        <TooltipContent className="z-1001 text-pretty">
           {en ? `Jump to ${href}` : `Scroll zum Abschnitt ${href}`}
         </TooltipContent>
       </Tooltip>
@@ -188,7 +188,7 @@ export function MarkdownLink({ href, children, ...props }: MarkdownLinkProps) {
           </a>
         }
       />
-      <TooltipContent className="TooltipContent z-1001 max-w-[20rem] font-bold text-pretty md:max-w-full">
+      <TooltipContent className="z-1001 text-pretty">
         {en
           ? `Open “${safeExternalHref}” in a new tab`
           : `Öffne „${safeExternalHref}“ in einem neuen Tab`}

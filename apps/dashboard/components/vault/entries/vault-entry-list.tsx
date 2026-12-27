@@ -7,6 +7,7 @@ import type {
 } from '@/lib/vault/entries';
 
 import { formatDashboardDate } from '@/lib/dashboard/dates';
+import { buildVaultEntriesHref } from '@/lib/vault/entry-links';
 import { mutateVaultEntry } from '@/lib/vault/entry-mutations';
 
 import { useState } from 'react';
@@ -47,55 +48,16 @@ import {
 } from '@bubbles/ui/shadcn/tooltip';
 
 import { useCopy } from '@/i18n/client';
+import { EntryTags } from './entry-tags';
+import { EntryFilterLink } from './vault-entry-filters';
 
 type VaultEntryListProps = {
   entries: VaultEntryListItem[];
   filters: VaultEntryListFilters;
+  onFilter: (changes: Partial<VaultEntryListFilters>) => void;
   pagination: VaultEntryListPagination;
   emptyState?: string;
 };
-
-/**
- * Builds one stable list URL while preserving active entry filters.
- *
- * @param filters Current list filter state from the page model.
- * @param overrides Partial state updates for one navigation target.
- * @returns Relative list href with compact query params.
- */
-function buildVaultEntriesHref(
-  filters: VaultEntryListFilters,
-  overrides: Partial<VaultEntryListFilters>
-) {
-  const nextFilters = {
-    ...filters,
-    ...overrides,
-  };
-  const params = new URLSearchParams();
-
-  if (nextFilters.query) {
-    params.set('query', nextFilters.query);
-  }
-
-  if (nextFilters.status !== 'all') {
-    params.set('status', nextFilters.status);
-  }
-
-  if (nextFilters.categoryId) {
-    params.set('categoryId', nextFilters.categoryId);
-  }
-
-  if (nextFilters.page > 1) {
-    params.set('page', String(nextFilters.page));
-  }
-
-  if (nextFilters.pageSize !== 20) {
-    params.set('pageSize', String(nextFilters.pageSize));
-  }
-
-  const query = params.toString();
-
-  return query ? `/vault/entries?${query}` : '/vault/entries';
-}
 
 /**
  * Renders the real Vault management table with icon actions and classic
@@ -104,6 +66,7 @@ function buildVaultEntriesHref(
 export function VaultEntryList({
   entries,
   filters,
+  onFilter,
   pagination,
   emptyState: suppliedEmptyState,
 }: VaultEntryListProps) {
@@ -159,35 +122,35 @@ export function VaultEntryList({
   return (
     <TooltipProvider>
       <div className="flex flex-col gap-5">
-        <div className="lg:*:data-[slot=table-container]:overflow-x-hidden">
-          <ManagementTable className="border-collapse">
-            <ManagementTableHeader>
+        <div className="@container/posts">
+          <ManagementTable className="vault-posts table-fixed border-collapse">
+            <ManagementTableHeader className="sr-only @3xl/posts:not-sr-only">
               <ManagementTableHeaderRow>
-                <ManagementTableHead className="px-0 py-4 pr-4">
-                  {t('Titel')}
-                </ManagementTableHead>
-                <ManagementTableHead className="w-[18%] px-0 py-4 pr-4">
-                  {t('Kategorie')}
-                </ManagementTableHead>
-                <ManagementTableHead className="w-[12%] px-0 py-4 pr-4">
+                <ManagementTableHead>{t('Titel')}</ManagementTableHead>
+                <ManagementTableHead className="w-32">
                   Status
                 </ManagementTableHead>
-                <ManagementTableHead className="w-[16%] px-0 py-4 pr-4">
+                <ManagementTableHead className="w-[23%]">
+                  {t('Tags')}
+                </ManagementTableHead>
+                <ManagementTableHead className="w-44">
                   {t('Zuletzt bearbeitet')}
                 </ManagementTableHead>
-                <ManagementTableHead className="w-40 px-0 py-4 text-right whitespace-nowrap">
+                <ManagementTableHead className="w-36 text-right">
                   {t('Aktionen')}
                 </ManagementTableHead>
               </ManagementTableHeaderRow>
             </ManagementTableHeader>
             <ManagementTableBody>
               {entries.map((entry) => (
-                <ManagementTableRow key={entry.id}>
-                  <ManagementTableCell className="px-0 py-5 pr-4">
+                <ManagementTableRow
+                  key={entry.id}
+                  className="border-0 transition-colors focus-within:bg-muted/40">
+                  <ManagementTableCell>
                     <div className="min-w-0">
                       <Link
                         href={href(`/vault/entries/${entry.id}`)}
-                        className="text-lg font-medium tracking-tight underline-offset-4 hover:underline sm:text-xl">
+                        className="font-medium wrap-anywhere underline-offset-4 hover:underline">
                         {entry.title}
                       </Link>
                       {entry.description ? (
@@ -195,7 +158,7 @@ export function VaultEntryList({
                           <Tooltip>
                             <TooltipTrigger
                               render={
-                                <span className="inline-block max-w-full truncate align-top text-base text-muted-foreground">
+                                <span className="inline-block max-w-full truncate align-top text-sm text-muted-foreground">
                                   {entry.description}
                                 </span>
                               }
@@ -205,27 +168,50 @@ export function VaultEntryList({
                             </TooltipContent>
                           </Tooltip>
                         </div>
-                      ) : (
-                        <p className="mt-1.5 text-base text-muted-foreground">
-                          {t('Keine Beschreibung.')}
-                        </p>
-                      )}
+                      ) : null}
                     </div>
                   </ManagementTableCell>
-                  <ManagementTableCell className="px-0 py-5 pr-4 text-muted-foreground">
-                    {entry.categoryLabel}
+                  <ManagementTableCell>
+                    <EntryFilterLink
+                      selection={filters}
+                      apply={onFilter}
+                      changes={{
+                        status:
+                          entry.status === filters.status
+                            ? 'all'
+                            : entry.status,
+                      }}
+                      aria-label={
+                        entry.status === filters.status
+                          ? t(
+                              'Filter {0} entfernen',
+                              entry.status === 'published'
+                                ? t('Nur veröffentlicht')
+                                : t('Nur Entwürfe')
+                            )
+                          : entry.status === 'published'
+                            ? t('Nur veröffentlicht')
+                            : t('Nur Entwürfe')
+                      }
+                      className="inline-flex min-h-8 items-center rounded-xs hover:brightness-110 focus-visible:ring-2">
+                      <Badge
+                        variant={
+                          entry.status === 'published' ? 'published' : 'draft'
+                        }>
+                        {entry.status === 'published'
+                          ? t('Veröffentlicht')
+                          : t('Entwurf')}
+                      </Badge>
+                    </EntryFilterLink>
                   </ManagementTableCell>
-                  <ManagementTableCell className="px-0 py-5 pr-4">
-                    <Badge
-                      variant={
-                        entry.status === 'published' ? 'published' : 'draft'
-                      }>
-                      {entry.status === 'published'
-                        ? t('Veröffentlicht')
-                        : t('Entwurf')}
-                    </Badge>
+                  <ManagementTableCell>
+                    <EntryTags
+                      tags={entry.tags}
+                      selection={filters}
+                      apply={onFilter}
+                    />
                   </ManagementTableCell>
-                  <ManagementTableCell className="px-0 py-5 pr-4 whitespace-nowrap text-muted-foreground">
+                  <ManagementTableCell className="text-sm text-muted-foreground">
                     {language === 'de'
                       ? entry.updatedAtLabel
                       : formatDashboardDate(
@@ -234,7 +220,7 @@ export function VaultEntryList({
                           language
                         )}
                   </ManagementTableCell>
-                  <ManagementTableCell className="px-0 py-5 whitespace-nowrap">
+                  <ManagementTableCell className="whitespace-nowrap">
                     <div className="flex items-center justify-end gap-1">
                       <Tooltip>
                         <TooltipTrigger

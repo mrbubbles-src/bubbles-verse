@@ -28,8 +28,8 @@ export function BottomNav() {
   return (
     <nav
       aria-label={t('Main navigation')}
-      className="sticky bottom-0 mx-auto w-full max-w-md border-t border-border bg-background">
-      <div className="mx-auto flex max-w-md items-center justify-around py-2">
+      className="sticky bottom-0 mx-auto w-full max-w-md bg-background">
+      <div className="flex items-center justify-around py-2">
         <Button
           variant="link"
           size="icon"

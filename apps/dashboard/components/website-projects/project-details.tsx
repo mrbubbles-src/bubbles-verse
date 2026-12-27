@@ -32,7 +32,7 @@ interface Props {
 export function ProjectDetails({ draft, rows, id, change, mascots }: Props) {
   const { t, language } = useCopy();
 
-  const { pin, order, mascotId } = draft;
+  const { pin, mascotId } = draft;
   const selected = mascots.find((m) => m.id === mascotId);
   const slots = [1, 2, 3, 4].map((position) => ({
     position,
@@ -46,7 +46,7 @@ export function ProjectDetails({ draft, rows, id, change, mascots }: Props) {
       <h2 className="font-heading text-xl font-semibold">
         {t('Auf der Website')}
       </h2>
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-5">
         <Field>
           <div className="flex items-center gap-1">
             <FieldLabel htmlFor="project-pin">{t('Platzierung')}</FieldLabel>
@@ -85,7 +85,7 @@ export function ProjectDetails({ draft, rows, id, change, mascots }: Props) {
           </Select>
           <FieldDescription>
             {t(
-              'Ein belegter Platz wird erst frei, wenn du das bisherige Projekt verschiebst und die Änderung veröffentlichst.'
+              'Hier wählst du die Gruppe. Unter „Anordnen“ in der Projektübersicht kannst du die Plätze gemeinsam tauschen.'
             )}
           </FieldDescription>
           {blocked && (
@@ -93,24 +93,6 @@ export function ProjectDetails({ draft, rows, id, change, mascots }: Props) {
               {t('Platz {0} ist inzwischen durch {1} belegt.', pin!, blocked)}
             </FieldDescription>
           )}
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="project-order">
-            {t('Reihenfolge in der Liste')}
-          </FieldLabel>
-          <Input
-            id="project-order"
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={9999}
-            value={order || ''}
-            aria-invalid={!Number.isInteger(order) || order < 1 || order > 9999}
-            onChange={(event) => change({ order: Number(event.target.value) })}
-          />
-          <FieldDescription>
-            {t('Für weitere Projekte, kleinste Zahl zuerst.')}
-          </FieldDescription>
         </Field>
       </div>
       <Field>

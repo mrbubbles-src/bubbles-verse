@@ -31,11 +31,9 @@ import {
 import { Badge } from '@bubbles/ui/shadcn/badge';
 import { Button } from '@bubbles/ui/shadcn/button';
 import {
-  Card,
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
 } from '@bubbles/ui/shadcn/card';
 import { Checkbox } from '@bubbles/ui/shadcn/checkbox';
 import {
@@ -53,6 +51,7 @@ import {
   SelectValue,
 } from '@bubbles/ui/shadcn/select';
 
+import { ToolPanel } from '@/components/ui/tool-panel';
 import { DeleteConfirmation } from '@/components/utility/delete-confirmation';
 import { useAppStore } from '@/context/app-store';
 import { useCopy } from '@/i18n/client';
@@ -102,20 +101,16 @@ export default function StudentTable({
   }
 
   return (
-    <Card
+    <ToolPanel
       data-students-list-card
       style={linkedCardHeight ? { height: `${linkedCardHeight}px` } : undefined}
-      className="relative overflow-hidden rounded-xl border-border/50 py-6 shadow-md lg:min-h-0 lg:gap-6 xl:gap-8 xl:py-8">
-      <div
-        className="absolute top-0 left-0 h-full w-1 rounded-l-xl"
-        style={{ backgroundColor: 'var(--chart-1)', opacity: 0.6 }}
-      />
-      <CardHeader className="px-6 xl:px-8">
+      className="lg:min-h-0">
+      <CardHeader>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-1">
-            <CardTitle className="text-xl font-bold tracking-tight">
+            <h2 className="text-xl font-semibold tracking-tight wrap-anywhere">
               {t('Student List')}
-            </CardTitle>
+            </h2>
             <CardDescription className="text-base/relaxed">
               {!activeClass
                 ? t('Select or create a class to view its roster.')
@@ -147,7 +142,7 @@ export default function StudentTable({
           ) : null}
         </div>
       </CardHeader>
-      <CardContent className="flex flex-col gap-5 px-6 text-base/relaxed lg:min-h-0 xl:gap-6 xl:px-8">
+      <CardContent className="flex flex-col gap-5 text-base/relaxed lg:min-h-0 xl:gap-6">
         {students.length ? (
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-md border border-border/50 bg-background/20 p-2 pr-1 shadow-[inset_0_2px_10px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_2px_10px_rgba(0,0,0,0.35)]">
             <div className="grid gap-3">
@@ -175,7 +170,7 @@ export default function StudentTable({
           handleCloseEdit={() => setEditingStudentId(null)}
         />
       )}
-    </Card>
+    </ToolPanel>
   );
 }
 

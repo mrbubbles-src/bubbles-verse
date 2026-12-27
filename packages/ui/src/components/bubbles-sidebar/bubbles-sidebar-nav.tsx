@@ -4,7 +4,10 @@ import type {
   BubblesSidebarItem,
   BubblesSidebarSection,
 } from '@bubbles/ui/lib/bubbles-sidebar';
+import type { Route } from 'next';
 import type * as React from 'react';
+
+import { useState } from 'react';
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -45,6 +48,7 @@ import {
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
+  useSidebar,
 } from '@bubbles/ui/shadcn/sidebar';
 
 type BubblesSidebarNavProps = {
@@ -93,7 +97,7 @@ function BubblesSidebarItemActionButton({
       return false;
     }
 
-    router.push(action.href);
+    router.push(action.href as Route);
     return true;
   };
 
@@ -104,14 +108,14 @@ function BubblesSidebarItemActionButton({
       data-slot="sidebar-menu-action"
       data-sidebar="menu-action"
       className={cn(
-        'absolute top-1/2 right-1 flex size-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[calc(var(--radius-sm)-2px)] bg-transparent p-0 text-sidebar-foreground ring-sidebar-ring outline-hidden transition-[background-color,color,opacity,transform] duration-150 ease-out hover:bg-transparent hover:text-sidebar-accent-foreground focus-visible:bg-transparent focus-visible:text-sidebar-accent-foreground focus-visible:ring-2',
+        'absolute top-1/2 right-0 flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-xs bg-transparent p-0 text-sidebar-foreground ring-sidebar-ring outline-hidden transition-[background-color,color,opacity,transform] duration-150 ease-out hover:bg-transparent hover:text-sidebar-accent-foreground focus-visible:bg-transparent focus-visible:text-sidebar-accent-foreground focus-visible:ring-2',
         'peer-hover/menu-sub-button:text-sidebar-accent-foreground peer-data-active/menu-sub-button:text-sidebar-accent-foreground',
         showOnHover &&
           'group-focus-within/menu-sub-item:opacity-100 group-hover/menu-sub-item:opacity-100 md:opacity-0',
         action.className
       )}
       onClick={action.confirm ? undefined : () => runAction()}>
-      <HugeiconsIcon icon={action.icon} strokeWidth={2.25} />
+      <HugeiconsIcon icon={action.icon} className="size-4" strokeWidth={2.25} />
     </button>
   ) : (
     <SidebarMenuAction
@@ -222,20 +226,30 @@ function BubblesSidebarLeaf({
   isActive: boolean;
 }) {
   const navigateHref = item.navigateHref ?? item.href;
+  const { isMobile, setOpenMobile } = useSidebar();
+  function closeDrawer() {
+    if (isMobile) setOpenMobile(false);
+  }
 
   if (depth === 0) {
     return (
       <SidebarMenuButton
         render={
           navigateHref ? (
-            <Link href={navigateHref} />
+            <Link
+              href={navigateHref as Route}
+              aria-current={isActive ? 'page' : undefined}
+              prefetch={item.prefetch}
+              onNavigate={closeDrawer}
+            />
           ) : (
             <button type="button" aria-disabled="true" />
           )
         }
         isActive={isActive}
+        aria-label={item.title}
         tooltip={item.title}
-        className="h-11 rounded-xl px-3 text-base font-medium group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0! md:h-12 group-data-[collapsible=icon]:[&>span]:hidden [&>svg]:size-5">
+        className="h-11 rounded-xl px-3 text-[0.9375rem] font-medium group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0! md:h-12 group-data-[collapsible=icon]:[&>span]:hidden [&>svg]:size-5">
         {item.icon ? <HugeiconsIcon icon={item.icon} strokeWidth={2} /> : null}
         <span data-overflow-text>{item.title}</span>
       </SidebarMenuButton>
@@ -247,13 +261,18 @@ function BubblesSidebarLeaf({
       <SidebarMenuSubButton
         render={
           navigateHref ? (
-            <Link href={navigateHref} />
+            <Link
+              href={navigateHref as Route}
+              aria-current={isActive ? 'page' : undefined}
+              prefetch={item.prefetch}
+              onNavigate={closeDrawer}
+            />
           ) : (
             <button type="button" aria-disabled="true" />
           )
         }
         isActive={isActive}
-        className="min-h-8 rounded-lg px-2.5 text-sm font-medium md:min-h-9 md:text-base [&>svg]:size-4">
+        className="min-h-9 translate-x-0 rounded-xs px-2.5 text-sm font-medium max-md:h-auto md:min-h-10 max-md:[&>span:last-child]:wrap-anywhere max-md:[&>span:last-child]:whitespace-normal [&>svg]:size-4">
         {item.icon ? <HugeiconsIcon icon={item.icon} strokeWidth={2} /> : null}
         <span data-overflow-text>{item.title}</span>
       </SidebarMenuSubButton>
@@ -268,16 +287,26 @@ function BubblesSidebarGroupItem({
   pathname,
 }: BubblesSidebarNavItemProps) {
   const isActive = isBubblesSidebarItemActive(pathname, item);
-  const shouldOpen = isBubblesSidebarItemExpanded(pathname, item);
+  const { state, isMobile, setOpen } = useSidebar();
+  const rail = !isMobile && state === 'collapsed';
+  const [expanded, setExpanded] = useState(() =>
+    isBubblesSidebarItemExpanded(pathname, item)
+  );
 
   const trigger =
     depth === 0 ? (
       <SidebarMenuButton
         isActive={isActive}
+        aria-label={item.title}
         tooltip={item.title}
-        className="h-11 rounded-xl px-3 text-base font-medium group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0! md:h-12 group-data-[collapsible=icon]:[&>span]:hidden [&>svg]:size-5">
+        className="h-11 rounded-xl px-3 text-[0.9375rem] font-medium group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0! md:h-12 group-data-[collapsible=icon]:[&>span]:hidden [&>svg]:size-5">
         {item.icon ? <HugeiconsIcon icon={item.icon} strokeWidth={2} /> : null}
-        <span>{item.title}</span>
+        <span className="min-w-0 flex-1 truncate text-start" data-overflow-text>
+          {item.title}
+        </span>
+        {item.count !== undefined && (
+          <span className="text-xs tabular-nums opacity-80">{item.count}</span>
+        )}
         <HugeiconsIcon
           icon={ArrowRight01Icon}
           strokeWidth={2}
@@ -290,7 +319,12 @@ function BubblesSidebarGroupItem({
         isActive={isActive}
         className="min-h-8 rounded-lg px-2.5 text-sm font-medium md:min-h-9 md:text-base [&>svg]:size-4">
         {item.icon ? <HugeiconsIcon icon={item.icon} strokeWidth={2} /> : null}
-        <span>{item.title}</span>
+        <span className="min-w-0 flex-1 truncate text-start" data-overflow-text>
+          {item.title}
+        </span>
+        {item.count !== undefined && (
+          <span className="text-xs tabular-nums opacity-80">{item.count}</span>
+        )}
         <HugeiconsIcon
           icon={ArrowRight01Icon}
           strokeWidth={2}
@@ -304,12 +338,41 @@ function BubblesSidebarGroupItem({
   return (
     <Item>
       <Collapsible
-        key={shouldOpen ? 'active' : 'inactive'}
-        defaultOpen={shouldOpen}
+        open={!rail && expanded}
+        onOpenChange={(next) => {
+          if (rail && next) setOpen(true);
+          setExpanded(next);
+        }}
         className="group/collapsible">
-        <CollapsibleTrigger render={trigger} />
+        {depth === 0 && item.navigateHref ? (
+          <div className="flex items-center rounded-xs hover:bg-sidebar-accent hover:text-sidebar-accent-foreground has-[a[data-active]]:bg-sidebar-accent has-[a[data-active]]:text-sidebar-accent-foreground">
+            <SidebarMenuButton
+              render={<Link href={item.navigateHref as Route} />}
+              aria-label={item.title}
+              tooltip={item.title}
+              isActive={pathname === item.href}
+              className="h-11 min-w-0 flex-1 px-3 text-[0.9375rem] font-medium group-has-data-[sidebar=menu-action]/menu-item:pr-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0! md:h-12 group-data-[collapsible=icon]:[&>span]:hidden [&>svg]:size-5">
+              {item.icon ? (
+                <HugeiconsIcon icon={item.icon} strokeWidth={2} />
+              ) : null}
+              <span>{item.title}</span>
+            </SidebarMenuButton>
+            <CollapsibleTrigger
+              aria-label={item.title}
+              className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-xs group-data-[collapsible=icon]:hidden hover:bg-foreground/10 focus-visible:ring-2">
+              <HugeiconsIcon
+                aria-hidden
+                icon={ArrowRight01Icon}
+                strokeWidth={2}
+                className="size-4 transition-transform duration-200 group-data-open/collapsible:rotate-90 motion-reduce:transition-none"
+              />
+            </CollapsibleTrigger>
+          </div>
+        ) : (
+          <CollapsibleTrigger render={trigger} />
+        )}
         <CollapsibleContent className="h-[var(--collapsible-panel-height)] overflow-hidden transition-[height] duration-200 ease-out data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none">
-          <SidebarMenuSub>
+          <SidebarMenuSub className="mr-0 ml-[1.35rem] translate-x-0 pr-0 pl-2">
             {children.map((child) => (
               <BubblesSidebarNavItem
                 key={child.id}
@@ -336,7 +399,12 @@ function BubblesSidebarNavItem({
 
   if (hasChildren) {
     return (
-      <BubblesSidebarGroupItem item={item} depth={depth} pathname={pathname} />
+      <BubblesSidebarGroupItem
+        key={isActive ? 'active' : 'inactive'}
+        item={item}
+        depth={depth}
+        pathname={pathname}
+      />
     );
   }
 
@@ -380,40 +448,99 @@ function BubblesSidebarNavItem({
   );
 }
 
-/**
- * Renders the shared recursive sidebar navigation from typed section data.
- */
+function NavigationSection({
+  section,
+  pathname,
+}: {
+  section: BubblesSidebarSection;
+  pathname: string;
+}) {
+  const { state, isMobile, setOpen: setSidebarOpen } = useSidebar();
+  const [open, setOpen] = useState(true);
+  const rail = !isMobile && state === 'collapsed';
+  if (rail && section.leading) {
+    return (
+      <SidebarGroup className="px-2 py-1.5">
+        <SidebarMenuButton
+          className="size-10! justify-center rounded-xs p-0! [&>svg]:size-5"
+          aria-label={section.title}
+          tooltip={section.title}
+          isActive={section.items.some((item) =>
+            isBubblesSidebarItemActive(pathname, item)
+          )}
+          onClick={() => {
+            setOpen(true);
+            setSidebarOpen(true);
+          }}>
+          {section.leading}
+        </SidebarMenuButton>
+      </SidebarGroup>
+    );
+  }
+  const labelClass =
+    'px-2 text-xs font-semibold tracking-[0.16em] text-sidebar-foreground/70 uppercase';
+  const menu = (
+    <SidebarGroupContent className="pt-1 text-sm">
+      <SidebarMenu className="gap-1">
+        {section.items.map((item) => (
+          <BubblesSidebarNavItem
+            key={item.id}
+            item={item}
+            pathname={pathname}
+          />
+        ))}
+      </SidebarMenu>
+    </SidebarGroupContent>
+  );
+  return (
+    <SidebarGroup className="px-2 py-1.5">
+      {section.collapsible && section.title ? (
+        <Collapsible
+          open={rail || open}
+          onOpenChange={setOpen}
+          className="group/section">
+          <SidebarGroupLabel
+            render={<CollapsibleTrigger />}
+            className={cn(
+              labelClass,
+              'h-auto min-h-10 w-full cursor-pointer justify-between gap-2 py-2 text-start wrap-anywhere whitespace-normal group-data-[collapsible=icon]:hidden hover:text-sidebar-foreground'
+            )}>
+            {section.leading}
+            <span className="min-w-0 flex-1">{section.title}</span>
+            <HugeiconsIcon
+              aria-hidden
+              icon={ArrowRight01Icon}
+              strokeWidth={2}
+              className="mr-1 shrink-0 transition-transform duration-200 group-data-open/section:rotate-90 motion-reduce:transition-none"
+            />
+          </SidebarGroupLabel>
+          <CollapsibleContent className="h-[var(--collapsible-panel-height)] overflow-hidden transition-[height] duration-200 ease-out data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none">
+            {menu}
+          </CollapsibleContent>
+        </Collapsible>
+      ) : (
+        <>
+          {section.title ? (
+            <SidebarGroupLabel className={labelClass}>
+              {section.title}
+            </SidebarGroupLabel>
+          ) : null}
+          {menu}
+        </>
+      )}
+    </SidebarGroup>
+  );
+}
+
 export function BubblesSidebarNav({ sections }: BubblesSidebarNavProps) {
   const pathname = usePathname();
-
-  return (
-    <>
-      {sections.map((section) => {
-        if (!section.items.length) {
-          return null;
-        }
-
-        return (
-          <SidebarGroup key={section.id} className="px-3 py-2">
-            {section.title ? (
-              <SidebarGroupLabel className="px-1 text-xs font-semibold tracking-[0.18em] text-sidebar-foreground/55 uppercase">
-                {section.title}
-              </SidebarGroupLabel>
-            ) : null}
-            <SidebarGroupContent className="pt-1 text-sm">
-              <SidebarMenu className="gap-1.5">
-                {section.items.map((item) => (
-                  <BubblesSidebarNavItem
-                    key={item.id}
-                    item={item}
-                    pathname={pathname}
-                  />
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        );
-      })}
-    </>
+  return sections.map((section) =>
+    section.items.length ? (
+      <NavigationSection
+        key={section.id}
+        section={section}
+        pathname={pathname}
+      />
+    ) : null
   );
 }

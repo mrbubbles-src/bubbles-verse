@@ -3,6 +3,7 @@ import { getDashboardProfilePageModel } from '@/lib/profile/profile';
 
 import { Suspense } from 'react';
 
+import { DashboardRouteLoadingDetails } from '@/components/dashboard-route-loading-details';
 import { ProfileEditor } from '@/components/profile/profile-editor';
 import { getCopy } from '@/i18n/server';
 
@@ -16,7 +17,13 @@ export default async function ProfilePage() {
   const { t } = await getCopy();
 
   return (
-    <Suspense fallback={<p role="status">{t('Profil wird geladen …')}</p>}>
+    <Suspense
+      fallback={
+        <DashboardRouteLoadingDetails
+          layout="profile"
+          message={t('Profil wird geladen …')}
+        />
+      }>
       <CurrentProfile />
     </Suspense>
   );

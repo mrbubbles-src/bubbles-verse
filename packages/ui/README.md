@@ -2,6 +2,10 @@
 
 Shared **React 19** UI layer for bubbles-verse: Tailwind v4, **Base UI**, **Hugeicons**, **CVA**, **next-themes**, **Sonner**, and **shadcn**-style building blocks. Apps should import **stable subpath exports** so bundlers tree-shake and API surface stays explicit.
 
+## Public guides
+
+Use `appGuide` from `@bubbles/ui/lib/app-guide` in a static route handler for a separate Markdown guide. Pass a public copy function for German and English. The response identifies the language and keeps the HTML page as the search result.
+
 ## App languages
 
 Use `@bubbles/ui/lib/language-routing` in the proxy for legacy page URLs and validate `[lang]` in the server layout. Keep API routes, assets and auth callbacks outside the matcher. Pass the language to `LanguageProvider` from `@bubbles/ui/components/language-provider` and place `LanguageSwitch` from `@bubbles/ui/components/language` near the theme control. The address identifies the language without a cookie.
@@ -9,6 +13,22 @@ Use `@bubbles/ui/lib/language-routing` in the proxy for legacy page URLs and val
 `createCopy` in `@bubbles/ui/lib/languages` pairs one source language with a translated dictionary. Use `t` for literals with numbered placeholders and `label` for existing lists of interface text. Never translate user data or persisted identifiers through a UI dictionary. Use `href` to keep internal page links in the selected language. See [It Counts](../../apps/it-counts/i18n).
 
 The sidebar user menu localizes profile and sign-out actions. For POST logout, pass a same-app `afterLogoutHref` such as `/en/login` for the hidden `next` field. The receiving endpoint must validate the destination.
+
+## Page layout
+
+Use `bubbles-frame` once on a page container for a centered width and responsive gutters. Pair `--page-start` and `--page-gap` with the page's vertical padding and spacing. Narrow reading columns and interactive canvases can set their own inner width. Shared dialogs and sheets use `bubbles-overlay`, including in light mode.
+
+## App navigation
+
+Place `AppSwitcher` from `@bubbles/ui/components/app-switcher` after the language and theme controls. Pass the current app ID to mark its row with a check. It stays in the same position as a disabled menu item with `aria-current`. The trigger keeps its space and stays disabled until hydration. The Website uses its project links instead.
+
+The app menu loads transparent 48 × 48 PNGs from `src/assets/favicons` on the current origin when opened. Use the transparent favicon frame where available. For TeacherBuddy and Dashboard, fit the original `teacherbuddy-icon-transparent.png` and `bubbles-verse-dashboard-icon.webp` artwork into a transparent square. Browser favicons keep their own backgrounds.
+
+The switcher opens the selected app’s language root in a new tab. It drops the current path, query and fragment. Development uses the workspace hosts and ports. Builds use the public domains. The Dashboard link is marked private and still requires sign-in.
+
+If a local app uses a different port, start the dev processes with the same port map, for example `NEXT_PUBLIC_BUBBLES_DEV_PORTS='teacherbuddy=3102&the-coding-vault=3101'`. This changes only the local menu links. Start each target server on its matching port. Public domains and build links stay fixed.
+
+Use `SwitchHint` from `@bubbles/ui/components/switch-hint` around an existing focusable header control. Use its accessible name for the label. The hint appears below the control and can be disabled while a menu is open.
 
 ## Add to a workspace
 
@@ -23,6 +43,10 @@ In `package.json`:
 ```
 
 Run `bun install` from the **monorepo root**.
+
+## Public sitemaps
+
+`@bubbles/ui/lib/sitemap` pairs canonical DE and EN URLs for an app’s public paths. Call `isPreview()` before reading dynamic data. Use the same trusted origin for `publicRobots`, `localizedSitemap` and page metadata. The calling app owns publication checks.
 
 ## SVG tab icon
 
@@ -139,6 +163,8 @@ Shared shell entrypoints:
 - create / edit forms with consistent header and sizing
 - staged destructive confirmations with one explicit pause step
 
+For a list with many form triggers, pass a `FormDialogContent` element as each `DialogTrigger` payload. Render the selected element from one `Dialog` root so only the active form mounts. Put a tooltip around the trigger and forward dialog props to its button.
+
 `Pagination` ships a shared classic list footer with:
 
 - prev / next actions
@@ -160,6 +186,10 @@ Shared shell entrypoints:
 - `variant="published"` uses the shared green token family.
 
 The active sidebar branch opens on entry. A manual toggle stays in effect while the group remains active. Breadcrumbs with a destination expose a link for navigation. The last item always uses `aria-current="page"` and remains plain text.
+
+Give a collapsible section a `leading` icon to keep one named button in its collapsed rail. Items may display a `count`. Set `prefetch: false` on article links to avoid fetching an entire library while browsing its navigation.
+
+`FileDropInput` and `useFileDrop` accept one dropped file. Keep the picker available and call the same size, type and permission checks for both inputs. A disabled control ignores drops. Text, links and sortable rows keep their own drag events.
 
 Sidebar trailing actions can optionally define a shared confirmation dialog via `action.confirm`, including staged two-step confirms, so apps do not need to fall back to `window.confirm` for destructive draft-discard flows. Each step may use a dialog or alert surface. Closing either step resets the confirmation flow.
 

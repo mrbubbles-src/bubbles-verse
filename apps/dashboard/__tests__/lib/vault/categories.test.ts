@@ -102,3 +102,25 @@ describe('vault category helpers', () => {
     );
   });
 });
+
+it('accepts a known parent icon or automatic and rejects arbitrary values', () => {
+  const data = new FormData();
+  data.set('name', 'Node');
+  data.set('description', '');
+  data.set('iconKey', 'node');
+  expect(parseCreateVaultCategory(data)).toMatchObject({
+    success: true,
+    data: { iconKey: 'node' },
+  });
+  data.set('id', 'one');
+  data.set('iconKey', 'auto');
+  expect(parseUpdateVaultCategory(data)).toMatchObject({
+    success: true,
+    data: { iconKey: null },
+  });
+  for (const key of ['toString', '__proto__', 'unlisted', '../icon.js']) {
+    data.set('iconKey', key);
+    expect(parseUpdateVaultCategory(data).success).toBe(false);
+    expect(parseCreateVaultCategory(data).success).toBe(false);
+  }
+});

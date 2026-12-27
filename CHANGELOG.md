@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Open another Bubbles-Verse app in a new tab from the header. Keep the current language and show compact hints below the controls. The Website still links to the apps through Projects.
+
+- Use consistent small corners across apps. Keep icons unframed and preserve intentional circles for avatars, indicators and illustrations.
+
+- Remove the retired portfolio archive and keep its original MIT notice with the current website.
+
 - Exclude Next.js development server state from Turbo build archives so restoring a production build leaves local dev sessions intact.
 
 - Define the [repository license scope](LICENSE-SCOPE.md): PolyForm Noncommercial 1.0.0 for original software, excluded branding and personal assets, and preserved third-party and earlier MIT rights.

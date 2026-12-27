@@ -1,0 +1,157 @@
+.crew {
+  --lamplight: #ffcd8b;
+  --dusk: #402637;
+  overflow: clip;
+  background: var(--dusk);
+  padding-block: clamp(3rem, 6vw, 5.5rem);
+}
+
+.light .crew {
+  --lamplight: #944428;
+  --dusk: #f9e6df;
+}
+
+.crew-inner {
+  display: grid;
+  align-items: center;
+  gap: 2rem;
+}
+
+.crew-copy {
+  max-width: 35rem;
+  justify-self: center;
+}
+
+.crew-copy h2 {
+  font-size: clamp(1.75rem, 3.2vw, 2.8rem);
+}
+
+.crew-copy .mug {
+  color: var(--lamplight);
+  width: 1.65em;
+  vertical-align: -0.12em;
+}
+
+.crew-copy p {
+  margin-top: 1.1rem;
+  color: var(--muted-foreground);
+  font-size: var(--reading-size);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+.crew-copy strong {
+  display: block;
+  color: var(--lamplight);
+  font-size: clamp(1.25rem, 1.9vw, 1.6rem);
+  letter-spacing: -0.025em;
+  line-height: 1.35;
+  text-wrap: balance;
+  margin-top: 0.6rem;
+}
+
+.crew-photo {
+  position: relative;
+  container-type: inline-size;
+  width: min(96%, 36rem);
+  margin: 4.5rem auto 0.8rem;
+  padding: clamp(0.55rem, 1.4vw, 0.9rem);
+  padding-block-end: 0;
+  background: #fffaf1;
+  box-shadow:
+    0 1.2rem 2rem -1rem #170b1d69,
+    0 3px 6px #160b281f;
+  rotate: -2deg;
+}
+
+.crew-photo img {
+  width: 100%;
+  height: auto;
+}
+
+.crew-photo figcaption {
+  height: max(3.1rem, 12cqi);
+}
+
+.crew-photo svg {
+  position: absolute;
+  width: 100cqi;
+  height: auto;
+  inset-inline: 0;
+  margin-inline: auto;
+  top: clamp(0.55rem, 1.4vw, 0.9rem);
+  color: #ffdd97;
+  overflow: visible;
+  filter: drop-shadow(0 1px 0.6px #251128) drop-shadow(0 0 1px #32132c);
+}
+
+.crew-photo path {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 2.4px;
+}
+
+.crew-photo span {
+  position: absolute;
+  bottom: calc(100% + 0.65rem);
+  font-weight: 720;
+  font-size: clamp(1rem, 3.65cqi, 1.375rem);
+  line-height: 1.22;
+  letter-spacing: -0.025em;
+  color: var(--lamplight);
+  text-align: center;
+}
+
+.crew-photo small {
+  color: var(--foreground);
+  font-size: clamp(0.78rem, 2.65cqi, 1rem);
+  font-weight: 500;
+  letter-spacing: normal;
+  display: block;
+}
+
+.crew-lio {
+  left: 3%;
+  rotate: -4deg;
+}
+
+.crew-photo .crew-manuel {
+  bottom: calc(100% + 5.2cqi);
+  left: 50%;
+  translate: -50% 0;
+  rotate: 3deg;
+}
+
+.crew-mika {
+  right: 2%;
+  rotate: 5deg;
+}
+
+.crew-photo .crew-pip {
+  top: auto;
+  bottom: max(0.72rem, 3.5cqi);
+  left: 62%;
+  rotate: -2deg;
+  color: #583b68;
+}
+
+.crew-photo .crew-pip small {
+  display: inline;
+  color: #583b68;
+}
+
+@container (min-width: 24rem) {
+  .crew-photo small {
+    display: inline;
+    margin-left: 0.16rem;
+  }
+}
+
+@media (min-width: 58rem) {
+  .crew-inner {
+    grid-template-columns: minmax(0, 1.26fr) minmax(0, 1fr);
+    gap: 7%;
+  }
+  .crew-photo {
+    grid-area: 1 / 1;
+  }
+}
