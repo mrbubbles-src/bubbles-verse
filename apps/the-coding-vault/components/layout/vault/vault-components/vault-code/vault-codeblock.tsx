@@ -14,7 +14,11 @@ export default async function VaultCodeBlock({
 }: Props) {
   const [{ t }, html] = await Promise.all([
     getCopy(),
-    codeToHtml(code, { lang: language, theme: 'one-dark-pro' }),
+    codeToHtml(code, {
+      lang: language,
+      themes: { dark: 'catppuccin-mocha', light: 'catppuccin-latte' },
+      defaultColor: 'light-dark()',
+    }),
   ]);
 
   // Extract the actual code from the <code> block
@@ -23,16 +27,20 @@ export default async function VaultCodeBlock({
   const lines = rawCode.split('\n');
 
   return (
-    <pre className="bg-code-bg group relative overflow-x-auto rounded-md p-4 text-lg leading-relaxed">
+    <pre className="group relative my-4 overflow-x-auto rounded-xs bg-card p-4 text-sm leading-6">
       <CopyCode
         code={code}
-        className="absolute top-2 right-2 z-10 opacity-0 transition-opacity duration-200 ease-in-out group-hover:opacity-100"
+        className="absolute top-2 right-2 z-10 opacity-70 transition-opacity duration-200 ease-in-out group-hover:opacity-100 focus-visible:opacity-100"
         aria-label={t('Code in die Zwischenablage kopieren')}
       />
-      <code className="language-js font-code">
+      <code className="block min-w-max pr-8 font-code" data-language={language}>
         {lines.map((line, i) => (
-          <span key={i} className="line flex">
-            <span className="pr-4 text-gray-500 select-none">{i + 1}</span>
+          <span key={i} className="line flex gap-4">
+            <span
+              aria-hidden="true"
+              className="w-9 shrink-0 pr-2 text-right text-muted-foreground tabular-nums select-none">
+              {i + 1}
+            </span>
             <span dangerouslySetInnerHTML={{ __html: line || '&nbsp;' }} />
           </span>
         ))}

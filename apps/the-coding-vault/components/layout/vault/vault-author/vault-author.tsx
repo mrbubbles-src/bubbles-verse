@@ -36,17 +36,17 @@ export default function VaultAuthor({
   const formatter = makeFormatter(locale);
   const revised = createdAt.getTime() !== updatedAt.getTime();
   return (
-    <section className="space-y-1">
-      <p className="text-md italic">
-        <span className="font-semibold">{t('Autor:')} </span>
+    <section className="flex flex-wrap items-baseline gap-x-5 gap-y-1 text-sm wrap-anywhere text-muted-foreground">
+      <p>
+        <span className="font-medium">{t('Autor:')} </span>
         {typeof author === 'string' ? (
-          <span className="font-bold text-primary">{author}</span>
+          <span className="font-semibold text-primary">{author}</span>
         ) : (
           <Popover>
             <PopoverTrigger
               type="button"
               openOnHover
-              className="cursor-pointer font-bold text-primary hover:text-primary/80 focus-visible:outline-2 motion-safe:transition-colors">
+              className="cursor-pointer font-semibold text-primary hover:text-primary/80 focus-visible:outline-2 motion-safe:transition-colors">
               {author.name || t('Profil anzeigen')}
             </PopoverTrigger>
             <PopoverContent
@@ -58,23 +58,17 @@ export default function VaultAuthor({
           </Popover>
         )}
       </p>
-      <p className="text-md italic">
-        <span className="font-semibold">{t('Erstellt:')} </span>
-        <time
-          dateTime={createdAt.toISOString()}
-          className={
-            revised ? 'font-bold text-accent' : 'font-bold text-secondary'
-          }>
+      <p>
+        <span className="font-medium">{t('Erstellt:')} </span>
+        <time dateTime={createdAt.toISOString()} className="text-foreground">
           {formatter.format(createdAt)}
           {language === 'de' ? ' Uhr' : null}
         </time>
       </p>
       {revised && (
-        <p className="text-md italic">
-          <span className="font-semibold">{t('Aktualisiert:')} </span>
-          <time
-            dateTime={updatedAt.toISOString()}
-            className="font-bold text-secondary">
+        <p>
+          <span className="font-medium">{t('Aktualisiert:')} </span>
+          <time dateTime={updatedAt.toISOString()} className="text-foreground">
             {formatter.format(updatedAt)}
             {language === 'de' ? ' Uhr' : null}
           </time>

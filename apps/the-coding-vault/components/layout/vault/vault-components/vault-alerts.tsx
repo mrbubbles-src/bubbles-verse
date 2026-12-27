@@ -1,83 +1,24 @@
-import { VaultySignature } from '@bubbles/markdown-renderer';
-import {
-  AlertCircleIcon,
-  HugeiconsIcon,
-  SkullIcon,
-  SmileIcon,
-  TriangleIcon,
-} from '@bubbles/ui/lib/hugeicons';
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@bubbles/ui/shadcn/card';
+import type { MarkdownAlertsProps } from '@bubbles/markdown-renderer';
+
+import { MarkdownAlerts } from '@bubbles/markdown-renderer';
 
 import { getCopy } from '@/i18n/server';
 
-const VaultAlerts = async ({
+/** Keep the original headings of older Vault articles in the shared alert layout. */
+export default async function VaultAlerts({
   type = 'info',
   children,
-}: {
-  type?: 'info' | 'success' | 'warning' | 'danger';
-
-  children: React.ReactNode;
-}) => {
+}: Pick<MarkdownAlertsProps, 'type' | 'children'>) {
   const { t } = await getCopy();
-
-  const alertStyles = {
-    info: 'bg-blue-100 shadow-md border-blue-300 border-2 text-blue-600',
-    success: 'bg-green-100 shadow-md border-green-300 border-2 text-green-600',
-    warning:
-      'bg-orange-100 shadow-md border-orange-300 border-2 text-orange-600',
-    danger: 'bg-red-100 shadow-md border-red-300 border-2 text-red-600',
-  };
-  const alertTitles = {
-    info: (
-      <>
-        <HugeiconsIcon
-          icon={AlertCircleIcon}
-          strokeWidth={2}
-          className="size-6"
-        />
-        <span>{t('Wusstest Du schon?')}</span>
-      </>
-    ),
-    success: (
-      <>
-        <HugeiconsIcon icon={SmileIcon} strokeWidth={2} className="size-6" />
-        <span>{t('Ah, der Klassiker!')}</span>
-      </>
-    ),
-    warning: (
-      <>
-        <HugeiconsIcon icon={TriangleIcon} strokeWidth={2} className="size-6" />
-        <span>{t('Vorsicht ist besser als Nachsicht!')}</span>
-      </>
-    ),
-    danger: (
-      <>
-        <HugeiconsIcon icon={SkullIcon} strokeWidth={2} className="size-6" />
-        <span>{t('Willkommen in der Gefahrenzone!')}</span>
-      </>
-    ),
+  const labels = {
+    info: t('Wusstest Du schon?'),
+    success: t('Ah, der Klassiker!'),
+    warning: t('Vorsicht ist besser als Nachsicht!'),
+    danger: t('Willkommen in der Gefahrenzone!'),
   };
   return (
-    <Card className={`${alertStyles[type]} my-4 text-pretty`}>
-      <CardHeader>
-        <CardTitle className="flex place-items-center gap-1 text-xl font-bold">
-          <h3 className="flex place-items-center gap-1">{alertTitles[type]}</h3>
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="ml-[0.15rem] text-lg font-semibold">
-        {children}
-      </CardContent>
-      <CardFooter className="justify-end pr-4">
-        <VaultySignature />
-      </CardFooter>
-    </Card>
+    <MarkdownAlerts type={type} title={labels[type]}>
+      {children}
+    </MarkdownAlerts>
   );
-};
-
-export default VaultAlerts;
+}

@@ -6,12 +6,11 @@ import { home, vaultMetadata } from '@/lib/social';
 import { Fira_Code, Fira_Mono, Montserrat, Poppins } from 'next/font/google';
 import { cookies } from 'next/headers';
 
-import { Footer } from '@bubbles/footer';
 import { LanguageProvider } from '@bubbles/ui/components/language-provider';
-import { SidebarProvider } from '@bubbles/ui/shadcn/sidebar';
 import { Toaster } from '@bubbles/ui/shadcn/sonner';
 
-import Navbar from '@/components/layout/general/navbar';
+import { VaultFrame } from '@/components/layout/general/vault-frame';
+import { getPublishedLibrary } from '@/components/layout/vault/published-library';
 import VaultSidebar from '@/components/layout/vault/sidebar/vault-sidebar';
 import { ThemeProvider } from '@/context/theme-provider';
 import { getCopy } from '@/i18n/server';
@@ -19,10 +18,6 @@ import { getCopy } from '@/i18n/server';
 import '@bubbles/markdown-renderer/styles/renderer';
 import '@bubbles/ui/globals.css';
 import '@/app/globals.css';
-
-import { getCachedCategories } from '@/lib/cache';
-
-import { ICategories } from '@/types/types';
 
 const firaCode = Fira_Code({
   variable: '--font-fira-code',
@@ -62,10 +57,12 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const { language } = await getCopy();
-  const cookieStore = await cookies();
-  const defaultOpen = cookieStore.get('sidebar_state')?.value === 'true';
-  const categories: Array<ICategories> = await getCachedCategories();
+  const [{ language }, cookieStore, library] = await Promise.all([
+    getCopy(),
+    cookies(),
+    getPublishedLibrary(),
+  ]);
+  const defaultOpen = cookieStore.get('sidebar_state')?.value !== 'false';
   return (
     <html lang={language} suppressHydrationWarning>
       <body
@@ -76,17 +73,12 @@ export default async function RootLayout({
             defaultTheme="system"
             enableSystem
             disableTransitionOnChange>
-            <SidebarProvider defaultOpen={defaultOpen}>
-              <VaultSidebar categories={categories} />
-              <div className="flex min-w-0 flex-1 flex-col px-2 py-2 md:px-0 md:pr-2">
-                <Navbar />
-                <main className="flex w-full flex-1 flex-col place-self-center px-1 pt-2 md:px-0">
-                  {children}
-                  <Toaster position="top-right" richColors />
-                </main>
-                <Footer app="the-coding-vault" language={language} />
-              </div>
-            </SidebarProvider>
+            <VaultSidebar initial={library} defaultOpen={defaultOpen}>
+              <VaultFrame language={language} reading>
+                {children}
+              </VaultFrame>
+            </VaultSidebar>
+            <Toaster position="top-right" richColors />
           </ThemeProvider>
         </LanguageProvider>
       </body>

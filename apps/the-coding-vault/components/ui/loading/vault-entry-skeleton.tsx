@@ -5,7 +5,7 @@ import { getCopy } from '@/i18n/server';
 const VaultEntrySkeleton = async () => {
   const { t } = await getCopy();
   return (
-    <div className="w-full min-w-0 p-2">
+    <div className="w-full min-w-0">
       <p className="mb-6 font-code text-sm text-muted-foreground" role="status">
         <span aria-hidden="true" className="text-primary">
           vaulty &gt;{' '}
@@ -22,9 +22,6 @@ const VaultEntrySkeleton = async () => {
           <Skeleton className="h-4 w-40" />
           <Skeleton className="h-4 w-32" />
         </div>
-
-        {/* Divider */}
-        <Skeleton className="h-0.5 bg-muted" />
 
         {/* Titel */}
         <Skeleton className="h-10 w-2/3 rounded-md" />

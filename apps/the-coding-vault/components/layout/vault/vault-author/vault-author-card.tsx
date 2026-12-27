@@ -36,7 +36,7 @@ const VaultAuthorCard = ({ author }: { author: IAuthorInfo }) => {
                   </a>
                 }
               />
-              <TooltipContent className="TooltipContent z-[1001] max-w-[20rem] font-bold text-pretty md:max-w-full">
+              <TooltipContent className="z-[1001] text-pretty">
                 {t('Hast du Fragen? Schick mir doch einfach eine E-Mail!')}
               </TooltipContent>
             </Tooltip>

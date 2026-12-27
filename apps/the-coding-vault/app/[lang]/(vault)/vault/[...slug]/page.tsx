@@ -48,14 +48,15 @@ export default async function VaultEntryPage({
       : ConvertEditorJsToMDX({ blocks: entry.content.blocks });
 
   return (
-    <section className="container mx-auto flex min-w-0 flex-col gap-4 p-2 text-pretty [&_h1]:text-[clamp(1.5rem,7.5vw,2.25rem)] [&_h1]:wrap-anywhere [&_h2]:wrap-anywhere">
+    <section className="flex min-w-0 flex-col gap-(--page-gap) text-pretty [&_h1]:text-[clamp(1.5rem,7.5vw,2.25rem)] [&_h1]:wrap-anywhere [&_h2]:wrap-anywhere">
       <Suspense fallback={<VaultEntrySkeleton />}>
         <VaultAuthor
           author={entry.author}
           dates={{ createdAt: entry.createdAt, updatedAt: entry.updatedAt }}
         />
-        <hr className="rounded-md border-muted-foreground/15" />
-        <MdxRenderer content={mdx} components={components} />
+        <article className="min-w-0 wrap-anywhere">
+          <MdxRenderer content={mdx} components={components} />
+        </article>
       </Suspense>
     </section>
   );

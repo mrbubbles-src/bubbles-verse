@@ -209,12 +209,19 @@ test('rejects cross-origin form submissions and keeps persistence errors private
 
 mock.module('../lib/db', () => ({
   getCategories: async () => [
+    { name: 'Not started' },
+    { name: 'Empty', vaultEntries: [] },
+    {
+      name: 'Work in progress',
+      vaultEntries: [{ title: 'Hidden', published: false }],
+    },
     {
       name: 'Docs',
       vaultEntries: [
         { title: 'Published', published: true },
         { title: 'Draft', published: false },
         { title: 'Unknown' },
+        { title: 'Unexpected', published: 'draft' },
       ],
     },
   ],
