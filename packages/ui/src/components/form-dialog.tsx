@@ -45,36 +45,45 @@ const FORM_DIALOG_SIZE_CLASSES: Record<FormDialogSize, string> = {
  * @returns A shared dialog wrapper for form-like workflows.
  */
 export function FormDialog({
-  children,
-  title,
-  description,
   trigger,
-  footer,
   open,
   onOpenChange,
-  size = 'md',
-  className,
+  ...content
 }: FormDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {trigger ? <DialogTrigger render={trigger} /> : null}
-      <DialogContent
-        className={cn(
-          'max-w-[calc(100%-1.5rem)] gap-6 p-5 text-lg',
-          FORM_DIALOG_SIZE_CLASSES[size],
-          className
-        )}>
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          {description ? (
-            <DialogDescription>{description}</DialogDescription>
-          ) : null}
-        </DialogHeader>
-
-        {children}
-
-        {footer ? <DialogFooter>{footer}</DialogFooter> : null}
-      </DialogContent>
+      <FormDialogContent {...content} />
     </Dialog>
+  );
+}
+
+/** Use with a shared Dialog root when several triggers open different forms. */
+export function FormDialogContent({
+  children,
+  title,
+  description,
+  footer,
+  size = 'md',
+  className,
+}: Omit<FormDialogProps, 'trigger' | 'open' | 'onOpenChange'>) {
+  return (
+    <DialogContent
+      className={cn(
+        'max-w-[calc(100%-1.5rem)] gap-6 p-5 text-lg',
+        FORM_DIALOG_SIZE_CLASSES[size],
+        className
+      )}>
+      <DialogHeader>
+        <DialogTitle>{title}</DialogTitle>
+        {description ? (
+          <DialogDescription>{description}</DialogDescription>
+        ) : null}
+      </DialogHeader>
+
+      {children}
+
+      {footer ? <DialogFooter>{footer}</DialogFooter> : null}
+    </DialogContent>
   );
 }

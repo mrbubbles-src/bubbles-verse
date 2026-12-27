@@ -125,6 +125,32 @@ export function buildVaultCategoryTree(
   return rootNodes;
 }
 
+// Keep positions relative to the full sorted group, including hidden search results.
+export function getVaultCategoryOrder(categories: VaultCategoryTreeNode[]) {
+  const positions = new Map<string, number>();
+  const suggestions = new Map<string | null, number>();
+
+  function indexGroup(
+    parentId: string | null,
+    siblings: VaultCategoryTreeNode[]
+  ) {
+    suggestions.set(
+      parentId,
+      Math.min(
+        999,
+        Math.max(siblings.length, siblings.at(-1)?.sortOrder ?? 0) + 1
+      )
+    );
+    siblings.forEach((node, index) => {
+      positions.set(node.id, index + 1);
+      if (node.children.length) indexGroup(node.id, node.children);
+    });
+  }
+
+  indexGroup(null, categories);
+  return { positions, suggestions };
+}
+
 /**
  * Counts the total, top-level, and child categories in the current tree.
  *

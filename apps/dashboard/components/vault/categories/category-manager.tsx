@@ -7,6 +7,7 @@ import type {
 
 import {
   filterVaultCategoryTree,
+  getVaultCategoryOrder,
   getVaultCategoryTreeSummary,
 } from '@/lib/vault/category-tree';
 
@@ -31,7 +32,10 @@ import {
 } from '@bubbles/ui/shadcn/select';
 
 import { createVaultCategoryAction } from '@/app/[lang]/(dashboard)/vault/categories/actions';
-import { CategoryDialog } from '@/components/vault/categories/category-dialog';
+import {
+  CategoryDialogs,
+  CategoryDialogTrigger,
+} from '@/components/vault/categories/category-dialog';
 import { CategoryTreeList } from '@/components/vault/categories/category-tree-list';
 import { useCopy } from '@/i18n/client';
 
@@ -59,6 +63,7 @@ export function CategoryManager({
       : levelFilter === 'children'
         ? t('Nur Unterkategorien')
         : t('Alle Ebenen');
+  const order = getVaultCategoryOrder(categories);
   const summary = getVaultCategoryTreeSummary(categories);
   const filteredCategories = filterVaultCategoryTree(categories, {
     query,
@@ -82,26 +87,29 @@ export function CategoryManager({
           </p>
         </div>
 
-        <CategoryDialog
-          action={createVaultCategoryAction}
-          dialogId="vault-category-create"
-          title={t('Neue Kategorie')}
-          description={t(
-            'Lege eine neue Oberkategorie oder direkte Unterkategorie an.'
-          )}
-          submitLabel={t('Kategorie anlegen')}
-          parentOptions={parentOptions}
-          trigger={
-            <Button type="button" className="w-full sm:w-auto">
-              <HugeiconsIcon
-                icon={Add01Icon}
-                strokeWidth={2}
-                data-icon="inline-start"
-              />
-              {t('Neue Kategorie')}
-            </Button>
-          }
-        />
+        <CategoryDialogs>
+          <CategoryDialogTrigger
+            action={createVaultCategoryAction}
+            suggestions={order.suggestions}
+            dialogId="vault-category-create"
+            title={t('Neue Kategorie')}
+            description={t(
+              'Lege eine neue Oberkategorie oder direkte Unterkategorie an.'
+            )}
+            submitLabel={t('Kategorie anlegen')}
+            parentOptions={parentOptions}
+            trigger={
+              <Button type="button" className="w-full sm:w-auto">
+                <HugeiconsIcon
+                  icon={Add01Icon}
+                  strokeWidth={2}
+                  data-icon="inline-start"
+                />
+                {t('Neue Kategorie')}
+              </Button>
+            }
+          />
+        </CategoryDialogs>
       </div>
 
       <div className="py-4 sm:py-5">
@@ -153,6 +161,7 @@ export function CategoryManager({
 
       <CategoryTreeList
         categories={filteredCategories}
+        order={order}
         parentOptions={parentOptions}
         emptyState={
           query || levelFilter !== 'all'

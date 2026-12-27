@@ -192,6 +192,8 @@ The home feed, access table and Vault lists use German dates in `Europe/Berlin` 
 - The page manages `vault_categories` inside the selected Vault schema through a Drizzle transaction.
 - V1 enforces a strict two-level tree: top-level categories plus one child layer.
 - Categories with children cannot be moved below another parent.
+- Positions start at one within each sibling group and stay stable during filtering. Signed sort values still order each group by value and then name. A new category suggests the next value for its chosen parent, capped at 999. Changing parents leaves a manually entered value intact.
+- One shared dialog serves the row actions. Parent choices are prepared when the form mounts. Cancelling discards unsaved edits.
 - Categories that still have child categories or linked Vault entries cannot be deleted.
 
 ## Vault entries
