@@ -9,7 +9,7 @@ Run from the root after `bun install --frozen-lockfile`. The workspace scripts u
 | `bun run doctor --json > /tmp/bubbles-doctor.json` | Keep a full local report, including file-level evidence.                |
 | `bun run test:doctor`                              | Verify discovery, offline options and report validation.                |
 
-The full inventory and comparison are independent. The second catches findings introduced by a change. It may legitimately contain no projects. For a full scan the workspace list must match the root manifest. A package containing only JSON configuration can have zero source files. `apps/portfolio_old` remains outside the workspace graph. Coding Vault stays visible even while its redesign is pending.
+The full inventory and comparison are independent. The second catches findings introduced by a change. It may legitimately contain no projects. For a full scan the workspace list must match the root manifest. A package containing only JSON configuration can have zero source files. Coding Vault stays visible even while its redesign is pending.
 
 [The runner](../../scripts/react-doctor.mjs) expands workspace globs and passes the paths explicitly because automatic discovery skips some packages without React. It validates the scanner version, scope, comparison base, coverage, completion and diagnostic counts. A skipped workspace, inconsistent file list or diagnostic totals, or a missing comparison baseline fails the command. An empty comparison with a valid baseline succeeds. All errors outside the four reviewed findings below block the command. Warnings remain visible. Inspect the diagnostic and source before changing a rule.
 
