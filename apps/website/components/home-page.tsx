@@ -16,6 +16,7 @@ import { Projects } from '@/components/projects/projects';
 import { Contact, SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { Sky } from '@/components/sky';
+import { CareerText, MascotStories } from '@/components/static-profile';
 import { profile } from '@/data/profile';
 import { visibleSections } from '@/data/website-content';
 
@@ -47,7 +48,7 @@ export function HomePage({
         emptyPreview={emptyPreview}
       />
       <main id="inhalt">
-        <div className="intro">
+        <div className="intro" id="about">
           <div className="intro-content wrap">
             <div className="intro-copy">
               <h1>
@@ -121,6 +122,7 @@ export function HomePage({
           }}
           items={content.mascots}
         />
+        {available.mascots && <MascotStories items={content.mascots} />}
         {available.career && (
           <div className="wrap">
             <section
@@ -132,6 +134,7 @@ export function HomePage({
                 {dictionary.career.heading}
                 <LogbookSketch motif="route" />
               </h2>
+              <CareerText entries={content.career} labels={dictionary.career} />
               <WorkExperience
                 experiences={content.career}
                 language={language}

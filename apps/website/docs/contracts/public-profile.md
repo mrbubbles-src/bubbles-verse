@@ -2,6 +2,10 @@
 
 Die HTML-Startseiten enthalten bereits beim ersten Abruf die Vorstellung, veröffentlichte Projekte und direkte Kontaktmöglichkeiten. Beide Sprachen verwenden dieselbe Person und dieselben öffentlichen Profil-Links in [data/profile.ts](../../data/profile.ts). Das strukturierte Profil beschreibt Manuel Fahrenholz als MrBubbles. Es enthält keine private Telefonnummer oder Straßenanschrift.
 
+Ohne JavaScript zeigen die Profilseiten dieselben veröffentlichten Geschichten und Stationen als Liste. `static-profile.tsx` verwendet dafür den bereits geladenen Stand. Der Text der Rollen erlaubt grundlegende Markdown-Formatierung ohne eingebettete Bilder und HTML.
+
+Die JSON-LD-Daten verbinden die Sprachfassungen und verweisen auf Vorstellung, Kontakt und Datenschutz. Eine Berufsbezeichnung und Organisation erscheinen nur bei genau einer offenen Rolle eines als aktuell markierten Arbeitgebers. Bei fehlender Veröffentlichung entfallen beide Angaben.
+
 ## Adressen und Quellen
 
 | Adresse                         | Antwort                                                                                                   |

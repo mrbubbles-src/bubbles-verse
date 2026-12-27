@@ -29,6 +29,8 @@ Der Sprachwechsel lädt ein neues Dokument. Die Startseite wartet dafür auf ihr
 
 ## Öffentliche Darstellung
 
+Ohne JavaScript bleiben die Geschichten der Maskottchen und die Rollen im Werdegang direkt lesbar. Die Profilbeschreibung ist unter `#about`, der Kontakt unter `#kontakt` erreichbar.
+
 Die [Hinweise zu Markdown, Suchfreigabe und HTTP-Prüfung](docs/contracts/public-profile.md) erklären die zweite Darstellung der Profile unter `/de.md` und `/en.md`. `/llms.txt` führt zu beiden Fassungen. Die Indexierung bleibt bis zur Freigabe für die öffentliche Umgebung ausgeschaltet.
 
 Die [Linkbilder](../../packages/social-cards/README.md) entstehen mit `next/og`. Über `/api/og/de` und `/api/og/en` lässt sich das jeweilige Motiv direkt prüfen. Die Rechtstexte teilen sich das Bild der gewählten Sprache. Die Bildtexte sind unabhängig von Entwürfen im Dashboard.
