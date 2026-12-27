@@ -46,7 +46,7 @@
   font-weight: 500;
   white-space: nowrap;
   text-decoration: none;
-  --footer-hover: var(--footer-highlight, var(--foreground));
+  --footer-hover: var(--footer-highlight, var(--link-hover, var(--foreground)));
 }
 
 .bubbles-footer a::after {

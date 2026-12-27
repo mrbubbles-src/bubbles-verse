@@ -9,6 +9,7 @@ import { createUuid } from '@/lib/uuid';
 
 import { useState } from 'react';
 
+import { FileDropInput } from '@bubbles/ui/components/file-drop-input';
 import { toast } from '@bubbles/ui/lib/sonner';
 import {
   Field,
@@ -16,16 +17,11 @@ import {
   FieldDescription,
   FieldError,
   FieldLabel,
-  FieldSeparator,
 } from '@bubbles/ui/shadcn/field';
-import { Input } from '@bubbles/ui/shadcn/input';
 
+import { ImportExamples } from '@/components/utility/import-examples';
 import { useAppStore } from '@/context/app-store';
 import { useCopy } from '@/i18n/client';
-
-type InputChangeEvent = Parameters<
-  NonNullable<React.ComponentProps<'input'>['onChange']>
->[0];
 
 /** Validate imported quizzes, handing one draft to the editor or saving a validated batch. */
 export function QuizImport({
@@ -44,12 +40,14 @@ export function QuizImport({
   /**
    * Imports a quiz JSON file into the current draft title and question list.
    *
-   * @param event - File input change event carrying the selected `.json` file.
    * @returns A promise that resolves after file validation and draft updates.
    */
-  const handleQuizFileImport = async (event: InputChangeEvent) => {
+  const handleQuizFileImport = async (
+    source: File,
+    input: HTMLInputElement
+  ) => {
     try {
-      const selection = await readSelection(event.currentTarget);
+      const selection = await readSelection(input, source);
       if (!selection) return;
       const result = parseQuizImportPayload(selection.text);
       if (result.status === 'invalid-json') {
@@ -125,34 +123,33 @@ export function QuizImport({
   };
 
   return (
-    <>
-      {' '}
-      <FieldSeparator>{t('Import')}</FieldSeparator>
-      <Field>
-        <FieldLabel htmlFor="quiz-import-file" className="text-lg/relaxed">
-          {t('Import quiz from JSON')}
-        </FieldLabel>
-        <FieldContent className="gap-2">
-          <Input
-            id="quiz-import-file"
-            type="file"
-            accept=".json,application/json"
-            onChange={handleQuizFileImport}
-            className="h-10 max-w-full text-base/relaxed file:my-1 file:mr-5 file:cursor-pointer file:rounded-md file:border-accent/50 file:bg-accent/10 file:px-5 file:text-base/relaxed file:text-muted-foreground/70"
-          />
-          <FieldDescription className="text-base/relaxed text-muted-foreground/70">
+    <Field>
+      <FieldLabel htmlFor="quiz-import-file" className="text-lg/relaxed">
+        {t('Import quiz from JSON')}
+      </FieldLabel>
+      <FieldContent className="gap-2">
+        <FileDropInput
+          id="quiz-import-file"
+          aria-describedby="quiz-import-notice"
+          accept=".json,application/json"
+          onFile={handleQuizFileImport}
+          onReject={(message) => {
+            setImportError(message);
+            setImportNotice(null);
+          }}
+        />
+        <FieldDescription id="quiz-import-notice">
+          {t(
+            'One quiz opens as a draft. An array of quizzes saves immediately.'
+          )}
+        </FieldDescription>
+        <ImportExamples label={t('Quiz file example')}>
+          <p>
             {t(
-              'Import one quiz object or an array of quiz objects. Each quiz needs'
-            )}{' '}
-            <code>title</code>
-            {t(', optional')} <code>description</code>
-            {t(', and')} <code>questions</code> {t('with')} <code>prompt</code>{' '}
-            {t('and')} <code>answer</code>
-            {t(
-              '. Single quiz files load into your draft (not saved until you click Save Quiz). Arrays save quizzes right away.'
+              'Include a title and questions with a prompt and an answer. The description is optional.'
             )}
-          </FieldDescription>
-          <pre className="overflow-x-auto rounded-md border border-border/60 bg-background/40 p-3 text-sm/relaxed text-foreground">
+          </p>
+          <pre>
             {`{
   "title": "Math Quiz",
   "description": "Optional",
@@ -161,14 +158,14 @@ export function QuizImport({
   ]
 }`}
           </pre>
-          {importError ? <FieldError>{importError}</FieldError> : null}
-          {importNotice ? (
-            <p className="text-base/relaxed text-muted-foreground">
-              {importNotice}
-            </p>
-          ) : null}
-        </FieldContent>
-      </Field>
-    </>
+        </ImportExamples>
+        {importError ? <FieldError>{importError}</FieldError> : null}
+        {importNotice ? (
+          <p className="text-base/relaxed text-muted-foreground">
+            {importNotice}
+          </p>
+        ) : null}
+      </FieldContent>
+    </Field>
   );
 }

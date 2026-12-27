@@ -19,8 +19,7 @@ export default async function AboutPage() {
     <MainWrapper>
       <section className="flex flex-col gap-3">
         <h1 className="font-heading text-2xl font-extrabold tracking-tight">
-          {t('About It Counts')}{' '}
-          <span className="text-xs text-muted-foreground/70">(v1.0.0)</span>
+          {t('About It Counts')}
         </h1>
         <p className="text-sm/relaxed text-muted-foreground">
           {t(
@@ -51,7 +50,7 @@ export default async function AboutPage() {
           {[...XP_TIERS].reverse().map((tier) => (
             <div
               key={tier.minimumMinutes}
-              className="flex items-center justify-between rounded-lg border border-border bg-card px-3 py-2 text-sm">
+              className="flex items-center justify-between rounded-xs bg-muted/40 px-3 py-2 text-sm">
               <span className="text-muted-foreground">
                 {tier.minimumMinutes}+ min
               </span>
@@ -59,7 +58,7 @@ export default async function AboutPage() {
             </div>
           ))}
         </div>
-        <p className="text-xs text-muted-foreground/70">
+        <p className="text-sm text-muted-foreground">
           {t(
             'Daily cap: 5 XP at 30+ minutes. Multiple logs per day are aggregated.'
           )}
@@ -75,9 +74,7 @@ export default async function AboutPage() {
         </p>
         <div className="flex flex-col gap-3">
           {LEVEL_DEFINITIONS.map((def) => (
-            <div
-              key={def.level}
-              className="flex flex-col gap-1 rounded-lg border border-border bg-card px-4 py-3">
+            <div key={def.level} className="flex flex-col gap-1 py-1">
               <h3 className="text-sm font-semibold">Level {def.level}</h3>
               <p className="text-xs text-muted-foreground">
                 {def.requirements.map((text) => label(text)).join(' ')}
@@ -87,13 +84,13 @@ export default async function AboutPage() {
                   {t('Weekly target:')} {def.weeklyXpTarget} XP
                 </p>
               )}
-              <p className="text-xs text-muted-foreground/70">
+              <p className="text-sm text-muted-foreground">
                 {t('Unlocked:')}{' '}
                 {def.unlockedAbilities.map((text) => label(text)).join(', ')}
               </p>
             </div>
           ))}
-          <p className="text-xs text-muted-foreground/70">
+          <p className="text-sm text-muted-foreground">
             {t('More levels will be added in the future.')}
           </p>
         </div>

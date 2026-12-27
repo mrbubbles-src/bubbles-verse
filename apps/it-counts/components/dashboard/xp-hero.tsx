@@ -53,7 +53,7 @@ export function XpHero() {
 
   return (
     <section className="w-full">
-      <h1 className="text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+      <h1 className="text-sm font-medium text-muted-foreground">
         <span className="sr-only">It Counts · </span>
         Level {level} ·{' '}
         <span className={displayedWeek > 4 ? ON_TRACK_TEXT_STYLES : undefined}>
@@ -76,7 +76,7 @@ export function XpHero() {
       </div>
 
       <div className="mt-2 flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center rounded-full border border-border/70 bg-muted/60 px-3 py-1 text-xs font-medium text-muted-foreground">
+        <span className="text-sm text-muted-foreground">
           {xpToGo} {t('XP to go')}
         </span>
         <StatusBadge overXp={overXp} />
@@ -88,34 +88,33 @@ export function XpHero() {
       </div>
 
       <div className="mt-6">
-        <div className="flex items-baseline justify-between">
-          <p className="text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
-            {t('Today')}
-          </p>
-          {todayEntries.length > 0 && (
-            <p className="text-sm font-semibold text-primary">
-              {todayTotalMin} min · {todayXp} XP
-            </p>
-          )}
-        </div>
-
         {todayEntries.length === 0 ? (
-          <p className="mt-2 text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {t('No entries yet today.')}
           </p>
         ) : (
-          <div className="mt-2 grid grid-cols-3 gap-2">
-            {todayEntries.map((entry) => (
-              <span
-                key={entry.id}
-                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-border/70 bg-muted/40 px-3 py-1 text-xs font-medium text-foreground">
-                {entry.durationMin} min
-                <span className="text-muted-foreground">
-                  {formatLogTime(entry.loggedAt, language)}
+          <>
+            <div className="flex items-baseline justify-between">
+              <p className="text-sm font-medium text-muted-foreground">
+                {t('Today')}
+              </p>
+              <p className="text-sm font-semibold text-primary">
+                {todayTotalMin} min · {todayXp} XP
+              </p>
+            </div>
+            <div className="mt-2 grid grid-cols-3 gap-2">
+              {todayEntries.map((entry) => (
+                <span
+                  key={entry.id}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xs border border-border/70 bg-muted/40 px-3 py-1 text-xs font-medium text-foreground">
+                  {entry.durationMin} min
+                  <span className="text-muted-foreground">
+                    {formatLogTime(entry.loggedAt, language)}
+                  </span>
                 </span>
-              </span>
-            ))}
-          </div>
+              ))}
+            </div>
+          </>
         )}
       </div>
     </section>

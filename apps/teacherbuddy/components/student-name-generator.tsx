@@ -62,7 +62,7 @@ export default function StudentNameGenerator() {
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-10 sm:px-6">
       <header className="flex flex-col gap-2">
-        <p className="text-sm font-semibold tracking-[0.2em] text-muted-foreground uppercase">
+        <p className="text-sm font-medium text-muted-foreground">
           Teacherbuddy
         </p>
         <h1 className="text-3xl font-semibold sm:text-4xl">
@@ -108,7 +108,7 @@ export default function StudentNameGenerator() {
         </CardHeader>
         <CardContent className="flex flex-col gap-4 lg:gap-5 lg:px-6 lg:text-base/relaxed xl:gap-6 xl:px-8">
           <div className="flex min-h-[140px] flex-col justify-center rounded-lg border border-dashed border-border/60 bg-background/60 px-4 py-6 text-center">
-            <p className="text-sm font-semibold tracking-[0.2em] text-muted-foreground uppercase lg:text-base">
+            <p className="text-sm font-medium text-muted-foreground lg:text-base">
               Selected Student
             </p>
             <p className="mt-3 line-clamp-2 text-2xl font-semibold sm:text-3xl lg:text-4xl">

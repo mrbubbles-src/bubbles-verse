@@ -5,6 +5,7 @@ import type {
   BubblesSidebarLayoutClassNames,
   BubblesSidebarUser,
 } from '@bubbles/ui/lib/bubbles-sidebar';
+import type { Route } from 'next';
 import type { ReactNode } from 'react';
 
 import Image from 'next/image';
@@ -30,6 +31,7 @@ import { BubblesSidebarUserMenu } from './bubbles-sidebar-user-menu';
 type BubblesSidebarLayoutProps = {
   sidebarData: BubblesSidebarData;
   user?: BubblesSidebarUser;
+  sidebarFooter?: ReactNode;
   defaultOpen?: boolean;
   header?: ReactNode;
   children: ReactNode;
@@ -44,6 +46,7 @@ type BubblesSidebarLayoutProps = {
 export function BubblesSidebarLayout({
   sidebarData,
   user,
+  sidebarFooter,
   defaultOpen = true,
   header,
   children,
@@ -59,9 +62,15 @@ export function BubblesSidebarLayout({
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton
-                render={<Link href={sidebarData.brand.href} />}
+                render={
+                  <Link
+                    href={sidebarData.brand.href as Route}
+                    prefetch={sidebarData.brand.prefetch}
+                    aria-label={sidebarData.brand.label}
+                  />
+                }
                 size="lg"
-                tooltip="Home"
+                tooltip={sidebarData.brand.label ?? 'Home'}
                 className="h-20 rounded-2xl px-4 text-sm font-semibold group-data-[collapsible=icon]:size-12! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!">
                 <span className="hidden shrink-0 items-center justify-center group-data-[collapsible=icon]:flex">
                   <Image
@@ -91,12 +100,12 @@ export function BubblesSidebarLayout({
           <BubblesSidebarNav sections={sidebarData.sections} />
         </SidebarContent>
         {user ? (
-          <>
-            <SidebarFooter className={classNames?.sidebarFooter}>
-              <BubblesSidebarUserMenu user={user} />
-            </SidebarFooter>
-          </>
-        ) : null}
+          <SidebarFooter className={classNames?.sidebarFooter}>
+            <BubblesSidebarUserMenu user={user} />
+          </SidebarFooter>
+        ) : (
+          sidebarFooter
+        )}
         <SidebarRail />
       </Sidebar>
       <SidebarInset as="div" className={classNames?.sidebarInset}>

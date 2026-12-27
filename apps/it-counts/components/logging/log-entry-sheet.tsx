@@ -333,17 +333,20 @@ export function LogEntrySheet() {
     <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetContent
         side="bottom"
-        style={{ bottom: keyboardOffset }}
-        className="mx-auto w-full max-w-md rounded-t-[1.75rem] border-x-0 border-b-0 px-0">
+        style={{
+          bottom: keyboardOffset,
+          maxHeight: `calc(100dvh - ${keyboardOffset}px - 0.75rem)`,
+        }}
+        className="mx-auto w-full max-w-md overflow-y-auto overscroll-contain rounded-t-xs border-x-0 border-b-0 px-0">
         <div
-          className="mx-auto mt-3 h-1.5 w-12 rounded-full bg-border"
+          className="mx-auto mt-3 h-1.5 w-12 shrink-0 rounded-full bg-border"
           aria-hidden="true"
         />
-        <SheetHeader className="gap-2 pr-12">
+        <SheetHeader className="gap-2 py-4 pr-12">
           <SheetTitle className="text-lg/relaxed font-semibold">
             {t('Log Activity')}
           </SheetTitle>
-          <SheetDescription className="text-sm/relaxed">
+          <SheetDescription className="text-sm/relaxed [@media(max-height:30rem)]:sr-only">
             {t('Minutes moved today. Fast in, fast out.')}
           </SheetDescription>
         </SheetHeader>

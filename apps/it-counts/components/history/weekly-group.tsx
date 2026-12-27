@@ -65,10 +65,10 @@ export function WeeklyGroup({
       aria-label={t('Week of {0}', weekStart)}
       className="w-full space-y-3">
       <div className="flex items-baseline justify-between">
-        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+        <h2 className="text-sm font-semibold">
           {formatShortDate(weekStart, language)} –{' '}
           {formatShortDate(weekEnd, language)}
-        </p>
+        </h2>
         <p className="text-xs text-muted-foreground">{weeklyXp} XP</p>
       </div>
 

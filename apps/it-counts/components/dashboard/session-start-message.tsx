@@ -42,5 +42,10 @@ export function SessionStartMessage() {
     return null;
   }
 
-  return <MotivationalMessage message={message} className="mb-8" />;
+  return (
+    <MotivationalMessage
+      message={message}
+      className="mx-auto w-full max-w-none"
+    />
+  );
 }

@@ -12,9 +12,5 @@ export async function generateMetadata() {
  * Shows the play card and fallback skeleton for pre-hydration rendering.
  */
 export default function Page() {
-  return (
-    <div className="mx-auto max-w-6xl">
-      <QuizPlayCard skeleton={<QuizPlayCardSkeleton />} />
-    </div>
-  );
+  return <QuizPlayCard skeleton={<QuizPlayCardSkeleton />} />;
 }

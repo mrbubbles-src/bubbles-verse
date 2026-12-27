@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Support parent icons, item counts and per-link prefetch settings in the sidebar. Share single-file drops with keyboard-accessible native inputs.
+
+- Allow long breadcrumb labels to wrap on narrow screens.
+
+- Share page gutters, spacing and a dark blurred dialog backdrop. Keep table text inset from hover backgrounds.
+
+- Show transparent local app icons in the language-aware app menu and mark the current app as unavailable for navigation. Position compact header hints below their controls.
+
+- Allow sidebar sections to collapse. A group can provide a direct link next to its independent disclosure button.
+
 - Show the Website’s illustrated Earth next to the destination language. Preserve each application’s route, filters and deep link.
 
 - Load icons in the shared primitives through `@bubbles/ui/lib/hugeicons` so isolated test workers import only the curated set.

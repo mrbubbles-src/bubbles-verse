@@ -5,9 +5,10 @@ import { formatStudentName } from '@/lib/students';
 import { useMemo } from 'react';
 
 import { Button } from '@bubbles/ui/shadcn/button';
-import { Card, CardContent } from '@bubbles/ui/shadcn/card';
+import { CardContent } from '@bubbles/ui/shadcn/card';
 
 import { ClassToolHeader } from '@/components/classes/class-tool-header';
+import { ToolPanel } from '@/components/ui/tool-panel';
 import { useAppStore } from '@/context/app-store';
 import { useCopy } from '@/i18n/client';
 
@@ -51,11 +52,7 @@ export default function GeneratorCard({
   }
 
   return (
-    <Card className="relative overflow-hidden rounded-xl border-border/50 py-6 shadow-md lg:gap-6 xl:gap-8 xl:py-8">
-      <div
-        className="absolute top-0 left-0 h-full w-1 rounded-l-xl"
-        style={{ backgroundColor: 'var(--chart-2)', opacity: 0.6 }}
-      />
+    <ToolPanel>
       <ClassToolHeader
         title={t('Random Student Pick')}
         description={t(
@@ -64,9 +61,9 @@ export default function GeneratorCard({
         countLabel={t('{0} remaining', remainingStudents.length)}
         accent="var(--chart-2)"
       />
-      <CardContent className="flex flex-col gap-4 px-6 text-base/relaxed text-muted-foreground lg:gap-5 xl:gap-6 xl:px-8">
-        <div className="flex h-[160px] flex-col justify-center rounded-lg border border-dashed border-border/60 bg-background/60 px-4 py-6 text-center">
-          <p className="text-sm font-semibold tracking-[0.2em] text-muted-foreground uppercase lg:text-base">
+      <CardContent className="flex flex-col gap-4 text-base/relaxed text-muted-foreground lg:gap-5 xl:gap-6">
+        <div className="flex h-[160px] flex-col justify-center rounded-xs bg-card px-4 py-6 text-center">
+          <p className="text-sm font-medium text-muted-foreground lg:text-base">
             {t('Selected Student')}
           </p>
           <p className="mt-3 line-clamp-3 text-xl font-semibold sm:text-2xl lg:text-3xl">
@@ -98,6 +95,6 @@ export default function GeneratorCard({
           </Button>
         </div>
       </CardContent>
-    </Card>
+    </ToolPanel>
   );
 }

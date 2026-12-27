@@ -28,7 +28,7 @@ export function DailyGroup({
   const dailyXp = calculateDailyXp(totalMinutes);
 
   return (
-    <article className="w-full space-y-2 rounded-xl bg-muted/40 px-4 py-3 text-sm">
+    <article className="w-full space-y-2 rounded-xs bg-muted/40 px-4 py-3 text-sm">
       <p className="font-medium text-foreground">
         <time dateTime={date}>
           {language === 'de' ? date.split('-').reverse().join('.') : date}

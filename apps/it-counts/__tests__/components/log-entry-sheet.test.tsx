@@ -246,12 +246,18 @@ describe('LogEntrySheet', () => {
     vi.stubGlobal('visualViewport', viewport);
     try {
       const { unmount } = render(<LogEntrySheet />);
-      expect(screen.getByRole('dialog')).toHaveStyle({ bottom: '170px' });
+      expect(screen.getByRole('dialog')).toHaveStyle({
+        bottom: '170px',
+        'max-height': `${window.innerHeight - 170 - 12}px`,
+      });
       viewport.height = window.innerHeight;
       act(() => {
         viewport.dispatchEvent(new Event('resize'));
       });
-      expect(screen.getByRole('dialog')).toHaveStyle({ bottom: '0px' });
+      expect(screen.getByRole('dialog')).toHaveStyle({
+        bottom: '0px',
+        'max-height': `${window.innerHeight - 12}px`,
+      });
       unmount();
       expect(remove).toHaveBeenCalledWith('scroll', expect.any(Function));
       expect(remove).toHaveBeenCalledWith('resize', expect.any(Function));

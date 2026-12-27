@@ -150,7 +150,7 @@ export function TimerPresets({
 
   return (
     <div className="mt-4">
-      <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
+      <p className="text-xs font-medium text-muted-foreground">
         {t('Presets')}
       </p>
       <div className="mt-2 flex items-center gap-2">
@@ -305,7 +305,7 @@ export default function QuizTimerCard() {
           align="center"
           className="w-[min(92vw,22rem)] p-4 md:w-88">
           {/* Editable time fields */}
-          <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
+          <p className="text-xs font-medium text-muted-foreground">
             {t('Set time')}
           </p>
           <div className="mt-2 flex items-center justify-center gap-1">
@@ -437,7 +437,7 @@ export default function QuizTimerCard() {
                 strokeWidth={2}
                 className="size-3.5 text-muted-foreground"
               />
-              <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
+              <p className="text-xs font-medium text-muted-foreground">
                 {t('Volume')}
               </p>
             </div>

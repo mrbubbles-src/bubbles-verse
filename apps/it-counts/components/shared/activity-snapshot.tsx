@@ -43,7 +43,7 @@ export function ActivitySkeleton({ history = false }: { history?: boolean }) {
       </noscript>
       <div
         aria-hidden="true"
-        className="space-y-8 [@media(scripting:none)]:hidden">
+        className="space-y-(--page-gap) [@media(scripting:none)]:hidden">
         {history ? (
           <>
             <Skeleton className="h-8 w-32" />
@@ -61,7 +61,7 @@ export function ActivitySkeleton({ history = false }: { history?: boolean }) {
           </>
         ) : (
           <>
-            <div className="mx-auto max-w-xs space-y-3 pb-5">
+            <div className="mx-auto max-w-xs space-y-3">
               <Skeleton className="mx-auto h-4 w-4/5" />
               <Skeleton className="mx-auto h-4 w-1/2" />
             </div>

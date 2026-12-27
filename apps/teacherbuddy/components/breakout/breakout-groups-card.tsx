@@ -14,11 +14,12 @@ import {
 } from '@bubbles/ui/lib/hugeicons';
 import { toast } from '@bubbles/ui/lib/sonner';
 import { Button } from '@bubbles/ui/shadcn/button';
-import { Card, CardContent } from '@bubbles/ui/shadcn/card';
+import { CardContent } from '@bubbles/ui/shadcn/card';
 import { Input } from '@bubbles/ui/shadcn/input';
 
 import { ClassToolHeader } from '@/components/classes/class-tool-header';
 import GeneratorCardSkeleton from '@/components/loading/generator-card-skeleton';
+import { ToolPanel } from '@/components/ui/tool-panel';
 import { useAppStore } from '@/context/app-store';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 import { useCopy } from '@/i18n/client';
@@ -128,11 +129,7 @@ export default function BreakoutGroupsCard() {
   }
 
   return (
-    <Card className="relative overflow-hidden rounded-xl border-border/50 py-6 shadow-md lg:gap-6 xl:gap-8 xl:py-8">
-      <div
-        className="absolute top-0 left-0 h-full w-1 rounded-l-xl"
-        style={{ backgroundColor: 'var(--chart-4)', opacity: 0.6 }}
-      />
+    <ToolPanel>
       <ClassToolHeader
         title={t('Breakout Rooms')}
         description={t(
@@ -144,8 +141,8 @@ export default function BreakoutGroupsCard() {
         )}
         accent="var(--chart-4)"
       />
-      <CardContent className="flex flex-col gap-4 px-6 text-base/relaxed text-muted-foreground lg:gap-5 xl:gap-6 xl:px-8">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+      <CardContent className="flex flex-col gap-4 text-base/relaxed text-muted-foreground lg:gap-5 xl:gap-6">
+        <div className="flex flex-col gap-3 @min-[38rem]/tool:flex-row @min-[38rem]/tool:items-end">
           <label className="flex flex-1 flex-col gap-1 text-sm font-medium text-foreground lg:text-base">
             {t('Group size')}
             <Input
@@ -204,16 +201,16 @@ export default function BreakoutGroupsCard() {
             {groups.map((group, index) => (
               <div
                 key={group.map((student) => student.id).join(':')}
-                className="flex w-full flex-col rounded-md border border-border/60 px-3 py-2 sm:w-fit sm:min-w-72">
+                className="flex w-full min-w-0 flex-col rounded-xs bg-card px-4 py-3 wrap-anywhere @min-[38rem]/tool:w-fit @min-[38rem]/tool:min-w-72">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm/relaxed font-medium tracking-[0.2em] text-muted-foreground uppercase">
+                  <p className="text-sm/relaxed font-medium text-muted-foreground">
                     {t('Group')} {index + 1}
                   </p>
                   <Button
                     disabled={copiedGroupIndex === index}
                     type="button"
                     variant="ghost"
-                    size="icon-sm"
+                    size="icon-lg"
                     aria-label={
                       copiedGroupIndex === index
                         ? t('Copied group {0}', index + 1)
@@ -265,7 +262,7 @@ export default function BreakoutGroupsCard() {
             ))}
           </div>
         ) : (
-          <div className="flex min-h-[100px] flex-col justify-center rounded-md border border-dashed border-border/60 bg-background/60 px-4 py-3">
+          <div className="flex min-h-[100px] flex-col justify-center rounded-xs bg-card px-4 py-3">
             <p className="text-sm text-muted-foreground lg:text-base">
               {t('Generate groups to see the breakout room list.')}
             </p>
@@ -281,6 +278,6 @@ export default function BreakoutGroupsCard() {
           </div>
         )}
       </CardContent>
-    </Card>
+    </ToolPanel>
   );
 }

@@ -2,6 +2,7 @@ import { metadataFor } from '@/lib/social';
 
 import Link from 'next/link';
 
+import MainWrapper from '@/components/global/main-wrapper';
 import { getCopy } from '@/i18n/server';
 
 export async function generateMetadata() {
@@ -16,14 +17,18 @@ export default async function LogPage() {
   const { t, href } = await getCopy();
 
   return (
-    <main className="mx-auto flex min-h-svh w-full max-w-md flex-col items-center justify-center px-4">
-      <h1 className="mb-4">{t('Log Activity')}</h1>
-      <p className="text-center text-muted-foreground">
+    <MainWrapper>
+      <h1 className="font-heading text-2xl font-extrabold tracking-tight">
+        {t('Log Activity')}
+      </h1>
+      <p className="text-muted-foreground">
         {t('Duration logging now opens directly from the dashboard.')}
       </p>
-      <Link href={href()} className="touch-hitbox mt-6 text-primary underline">
+      <Link
+        href={href()}
+        className="touch-hitbox self-start text-primary underline underline-offset-4">
         {t('Back to dashboard')}
       </Link>
-    </main>
+    </MainWrapper>
   );
 }

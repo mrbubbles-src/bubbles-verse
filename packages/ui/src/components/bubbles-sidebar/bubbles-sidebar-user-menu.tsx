@@ -1,6 +1,7 @@
 'use client';
 
 import type { BubblesSidebarUser } from '@bubbles/ui/lib/bubbles-sidebar';
+import type { Route } from 'next';
 
 import Link from 'next/link';
 
@@ -96,7 +97,7 @@ export function BubblesSidebarUserMenu({ user }: BubblesSidebarUserMenuProps) {
             <DropdownMenuGroup>
               <DropdownMenuItem className="p-0">
                 <Link
-                  href={user.dashboardHref}
+                  href={user.dashboardHref as Route}
                   className="flex w-full items-center gap-2 px-2 py-1 text-inherit">
                   <HugeiconsIcon icon={Home01Icon} strokeWidth={2} />
                   <span>Dashboard</span>
@@ -104,7 +105,7 @@ export function BubblesSidebarUserMenu({ user }: BubblesSidebarUserMenuProps) {
               </DropdownMenuItem>
               <DropdownMenuItem className="p-0">
                 <Link
-                  href={user.settingsHref}
+                  href={user.settingsHref as Route}
                   className="flex w-full items-center gap-2 px-2 py-1 text-inherit">
                   <HugeiconsIcon icon={User02Icon} strokeWidth={2} />
                   <span>
