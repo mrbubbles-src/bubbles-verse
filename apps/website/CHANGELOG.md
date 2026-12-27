@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Verbinde auf dem Handy den Namen, das Porträt und Köln zu einem eigenen Einstieg. Der Sternenhimmel begleitet alle Abschnitte. Tasse, Lichtpunkte und Sterne lassen sich gemeinsam pausieren.
+
+- Zeige Porträt und Namen direkt am Spruch. Im Orbit wechseln bei größeren Familien die äußeren Figuren, während die ausgewählte Geschichte stehen bleibt. „The Crew“ stellt die vier am Schreibtisch in einem eigenen Abschnitt vor.
+
 - Nutze den geprüften Dashboard-Feed für Markdown über mehrere Serverinstanzen hinweg. Nach einem Ausfall wartet der erste Abruf ab zehn Sekunden auf den neuen Stand.
 
 - Unterscheide auf Vercel HTML und Markdown im Browsercache für `/de` und `/en`. Prüfe beide Wechselrichtungen mit Chromium.

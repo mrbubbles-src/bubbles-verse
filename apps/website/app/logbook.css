@@ -6,10 +6,13 @@ h2 {
 }
 
 /* Place the dates on the same axis as the final, non-interactive entry. */
+.career-band {
+  padding-block: clamp(4.5rem, 9vw, 8rem);
+}
+
 .career {
   display: grid;
   gap: 2.25rem;
-  margin-block: clamp(4.5rem, 9vw, 8rem);
 }
 
 .timeline {
@@ -35,12 +38,24 @@ h2 {
 }
 
 .timeline [data-slot='scroll-area-scrollbar'] {
+  opacity: 0;
   width: 0.75rem;
   border: none;
   padding-inline: 0.2rem;
   --track-color: color-mix(in oklch, var(--border) 50%, transparent);
   background: linear-gradient(var(--track-color), var(--track-color)) center /
     2px 100% no-repeat;
+}
+
+@media (hover: hover) {
+  .timeline:hover [data-slot='scroll-area-scrollbar'] {
+    opacity: 1;
+  }
+}
+
+.timeline:has(:focus-visible) [data-slot='scroll-area-scrollbar'],
+.timeline [data-slot='scroll-area-scrollbar']:active {
+  opacity: 1;
 }
 
 .timeline [data-slot='scroll-area-thumb'] {
@@ -156,6 +171,69 @@ span.station-marker {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .timeline [data-slot='scroll-area-scrollbar'] {
+    transition: opacity 160ms ease-out;
+  }
+
+  /* The light follows the available line between two icons, even when
+     a station expands. The three visible segments take turns. */
+  .timeline :is(.station, .family):not(:last-child)::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    left: 9px;
+    width: 9px;
+    inset-block: calc(var(--marker-y) + 1.375rem)
+      calc(1.375rem - var(--marker-y));
+    color: var(--accent);
+    background: radial-gradient(
+        circle at 34% 38%,
+        white 0.5px,
+        currentColor 2.5px,
+        transparent 4.5px
+      )
+      center -1rem / 100% 10px no-repeat;
+    animation:
+      connect-stations 7.8s ease-in-out 0.2s infinite,
+      station-colors 23.4s steps(1) infinite;
+  }
+
+  .timeline :is(.station, .family):nth-child(3n + 2)::after {
+    animation-delay:
+      1.8s,
+      -7.8s;
+  }
+  .timeline :is(.station, .family):nth-child(3n)::after {
+    animation-delay:
+      3.4s,
+      -15.6s;
+  }
+  .timeline[data-still='true'] :is(.station, .family)::after {
+    animation-play-state: paused;
+  }
+
+  @keyframes station-colors {
+    0% {
+      color: var(--accent);
+    }
+    33.333% {
+      color: var(--primary);
+    }
+    66.667% {
+      color: #77ccdb;
+    }
+  }
+
+  @keyframes connect-stations {
+    0% {
+      background-position-y: -1rem;
+    }
+    20%,
+    100% {
+      background-position-y: calc(100% + 1rem);
+    }
+  }
+
   .timeline [data-slot='scroll-area-viewport'] {
     scroll-behavior: smooth;
   }

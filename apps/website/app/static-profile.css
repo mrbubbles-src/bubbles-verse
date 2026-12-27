@@ -3,6 +3,7 @@
   .site-header .theme-toggle,
   .intro .sky-control,
   .intro .summon-dragon,
+  .orbit-browse,
   .project-band > .wrap button,
   .career .timeline,
   .siblings [role='tabpanel'] {
@@ -28,9 +29,10 @@
   }
 
   /* Keep project fragments pointing to the start of the stories. */
-  .siblings [role='tablist'] {
+  .siblings [role='tablist'][data-orbit] {
     visibility: hidden;
     height: 0;
+    min-height: 0;
     overflow: hidden;
   }
 

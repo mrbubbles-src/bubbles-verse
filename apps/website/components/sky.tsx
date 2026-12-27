@@ -40,17 +40,16 @@ const stars = [
   [97, 81, 2.7, 1.8],
 ] as const;
 
+// Stagger the peaks along both edges and leave the reading column quiet.
 const marginStars = [
-  [2, 34, 4.7, 2],
-  [5, 83, 3.8, 1.4],
-  [11, 15, 4.2, 0.3],
-  [21, 70, 3.9, 1.7],
-  [32, 8, 4.8, 3.6],
-  [62, 11, 4.5, 2.4],
-  [79, 83, 5.1, 1.9],
-  [87, 41, 3.7, 0.6],
-  [94, 65, 4.9, 2.2],
-  [98, 18, 4, 0.9],
+  [2, 34, 11, 0],
+  [78, 2, 11, 11.3],
+  [3, 83, 11, 9.7],
+  [97, 54, 11, 8.1],
+  [32, 2, 11, 6.5],
+  [98, 18, 11, 4.9],
+  [5, 9, 11, 3.3],
+  [94, 92, 11, 1.7],
 ] as const;
 
 /** Scatters small, individually phased highlights over the fixed star pattern. */
@@ -77,30 +76,34 @@ function Starlight({ margin = false }: { margin?: boolean }) {
  * visitor after a quiet interval, and cancel the wait if the reader moves on.
  */
 export function SectionSky() {
-  const { ref, still } = useSkyScene<HTMLDivElement>();
-  const [passing, setPassing] = useState(false);
+  const { ref, still, visit } = useSkyScene<HTMLDivElement>();
+  const [visitor, setVisitor] = useState<ReturnType<typeof visit>>();
   const hasVisited = useRef(false);
 
   useEffect(() => {
-    if (still || passing) return;
+    if (still || visitor) return;
     const seconds = hasVisited.current
       ? 48 + Math.random() * 42
       : 5 + Math.random() * 7;
-    const timer = window.setTimeout(() => setPassing(true), seconds * 1000);
+    const timer = window.setTimeout(() => setVisitor(visit()), seconds * 1000);
     return () => window.clearTimeout(timer);
-  }, [still, passing]);
+  }, [still, visitor, visit]);
+
+  function finish() {
+    hasVisited.current = true;
+    setVisitor(undefined);
+  }
 
   return (
     <div className="section-sky" ref={ref} data-still={still} aria-hidden>
       <Starlight margin />
-      {passing && (
+      {visitor && (
         <div className="flight-path">
-          <PassingPlanet
-            onComplete={() => {
-              hasVisited.current = true;
-              setPassing(false);
-            }}
-          />
+          {visitor === 'dragon' ? (
+            <FlyingDragon onLand={finish} />
+          ) : (
+            <PassingPlanet visitor={visitor} onComplete={finish} />
+          )}
         </div>
       )}
     </div>

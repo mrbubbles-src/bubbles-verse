@@ -63,7 +63,6 @@ html {
   flex-direction: column;
   gap: 1px;
   padding: 0;
-  color: var(--primary);
   font-size: 0.64rem;
   font-weight: 680;
   line-height: 1;
@@ -138,7 +137,6 @@ html:active-view-transition .switch-hint {
   height: 1.3rem;
 }
 
-.site-header .theme-toggle,
 .site-menu nav svg {
   color: var(--primary);
 }
@@ -258,16 +256,6 @@ html:active-view-transition .switch-hint {
 @media (prefers-reduced-motion: no-preference) {
   .site-header[data-hydrated]::before {
     transition: opacity 300ms cubic-bezier(0.26, 0.6, 0.34, 1);
-  }
-
-  .language-link img {
-    transition: transform 540ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .language-link:hover img {
-      transform: rotate(-18deg) scale(1.09);
-    }
   }
 
   /* At 142% the circle reaches the opposite corner even from a viewport edge. */

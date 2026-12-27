@@ -1,7 +1,7 @@
-/* The bubbles sit in the strip of sky reserved below the introduction. */
+/* Keep the bubbles in the gap between the cathedral and the photograph. */
 .rhine-bubbles {
   position: absolute;
-  left: 50%;
+  left: 42%;
   bottom: calc(var(--sky-height) * 0.23);
   font-size: clamp(1.9rem, min(4vw, 6svh), 4rem);
 }

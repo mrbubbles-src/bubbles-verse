@@ -1,12 +1,23 @@
-import { render, screen, within } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, it, vi } from 'vitest';
 
+import { CareerViewport } from '@/components/career/career-viewport';
 import { WorkExperience } from '@/components/career/work-experience';
+import { Crew } from '@/components/crew';
 import { PrivacyNotice } from '@/components/legal/privacy';
 import { MascotFamily } from '@/components/mascot-family';
 import { Contact, SiteFooter } from '@/components/site-footer';
+import { Sky } from '@/components/sky';
+import { SkyMotionProvider } from '@/components/sky-motion';
 import { mascotAnchors } from '@/data/mascot-anchors';
 import { mascotsFor } from '@/data/mascots';
 import { getDictionary } from '@/i18n/dictionaries';
@@ -85,12 +96,159 @@ it('previews the underline without changing the open story or URL', async () => 
   const buddy = screen.getByRole('tab', { name: 'Buddy' });
   const dotty = screen.getByRole('tab', { name: 'Dotty' });
   await user.hover(dotty);
+  expect(
+    within(screen.getByRole('tabpanel')).getByRole('heading')
+  ).toHaveTextContent('Buddy');
   expect(dotty.querySelector('.moving-line')).not.toBeNull();
   expect(buddy).toHaveAttribute('aria-selected', 'true');
   expect(window.location.hash).toBe('');
   await user.unhover(dotty);
   expect(buddy.querySelector('.moving-line')).not.toBeNull();
 });
+
+it('keeps the selected portrait, full name, quote and story together across groups', async () => {
+  const user = userEvent.setup();
+  const family = Array.from({ length: 8 }, (_, i) => ({
+    id: 'key-' + i,
+    name: 'Geschwisterchen ' + i,
+    image: '/portrait-' + i + '.webp',
+    line: 'Leitsatz ' + i,
+    story: 'Geschichte ' + i,
+  }));
+  window.history.replaceState(null, '', '/de#geschwisterchen-7');
+  render(<MascotFamily labels={de.mascots} items={family} />);
+  const checkStory = (i: number) => {
+    const item = family[i]!;
+    const tab = screen.getByRole('tab', { selected: true });
+    expect(tab).toHaveAccessibleName(item.name);
+    const panel = screen.getByRole('tabpanel');
+    expect(within(panel).getByRole('heading')).toHaveTextContent(item.name);
+    expect(panel.querySelector('img')).toHaveAttribute('src', item.image);
+    expect(panel).toHaveTextContent(item.line);
+    expect(panel).toHaveTextContent(item.story);
+    expect(window.location.hash).toBe('#geschwisterchen-' + i);
+  };
+  checkStory(7);
+  expect(screen.getAllByRole('tab')).toHaveLength(5);
+  expect(screen.getByText('Alle 8 entdecken')).toBeVisible();
+  expect(screen.getByRole('tab', { name: 'Geschwisterchen 0' })).toBeVisible();
+  await user.click(screen.getByRole('button', { name: de.mascots.next }));
+  checkStory(7);
+  expect(screen.queryByRole('tab', { name: 'Geschwisterchen 0' })).toBeNull();
+  expect(screen.getByRole('tab', { name: 'Geschwisterchen 5' })).toBeVisible();
+  await user.click(screen.getByRole('button', { name: de.mascots.previous }));
+  checkStory(7);
+  expect(screen.getByRole('tab', { name: 'Geschwisterchen 0' })).toBeVisible();
+  await user.click(screen.getByRole('button', { name: de.mascots.next }));
+  await user.click(screen.getByRole('button', { name: de.mascots.next }));
+  await user.click(screen.getByRole('tab', { name: 'Geschwisterchen 5' }));
+  checkStory(5);
+  await user.keyboard('{ArrowRight}');
+  checkStory(6);
+});
+
+it.each([6, 12, 31])(
+  'cycles through %i mascots without changing the open story or URL',
+  (length) => {
+    vi.useFakeTimers();
+    try {
+      const items = Array.from({ length }, (_, i) => ({
+        ...mascots[0]!,
+        id: 'sample-' + i,
+        name: 'Sample ' + i,
+        story: 'Story ' + i,
+      }));
+      window.history.replaceState(null, '', '/de#sample-2');
+      const { container } = render(
+        <SkyMotionProvider>
+          <Sky labels={de.sky} />
+          <MascotFamily labels={de.mascots} items={items} />
+        </SkyMotionProvider>
+      );
+      const wait = (ms: number) =>
+        act(() => {
+          vi.advanceTimersByTime(ms);
+        });
+      wait(40);
+      const tabs = () =>
+        Array.from(container.querySelectorAll('[role="tab"]'), (n) => n.id);
+      const first = tabs();
+      const seen = new Set(first);
+      const center = screen.getByRole('tab', { selected: true });
+      const story = screen.getByRole('tabpanel');
+      expect(story).toHaveTextContent('Story 2');
+      for (let i = 0; i < length - 5; i++) {
+        const before = tabs();
+        wait(8500);
+        const after = tabs();
+        expect(after.filter((id) => !before.includes(id))).toHaveLength(1);
+        expect(container.querySelectorAll('.orbit-anchor')).toHaveLength(
+          length - 5
+        );
+        after.forEach((id) => seen.add(id));
+        expect(center).toHaveAttribute('aria-selected', 'true');
+        expect(story).toBeVisible();
+        expect(location.hash).toBe('#sample-2');
+      }
+      expect(seen.size).toBe(length);
+      fireEvent.click(screen.getByRole('button', { name: de.sky.pause }));
+      expect(container.querySelector('.orbit-motion')).toBeNull();
+      const stopped = tabs();
+      wait(25000);
+      expect(tabs()).toEqual(stopped);
+      fireEvent.click(screen.getByRole('button', { name: de.mascots.next }));
+      expect(tabs()).not.toEqual(stopped);
+      expect(story).toHaveTextContent('Story 2');
+    } finally {
+      vi.useRealTimers();
+    }
+  }
+);
+
+it('pauses and resumes the orbit, crew drawing and career together without changing stories', async () => {
+  const user = userEvent.setup();
+  const { container } = render(
+    <SkyMotionProvider>
+      <Sky labels={de.sky} />
+      <MascotFamily labels={de.mascots} items={mascots} />
+      <Crew labels={de.crew} />
+      <CareerViewport className="timeline" label={de.career.stations}>
+        <div data-career-summary>Station</div>
+      </CareerViewport>
+    </SkyMotionProvider>
+  );
+  const scenes = container.querySelectorAll('.orbit-stage, .mug, .timeline');
+  const checkRest = (still: boolean) => {
+    expect(scenes).toHaveLength(3);
+    for (const scene of scenes)
+      expect(scene).toHaveAttribute('data-still', String(still));
+  };
+  await waitFor(() => checkRest(false));
+  const selected = screen.getByRole('tab', { selected: true });
+  await user.click(screen.getByRole('button', { name: de.sky.pause }));
+  checkRest(true);
+  await user.click(screen.getByRole('button', { name: de.sky.resume }));
+  checkRest(false);
+  expect(screen.getByRole('tab', { selected: true })).toBe(selected);
+});
+
+it.each(['de', 'en'] as const)(
+  'identifies everyone in the crew portrait in %s',
+  async (language) => {
+    const { crew } = await getDictionary(language);
+    render(<Crew labels={crew} />);
+    const section = screen.getByRole('region', { name: 'The Crew' });
+    expect(within(section).getByRole('img')).toHaveAttribute(
+      'alt',
+      crew.portrait
+    );
+    const caption = section.querySelector('figcaption');
+    for (const member of ['Lio Codex', 'Manuel', 'Pip Dot', 'Mika ChatGPT']) {
+      expect(caption).toHaveTextContent(member);
+    }
+    expect(section).toHaveTextContent(crew.quote);
+  }
+);
 
 it('supports additional, reordered and removed siblings without hard-coded tabs', async () => {
   const user = userEvent.setup();
@@ -207,6 +365,7 @@ it('keeps duplicate names and page landmarks distinct across sorting', () => {
     { id: 'c', name: 'Kontakt' },
     { id: 'd', name: '✦' },
     { id: 'e', name: '田中' },
+    { id: 'f', name: 'Crew Title' },
   ];
   const anchors = mascotAnchors(names);
   expect(anchors).toEqual(mascotAnchors([...names].reverse()));
@@ -215,4 +374,5 @@ it('keeps duplicate names and page landmarks distinct across sorting', () => {
   expect(anchors.get('c')).toBe('kontakt-2');
   expect(anchors.get('d')).toBe('mascot');
   expect(anchors.get('e')).toBe('田中');
+  expect(anchors.get('f')).toBe('crew-title-2');
 });

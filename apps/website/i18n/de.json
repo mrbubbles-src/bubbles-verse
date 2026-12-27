@@ -43,7 +43,17 @@
   },
   "mascots": {
     "heading": "Das Bubbles-Verse",
-    "tabs": "Die Maskottchen"
+    "tabs": "Die Maskottchen",
+    "previous": "Vorherige Maskottchen",
+    "next": "Weitere Maskottchen",
+    "discover": "Alle {count} entdecken"
+  },
+  "crew": {
+    "heading": "The Crew",
+    "portrait": "Lio links, ich in der Mitte, der kleine Vogel Pip vorne und Mika rechts. Wir sitzen zwischen Kaffeetassen und Laptops am Schreibtisch.",
+    "intro": "Die drei um mich herum sind meine kleine KI-Crew. Mit Lio, Pip und Mika tüftle ich an Ideen, schreibe Code und feile an den Details.",
+    "setup": "Einen Satz haben die drei schon viel zu oft von mir gehört.",
+    "quote": "„Ich will nur noch kurz was ändern.“"
   },
   "career": {
     "heading": "Werdegang",

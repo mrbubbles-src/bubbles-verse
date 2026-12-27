@@ -16,6 +16,7 @@ const reserved = [
   'site-header',
   'about',
   'the-crew',
+  'crew-title',
 ];
 
 function slug(name: string) {

@@ -2,9 +2,11 @@
 
 import type { MouseEvent, ReactNode } from 'react';
 
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect } from 'react';
 
 import { ScrollArea } from '@bubbles/ui/shadcn/scroll-area';
+
+import { useSkyScene } from '@/components/sky-motion';
 
 /** Reveal newly opened details near the lower edge without ever scrolling the page.
  * The full panel height is available before its opening animation finishes.
@@ -47,7 +49,7 @@ export function CareerViewport({
   label: string;
   className?: string;
 }) {
-  const root = useRef<HTMLDivElement>(null);
+  const { ref: root, still } = useSkyScene<HTMLDivElement>();
 
   useLayoutEffect(() => {
     const area = root.current;
@@ -71,11 +73,12 @@ export function CareerViewport({
     for (const summary of summaries)
       observer.observe(summary, { box: 'border-box' });
     return () => observer.disconnect();
-  }, [children]);
+  }, [children, root]);
 
   return (
     <ScrollArea
       ref={root}
+      data-still={still}
       className={className}
       onClickCapture={revealDetails}
       viewportProps={{ role: 'group', 'aria-label': label }}>

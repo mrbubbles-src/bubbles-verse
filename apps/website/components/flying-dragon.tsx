@@ -1,9 +1,12 @@
+import { useId } from 'react';
+
 import '@/app/dragon.css';
 
 /** A small, hand-drawn night dragon. The shoulder, wrist, neck and tail
  * pivot separately so the downstroke lifts the body before a short glide.
  */
 export function FlyingDragon({ onLand }: { onLand: () => void }) {
+  const id = useId();
   return (
     <div
       className="dragon-flight"
@@ -22,19 +25,19 @@ export function FlyingDragon({ onLand }: { onLand: () => void }) {
         aria-hidden
         focusable="false">
         <defs>
-          <linearGradient id="drake-scales" x2="0" y2="1">
+          <linearGradient id={id + '-scales'} x2="0" y2="1">
             <stop stopColor="#d2a4f5" />
             <stop offset=".33" stopColor="#8969bc" />
             <stop offset=".67" stopColor="#594489" />
             <stop offset="1" stopColor="#332b54" />
           </linearGradient>
-          <linearGradient id="drake-sail" x1=".76" y1="0" x2=".28" y2="1">
+          <linearGradient id={id + '-sail'} x1=".76" y1="0" x2=".28" y2="1">
             <stop stopColor="#ffc2a3" />
             <stop offset=".32" stopColor="#df91b0" />
             <stop offset=".73" stopColor="#945fa3" />
             <stop offset="1" stopColor="#473069" />
           </linearGradient>
-          <linearGradient id="drake-rim">
+          <linearGradient id={id + '-rim'}>
             <stop stopColor="#ffdeab" />
             <stop offset=".47" stopColor="#ffb5a3" />
             <stop offset="1" stopColor="#cca1ff" />
@@ -59,7 +62,7 @@ export function FlyingDragon({ onLand }: { onLand: () => void }) {
           <g className="dragon-tail">
             <path
               d="M176 111C218 90 256 168 311 136Q323 128 331 116C306 173 247 148 219 137Q196 129 179 136Z"
-              fill="url(#drake-scales)"
+              fill={`url(#${id}-scales)`}
             />
             <path
               d="M185 110C226 97 268 163 313 134"
@@ -73,7 +76,7 @@ export function FlyingDragon({ onLand }: { onLand: () => void }) {
             />
             <path
               d="M319 131Q325 119 326 107L331 114 349 103 339 122 343 126Q329 124 319 131Z"
-              fill="url(#drake-sail)"
+              fill={`url(#${id}-sail)`}
               stroke="#ffcaad"
               strokeWidth="1.6"
             />
@@ -82,11 +85,11 @@ export function FlyingDragon({ onLand }: { onLand: () => void }) {
           {/* Chest, hindquarters, tucked feet and the warm edge of the belly. */}
           <path
             d="M83 117Q102 125 124 113Q151 101 186 112L207 127Q183 122 154 140Q126 157 102 139Z"
-            fill="url(#drake-scales)"
+            fill={`url(#${id}-scales)`}
           />
           <path
             d="M92 124Q116 154 151 139L175 128Q149 148 128 149T92 124"
-            fill="url(#drake-rim)"
+            fill={`url(#${id}-rim)`}
           />
           <path
             d="M168 119C149 124 158 145 185 144L206 157 225 154 216 152 225 148 209 150 193 135Q190 123 181 122"
@@ -107,16 +110,16 @@ export function FlyingDragon({ onLand }: { onLand: () => void }) {
             />
             <path
               d="M37 99Q46 79 67 88Q77 90 85 102Q99 121 124 113L123 144C88 146 76 117 63 111Q54 107 43 114L21 115 12 106 14 99Z"
-              fill="url(#drake-scales)"
+              fill={`url(#${id}-scales)`}
             />
             <path
               d="M14 106 25 111 44 109Q64 100 79 117T115 143Q93 142 76 124T45 114L22 118Z"
-              fill="url(#drake-rim)"
+              fill={`url(#${id}-rim)`}
             />
             <path
               d="M42 92Q61 86 81 63Q77 81 61 96M52 96 87 85 70 102Z"
               fill="#976eae"
-              stroke="url(#drake-rim)"
+              stroke={`url(#${id}-rim)`}
               strokeWidth="2"
             />
             <path
@@ -136,18 +139,18 @@ export function FlyingDragon({ onLand }: { onLand: () => void }) {
           <g className="near-wing" strokeLinejoin="round">
             <path
               d="M125 125Q131 85 169 53L189 49 172 119 147 129Z"
-              fill="url(#drake-sail)"
+              fill={`url(#${id}-sail)`}
             />
             <g className="wing-tips">
               <path
                 d="M140 123 170 53Q203 24 265 13L253 25Q297 32 310 81Q280 62 258 94Q237 78 210 109Q193 98 171 122Z"
-                fill="url(#drake-sail)"
+                fill={`url(#${id}-sail)`}
                 stroke="#7e538d"
                 strokeWidth="2"
               />
               <path
                 d="M171 54Q214 22 266 12L253 25Q295 30 310 81M176 53Q219 34 253 25"
-                stroke="url(#drake-rim)"
+                stroke={`url(#${id}-rim)`}
                 strokeWidth="3"
               />
               <path
@@ -168,7 +171,7 @@ export function FlyingDragon({ onLand }: { onLand: () => void }) {
             </g>
             <path
               d="M125 129Q134 70 173 51L182 42 178 56Q159 63 145 120L137 128"
-              fill="url(#drake-scales)"
+              fill={`url(#${id}-scales)`}
               stroke="#cda1f5"
               strokeWidth="2"
             />
