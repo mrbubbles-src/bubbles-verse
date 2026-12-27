@@ -1,7 +1,6 @@
 'use client';
 
 import type { OutputData } from '@editorjs/editorjs';
-import type { ChangeEvent, DragEvent } from 'react';
 
 import {
   forwardRef,
@@ -13,6 +12,10 @@ import {
 } from 'react';
 
 import {
+  FileDropInput,
+  useFileDrop,
+} from '@bubbles/ui/components/file-drop-input';
+import {
   AlertCircleIcon,
   Cancel01Icon,
   File01Icon,
@@ -22,7 +25,6 @@ import {
 } from '@bubbles/ui/lib/hugeicons';
 import { Button } from '@bubbles/ui/shadcn/button';
 import { CardContent, CardHeader, CardTitle } from '@bubbles/ui/shadcn/card';
-import { Separator } from '@bubbles/ui/shadcn/separator';
 
 import type { ConversionResult } from '../lib/convert-markdown-to-editor-js';
 import { useCopy } from '../i18n/client';
@@ -87,7 +89,6 @@ export const ImportMarkdownModal = forwardRef<
   const { t, language } = useCopy('de');
 
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const titleId = useId();
   const inputId = useId();
   const pending = useRef(0);
@@ -105,10 +106,6 @@ export const ImportMarkdownModal = forwardRef<
     setConversionResult(null);
     setError(null);
     setShowConfirmation(false);
-
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
   };
 
   const openModal = (): void => {
@@ -173,14 +170,11 @@ export const ImportMarkdownModal = forwardRef<
     openWithFile,
   }));
 
-  const handleFileChange = async (
-    event: ChangeEvent<HTMLInputElement>
-  ): Promise<void> => {
-    const file = event.currentTarget.files?.[0];
-    event.currentTarget.value = '';
-    if (file) await processFile(file);
-    else resetState();
-  };
+  function rejectFile(message: string) {
+    resetState();
+    setError(message);
+    if (!dialogRef.current?.open) openModal();
+  }
 
   const handleImportClick = async (): Promise<void> => {
     if (hasExistingContent && !showConfirmation) {
@@ -206,7 +200,11 @@ export const ImportMarkdownModal = forwardRef<
 
   return (
     <>
-      <ImportControls openModal={openModal} openWithFile={openWithFile} />
+      <ImportControls
+        openModal={openModal}
+        openWithFile={openWithFile}
+        onReject={rejectFile}
+      />
 
       <dialog
         ref={dialogRef}
@@ -220,17 +218,19 @@ export const ImportMarkdownModal = forwardRef<
         }}
         className="markdown-editor-import-dialog">
         <div className="markdown-editor-import-panel">
-          <CardHeader className="relative">
+          <CardHeader className="relative items-center px-0 pr-10">
             <Button
               aria-label={t('Close import dialog')}
               disabled={importing}
-              className="absolute top-2 right-2"
+              className="absolute -right-1"
               onClick={closeModal}
               type="button"
               variant="ghost">
               <HugeiconsIcon aria-hidden icon={Cancel01Icon} strokeWidth={2} />
             </Button>
-            <CardTitle id={titleId} className="flex items-center gap-2">
+            <CardTitle
+              id={titleId}
+              className="flex items-center gap-2 text-lg font-semibold">
               <HugeiconsIcon
                 aria-hidden
                 className="size-5"
@@ -241,19 +241,17 @@ export const ImportMarkdownModal = forwardRef<
             </CardTitle>
           </CardHeader>
 
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-6 px-0">
             <div className="space-y-2">
               <label className="block text-sm font-medium" htmlFor={inputId}>
                 {t('Choose a Markdown file')}
               </label>
-              <input
-                ref={fileInputRef}
-                accept=".md,.mdx,.markdown"
-                className="markdown-editor-import-file-input"
+              <FileDropInput
+                accept={VALID_EXTENSIONS.join(',')}
                 id={inputId}
                 disabled={importing}
-                onChange={handleFileChange}
-                type="file"
+                onFile={processFile}
+                onReject={rejectFile}
               />
               <p className="text-xs text-muted-foreground">
                 {t('Supported formats: .md, .mdx, .markdown (max. 1 MB)')}
@@ -276,17 +274,13 @@ export const ImportMarkdownModal = forwardRef<
 
             {selectedFile && conversionResult ? (
               <>
-                <Separator />
-
                 <ImportSummary
                   selectedFile={selectedFile}
                   conversionResult={conversionResult}
                   showConfirmation={showConfirmation}
                 />
 
-                <Separator />
-
-                <div className="flex justify-end gap-2">
+                <div className="flex flex-wrap justify-end gap-3">
                   <Button
                     disabled={importing}
                     onClick={closeModal}
@@ -315,54 +309,26 @@ export const ImportMarkdownModal = forwardRef<
 function ImportControls({
   openModal,
   openWithFile,
-}: ImportMarkdownModalHandle & { openModal: () => void }) {
+  onReject,
+}: ImportMarkdownModalHandle & {
+  openModal: () => void;
+  onReject: (message: string) => void;
+}) {
   const { t } = useCopy('de');
-
-  const [isDragging, setIsDragging] = useState(false);
-  const handleDragEnter = useCallback((event: DragEvent) => {
-    event.preventDefault();
-    event.stopPropagation();
-    setIsDragging(true);
-  }, []);
-
-  const handleDragLeave = useCallback((event: DragEvent) => {
-    event.preventDefault();
-    event.stopPropagation();
-    setIsDragging(false);
-  }, []);
-
-  const handleDragOver = useCallback((event: DragEvent) => {
-    event.preventDefault();
-    event.stopPropagation();
-  }, []);
-
-  const handleDrop = useCallback(
-    (event: DragEvent) => {
-      event.preventDefault();
-      event.stopPropagation();
-      setIsDragging(false);
-
-      const file = event.dataTransfer.files[0];
-      if (file) {
-        void openWithFile(file);
-      }
-    },
-    [openWithFile]
-  );
+  const { dragging, dropProps } = useFileDrop({
+    onFile: openWithFile,
+    onReject,
+  });
 
   return (
-    <div className="markdown-editor-import-controls">
+    <div className="markdown-editor-import-controls" {...dropProps}>
       <Button
         type="button"
         variant="ghost"
         aria-label={t('Choose a Markdown file or drop it here')}
         aria-haspopup="dialog"
-        className={`markdown-editor-import-trigger${isDragging ? 'markdown-editor-import-trigger--dragging' : ''}`}
-        onClick={openModal}
-        onDragEnter={handleDragEnter}
-        onDragLeave={handleDragLeave}
-        onDragOver={handleDragOver}
-        onDrop={handleDrop}>
+        className={`markdown-editor-import-trigger${dragging ? 'markdown-editor-import-trigger--dragging' : ''}`}
+        onClick={openModal}>
         <HugeiconsIcon
           aria-hidden
           className="size-4"
@@ -399,14 +365,14 @@ function ImportSummary({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-2 text-sm">
+      <div className="flex flex-wrap items-center gap-2 text-sm">
         <HugeiconsIcon
           aria-hidden
           className="size-4"
           icon={File01Icon}
           strokeWidth={2}
         />
-        <span className="font-medium">{selectedFile.name}</span>
+        <span className="min-w-0 font-medium">{selectedFile.name}</span>
         <span className="text-muted-foreground">
           ({(selectedFile.size / 1024).toFixed(1)} KB)
         </span>

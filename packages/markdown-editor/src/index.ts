@@ -31,6 +31,7 @@ export type {
 } from './types/serializer';
 export type {
   EditorFormProps,
+  MarkdownEditorDraftStorage,
   EditorRenderFormProps,
   MarkdownEditorInitialData,
   MarkdownEditorInitialDataInput,

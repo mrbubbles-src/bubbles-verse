@@ -1,4 +1,5 @@
 :root {
+  --sh-operator: oklch(var(--ctp-latte-teal));
   --sh-class: oklch(var(--ctp-latte-yellow));
   --sh-identifier: oklch(var(--ctp-latte-red));
   --sh-sign: oklch(var(--ctp-latte-mauve));
@@ -29,6 +30,7 @@
 }
 
 .dark {
+  --sh-operator: oklch(var(--ctp-mocha-teal));
   --sh-class: oklch(var(--ctp-mocha-yellow));
   --sh-identifier: oklch(var(--ctp-mocha-red));
   --sh-sign: oklch(var(--ctp-mocha-mauve));
@@ -44,24 +46,36 @@
   --code-bg: oklch(var(--ctp-mocha-crust));
 }
 
-code:not(pre code) {
+code:not(pre code),
+code.inline-code:not(pre code) {
   display: inline;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 
   font-family: var(--font-code);
-  font-weight: 700;
-  font-style: italic;
+  font-weight: 500;
+  font-style: normal;
+  letter-spacing: normal;
+  color: var(--foreground);
   font-size: 0.92em;
   line-height: 1;
 
   background-color: var(--code-bg);
   border-radius: var(--radius-md);
-  box-shadow: var(--inset-shadow-bubbles), var(--shadow-bubbles);
+  box-shadow: none;
 
   padding: 0.08em 0.32em;
   margin-inline: 0.08em;
 
   white-space: break-spaces;
   overflow-wrap: anywhere;
+}
+
+/* Formatting imported twice should still look like one inline snippet. */
+code:not(pre code) code:not(pre code) {
+  font: inherit;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
 }

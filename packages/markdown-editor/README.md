@@ -144,7 +144,8 @@ you confirm. Move those blocks outside the list in the source to import them.
 - slug auto-follows the derived title until the author edits it manually
 - slugs are normalized as paths, so app strategies can safely return `section/title`-style values
 - description, tags, and status (`published` | `unpublished`) stay package-level
-- create mode uses `editor-create-draft`; edit mode uses `editor-edit-draft`
+- by default create mode uses `editor-create-draft` and edit mode uses `editor-edit-draft`
+- for concurrent sessions, pass a stable `draftStorage` adapter with `load`, `save` and `clear` and a distinct `draftStorageScope` per document. The adapter owns storage, including empty loads and successful submit cleanup. The editor captures pending typing when focus leaves the document. Failed submits keep the draft.
 - `draftStorageScope` is stored alongside the active draft payload so apps can detect foreign drafts and warn before replacing them
 - pass `draftMetadata` for app-owned string fields such as a category ID. Scoped draft loaders return those fields alongside the content.
 - a saved slug or legacy draft permalink survives reopening. New drafts remember which slugs should still follow the title or slug strategy.
@@ -185,6 +186,12 @@ You can also import and render the default form directly:
   onSuccess={(entry) => saveEntry(entry)}
 />
 ```
+
+## Metadata fields
+
+Pass `slugPrefix` to allow changes only to the last segment. The form submits the full path. Pass `existingSlug` for the current category to preserve an older URL until the last segment changes. Validate the full path on the server.
+
+Pass `tagSuggestions` to enable the multi-select and custom tags. The app supplies and persists the suggestions. Without this option, tags use the standard comma-separated field.
 
 ## Slug helpers
 

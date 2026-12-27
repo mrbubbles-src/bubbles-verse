@@ -77,10 +77,12 @@ export const previewComponents = {
   ),
   a: MdxAnchor,
   table: (props: ComponentPropsWithoutRef<'table'>) => (
-    <table
-      className="w-full place-self-center text-sm lg:w-[58.95rem] lg:text-lg [&_td]:border-b [&_td]:px-4 [&_td]:py-2 [&_th]:border-b [&_th]:bg-sidebar [&_th]:px-4 [&_th]:py-2 [&_tr]:text-center [&_tr:nth-child(even)]:bg-sidebar/80"
-      {...props}
-    />
+    <div className="@container/md-table my-4 max-w-full overflow-x-auto">
+      <table
+        className="w-full text-start text-[0.8125rem] wrap-anywhere @xs/md-table:text-sm @xl/md-table:text-base [&_:is(td,th)]:min-w-[4.5em] [&_:is(td,th)]:border-b [&_:is(td,th)]:px-1 [&_:is(td,th)]:py-2 @xs/md-table:[&_:is(td,th)]:px-2 @md/md-table:[&_:is(td,th)]:px-3 [&_th]:bg-sidebar [&_th]:text-start [&_tr:nth-child(even)]:bg-sidebar/80"
+        {...props}
+      />
+    </div>
   ),
   blockquote: (props: BlockquoteProps) => (
     <blockquote

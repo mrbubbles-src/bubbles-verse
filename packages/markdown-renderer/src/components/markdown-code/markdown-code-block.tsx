@@ -55,27 +55,35 @@ export function MarkdownCodeBlock({
   filename,
   language = 'plaintext',
 }: MarkdownCodeBlockProps) {
-  const [highlightedLines, setHighlightedLines] = useState<string[] | null>(
-    null
-  );
+  const [highlight, setHighlight] = useState<{
+    code: string;
+    language: string;
+    lines: string[];
+  } | null>(null);
+  const highlightedLines =
+    highlight?.code === code && highlight.language === language
+      ? highlight.lines
+      : null;
 
   useEffect(() => {
     let cancelled = false;
 
-    (async () => {
-      const output = await codeToHtml(code, {
-        lang: language,
-        themes: {
-          dark: 'catppuccin-mocha',
-          light: 'catppuccin-latte',
-        },
-        defaultColor: 'light-dark()',
+    void codeToHtml(code, {
+      lang: language,
+      themes: {
+        dark: 'catppuccin-mocha',
+        light: 'catppuccin-latte',
+      },
+      defaultColor: 'light-dark()',
+    })
+      .then((output) => {
+        if (!cancelled)
+          setHighlight({ code, language, lines: getHighlightedLines(output) });
+      })
+      .catch(() => {
+        // Unknown grammars or unavailable chunks still leave readable, escaped text.
+        if (!cancelled) setHighlight(null);
       });
-
-      if (!cancelled) {
-        setHighlightedLines(getHighlightedLines(output));
-      }
-    })();
 
     return () => {
       cancelled = true;
@@ -88,8 +96,8 @@ export function MarkdownCodeBlock({
   );
 
   return (
-    <figure className="group corner-tb-squircle my-4 overflow-hidden rounded-t-[30px] rounded-b-md border border-border/30 bg-ctp-latte-crust shadow-bubbles inset-shadow-bubbles dark:bg-ctp-mocha-crust">
-      <figcaption className="flex min-h-13 items-center justify-between gap-3 px-5 py-3">
+    <figure className="group my-4 min-w-0 overflow-hidden rounded-xs bg-ctp-latte-crust dark:bg-ctp-mocha-crust">
+      <figcaption className="flex min-h-11 items-center justify-between gap-3 px-4 py-1.5">
         <div className="flex min-w-0 items-center gap-2">
           <Badge
             variant="default"
@@ -108,11 +116,16 @@ export function MarkdownCodeBlock({
         <CopyCode code={code} className="opacity-70 hover:opacity-100" />
       </figcaption>
       <div className="px-1.5 pb-1.5">
-        <pre className="overflow-x-auto rounded-t-none rounded-b-md border border-border/30 bg-ctp-latte-base text-lg leading-relaxed shadow-bubbles inset-shadow-bubbles dark:bg-ctp-mocha-base">
-          <code className={`language-${language} block py-4 pr-4 font-code`}>
+        <pre className="overflow-x-auto rounded-xs bg-ctp-latte-base text-sm leading-6 dark:bg-ctp-mocha-base">
+          {/* CodeCup's Prism scans language-* classes and replaces React's line nodes. */}
+          <code
+            data-language={language}
+            className="block min-w-max py-4 pr-5 font-code">
             {(highlightedLines ?? code.split('\n')).map((line, index) => (
-              <span key={`${index}-${line}`} className="line flex">
-                <span className="mr-4 w-12 shrink-0 border-r border-border/30 pr-4 text-right text-primary/80 select-none">
+              <span key={`${index}-${line}`} className="line flex gap-4">
+                <span
+                  aria-hidden="true"
+                  className="w-12 shrink-0 border-r border-border/50 pr-3 text-right text-muted-foreground tabular-nums select-none">
                   {index + 1}
                 </span>
                 {highlightedLines ? (

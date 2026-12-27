@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Accept dropped Markdown files inside the import dialog using the same validation as the file picker.
+
+- Match highlighted code to the active Catppuccin palette and keep the preview gutter stable.
+
+- Offer a protected slug prefix and searchable tags. Give imports more space and keep the editor toolbar inside narrow panes.
+
+- Support app-owned draft storage and capture pending input when focus leaves the editor.
+- Keep Markdown import controls clear of the panel titles and remove repeated instructions from the editor and preview.
+
 - Remove the unused internal `usePreviewScroll` prototype. Live previews still use `useScrollSync` in both directions.
 
 - Expose the existing peek and clear helpers through `@bubbles/markdown-editor/drafts` for navigation outside the editor.
