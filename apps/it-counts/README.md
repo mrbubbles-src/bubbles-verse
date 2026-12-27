@@ -13,6 +13,8 @@
 
 ## Routes
 
+`/robots.txt` points to `/sitemap.xml`. It lists both languages of the home and About pages with reciprocal alternates. Local history, the eligibility screen and the legacy logging link are omitted. Preview deployments advertise no links.
+
 The five page paths below follow `/de` or `/en`. Unprefixed URLs negotiate the browser language. The header switches language on the current page. Both languages read the same local activity and XP records. Keep headings, messages, accessible names and [public previews](lib/social.ts) paired in [the German dictionary](i18n/de.json). User entries never pass through a translator.
 
 | Route                       | Purpose                                                                                                                                         |

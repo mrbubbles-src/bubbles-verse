@@ -5,7 +5,6 @@
       "env": [
         "$TURBO_EXTENDS$",
         "VERCEL",
-        "VERCEL_TARGET_ENV",
         "WEBSITE_PROJECTS_ENABLED",
         "DASHBOARD_ORIGIN"
       ],
@@ -15,7 +14,6 @@
       "env": [
         "$TURBO_EXTENDS$",
         "VERCEL",
-        "VERCEL_TARGET_ENV",
         "WEBSITE_PROJECTS_ENABLED",
         "DASHBOARD_ORIGIN"
       ],

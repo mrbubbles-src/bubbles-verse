@@ -2,6 +2,10 @@
 
 ## Languages and articles
 
+`/robots.txt` links to the bilingual `/sitemap.xml`. The request uses the sidebar’s published categories and includes the home page, library and current article URLs. Nested slugs keep their path segments. There is no cross-request list to retain a withdrawn URL. A failing Dashboard reader fails the request instead of serving a previous list. Preview deployments advertise no links.
+
+The library and sitemap share the sidebar's published entries. The library skips article prefetches. Next 16.5 supplies encoded path segments to the page and decoded segments to metadata and image handlers. When upgrading, check the article body, title, preview image and canonical URL on a path such as `css/Größen & Maße`.
+
 Open `/de/vault` or `/en/vault`. Bare links keep their slug and use the browser language. The language changes the controls, date labels and fallback copy. Published articles keep their original content, title and description in both languages. The public page and `/api/og/{lang}/vault/{slug}` read the same publication state. A missing or private post shows a not-found page with no indexing and its image returns HTTP 404.
 
 ## Vaulty

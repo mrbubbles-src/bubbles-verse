@@ -1,4 +1,5 @@
 import { getVaultEntryBySlug } from '@/lib/db';
+import { articlePageSlug } from '@/lib/library';
 import { articleCopy, vaultMetadata } from '@/lib/social';
 
 import { Suspense } from 'react';
@@ -34,7 +35,9 @@ export default async function VaultEntryPage({
   params: Promise<{ slug: string[] }>;
 }) {
   const { slug } = await params;
-  const entry = await getVaultEntryBySlug(slug.join('/'));
+  const path = articlePageSlug(slug);
+  if (!path) notFound();
+  const entry = await getVaultEntryBySlug(path);
   if (!entry || !entry.published) {
     return notFound();
   }

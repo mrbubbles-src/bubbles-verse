@@ -46,6 +46,10 @@ export function articleCopy(
   };
 }
 
+export function articlePath(segments: string[]) {
+  return `/vault/${segments.map(encodeURIComponent).join('/')}` as const;
+}
+
 export function vaultMetadata(
   source: PageCopy,
   slug?: string[],
@@ -53,11 +57,7 @@ export function vaultMetadata(
 ) {
   const article = Boolean(slug?.length);
   const copy = article ? source : translatedPage(source, language);
-  const path = slug?.length
-    ? (`/vault/${slug.map(encodeURIComponent).join('/')}` as const)
-    : slug
-      ? '/vault'
-      : '/';
+  const path = slug?.length ? articlePath(slug) : slug ? '/vault' : '/';
   const metadata = socialMetadata({
     name: brand.name,
     language,

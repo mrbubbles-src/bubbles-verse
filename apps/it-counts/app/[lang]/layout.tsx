@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import { resolveSiteUrl } from '@/lib/site-url';
 import { metadataFor } from '@/lib/social';
 
 import { LanguageProvider } from '@bubbles/ui/components/language-provider';
@@ -19,15 +20,6 @@ import { LogEntrySheet } from '@/components/logging/log-entry-sheet';
 import { ServiceWorkerRegistration } from '@/components/shared/service-worker-registration';
 import { StoreHydrator } from '@/components/shared/store-hydrator';
 
-const configuredSite = URL.parse(process.env.NEXT_PUBLIC_SITE_URL ?? '');
-const metadataBase =
-  configuredSite &&
-  ['http:', 'https:'].includes(configuredSite.protocol) &&
-  !configuredSite.username &&
-  !configuredSite.password
-    ? new URL(configuredSite.origin)
-    : new URL('https://it-counts.mrbubbles-src.dev');
-
 export function generateStaticParams() {
   return [...languageParams];
 }
@@ -38,7 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
       default: 'It Counts',
       template: '%s · It Counts',
     },
-    metadataBase,
+    metadataBase: resolveSiteUrl(),
     manifest: '/manifest.json',
     icons: {
       icon: '/icon1.png',
