@@ -1,13 +1,14 @@
 # Dashboard TODO
 
-Stand: 2026-04-26
+Stand vom 27. Dezember 2026
 
 ## Schnellstart
 
-- Die Schnellstart-Aktionen auf `/` sind aktuell auf den Coding Vault gemünzt.
-- Später braucht jede Aktion eine App-Auswahl, sobald Portfolio und weitere Apps eigene Erstellungs- oder Pflegeflows im Dashboard haben.
-- Erwartetes Verhalten:
-  - `Neuer Eintrag` öffnet zuerst eine App-/Content-Type-Auswahl, wenn mehr als ein Ziel möglich ist.
-  - `Einträge öffnen` kann zwischen App-Bereichen filtern.
-  - `Kategorien öffnen` wird nur für Apps angezeigt, die Taxonomie pflegen.
-  - `Zugangsverwaltung` bleibt global.
+Die [Zentrale](../../README.md#dashboard-home) trennt Website und Coding Vault. Der App-Wechsler im Seitenkopf öffnet die jeweilige App in einem neuen Tab.
+
+Wenn mehrere Bereiche denselben Inhaltstyp unterstützen, gelten folgende Ziele für den Schnellstart.
+
+- `Neuer Eintrag` bietet eine Auswahl an, wenn mehr als ein Ziel möglich ist.
+- Bei `Einträge öffnen` lässt sich die Liste nach App filtern.
+- `Kategorien` erscheint nur in Bereichen mit eigener Taxonomie.
+- Die Zugangsverwaltung bleibt global.

@@ -24,6 +24,7 @@ import { Field, FieldDescription, FieldLabel } from '@bubbles/ui/shadcn/field';
 import { Input } from '@bubbles/ui/shadcn/input';
 import { Textarea } from '@bubbles/ui/shadcn/textarea';
 
+import { DashboardToolbar } from '@/components/dashboard-toolbar';
 import { ProjectActions } from '@/components/website-projects/project-actions';
 import { ProjectDetails } from '@/components/website-projects/project-details';
 import { ProjectMedia } from '@/components/website-projects/project-media';
@@ -194,8 +195,8 @@ export function ProjectTextEditor({
   );
   if (workspace) {
     return (
-      <section className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-6">
-        <header className="flex flex-wrap items-center justify-between gap-3">
+      <section className="dashboard-collection">
+        <header className="dashboard-list-actions">
           <div className="min-w-0 space-y-1">
             <h1
               ref={headingRef}
@@ -256,18 +257,10 @@ export function ProjectTextEditor({
     );
   }
   return (
-    <section className="flex min-w-0 flex-col gap-7 lg:gap-10">
-      <header className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
-        <div className="space-y-2">
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-            {t('Projekttexte')}
-          </h1>
-          <p className="max-w-prose text-pretty text-muted-foreground">
-            {t('Eine ausführliche und eine kurze Fassung für deine Website.')}
-          </p>
-        </div>
-        {languages}
-      </header>
+    <section className="dashboard-collection">
+      <DashboardToolbar title={t('Projekttexte')} actions={languages}>
+        {t('Eine ausführliche und eine kurze Fassung für deine Website.')}
+      </DashboardToolbar>
       <div className="grid min-w-0 items-start gap-8 xl:grid-cols-2 xl:gap-12">
         <div className="flex min-w-0 flex-col gap-6">
           <div className="flex items-center gap-4">

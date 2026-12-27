@@ -1,4 +1,5 @@
 import type { VaultTables } from '@/drizzle/db/editorial';
+import type { VaultEntryCategoryOption } from '@/lib/vault/category-tree';
 import type {
   MarkdownEditorContentData,
   MarkdownEditorStatus,
@@ -10,13 +11,16 @@ import {
 } from '@/lib/cache/tags';
 import { formatDashboardDate } from '@/lib/dashboard/dates';
 import { listVaultCategories } from '@/lib/vault/categories';
-import { buildVaultCategoryTree } from '@/lib/vault/category-tree';
+import {
+  buildVaultCategoryTree,
+  vaultCategoryOptions,
+} from '@/lib/vault/category-tree';
 import { withVault } from '@/lib/vault/database';
 import { getVaultEntryPreviewHref as getVaultEntryDashboardPreviewHref } from '@/lib/vault/entry-drafts';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
-import { and, count, desc, eq, ilike } from 'drizzle-orm';
+import { and, count, desc, eq, ilike, or, sql } from 'drizzle-orm';
 
 export {
   createVaultEntry,
@@ -30,13 +34,7 @@ export {
 
 const VAULT_ENTRY_PAGE_SIZE_OPTIONS = [20, 50, 100] as const;
 
-export type VaultEntryCategoryOption = {
-  id: string;
-  label: string;
-  name: string;
-  topLevelSlug: string;
-  childSlug: string | null;
-};
+export type { VaultEntryCategoryOption } from './category-tree';
 
 export type VaultEntryListItem = {
   id: string;
@@ -46,6 +44,7 @@ export type VaultEntryListItem = {
   status: 'draft' | 'published';
   categoryId: string;
   categoryLabel: string;
+  tags: string[];
   updatedAt: string;
   updatedAtLabel: string;
   previewHref: string | null;
@@ -59,9 +58,12 @@ export type VaultEntryListFilters = {
   query: string;
   status: VaultEntryListFilterStatus;
   categoryId: string | null;
+  tags?: readonly string[];
   page: number;
   pageSize: VaultEntryListPageSize;
 };
+
+type EntryCriteria = Omit<VaultEntryListFilters, 'page' | 'pageSize'>;
 
 export type VaultEntryListSummary = {
   totalEntries: number;
@@ -140,29 +142,24 @@ export async function listVaultEntryCategoryOptions(): Promise<
       entryCount: 0,
     }))
   );
-  const options: VaultEntryCategoryOption[] = [];
+  return vaultCategoryOptions(tree);
+}
 
-  for (const category of tree) {
-    options.push({
-      id: category.id,
-      label: category.name,
-      name: category.name,
-      topLevelSlug: category.slug,
-      childSlug: null,
-    });
-
-    for (const child of category.children) {
-      options.push({
-        id: child.id,
-        label: `${category.name} / ${child.name}`,
-        name: child.name,
-        topLevelSlug: category.slug,
-        childSlug: child.slug,
-      });
-    }
-  }
-
-  return options;
+async function listVaultTags() {
+  'use cache';
+  cacheLife(DASHBOARD_CACHE_PROFILE);
+  cacheTag(DASHBOARD_CACHE_TAGS.vaultEntries);
+  return withVault(async (db, { contentItemTags, vaultEntries }) => {
+    const rows = await db
+      .selectDistinct({ tag: contentItemTags.tag })
+      .from(contentItemTags)
+      .innerJoin(
+        vaultEntries,
+        eq(vaultEntries.contentItemId, contentItemTags.contentItemId)
+      )
+      .orderBy(contentItemTags.tag);
+    return rows.map(({ tag }) => tag);
+  });
 }
 
 /**
@@ -174,11 +171,16 @@ export async function getVaultEntryCreationModel() {
   'use cache';
 
   cacheLife(DASHBOARD_CACHE_PROFILE);
-  cacheTag(DASHBOARD_CACHE_TAGS.vaultCategories);
+  cacheTag(
+    DASHBOARD_CACHE_TAGS.vaultCategories,
+    DASHBOARD_CACHE_TAGS.vaultEntries
+  );
 
-  return {
-    categories: await listVaultEntryCategoryOptions(),
-  };
+  const [categories, tagSuggestions] = await Promise.all([
+    listVaultEntryCategoryOptions(),
+    listVaultTags(),
+  ]);
+  return { categories, tagSuggestions };
 }
 
 /**
@@ -226,18 +228,25 @@ export function getVaultEntryPreviewHref(slug: string) {
  * @returns Drizzle predicates for search, status, and category filters.
  */
 function buildVaultEntryListWhereClauses(
-  { contentItems, vaultEntries }: VaultTables,
-  filters: {
-    query: string;
-    status: VaultEntryListFilterStatus;
-    categoryId: string | null;
-  }
+  { contentItems, vaultEntries, vaultCategories, contentItemTags }: VaultTables,
+  filters: EntryCriteria
 ) {
   return [
     filters.status === 'all' ? null : eq(contentItems.status, filters.status),
     filters.categoryId === null
       ? null
-      : eq(vaultEntries.primaryCategoryId, filters.categoryId),
+      : or(
+          eq(vaultEntries.primaryCategoryId, filters.categoryId),
+          eq(vaultCategories.parentId, filters.categoryId)
+        ),
+    // Require every selected tag without multiplying rows or totals.
+    ...(filters.tags ?? []).map(
+      (tag) => sql<boolean>`exists (
+        select 1 from ${contentItemTags}
+        where ${contentItemTags.contentItemId} = ${contentItems.id}
+          and lower(${contentItemTags.tag}) = lower(${tag})
+      )`
+    ),
     filters.query ? ilike(contentItems.title, `%${filters.query}%`) : null,
   ].filter((clause) => clause !== null);
 }
@@ -248,22 +257,27 @@ function buildVaultEntryListWhereClauses(
  * @param filters Normalized list filters without pagination data.
  * @returns Totals for all matches plus their draft/published split.
  */
-export async function getVaultEntryListSummary(filters: {
-  query: string;
-  status: VaultEntryListFilterStatus;
-  categoryId: string | null;
-}): Promise<VaultEntryListSummary> {
+export async function getVaultEntryListSummary(
+  filters: EntryCriteria
+): Promise<VaultEntryListSummary> {
   return withVault(async (db, tables) => {
     const { contentItems, vaultEntries } = tables;
     const whereClauses = buildVaultEntryListWhereClauses(tables, filters);
-    const summaryQuery = db
+    const counts = db
       .select({
         status: contentItems.status,
         total: count(),
       })
       .from(vaultEntries)
-      .innerJoin(contentItems, eq(vaultEntries.contentItemId, contentItems.id))
-      .groupBy(contentItems.status);
+      .innerJoin(contentItems, eq(vaultEntries.contentItemId, contentItems.id));
+    const summaryQuery = (
+      filters.categoryId
+        ? counts.innerJoin(
+            tables.vaultCategories,
+            eq(vaultEntries.primaryCategoryId, tables.vaultCategories.id)
+          )
+        : counts
+    ).groupBy(contentItems.status);
     const rows =
       whereClauses.length > 0
         ? await summaryQuery.where(and(...whereClauses))
@@ -299,18 +313,16 @@ export async function getVaultEntryListSummary(filters: {
  * @returns Sorted Vault rows for the requested window.
  */
 async function queryVaultEntryRows(
-  filters: {
-    query: string;
-    status: VaultEntryListFilterStatus;
-    categoryId: string | null;
-  },
+  filters: EntryCriteria,
   options?: {
     limit?: number;
     offset?: number;
+    includeTags?: boolean;
   }
 ) {
   return withVault(async (db, tables) => {
-    const { contentItems, vaultEntries, vaultCategories } = tables;
+    const { contentItems, vaultEntries, vaultCategories, contentItemTags } =
+      tables;
     const whereClauses = buildVaultEntryListWhereClauses(tables, filters);
     const baseQuery = db
       .select({
@@ -322,6 +334,16 @@ async function queryVaultEntryRows(
         updatedAt: contentItems.updatedAt,
         categoryId: vaultCategories.id,
         categoryName: vaultCategories.name,
+        // A correlated array keeps the page window at one row per post.
+        ...(options?.includeTags
+          ? {
+              tags: sql<string[]>`array(
+            select ${contentItemTags.tag} from ${contentItemTags}
+            where ${contentItemTags.contentItemId} = ${contentItems.id}
+            order by ${contentItemTags.tag}
+          )`,
+            }
+          : {}),
       })
       .from(vaultEntries)
       .innerJoin(contentItems, eq(vaultEntries.contentItemId, contentItems.id))
@@ -350,6 +372,7 @@ async function queryVaultEntryRows(
       status: row.status,
       categoryId: row.categoryId,
       categoryLabel: row.categoryName,
+      tags: row.tags ?? [],
       updatedAt: row.updatedAt,
       updatedAtLabel: formatDashboardDate(row.updatedAt),
       previewHref: getVaultEntryDashboardPreviewHref({
@@ -364,7 +387,7 @@ async function queryVaultEntryRows(
  * Normalizes URL-driven list filters for the Vault entry overview.
  *
  * The page keeps filters in the query string so editorial states are shareable
- * and survive reloads without introducing client-side state.
+ * and survive reloads.
  *
  * @param searchParams Page-level search params from the Next.js route.
  * @returns A stable filter object with defaults applied.
@@ -392,10 +415,20 @@ export function parseVaultEntryListFilters(searchParams: {
       : 'all';
   const normalizedCategoryId = categoryIdValue?.trim();
   const normalizedPage = Number(pageValue);
+  const tags = new Map<string, string>();
+  const rawTags = searchParams.tag;
+  for (const raw of Array.isArray(rawTags) ? rawTags : [rawTags]) {
+    const tag = raw?.trim();
+    if (!tag || tag.length > 60 || tag.includes('\0')) continue;
+    const key = tag.toLowerCase();
+    if (!tags.has(key)) tags.set(key, tag);
+    if (tags.size === 20) break;
+  }
 
   return {
     query: queryValue?.trim().slice(0, 120) ?? '',
     status: normalizedStatus,
+    ...(tags.size ? { tags: [...tags.values()] } : {}),
     categoryId:
       normalizedCategoryId && normalizedCategoryId !== 'all'
         ? normalizedCategoryId
@@ -430,17 +463,10 @@ export async function getVaultEntries(
     DASHBOARD_CACHE_TAGS.vaultCategories
   );
 
-  return queryVaultEntryRows(
-    {
-      query: filters.query,
-      status: filters.status,
-      categoryId: filters.categoryId,
-    },
-    {
-      limit: filters.pageSize,
-      offset: (filters.page - 1) * filters.pageSize,
-    }
-  );
+  return queryVaultEntryRows(filters, {
+    limit: filters.pageSize,
+    offset: (filters.page - 1) * filters.pageSize,
+  });
 }
 
 /**
@@ -460,24 +486,24 @@ export async function getVaultEntryListPageModel(
     DASHBOARD_CACHE_TAGS.vaultCategories
   );
 
-  const queryFilters = {
-    query: filters.query,
-    status: filters.status,
-    categoryId: filters.categoryId,
-  };
   const [summary, categories] = await Promise.all([
-    getVaultEntryListSummary(queryFilters),
+    getVaultEntryListSummary({ ...filters, status: 'all' }),
     listVaultEntryCategoryOptions(),
   ]);
+  const totalItems =
+    filters.status === 'published'
+      ? summary.publishedEntries
+      : filters.status === 'draft'
+        ? summary.draftEntries
+        : summary.totalEntries;
   const totalPages =
-    summary.totalEntries === 0
-      ? 1
-      : Math.ceil(summary.totalEntries / filters.pageSize);
+    totalItems === 0 ? 1 : Math.ceil(totalItems / filters.pageSize);
   const currentPage = Math.min(filters.page, totalPages);
   const offset = (currentPage - 1) * filters.pageSize;
-  const entries = await queryVaultEntryRows(queryFilters, {
+  const entries = await queryVaultEntryRows(filters, {
     limit: filters.pageSize,
     offset,
+    includeTags: true,
   });
 
   return {
@@ -491,9 +517,9 @@ export async function getVaultEntryListPageModel(
     pagination: {
       page: currentPage,
       pageSize: filters.pageSize,
-      totalItems: summary.totalEntries,
+      totalItems,
       totalPages,
-      showPagination: summary.totalEntries > filters.pageSize,
+      showPagination: totalItems > filters.pageSize,
       pageSizeOptions: VAULT_ENTRY_PAGE_SIZE_OPTIONS,
     },
   };
@@ -582,9 +608,10 @@ export async function getVaultEntryEditModel(id: string) {
     DASHBOARD_CACHE_TAGS.vaultCategories
   );
 
-  const [categories, initialData] = await Promise.all([
+  const [categories, initialData, tagSuggestions] = await Promise.all([
     listVaultEntryCategoryOptions(),
     getVaultEntryInitialData(id),
+    listVaultTags(),
   ]);
 
   if (!initialData) {
@@ -594,6 +621,7 @@ export async function getVaultEntryEditModel(id: string) {
   return {
     categories,
     initialData,
+    tagSuggestions,
   };
 }
 

@@ -7,10 +7,11 @@ import { getRecentVaultActivity } from '@/lib/vault/recent-activity';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
-export type VaultOverviewQuickAction = {
-  label: string;
-  href: string;
-};
+import {
+  buildVaultCategoryTree,
+  getVaultCategoryOrder,
+  vaultCategoryOptions,
+} from './category-tree';
 
 export type VaultOverviewStatusItem = {
   label: string;
@@ -31,13 +32,14 @@ export type VaultOverviewRecentEntry = {
 type VaultOverviewInput = {
   draftEntries: number;
   publishedEntries: number;
-  totalCategories: number;
+  categories: Awaited<ReturnType<typeof listVaultCategories>>;
   recentDrafts: VaultOverviewRecentEntry[];
   recentUpdates: VaultOverviewRecentEntry[];
 };
 
 export type VaultOverviewModel = {
-  quickActions: VaultOverviewQuickAction[];
+  categories: ReturnType<typeof vaultCategoryOptions>;
+  suggestions: ReadonlyMap<string | null, number>;
   statusItems: VaultOverviewStatusItem[];
   recentDrafts: VaultOverviewRecentEntry[];
   recentUpdates: VaultOverviewRecentEntry[];
@@ -55,17 +57,12 @@ export type VaultOverviewModel = {
 export function buildVaultOverviewModel(
   input: VaultOverviewInput
 ): VaultOverviewModel {
+  const tree = buildVaultCategoryTree(
+    input.categories.map((category) => ({ ...category, entryCount: 0 }))
+  );
   return {
-    quickActions: [
-      {
-        label: 'Neuer Eintrag',
-        href: '/vault/entries/new',
-      },
-      {
-        label: 'Neue Kategorie',
-        href: '/vault/categories',
-      },
-    ],
+    categories: vaultCategoryOptions(tree),
+    suggestions: getVaultCategoryOrder(tree).suggestions,
     statusItems: [
       {
         label: input.draftEntries === 1 ? 'Entwurf' : 'Entwürfe',
@@ -76,8 +73,8 @@ export function buildVaultOverviewModel(
         value: String(input.publishedEntries),
       },
       {
-        label: input.totalCategories === 1 ? 'Kategorie' : 'Kategorien',
-        value: String(input.totalCategories),
+        label: input.categories.length === 1 ? 'Kategorie' : 'Kategorien',
+        value: String(input.categories.length),
       },
     ],
     recentDrafts: input.recentDrafts.slice(0, 5),
@@ -88,9 +85,9 @@ export function buildVaultOverviewModel(
 /**
  * Loads the complete overview model for the `/vault` landing page.
  *
- * @returns Quick actions, editorial stats, and the latest Vault activity.
+ * @returns Dialog choices, editorial stats, and the latest Vault activity.
  */
-export async function getVaultOverviewModel(): Promise<VaultOverviewModel> {
+export async function getVaultOverviewModel() {
   'use cache';
 
   cacheLife(DASHBOARD_CACHE_PROFILE);
@@ -107,7 +104,7 @@ export async function getVaultOverviewModel(): Promise<VaultOverviewModel> {
   return buildVaultOverviewModel({
     draftEntries: activity.draftCount,
     publishedEntries: activity.publishedCount,
-    totalCategories: categories.length,
+    categories,
     recentDrafts: activity.recentDrafts,
     recentUpdates: activity.recentUpdates,
   });

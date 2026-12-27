@@ -6,7 +6,7 @@ const entries = z.array(current).max(9999);
 const rank = z.int().min(1).max(9999);
 const slot = z.int().min(1).max(4).nullable();
 
-// Reordering has no field for text, media, publication state or a destination group.
+// List membership determines placement. No text, media or publication state is accepted.
 export const websiteOrder = z.discriminatedUnion('section', [
   z.strictObject({
     section: z.literal('projects'),

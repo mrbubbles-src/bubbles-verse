@@ -1,19 +1,26 @@
 import type { VaultTables } from '@/drizzle/db/editorial';
 import type { VaultCategoryTreeNode } from '@/lib/vault/category-tree';
+import type { CategoryIconKey } from '@bubbles/ui/lib/category-icons';
 
 import {
   DASHBOARD_CACHE_PROFILE,
   DASHBOARD_CACHE_TAGS,
 } from '@/lib/cache/tags';
-import {
-  buildVaultCategoryTree,
-  canReparentCategory,
-} from '@/lib/vault/category-tree';
+import { buildVaultCategoryTree } from '@/lib/vault/category-tree';
 import { withVault } from '@/lib/vault/database';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
-import { asc, count, eq, inArray, isNull } from 'drizzle-orm';
+import { isCategoryIconKey } from '@bubbles/ui/lib/category-icons';
+import {
+  asc,
+  count,
+  eq,
+  getTableColumns,
+  inArray,
+  isNull,
+  sql,
+} from 'drizzle-orm';
 import * as z from 'zod';
 
 export type VaultCategoryRecord =
@@ -29,6 +36,7 @@ export type VaultCategoryFormValues = {
 };
 
 const createVaultCategorySchema = z.object({
+  iconKey: z.custom<CategoryIconKey>(isCategoryIconKey).nullable().optional(),
   name: z
     .string()
     .trim()
@@ -75,7 +83,8 @@ export function slugifyVaultCategory(value: string) {
     .trim()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
-    .slice(0, 120);
+    .slice(0, 120)
+    .replace(/-+$/g, '');
 }
 
 /**
@@ -120,6 +129,10 @@ export function parseCreateVaultCategory(formData: FormData) {
     }))
     .safeParse({
       name: formData.get('name'),
+      iconKey:
+        formData.get('iconKey') === 'auto'
+          ? null
+          : (formData.get('iconKey') ?? undefined),
       slug: formData.get('slug') ?? '',
       description: formData.get('description') ?? '',
       parentId: formData.get('parentId') ?? '',
@@ -142,25 +155,15 @@ export function parseUpdateVaultCategory(formData: FormData) {
     .safeParse({
       id: formData.get('id'),
       name: formData.get('name'),
+      iconKey:
+        formData.get('iconKey') === 'auto'
+          ? null
+          : (formData.get('iconKey') ?? undefined),
       slug: formData.get('slug') ?? '',
       description: formData.get('description') ?? '',
       parentId: formData.get('parentId') ?? '',
       sortOrder: formData.get('sortOrder') ?? '0',
     });
-}
-
-/**
- * Loads a single Vault category row by ID.
- *
- * @param id Vault category identifier.
- * @returns The matching category or `null`.
- */
-export async function getVaultCategoryById(id: string) {
-  const [category] = await withVault((db, { vaultCategories }) =>
-    db.select().from(vaultCategories).where(eq(vaultCategories.id, id)).limit(1)
-  );
-
-  return category ?? null;
 }
 
 /**
@@ -176,7 +179,13 @@ export async function listVaultCategories() {
 
   return withVault((db, { vaultCategories }) =>
     db
-      .select()
+      .select({
+        ...getTableColumns(vaultCategories),
+        iconKey:
+          process.env.NEXT_PUBLIC_VAULT_CATEGORY_ICONS_ENABLED === '1'
+            ? vaultCategories.iconKey
+            : sql<string | null>`null`,
+      })
       .from(vaultCategories)
       .orderBy(
         asc(vaultCategories.parentId),
@@ -304,43 +313,4 @@ export async function getVaultCategoryPageModel(): Promise<{
         name: category.name,
       })),
   };
-}
-
-/**
- * Checks whether a category may be assigned to the proposed parent.
- *
- * @param currentCategory Current category row for update flows.
- * @param nextParentId Proposed parent category ID or `null`.
- * @returns `true` when the new parent keeps the tree valid.
- */
-export async function canAssignVaultCategoryParent(input: {
-  currentCategory: VaultCategoryRecord | null;
-  nextParentId: string | null;
-}) {
-  if (!input.nextParentId) {
-    return true;
-  }
-
-  if (
-    input.currentCategory &&
-    input.currentCategory.id === input.nextParentId
-  ) {
-    return false;
-  }
-
-  const nextParent = await getVaultCategoryById(input.nextParentId);
-
-  if (!nextParent) {
-    return false;
-  }
-
-  const nextParentDepth = nextParent.parentId ? 1 : 0;
-  const hasChildren = input.currentCategory
-    ? (await countVaultCategoryChildren(input.currentCategory.id)) > 0
-    : false;
-
-  return canReparentCategory({
-    nextParentDepth,
-    hasChildren,
-  });
 }

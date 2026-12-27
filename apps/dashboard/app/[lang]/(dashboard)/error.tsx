@@ -19,7 +19,7 @@ type DashboardErrorPageProps = {
   error: Error & {
     digest?: string;
   };
-  unstable_retry(): void;
+  retry(): void;
 };
 
 /**
@@ -33,7 +33,7 @@ type DashboardErrorPageProps = {
  */
 export default function DashboardErrorPage({
   error,
-  unstable_retry,
+  retry,
 }: DashboardErrorPageProps) {
   const { t, href } = useCopy();
 
@@ -43,24 +43,13 @@ export default function DashboardErrorPage({
 
   return (
     <DashboardRouteState
-      eyebrow={t('Etwas ist schiefgelaufen')}
-      title={t(
-        'Dieser Dashboard-Bereich konnte gerade nicht sauber gerendert werden.'
-      )}
-      description={t(
-        'Der Rest der Oberfläche ist noch da. Du kannst den Abschnitt neu anfordern oder direkt zurück zu einer stabilen Übersicht springen.'
-      )}
+      title={t('Bereich konnte nicht geladen werden')}
+      description={t('Versuche es erneut oder öffne die Startseite.')}
       tone="danger"
-      visual={
-        <HugeiconsIcon
-          icon={AlertCircleIcon}
-          strokeWidth={2}
-          className="size-8 sm:size-10"
-        />
-      }
+      visual={<HugeiconsIcon icon={AlertCircleIcon} strokeWidth={2} />}
       actions={
         <>
-          <Button type="button" onClick={() => unstable_retry()}>
+          <Button type="button" onClick={retry}>
             <HugeiconsIcon icon={Rotate01Icon} strokeWidth={2} />
             <span>{t('Erneut versuchen')}</span>
           </Button>
@@ -74,23 +63,11 @@ export default function DashboardErrorPage({
         </>
       }
       details={
-        <>
-          <p className="text-sm font-semibold tracking-[0.18em] text-muted-foreground uppercase">
-            {t('Diagnose')}
+        error.digest && (
+          <p>
+            {t('Referenz:')} {error.digest}
           </p>
-          <div className="space-y-2 text-sm leading-relaxed text-muted-foreground">
-            <p>
-              {t(
-                'Wenn der Fehler nach dem Retry bleibt, hilft meistens ein harter Neuladevorgang oder ein kurzer Dev-Server-Neustart.'
-              )}
-            </p>
-            {error.digest ? (
-              <p>
-                {t('Referenz:')} {error.digest}
-              </p>
-            ) : null}
-          </div>
-        </>
+        )
       }
     />
   );

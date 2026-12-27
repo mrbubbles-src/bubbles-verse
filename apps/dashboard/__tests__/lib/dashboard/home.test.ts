@@ -60,6 +60,7 @@ function entry(
     description: '',
     status,
     categoryId: 'guides',
+    tags: ['React', 'HTML'],
     categoryLabel: 'Guides',
     updatedAt: new Date(Date.UTC(2026, 3, 25 - index)).toISOString(),
     updatedAtLabel: id,

@@ -39,7 +39,6 @@ export type DashboardHomeSummary = {
 export type DashboardHomeQuickAction = {
   label: string;
   href: string;
-  description: string;
 };
 
 export type DashboardHomeStat = {
@@ -65,6 +64,7 @@ export type DashboardHomeProfileStatus = {
 };
 
 type DashboardHomeInput = {
+  showUsage?: boolean;
   identity: DashboardHomeIdentity;
   recentDrafts: DashboardHomeRecentItem[];
   recentUpdates: DashboardHomeRecentItem[];
@@ -148,17 +148,38 @@ async function countProfileSocialLinks(profileId: string) {
 function buildDashboardQuickActions(input: {
   role: DashboardAccessRole;
   profileComplete: boolean;
+  showUsage?: boolean;
 }) {
   const actions: DashboardHomeQuickAction[] = [];
 
-  if (!input.profileComplete || !canManageDashboardVault(input.role)) {
-    actions.push({
-      label: input.profileComplete
-        ? 'Profil bearbeiten'
-        : 'Profil vervollständigen',
-      href: '/profile',
-      description: 'Avatar, Bio und Social Links pflegen.',
-    });
+  if (input.role === 'owner') {
+    actions.push(
+      {
+        label: 'Startseitentexte',
+        href: '/website/texts',
+      },
+      {
+        label: 'Projekte',
+        href: '/website/project-texts',
+      },
+      {
+        label: 'Werdegang',
+        href: '/website/career',
+      },
+      {
+        label: 'Maskottchen',
+        href: '/website/mascots',
+      },
+      {
+        label: 'Zugangsverwaltung',
+        href: '/account',
+      }
+    );
+    if (input.showUsage)
+      actions.push({
+        label: 'KI-Verbrauch',
+        href: '/ai-usage',
+      });
   }
 
   if (canManageDashboardVault(input.role)) {
@@ -166,26 +187,28 @@ function buildDashboardQuickActions(input: {
       {
         label: 'Neuer Eintrag',
         href: '/vault/entries/new',
-        description: 'Direkt in den Editor springen und weiterschreiben.',
       },
       {
         label: 'Einträge öffnen',
         href: '/vault/entries',
-        description: 'Offene Entwürfe und letzte Änderungen durchgehen.',
       },
       {
-        label: 'Kategorien öffnen',
+        label: 'Kategorien',
         href: '/vault/categories',
-        description: 'Struktur prüfen und neue Themen sauber einsortieren.',
+      },
+      {
+        label: 'Lokale Entwürfe',
+        href: '/vault/drafts',
       }
     );
   }
 
-  if (input.role === 'owner') {
+  if (!input.profileComplete || !canManageDashboardVault(input.role)) {
     actions.push({
-      label: 'Zugangsverwaltung',
-      href: '/account',
-      description: 'Freigaben, Rollen und bestehende Zugänge verwalten.',
+      label: input.profileComplete
+        ? 'Profil bearbeiten'
+        : 'Profil vervollständigen',
+      href: '/profile',
     });
   }
 
@@ -231,6 +254,7 @@ export function buildDashboardHomeModel(
     quickActions: buildDashboardQuickActions({
       role: input.identity.role,
       profileComplete,
+      showUsage: input.showUsage,
     }),
     profileStatus: {
       isComplete: profileComplete,
@@ -283,7 +307,8 @@ async function getHomeVaultData() {
  * @returns Home model with live Vault data and current profile readiness.
  */
 export async function getDashboardHomeModel(
-  session: DashboardSession
+  session: DashboardSession,
+  showUsage = false
 ): Promise<DashboardHomeModel> {
   const role = toDashboardAccessRole(session.accessEntry.userRole);
   const [profile, vault] = await Promise.all([
@@ -297,6 +322,7 @@ export async function getDashboardHomeModel(
     : 0;
 
   return buildDashboardHomeModel({
+    showUsage,
     identity: {
       displayName: profile?.displayName ?? session.githubUsername,
       githubUsername: session.githubUsername,

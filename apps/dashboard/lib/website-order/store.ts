@@ -25,13 +25,17 @@ function stale(): never {
   );
 }
 
-/** Match a complete permutation of the current publications, within each group. */
+/** Match a complete permutation of all publications. Only projects have pinned slots. */
 export function planOrder(request: WebsiteOrder, live: LiveRow[]) {
   const remaining = new Map(live.map((row) => [row.id, row]));
   function group(items: WebsiteOrder['entries'], pinned: boolean) {
     return items.flatMap(({ id, revision }, index) => {
       const row = remaining.get(id);
-      if (!row || row.revision !== revision || pinned !== (row.pin !== null))
+      if (
+        !row ||
+        row.revision !== revision ||
+        (request.section !== 'projects' && row.pin !== null)
+      )
         stale();
       remaining.delete(id);
       const order = index + 1;
@@ -88,7 +92,8 @@ export function publishOrder(
       update ${table} as entry set
         published=entry.published || move.patch, published_at=now(),
         draft=case when (entry.draft->>'pin')::int is not distinct from move.previous
-          then entry.draft || move.patch else entry.draft end,
+          then (case when move.previous is null then entry.draft else entry.draft - 'pin' end) || move.patch
+          else entry.draft end,
         published_revision=case when entry.published_revision=entry.revision
           then entry.revision+1 else entry.published_revision end,
         revision=entry.revision+1, updated_at=now()

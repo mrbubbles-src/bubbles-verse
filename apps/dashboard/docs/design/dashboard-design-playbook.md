@@ -72,7 +72,7 @@ Leitbild:
 
 - Primäre Sidebar-Punkte nur für echte Hauptbereiche.
 - Profil gehört perspektivisch eher in den Nutzerbereich im Sidebar-Footer.
-- Temporäre Draft-Navigation für Editor-Seiten darf unter `Einträge` eingerückt erscheinen.
+- Lokale Entwürfe stehen in der Gruppe `Entwürfe`.
 
 ### Data Surfaces
 
@@ -252,18 +252,7 @@ Mehrere Patterns eignen sich für wiederverwendbare Bausteine in `@bubbles/ui`:
 
 ## Sidebar Draft Pattern
 
-Für Editor-Arbeit unter `Einträge`:
-
-- temporärer Punkt `Neuer Eintrag (Entwurf)`
-- temporärer Punkt `Eintrag bearbeiten (Entwurf)`
-- beide eingerückt unter `Einträge`
-- beide mit kleinem Schließen-/Löschen-Icon
-
-Diese Aktion bedeutet:
-
-- lokalen Draft aus `localStorage` entfernen
-- temporären Sidebar-Punkt schließen
-- bei bestehenden Einträgen ausdrücklich nicht den echten Eintrag löschen
+`Entwürfe` öffnet bei einem lokalen Stand direkt den Editor, bei mehreren die Übersicht. Der Pfeil daneben zeigt die zuletzt bearbeiteten Texte. Ein Klick auf das Kreuz startet die zweistufige Bestätigung. Sie betrifft ausschließlich die ausgewählte lokale Kopie. Gespeicherte Einträge bleiben unverändert.
 
 ## Technical Alignment Notes
 

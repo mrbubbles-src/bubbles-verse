@@ -4,6 +4,8 @@ import type {
   PositionDraft,
 } from '@bubbles/website-content/sections';
 
+import { useId } from 'react';
+
 import {
   Collapsible,
   CollapsibleContent,
@@ -29,6 +31,7 @@ function Role({
   language: ProjectLocale;
   education: boolean;
 }) {
+  const roleId = useId();
   const { start, end } = role.employmentPeriod;
   const { title, description } = role.copy[language];
   const de = language === 'de';
@@ -51,10 +54,19 @@ function Role({
   return (
     <Collapsible defaultOpen={role.isExpanded}>
       <h4>
-        <CollapsibleTrigger className="group flex w-full cursor-pointer items-center gap-2 text-left font-semibold">
-          <CareerMarker className="size-4 shrink-0 text-muted-foreground" />
+        <CollapsibleTrigger
+          aria-labelledby={roleId}
+          aria-describedby={roleId + '-period'}
+          className="group flex w-full cursor-pointer items-center gap-2 text-left font-semibold">
+          <CareerMarker className="mt-1 size-4 shrink-0 self-start text-muted-foreground" />
           <span className="min-w-0 flex-1">
-            {title || (de ? 'Neue Rolle' : 'New role')}
+            <span id={roleId}>{title || (de ? 'Neue Rolle' : 'New role')}</span>
+            <span
+              id={roleId + '-period'}
+              className="mt-1 block text-sm font-normal text-muted-foreground tabular-nums">
+              {period}
+              {duration && ' · ' + duration}
+            </span>
           </span>
           <ChevronDown
             aria-hidden
@@ -62,10 +74,6 @@ function Role({
           />
         </CollapsibleTrigger>
       </h4>
-      <p className="my-1 ps-6 text-sm text-muted-foreground tabular-nums">
-        {period}
-        {duration && ' · ' + duration}
-      </p>
       <CollapsibleContent className="space-y-2 ps-6 pt-1 text-sm leading-relaxed [&_a]:text-primary [&_a]:underline [&_ol]:list-decimal [&_ol]:ps-5 [&_ul]:list-disc [&_ul]:ps-5">
         <ReactMarkdown
           skipHtml
@@ -103,11 +111,7 @@ export default function CareerPreview({
   const current = !personal && draft.isCurrentEmployer;
   const header = (
     <>
-      <span
-        className={
-          'grid size-10 shrink-0 place-items-center rounded-full ' +
-          (current ? 'bg-primary/15' : 'bg-muted text-muted-foreground')
-        }>
+      <span className="grid size-10 shrink-0 place-items-center text-muted-foreground">
         <CareerMarker
           kind={personal ? 'milestone' : draft.marker}
           current={current}
@@ -131,7 +135,7 @@ export default function CareerPreview({
   if (personal)
     return (
       <div lang={language} className="space-y-3 wrap-anywhere">
-        <h3 className="flex items-start gap-3">{header}</h3>
+        <h3 className="flex items-center gap-3">{header}</h3>
         <p className="ps-13 leading-relaxed whitespace-pre-line">
           {draft.copy[language].description ||
             (de ? 'Hier erscheint dein Text.' : 'Your text will appear here.')}
@@ -142,11 +146,11 @@ export default function CareerPreview({
   return (
     <Collapsible lang={language} defaultOpen className="wrap-anywhere">
       <h3>
-        <CollapsibleTrigger className="group flex w-full cursor-pointer items-start gap-3 text-left">
+        <CollapsibleTrigger className="group flex w-full cursor-pointer items-center gap-3 text-left">
           {header}
           <ChevronDown
             aria-hidden
-            className="mt-2 size-5 shrink-0 text-primary group-aria-expanded:rotate-180 motion-safe:transition-transform"
+            className="size-5 shrink-0 text-primary group-aria-expanded:rotate-180 motion-safe:transition-transform"
           />
         </CollapsibleTrigger>
       </h3>

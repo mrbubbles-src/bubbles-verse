@@ -2,6 +2,7 @@ import { canManageDashboardVault } from '@/lib/account/dashboard-access.shared';
 import { checkDashboardAccess } from '@/lib/auth/session';
 import { DASHBOARD_CACHE_TAGS } from '@/lib/cache/tags';
 import { duplicateVaultEntry } from '@/lib/vault/entries';
+import { VaultEntryPathError } from '@/lib/vault/entry-path';
 
 import { revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
@@ -80,6 +81,8 @@ export async function POST(
       { status: 201 }
     );
   } catch (error) {
+    if (error instanceof VaultEntryPathError)
+      return NextResponse.json({ message: error.message }, { status: 400 });
     if (
       typeof error === 'object' &&
       error !== null &&

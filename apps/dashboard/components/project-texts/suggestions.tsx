@@ -16,7 +16,11 @@ import {
   LocalChatGPTSignIn,
 } from '@bubbles/ai-ui/chatgpt';
 import { ModelPicker } from '@bubbles/ai-ui/model-picker';
-import { HugeiconsIcon, SparklesIcon } from '@bubbles/ui/lib/hugeicons';
+import {
+  BulbIcon,
+  HugeiconsIcon,
+  LanguageCircleIcon,
+} from '@bubbles/ui/lib/hugeicons';
 import { Button } from '@bubbles/ui/shadcn/button';
 
 import type { TranslationGroup } from './translation';
@@ -130,7 +134,7 @@ export function OrbitPanel({
             disabled={busy}
             variant="outline"
             onClick={() => open('suggest')}>
-            <HugeiconsIcon icon={SparklesIcon} data-icon="inline-start" />
+            <HugeiconsIcon icon={BulbIcon} data-icon="inline-start" />
             {suggestions.notesInput
               ? t('Textvorschläge mit Orbit')
               : t('KI-Vorschläge einblenden')}
@@ -141,7 +145,7 @@ export function OrbitPanel({
           variant="outline"
           disabled={busy}
           onClick={() => open('translate')}>
-          <HugeiconsIcon icon={SparklesIcon} data-icon="inline-start" />
+          <HugeiconsIcon icon={LanguageCircleIcon} data-icon="inline-start" />
           {translation.name}
         </Button>
       </div>
@@ -153,7 +157,10 @@ export function OrbitPanel({
       className="min-w-0 space-y-4 rounded-lg bg-card/60 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="flex items-center gap-2 font-semibold">
-          <HugeiconsIcon icon={SparklesIcon} className="size-5 text-primary" />
+          <HugeiconsIcon
+            icon={translating ? LanguageCircleIcon : BulbIcon}
+            className="size-5 text-primary"
+          />
           {translating ? translation.name : t('Vorschläge')}
         </h3>
         <Button

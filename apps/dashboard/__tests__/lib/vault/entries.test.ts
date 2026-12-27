@@ -8,6 +8,7 @@ import {
   parseUpdateVaultEntryRequest,
   parseVaultEntryListFilters,
 } from '@/lib/vault/entries';
+import { buildVaultEntriesHref } from '@/lib/vault/entry-links';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -139,6 +140,24 @@ describe('vault entry helpers', () => {
     expect(parsedPayload.success).toBe(true);
   });
 
+  it('preserves each distinct tag through paging and skips invalid filters', () => {
+    const filters = parseVaultEntryListFilters({
+      tag: [' C++ ', 'A&B', 'a&b', '', '%', 'x'.repeat(61), 'bad\0tag'],
+      pageSize: '50',
+    });
+    expect(filters.tags).toEqual(['C++', 'A&B', '%']);
+    const href = buildVaultEntriesHref(filters, { page: 2 });
+    const params = new URL(href, 'http://localhost').searchParams;
+    expect(params.getAll('tag')).toEqual(filters.tags);
+    expect(params.get('page')).toBe('2');
+    expect(params.get('pageSize')).toBe('50');
+    expect(parseVaultEntryListFilters({ tag: ' CSS ' }).tags).toEqual(['CSS']);
+    const tags = Array.from({ length: 21 }, (_, n) => 'tag-' + n);
+    expect(parseVaultEntryListFilters({ tag: tags }).tags).toEqual(
+      tags.slice(0, 20)
+    );
+  });
+
   it('normalizes URL filters for the vault entry list page', () => {
     expect(
       parseVaultEntryListFilters({
@@ -249,6 +268,7 @@ describe('vault entry helpers', () => {
         status: 'published',
         categoryId: 'category-id',
         categoryLabel: 'React / Rendering',
+        tags: [],
         updatedAt: '2026-04-18T18:00:00.000Z',
         updatedAtLabel: expectedUpdatedAtLabel,
         previewHref: '/vault/preview/entry-id',

@@ -181,8 +181,8 @@ export function SectionEditor({
   const name = displayName(draft);
   const career = draft.kind === 'organization' || draft.kind === 'milestone';
   return (
-    <section className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
+    <section className="dashboard-collection">
+      <header className="dashboard-list-actions">
         <div className="min-w-0 space-y-1">
           <h1
             ref={heading}

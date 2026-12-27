@@ -62,7 +62,7 @@ const editorContent = {
 const expectedMdx = '<div data-block-id="intro">\n\nAus den Blöcken\n\n</div>';
 const request = {
   title: 'Updated',
-  slug: 'updated',
+  slug: 'basics/html/updated',
   description: '',
   tags: [],
   status: 'unpublished',
@@ -75,13 +75,13 @@ beforeEach(() => query.mockReset());
 
 function mockCreateQueries() {
   query
-    .mockResolvedValueOnce({ rows: [['category']] })
+    .mockResolvedValueOnce({ rows: [['html', 'basics-id', 'basics', null]] })
     .mockResolvedValueOnce({
       rows: [
         ['module', 'vault', 'Coding Vault', '', true, timestamp, timestamp],
       ],
     })
-    .mockResolvedValueOnce({ rows: [['entry', 'updated']] })
+    .mockResolvedValueOnce({ rows: [['entry', 'basics/html/updated']] })
     .mockResolvedValue({ rows: [] });
 }
 
@@ -104,7 +104,9 @@ it('creates an entry from structured blocks when the client supplies different M
 it('derives a fresh draft from the source blocks without copying its stored MDX', async () => {
   query
     .mockResolvedValueOnce({
-      rows: [['source', 'Title', 'title', '', editorContent, 'category']],
+      rows: [
+        ['source', 'Title', 'basics/html/title', '', editorContent, 'category'],
+      ],
     })
     .mockResolvedValueOnce({ rows: [] })
     .mockResolvedValueOnce({ rows: [] });
@@ -130,9 +132,13 @@ it('writes the edit time to both the list row and the Vault row', async () => {
   vi.setSystemTime(new Date(timestamp));
   try {
     query
-      .mockResolvedValueOnce({ rows: [['entry', 'author', 'creator', null]] })
-      .mockResolvedValueOnce({ rows: [['category']] })
-      .mockResolvedValueOnce({ rows: [['entry', 'updated']] })
+      .mockResolvedValueOnce({
+        rows: [
+          ['entry', 'author', 'creator', null, 'basics/html/title', 'category'],
+        ],
+      })
+      .mockResolvedValueOnce({ rows: [['html', 'basics-id', 'basics', null]] })
+      .mockResolvedValueOnce({ rows: [['entry', 'basics/html/updated']] })
       .mockResolvedValue({ rows: [] });
 
     const parsed = parseUpdateVaultEntryRequest(request);
@@ -153,4 +159,48 @@ it('writes the edit time to both the list row and the Vault row', async () => {
   } finally {
     vi.useRealTimers();
   }
+});
+
+it.each([
+  ['wrong group', 'changed/html/updated'],
+  ['extra segment', 'basics/html/path/updated'],
+  ['missing category', 'updated'],
+  ['missing leaf', 'basics/html/'],
+  ['dot segment', 'basics/html/..'],
+])('rejects a changed category path before writing (%s)', async (_, slug) => {
+  const parsed = parseCreateVaultEntryRequest({ ...request, slug });
+  if (!parsed.success) throw parsed.error;
+  mockCreateQueries();
+  await expect(
+    createVaultEntry({ ...identity, payload: parsed.data })
+  ).rejects.toThrow('Slug');
+  expect(query).toHaveBeenCalledTimes(1);
+});
+
+it('requires a child for a new post even through the API', async () => {
+  const parsed = parseCreateVaultEntryRequest({
+    ...request,
+    slug: 'basics/title',
+  });
+  if (!parsed.success) throw parsed.error;
+  query.mockResolvedValueOnce({ rows: [['basics', null, null, null]] });
+  await expect(
+    createVaultEntry({ ...identity, payload: parsed.data })
+  ).rejects.toThrow('Unterkategorie');
+  expect(query).toHaveBeenCalledTimes(1);
+});
+
+it('keeps the existing legacy URL when only the content changes', async () => {
+  const parsed = parseUpdateVaultEntryRequest({ ...request, slug: 'legacy' });
+  if (!parsed.success) throw parsed.error;
+  query
+    .mockResolvedValueOnce({
+      rows: [['entry', 'author', 'creator', null, 'legacy', 'category']],
+    })
+    .mockResolvedValueOnce({ rows: [['basics', null, null, null]] })
+    .mockResolvedValueOnce({ rows: [['entry', 'legacy']] })
+    .mockResolvedValue({ rows: [] });
+  await updateVaultEntry({ ...identity, id: 'entry', payload: parsed.data });
+  expectDerivedContent('update');
+  expect(query.mock.calls[2]?.[1]).toContain('legacy');
 });

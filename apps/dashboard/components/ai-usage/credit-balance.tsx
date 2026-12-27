@@ -180,7 +180,7 @@ export function CreditBalance({
   return (
     <section
       aria-labelledby="usage-credits"
-      className="flex min-w-0 flex-col gap-3 rounded-xl border border-border/70 bg-card p-4 sm:p-6">
+      className="flex min-w-0 flex-col gap-3 rounded-xs bg-card p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1">
           <h2 id="usage-credits" className="text-lg font-semibold">

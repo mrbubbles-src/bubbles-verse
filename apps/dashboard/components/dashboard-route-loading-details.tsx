@@ -4,15 +4,15 @@ type Layout = 'shell' | 'list' | 'projects' | 'website' | 'profile' | 'usage';
 
 function Rows() {
   return (
-    <div className="divide-y divide-border/60">
+    <div className="space-y-2">
       {['w-1/3', 'w-1/2', 'w-2/5', 'w-1/4'].map((width) => (
-        <div key={width} className="flex items-center gap-4 py-5">
-          <Skeleton className="size-12 shrink-0 rounded-lg" />
+        <div key={width} className="flex items-center gap-4 py-3">
+          <Skeleton className="size-12 shrink-0 rounded-xs" />
           <div className="flex-1 space-y-3">
             <Skeleton className={`h-5 ${width}`} />
             <Skeleton className="h-4 w-4/5 max-w-lg" />
           </div>
-          <Skeleton className="hidden h-6 w-20 rounded-full sm:block" />
+          <Skeleton className="hidden h-6 w-20 rounded-xs sm:block" />
         </div>
       ))}
     </div>
@@ -22,17 +22,12 @@ function Rows() {
 function Content({ layout }: { layout: Layout }) {
   const website = layout === 'projects' || layout === 'website';
   return (
-    <div
-      className={
-        website ? 'mx-auto max-w-7xl space-y-9 pb-12' : 'space-y-8 py-4 lg:py-8'
-      }>
-      <div className="flex flex-wrap items-center gap-4">
-        {website && <Skeleton className="size-14 rounded-full sm:size-20" />}
-        <div className="flex-1 space-y-2">
-          <Skeleton className="h-8 w-40 max-w-full sm:h-10 sm:w-56" />
-          {website && <Skeleton className="h-4 w-48 max-w-full" />}
-        </div>
-        <Skeleton className="h-10 w-32 rounded-lg" />
+    <div className="dashboard-collection">
+      <div className="dashboard-list-actions">
+        <Skeleton
+          className={website ? 'h-5 w-56 max-w-full' : 'h-5 w-36 max-w-full'}
+        />
+        <Skeleton className="ml-auto h-9 w-32 rounded-xs" />
       </div>
       {layout === 'projects' && (
         <div className="space-y-4">
@@ -40,7 +35,7 @@ function Content({ layout }: { layout: Layout }) {
           <div className="grid gap-x-4 gap-y-7 min-[370px]:grid-cols-2 lg:gap-x-6 xl:grid-cols-4">
             {[1, 2, 3, 4].map((slot) => (
               <div key={slot} className="space-y-3">
-                <Skeleton className="aspect-2/1 rounded-xl" />
+                <Skeleton className="aspect-2/1 rounded-xs" />
                 <Skeleton className="h-6 w-2/3" />
                 <Skeleton className="h-4 w-5/6" />
               </div>
@@ -49,7 +44,7 @@ function Content({ layout }: { layout: Layout }) {
         </div>
       )}
       {layout === 'profile' ? (
-        <div className="flex flex-col gap-6 border-t border-border/50 pt-6 sm:flex-row">
+        <div className="flex flex-col gap-6 sm:flex-row">
           <Skeleton className="size-20 rounded-full sm:size-24" />
           <div className="max-w-3xl flex-1 space-y-4">
             <Skeleton className="h-8 w-1/2" />
@@ -60,7 +55,7 @@ function Content({ layout }: { layout: Layout }) {
         </div>
       ) : (
         <>
-          {layout === 'usage' && <Skeleton className="h-48 rounded-xl" />}
+          {layout === 'usage' && <Skeleton className="h-48 rounded-xs" />}
           <Rows />
         </>
       )}

@@ -9,11 +9,14 @@ import { vaultEntryEditorContentSchema } from '@/lib/vault/editor-content';
 
 import { serializeToMdx } from '@bubbles/markdown-editor/serialize-to-mdx';
 import { and, eq } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import * as z from 'zod';
 
 import type { VaultTransaction } from './database';
 import { appModules } from '@/drizzle/db/schema';
+import { lockCategoryPaths } from './category-paths';
 import { requireVaultStage, withVault } from './database';
+import { validateVaultEntryPath } from './entry-path';
 
 const VAULT_APP_MODULE_SLUG = 'vault';
 const VAULT_CONTENT_TYPE = 'vault_entry';
@@ -120,6 +123,26 @@ async function editorProfile(input: {
   });
 }
 
+async function entryCategory(
+  tx: VaultTransaction,
+  categories: VaultTables['vaultCategories'],
+  id: string
+) {
+  const parent = alias(categories, 'parent');
+  const [category] = await tx
+    .select({
+      slug: categories.slug,
+      parentId: categories.parentId,
+      parentSlug: parent.slug,
+      grandparentId: parent.parentId,
+    })
+    .from(categories)
+    .leftJoin(parent, eq(categories.parentId, parent.id))
+    .where(eq(categories.id, id))
+    .limit(1);
+  return category;
+}
+
 /** Insert the article, category assignment and tags under one scoped role. */
 export async function createVaultEntry(input: {
   payload: CreateVaultEntryInput;
@@ -133,17 +156,15 @@ export async function createVaultEntry(input: {
       tx,
       { contentItems, contentItemTags, vaultCategories, vaultEntries }
     ) => {
-      const [category] = await tx
-        .select({
-          id: vaultCategories.id,
-        })
-        .from(vaultCategories)
-        .where(eq(vaultCategories.id, input.payload.primaryCategoryId))
-        .limit(1);
-
-      if (!category) {
-        throw new Error('Bitte wähle eine gültige Vault-Kategorie.');
-      }
+      await lockCategoryPaths(tx, vaultCategories, 'write-post');
+      validateVaultEntryPath(
+        input.payload,
+        await entryCategory(
+          tx,
+          vaultCategories,
+          input.payload.primaryCategoryId
+        )
+      );
 
       const [appModule] = await tx
         .select({ id: appModules.id })
@@ -223,12 +244,15 @@ export async function updateVaultEntry(input: {
       tx,
       { contentItems, contentItemTags, vaultCategories, vaultEntries }
     ) => {
+      await lockCategoryPaths(tx, vaultCategories, 'write-post');
       const [existingEntry] = await tx
         .select({
           id: contentItems.id,
           authorProfileId: contentItems.authorProfileId,
           createdByProfileId: contentItems.createdByProfileId,
           publishedAt: contentItems.publishedAt,
+          slug: contentItems.slug,
+          primaryCategoryId: vaultEntries.primaryCategoryId,
         })
         .from(vaultEntries)
         .innerJoin(
@@ -242,17 +266,15 @@ export async function updateVaultEntry(input: {
         throw new Error('Der Vault-Eintrag wurde nicht gefunden.');
       }
 
-      const [category] = await tx
-        .select({
-          id: vaultCategories.id,
-        })
-        .from(vaultCategories)
-        .where(eq(vaultCategories.id, input.payload.primaryCategoryId))
-        .limit(1);
-
-      if (!category) {
-        throw new Error('Bitte wähle eine gültige Vault-Kategorie.');
-      }
+      validateVaultEntryPath(
+        input.payload,
+        await entryCategory(
+          tx,
+          vaultCategories,
+          input.payload.primaryCategoryId
+        ),
+        existingEntry
+      );
 
       const updatedAt = new Date().toISOString();
       const [updatedContentItem] = await tx

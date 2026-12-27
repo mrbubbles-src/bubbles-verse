@@ -1,9 +1,20 @@
 import type { MarkdownEditorProps } from '@bubbles/markdown-editor';
+import type { ReactElement } from 'react';
 
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  fireEvent,
+  render as renderEditor,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { DraftOwner } from '@/components/vault/entries/draft-context';
 import { VaultEntryEditor } from '@/components/vault/entries/vault-entry-editor';
+
+function render(editor: ReactElement) {
+  return renderEditor(<DraftOwner value="author">{editor}</DraftOwner>);
+}
 
 const pushMock = vi.fn();
 const refreshMock = vi.fn();
@@ -72,6 +83,7 @@ vi.mock('@bubbles/markdown-editor', () => ({
 
 describe('VaultEntryEditor', () => {
   beforeEach(() => {
+    window.localStorage.clear();
     pushMock.mockReset();
     refreshMock.mockReset();
     toastErrorMock.mockReset();
@@ -100,7 +112,7 @@ describe('VaultEntryEditor', () => {
     globalThis.fetch = originalFetch;
   });
 
-  it('renders the selected category label instead of the raw ID', () => {
+  it('passes a fixed prefix to the editor without a redundant selector or preview button', () => {
     render(
       <VaultEntryEditor
         categories={[
@@ -130,11 +142,13 @@ describe('VaultEntryEditor', () => {
       />
     );
 
-    expect(screen.getByText('Basics / HTML')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Vorschau' })).toHaveAttribute(
-      'href',
-      '/de/vault/preview/entry-id'
+    expect(markdownEditorPropsMock.mock.lastCall?.[0].slugPrefix).toBe(
+      'basics/html'
     );
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Vorschau' })
+    ).not.toBeInTheDocument();
     expect(screen.queryByText('category-a')).not.toBeInTheDocument();
     expect(
       screen.queryByText('Als Entwurf duplizieren')
@@ -184,7 +198,8 @@ describe('VaultEntryEditor', () => {
 
     expect(markdownEditorPropsMock).toHaveBeenCalledWith(
       expect.objectContaining({
-        draftStorageScope: 'vault-entry:entry-id',
+        draftStorageScope: 'vault-local:author:edit:entry-id',
+        draftStorage: expect.objectContaining({ save: expect.any(Function) }),
       })
     );
     expect(fetchMock).toHaveBeenCalledWith('/api/vault/entries/entry-id', {
@@ -215,6 +230,7 @@ describe('VaultEntryEditor', () => {
   it.each(['create', 'edit'] as const)(
     'restores a valid category from the matching %s draft',
     (mode) => {
+      searchParamsMock.mockReturnValue(new URLSearchParams('draft=resume'));
       const loader = mode === 'edit' ? loadEditDraftMock : loadCreateDraftMock;
       loader.mockReturnValue({
         draftMetadata: { primaryCategoryId: 'category-b' },
@@ -248,8 +264,8 @@ describe('VaultEntryEditor', () => {
               id: 'category-b',
               label: 'Advanced',
               name: 'Advanced',
-              topLevelSlug: 'advanced',
-              childSlug: null,
+              topLevelSlug: 'basics',
+              childSlug: 'advanced',
             },
           ]}
         />
@@ -257,7 +273,9 @@ describe('VaultEntryEditor', () => {
       expect(loader).toHaveBeenCalledWith(
         mode === 'edit' ? 'vault-entry:entry-id' : 'vault-entry:create'
       );
-      expect(screen.getByRole('combobox')).toHaveTextContent('Advanced');
+      expect(markdownEditorPropsMock.mock.lastCall?.[0].slugPrefix).toBe(
+        'basics/advanced'
+      );
       expect(markdownEditorPropsMock.mock.lastCall?.[0].draftMetadata).toEqual({
         primaryCategoryId: 'category-b',
       });
@@ -265,8 +283,9 @@ describe('VaultEntryEditor', () => {
   );
 
   it.each([undefined, 'deleted'])(
-    'falls back to an available category for an older or removed category (%s)',
+    'requires a new choice instead of silently assigning a different category (%s)',
     (primaryCategoryId) => {
+      searchParamsMock.mockReturnValue(new URLSearchParams('draft=resume'));
       loadCreateDraftMock.mockReturnValue({
         draftMetadata: { primaryCategoryId },
       });
@@ -283,9 +302,48 @@ describe('VaultEntryEditor', () => {
           ]}
         />
       );
-      expect(markdownEditorPropsMock.mock.lastCall?.[0].draftMetadata).toEqual({
-        primaryCategoryId: 'category-a',
-      });
+      expect(markdownEditorPropsMock).not.toHaveBeenCalled();
+      expect(
+        screen.getByRole('heading', {
+          name: 'Erst eine Unterkategorie anlegen',
+        })
+      ).toBeInTheDocument();
+      expect(clearCreateDraftMock).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each(['', 'categoryId=parent', 'categoryId=missing'])(
+    'blocks a direct new URL without a valid pair (%s)',
+    async (query) => {
+      searchParamsMock.mockReturnValue(new URLSearchParams(query));
+      render(
+        <VaultEntryEditor
+          categories={[
+            {
+              id: 'parent',
+              name: 'Basics',
+              label: 'Basics',
+              topLevelSlug: 'basics',
+              childSlug: null,
+            },
+            {
+              id: 'child',
+              name: 'HTML',
+              label: 'Basics / HTML',
+              topLevelSlug: 'basics',
+              childSlug: 'html',
+            },
+          ]}
+        />
+      );
+      expect(
+        await screen.findByRole('dialog', { name: 'Neuer Eintrag' })
+      ).toBeVisible();
+      expect(
+        screen.getByRole('button', { name: 'Editor öffnen' })
+      ).toBeDisabled();
+      expect(markdownEditorPropsMock).not.toHaveBeenCalled();
+      expect(window.localStorage.length).toBe(0);
     }
   );
 
@@ -331,7 +389,17 @@ describe('VaultEntryEditor', () => {
     ).toBeInTheDocument();
   });
 
-  it('asks before replacing another active create draft session', () => {
+  it('starts a new post without replacing or loading an earlier create draft', () => {
+    searchParamsMock.mockReturnValue(
+      new URLSearchParams(
+        'draft=999999999999999999999999&categoryId=category-a'
+      )
+    );
+    const legacy = JSON.stringify({
+      scope: 'vault-entry:create',
+      title: 'Keep this draft',
+    });
+    window.localStorage.setItem('editor-create-draft', legacy);
     peekCreateDraftMock.mockReturnValue({
       scope: 'vault-entry:create',
     });
@@ -344,34 +412,44 @@ describe('VaultEntryEditor', () => {
             label: 'Basics',
             name: 'Basics',
             topLevelSlug: 'basics',
-            childSlug: null,
+            childSlug: 'html',
           },
         ]}
         mode="create"
       />
     );
 
-    expect(screen.getByText('Aktuellen Entwurf ersetzen?')).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Weiter bearbeiten' })
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Neu beginnen' })
-    ).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Mock submit' })).toBeNull();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Weiter bearbeiten' }));
-
+    expect(screen.queryByText('Aktuellen Entwurf ersetzen?')).toBeNull();
     expect(
       screen.getByRole('button', { name: 'Mock submit' })
     ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Vorschau' })
+    ).not.toBeInTheDocument();
+    expect(markdownEditorPropsMock.mock.lastCall?.[0].slugPrefix).toBe(
+      'basics/html'
+    );
+    const storage = markdownEditorPropsMock.mock.lastCall?.[0].draftStorage;
+    expect(storage?.load()).toBeNull();
+    storage?.save({ description: 'A new idea' });
+    expect(window.localStorage.getItem('editor-create-draft')).toEqual(legacy);
+    expect(
+      window.localStorage.getItem(
+        'vault-local:author:create:999999999999999999999999'
+      )
+    ).toContain('A new idea');
+    expect(clearCreateDraftMock).not.toHaveBeenCalled();
+    expect(loadCreateDraftMock).not.toHaveBeenCalled();
   });
 
-  it('skips the replace dialog when reopening the current create draft item', () => {
+  it('explicitly reopens a previous create draft without replacing it', () => {
+    loadCreateDraftMock.mockReturnValue({ title: 'Legacy draft' });
     peekCreateDraftMock.mockReturnValue({
       scope: 'vault-entry:create',
     });
-    searchParamsMock.mockReturnValue(new URLSearchParams('draft=resume'));
+    searchParamsMock.mockReturnValue(
+      new URLSearchParams('draft=resume&categoryId=category-a')
+    );
 
     render(
       <VaultEntryEditor
@@ -381,7 +459,7 @@ describe('VaultEntryEditor', () => {
             label: 'Basics',
             name: 'Basics',
             topLevelSlug: 'basics',
-            childSlug: null,
+            childSlug: 'html',
           },
         ]}
         mode="create"
@@ -396,7 +474,12 @@ describe('VaultEntryEditor', () => {
     ).toBeInTheDocument();
   });
 
-  it('asks before replacing another active edit draft session', () => {
+  it('edits a second post without modifying the first local draft', () => {
+    const earlier = JSON.stringify({
+      scope: 'vault-entry:other-entry',
+      title: 'Existing draft',
+    });
+    window.localStorage.setItem('editor-edit-draft', earlier);
     peekEditDraftMock.mockReturnValue({
       scope: 'vault-entry:other-entry',
     });
@@ -430,18 +513,21 @@ describe('VaultEntryEditor', () => {
       />
     );
 
-    expect(screen.getByText('Aktuellen Entwurf ersetzen?')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Mock submit' })).toBeNull();
-    expect(
-      screen.getByRole('button', { name: 'Zum Entwurf' })
-    ).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Ersetzen' }));
-
-    expect(clearEditDraftMock).toHaveBeenCalledTimes(1);
-    expect(clearCreateDraftMock).not.toHaveBeenCalled();
+    expect(screen.queryByText('Aktuellen Entwurf ersetzen?')).toBeNull();
     expect(
       screen.getByRole('button', { name: 'Mock submit' })
     ).toBeInTheDocument();
+    const storage = markdownEditorPropsMock.mock.lastCall?.[0].draftStorage;
+    storage?.save({ description: 'A different article' });
+    expect(
+      window.localStorage.getItem('vault-local:author:edit:entry-id')
+    ).toContain('A different article');
+    storage?.clear();
+    expect(
+      window.localStorage.getItem('vault-local:author:edit:entry-id')
+    ).toBeNull();
+    expect(window.localStorage.getItem('editor-edit-draft')).toEqual(earlier);
+    expect(clearEditDraftMock).not.toHaveBeenCalled();
+    expect(clearCreateDraftMock).not.toHaveBeenCalled();
   });
 });

@@ -1,13 +1,37 @@
+import { LanguageProvider } from '@bubbles/ui/components/language-provider';
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
 
+import DashboardErrorPage from '@/app/[lang]/(dashboard)/error';
 import { DashboardRouteState } from '@/components/dashboard-route-state';
 
 describe('DashboardRouteState', () => {
+  it('retries the route through the stable Next.js error boundary callback', async () => {
+    const retry = vi.fn();
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      render(
+        <LanguageProvider language="de">
+          <DashboardErrorPage
+            error={new Error('Loading failed')}
+            retry={retry}
+          />
+        </LanguageProvider>
+      );
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Erneut versuchen' })
+      );
+      expect(retry).toHaveBeenCalledOnce();
+    } finally {
+      log.mockRestore();
+    }
+  });
+
   it('renders the shared route-state copy, actions, and optional detail panel', () => {
     render(
       <DashboardRouteState
-        eyebrow="Status"
+        status="Status"
         title="Alles gut sichtbar"
         description="Die gemeinsame Zustandsfläche rendert Copy und Aktionen."
         visual={<span>V</span>}
@@ -19,7 +43,7 @@ describe('DashboardRouteState', () => {
 
     expect(screen.getByText('Status')).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: 'Alles gut sichtbar' })
+      screen.getByRole('heading', { level: 1, name: 'Alles gut sichtbar' })
     ).toBeInTheDocument();
     expect(
       screen.getByText(

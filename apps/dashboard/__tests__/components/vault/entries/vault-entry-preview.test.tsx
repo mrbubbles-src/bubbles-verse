@@ -12,6 +12,9 @@ const loadEditDraftMock =
 const serializeToMdxMock =
   vi.fn<(draft: MarkdownEditorDraft['content']) => string>();
 
+vi.mock('next/navigation', () => ({
+  useSearchParams: () => new URLSearchParams('draft=resume'),
+}));
 vi.mock('@bubbles/markdown-editor', () => ({
   CREATE_DRAFT_KEY: 'editor-create-draft',
   EDIT_DRAFT_KEY: 'editor-edit-draft',

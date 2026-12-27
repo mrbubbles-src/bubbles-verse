@@ -48,7 +48,7 @@ export function ProfileView({ model }: ProfileViewProps) {
   }) as Array<[keyof typeof SOCIAL_LINK_LABELS, string]>;
 
   return (
-    <div className="border-t border-border/50 pt-6">
+    <div className="min-w-0">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
         <Avatar className="size-20 sm:size-24" size="lg">
           <AvatarImage
