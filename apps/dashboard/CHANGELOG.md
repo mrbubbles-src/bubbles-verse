@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Remove the unused profile and statistics panels from the home components. Quick actions, published content and the home data model are unchanged.
+
 - Keep the editor and Markdown preview out of initial navigation scripts by using the draft helpers directly.
 
 - Edit image descriptions for each mascot in German and English. Show a name when no description is available.
