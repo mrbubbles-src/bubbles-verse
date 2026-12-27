@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
 
-import { GET } from '../app/[lang]/index.md/route';
+import { GET } from '../app/[lang]/guide.md/route';
 import { home, library, vaultMetadata } from '../lib/social';
 
 for (const lang of ['de', 'en']) {
   test('links the ' + lang + ' guide to the public library only', async () => {
-    const path = '/' + lang + '/index.md';
+    const path = '/' + lang + '/guide.md';
     expect(
       vaultMetadata(home, undefined, lang).alternates.types['text/markdown']
     ).toBe(path);

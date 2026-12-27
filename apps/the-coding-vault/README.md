@@ -34,7 +34,7 @@ Enable `VAULT_CONTENT_ENABLED=1` and provide the server's `DATABASE_URL` for the
 
 ## Public guide
 
-The home page and `/llms.txt` link to `/de/index.md` and `/en/index.md`. Both static guides point to the library. They never copy mutable article titles or text, query the database or read a session.
+The home page and `/llms.txt` link to `/de/guide.md` and `/en/guide.md`. Both static guides point to the library. They never copy mutable article titles or text, query the database or read a session.
 
 ## Quick start (monorepo)
 

@@ -2,7 +2,7 @@
 
 import { expect, it, vi } from 'vitest';
 
-import { appGuide } from '../src/lib/app-guide';
+import { appGuide, appGuideRedirects } from '../src/lib/app-guide';
 
 it('serves localized Markdown with the HTML page as the search target', async () => {
   const response = appGuide(
@@ -20,4 +20,11 @@ it('rejects unknown languages before looking up copy', () => {
   const render = vi.fn(() => 'No fallback');
   expect(appGuide('fr', render).status).toBe(404);
   expect(render).not.toHaveBeenCalled();
+});
+
+it('redirects only the two former Markdown paths, leaving both home pages alone', () => {
+  expect(appGuideRedirects()).toEqual([
+    { source: '/de/index.md', destination: '/de/guide.md', permanent: true },
+    { source: '/en/index.md', destination: '/en/guide.md', permanent: true },
+  ]);
 });

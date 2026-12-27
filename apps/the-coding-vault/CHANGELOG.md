@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Keep the German and English home pages separate from the static Markdown guides. Existing guide links redirect to `guide.md`.
+
 - Align nested post links with the outer edge of the sidebar. Run theme initialization before the first paint and avoid a duplicate executable script on client remounts.
 
 - Use the shared sidebar and group published posts under their parent. Support the configured local Vault port. Hide empty groups and sync the sidebar when readers return to All posts after a publication or withdrawal. Keep the list visible without JavaScript.

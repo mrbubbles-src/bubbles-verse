@@ -64,7 +64,7 @@ bun run build
 
 ## Public guide
 
-`/llms.txt` links to `/de/index.md` and `/en/index.md`. These static guides use the same XP tiers as the tracker. They contain no activity history. Home metadata links to the guide for that language.
+`/llms.txt` links to `/de/guide.md` and `/en/guide.md`. These static guides use the same XP tiers as the tracker. They contain no activity history. Home metadata links to the guide for that language.
 
 ## Persistence model
 
