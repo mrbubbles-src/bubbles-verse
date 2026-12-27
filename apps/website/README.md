@@ -37,6 +37,8 @@ Die [Linkbilder](../../packages/social-cards/README.md) entstehen mit `next/og`.
 
 Die Signaturadressen [logo-og.png](https://mrbubbles-src.dev/logo-og.png) und [srcicon.png](https://mrbubbles-src.dev/srcicon.png) bleiben stabil. Beim Dev-Start und Build entstehen transparente PNGs aus `public/images/bubbles-logo-full.webp` und `bubbles-icon.webp`. In Mail nur die Höhe vorgeben und die Breite automatisch wählen. Mailprogramme können ältere Versionen zwischenspeichern.
 
+Kopf- und Fußzeile verwenden `public/images/display/wordmark.webp`. Bei einem Logowechsel den Ausschnitt ab (632, 261) in 706 × 118 px auf 353 × 59 px skalieren und verlustfrei als WebP speichern. Für die Maskottchenansicht wird nur `mascots/dashboard.webp` durch `display/orbit.webp` ersetzt (387 × 251 px, WebP-Qualität 95, Alphakanal verlustfrei). Beide Dateien aus den Originalen in `public/images/` erzeugen und bei einem Motivwechsel mit aktualisieren. Eigene Bilder aus dem Dashboard behalten ihre URL.
+
 ## Inhalte
 
 `getWebsiteContent(language)` in [data/website-content.ts](data/website-content.ts) liefert die lokalisierten Projekte, Maskottchen und Stationen unabhängig von den JSON-Wörterbüchern. Leere Listen blenden die zugehörigen Abschnitte und Links aus. Alle drei Listen kommen gemeinsam [aus dem Dashboard](docs/contracts/dashboard-content.md). Nur eine lokale Entwicklung ohne aktive Anbindung verwendet die Beispieldaten in `data/{career,projects,mascots}.ts`. Der Entwicklungsserver erlaubt die automatische Aktualisierung unter `website.mrbubbles.test`.

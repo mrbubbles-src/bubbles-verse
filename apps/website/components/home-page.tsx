@@ -24,7 +24,7 @@ import { visibleSections } from '@/data/website-content';
 export function HomePage({
   language,
   dictionary,
-  content,
+  content: published,
   referenceIntro,
   emptyPreview,
 }: {
@@ -35,6 +35,15 @@ export function HomePage({
   referenceIntro?: Dictionary['intro'];
 }) {
   const { intro, navigation } = dictionary;
+  // Only the bundled artwork has a smaller copy. Editors can replace it.
+  const content = {
+    ...published,
+    mascots: published.mascots.map((item) =>
+      item.image === '/images/mascots/dashboard.webp'
+        ? { ...item, image: '/images/display/orbit.webp' }
+        : item
+    ),
+  };
   const available = visibleSections(content);
   return (
     <>

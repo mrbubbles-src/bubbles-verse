@@ -193,6 +193,9 @@ it.each(['de', 'en'] as const)(
       language === 'de' ? 'Codebeispiele' : 'code snippets that got me unstuck'
     );
     expect(html).not.toContain('Abendrunde');
+    expect(html).toContain('src="/images/display/orbit.webp"');
+    expect(html).not.toContain('src="/images/mascots/dashboard.webp"');
+    expect(html).toContain('src="/images/mascots/buddy.webp"');
     if (language === 'en') {
       const german = await getDictionary('de');
       expect(html).toContain(`data-measure="${german.intro.text}"`);
@@ -200,6 +203,27 @@ it.each(['de', 'en'] as const)(
     }
   }
 );
+
+it('keeps a replacement illustration for Orbit at its published URL', async () => {
+  const language = 'de';
+  const dictionary = await getDictionary(language);
+  const content = await getWebsiteContent(language);
+  const image = '/images/mascots/vaulty.webp';
+  const orbit = content.mascots.find((item) => item.name === 'Orbit');
+  if (!orbit) throw new Error('Missing Orbit fixture');
+  const stream = await renderToReadableStream(
+    <SiteDocument language={language}>
+      <HomePage
+        language={language}
+        dictionary={dictionary}
+        content={{ ...content, mascots: [{ ...orbit, image }] }}
+      />
+    </SiteDocument>
+  );
+  const html = await new Response(stream).text();
+  expect(html).toContain(`src="${image}"`);
+  expect(html).not.toContain('/images/display/orbit.webp');
+});
 
 it('uses published home texts in HTML and escapes them in the Markdown feed', async () => {
   const language = 'de';
