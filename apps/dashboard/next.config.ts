@@ -24,9 +24,11 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: false,
+  // Reuse visited segments in this tab. The server still checks every request.
+  experimental: { staleTimes: { dynamic: 300 } },
   cacheLife: {
     dashboard: {
-      stale: 60,
+      stale: 300,
       revalidate: 300,
       expire: 3600,
     },

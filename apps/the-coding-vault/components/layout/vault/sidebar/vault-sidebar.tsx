@@ -5,6 +5,8 @@ import type { ReactNode } from 'react';
 
 import {
   createContext,
+  Suspense,
+  use,
   useCallback,
   useContext,
   useLayoutEffect,
@@ -12,11 +14,12 @@ import {
 } from 'react';
 
 import { BubblesSidebarLayout } from '@bubbles/ui/components/bubbles-sidebar-layout';
+import { BubblesSidebarNav } from '@bubbles/ui/components/bubbles-sidebar/bubbles-sidebar-nav';
 import { BookOpen01Icon } from '@bubbles/ui/lib/hugeicons';
+import { Skeleton } from '@bubbles/ui/shadcn/skeleton';
 
 import type { PublishedLibrary } from '../published-library';
 import { useCopy } from '@/i18n/client';
-import VaultSidebarFooter from './vault-sidebar-footer';
 
 const UpdateLibrary = createContext<
   ((library: PublishedLibrary) => void) | null
@@ -31,28 +34,26 @@ export function useSyncSidebar(library: PublishedLibrary) {
   }, [library, update]);
 }
 
-export default function VaultSidebar({
+type LibraryRequest = Promise<PublishedLibrary | null>;
+
+/** Suspend only the dynamic branches, keeping navigation and the page usable. */
+function LibraryNavigation({
   initial,
-  defaultOpen,
-  children,
+  latest,
 }: {
-  initial: PublishedLibrary;
-  defaultOpen: boolean;
-  children: ReactNode;
+  initial: LibraryRequest;
+  latest?: PublishedLibrary;
 }) {
   const { t, href } = useCopy();
-  const [snapshot, setSnapshot] = useState<{
-    initial: PublishedLibrary;
-    latest: PublishedLibrary;
-  }>();
-  const update = useCallback(
-    (latest: PublishedLibrary) => {
-      setSnapshot(latest === initial ? undefined : { initial, latest });
-    },
-    [initial]
-  );
-  // A full layout refresh supersedes a list from the previous layout.
-  const library = snapshot?.initial === initial ? snapshot.latest : initial;
+  const library = latest ?? use(initial);
+  if (!library)
+    return (
+      <p
+        role="status"
+        className="px-4 text-sm text-muted-foreground group-data-[collapsible=icon]:hidden">
+        {t('Kategorien konnten nicht geladen werden.')}
+      </p>
+    );
   const sections = library.map(({ id, name, icon, posts, groups }) => {
     const postLinks = (rows: typeof posts): BubblesSidebarItem[] =>
       rows.map(({ url, title }) => ({
@@ -77,6 +78,32 @@ export default function VaultSidebar({
       ],
     };
   });
+  return <BubblesSidebarNav sections={sections} />;
+}
+
+export default function VaultSidebar({
+  initial,
+  defaultOpen,
+  sidebarFooter,
+  children,
+}: {
+  initial: LibraryRequest;
+  defaultOpen: boolean;
+  sidebarFooter: ReactNode;
+  children: ReactNode;
+}) {
+  const { t, href } = useCopy();
+  const [snapshot, setSnapshot] = useState<{
+    initial: LibraryRequest;
+    latest: PublishedLibrary;
+  }>();
+  const update = useCallback(
+    (latest: PublishedLibrary) => setSnapshot({ initial, latest }),
+    [initial]
+  );
+  // An index visit wins over a late initial read, even after the last
+  // withdrawal. A full layout refresh starts a new request.
+  const latest = snapshot?.initial === initial ? snapshot.latest : undefined;
 
   return (
     <BubblesSidebarLayout
@@ -103,10 +130,14 @@ export default function VaultSidebar({
               },
             ],
           },
-          ...sections,
         ],
       }}
-      sidebarFooter={<VaultSidebarFooter />}>
+      additionalNavigation={
+        <Suspense fallback={<Skeleton aria-hidden className="mx-3 h-6" />}>
+          <LibraryNavigation initial={initial} latest={latest} />
+        </Suspense>
+      }
+      sidebarFooter={sidebarFooter}>
       <UpdateLibrary value={update}>{children}</UpdateLibrary>
     </BubblesSidebarLayout>
   );

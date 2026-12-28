@@ -20,15 +20,18 @@ export function LanguageGlobe() {
     <ViewTransition
       name="language-earth"
       default={{ language: 'language-turn', default: 'none' }}>
-      <Image
-        src={Earth}
-        loading="eager"
-        width={26}
-        height={26}
-        alt=""
-        unoptimized
-        className="size-6 shrink-0"
-      />
+      {/* Keep the hover transform out of the matched snapshot's geometry. */}
+      <span className="inline-flex shrink-0">
+        <Image
+          src={Earth}
+          loading="eager"
+          width={26}
+          height={26}
+          alt=""
+          unoptimized
+          className="size-6 shrink-0"
+        />
+      </span>
     </ViewTransition>
   );
 }
@@ -55,6 +58,7 @@ export function LanguageLink({
   const router = useRouter();
   const [pending, navigate] = useLanguageTransition();
   const destination = useRef('');
+  const warmed = useRef('');
   useLayoutEffect(() => {
     if (!pending) return;
     const url = destination.current;
@@ -70,6 +74,24 @@ export function LanguageLink({
     };
   }, [pending]);
   const extra = new URLSearchParams(query);
+  function currentSearch() {
+    if (!extra.size) return window.location.search;
+    const search = new URLSearchParams(window.location.search);
+    for (const [name, value] of extra) search.set(name, value);
+    return '?' + search.toString();
+  }
+  function warmTranslation() {
+    const route = href + currentSearch();
+    if (pending || warmed.current === route) return;
+    warmed.current = route;
+    // Warm only the route shell on intent. Dynamic content is read on navigation.
+    router.prefetch(route as Route, {
+      kind: 'shell',
+      onInvalidate() {
+        if (warmed.current === route) warmed.current = '';
+      },
+    });
+  }
   return (
     <SwitchHint label={label} language={target}>
       <Button
@@ -82,16 +104,15 @@ export function LanguageLink({
         render={
           <a
             aria-label={label}
+            aria-busy={pending || undefined}
             lang={target}
             hrefLang={target}
             href={extra.size ? href + '?' + extra : href}
+            onFocus={warmTranslation}
+            onPointerEnter={warmTranslation}
             onClick={(event) => {
               const link = event.currentTarget;
-              const search = new URLSearchParams(window.location.search);
-              for (const [name, value] of extra) search.set(name, value);
-              link.search = extra.size
-                ? search.toString()
-                : window.location.search;
+              link.search = currentSearch();
               link.hash = fragment?.() ?? window.location.hash;
 
               if (
@@ -119,7 +140,7 @@ export function LanguageLink({
           />
         }>
         <LanguageGlobe />
-        {target.toUpperCase()}
+        <span className="language-code">{target.toUpperCase()}</span>
       </Button>
     </SwitchHint>
   );

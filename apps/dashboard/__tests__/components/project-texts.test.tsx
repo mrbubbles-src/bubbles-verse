@@ -5,6 +5,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProjectTextEditor } from '@/components/project-texts/editor';
 
 vi.mock('next/image', () => ({ default: () => null }));
+const refresh = vi.hoisted(() => vi.fn());
+vi.mock(import('next/navigation'), async (original) => ({
+  ...(await original()),
+  useRouter: vi.fn().mockReturnValue({ refresh }),
+}));
+beforeEach(() => {
+  refresh.mockClear();
+});
 const fetcher = vi.fn();
 const profile = {
   id: 'a12efafe-6ec1-4568-9d07-dfac3a064e22',
@@ -73,6 +81,7 @@ describe('project text workspace', () => {
       await screen.findByRole('button', { name: 'Vorschläge erstellen' })
     );
     await screen.findByText(/Die Anfrage konnte nicht abgeschlossen werden/);
+    expect(refresh).not.toHaveBeenCalled();
     expect(input('Angepinnt')).toHaveValue('Mein Entwurf');
     expect(
       screen.queryByText('Ich zähle Spaziergänge.')

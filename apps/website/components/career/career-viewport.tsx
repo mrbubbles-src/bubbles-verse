@@ -69,10 +69,19 @@ export function CareerViewport({
 
     measure();
     if (typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(measure);
+    // Resizing the parent during the summary notification would invalidate
+    // the scroll area's own ResizeObserver in the same delivery cycle.
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    });
     for (const summary of summaries)
       observer.observe(summary, { box: 'border-box' });
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
   }, [children, root]);
 
   return (

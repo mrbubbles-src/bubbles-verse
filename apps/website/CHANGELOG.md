@@ -2,11 +2,14 @@
 
 ## Unreleased
 
+- Lass mehr Sterne über dem mobilen Einstieg funkeln. Verkleinere die animierten Ebenen um den Dom, die Sternwarte und die Skizzen, damit beim Scrollen weniger Bildteile neu gezeichnet werden müssen.
+- Passe die Höhe des Werdegangs nach einem Größenwechsel im nächsten Bild an. Halte die Fußzeile auf schmalen Geräten mittig und den Weg nach oben frei.
+
 - Lass die weiteren Projekte auch auf Touchgeräten langsam durchlaufen. Wischen, die farblich zum Werdegang passende Scrollleiste und die Pausentaste geben jederzeit die Kontrolle zurück.
 
 - Zeige auf Laptopbildschirmen mehr vom Rhein und lass zwischen dem Weg zur Sternwarte und den Projektbildern Platz.
 
-- Zeige vor dem ersten Scrollen in beiden Ansichten nur den Einstieg mit Köln. Schließe die Lücke im Himmel zwischen dem Projektlaufband und dem Bubbles-Verse.
+- Zeige vor dem ersten Scrollen in beiden Ansichten nur den Einstieg mit Köln, auch unter der schwebenden Adressleiste in Safari. Schließe die Lücke im Himmel zwischen dem Projektlaufband und dem Bubbles-Verse.
 
 - Lass die Sterne versetzt funkeln, die Galaxie kreisen und einzelne Falten im Polarlicht über den beleuchteten Häusern wandern. Das Teleskop schwenkt gelegentlich in der geöffneten Kuppel. Die Laternen pulsieren zeitversetzt und leuchten bis in den vorherigen Abschnitt.
 

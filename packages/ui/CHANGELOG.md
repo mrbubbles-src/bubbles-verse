@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Warm the translated route shell on focus or pointer entry and keep the globe in place during the page turn.
+- Allow a sidebar to load extra navigation separately from its primary links.
+
 - Support a horizontal scrollbar in `ScrollArea` while keeping the vertical default.
 
 - Keep one group of controls in the `BubblesAppHeader` through the new `topActions` slot at every toolbar width.

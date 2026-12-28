@@ -19,7 +19,7 @@ Start with the [Dashboard documentation index](docs/README.md) for the current d
 
 ## Languages
 
-Page paths below are relative to `/de` or `/en`. The proxy forwards older page links using the browser preference, with German as the fallback. The language switch keeps filters and fragments. The selected interface language is independent of the selected website text, and never translates stored content. The App Router changes language in the current document. Each locale has its own layout, so save unsaved fields before switching. The pending session screen renders only the decorative globe to keep the page turn intact without exposing signed-in controls.
+Page paths below are relative to `/de` or `/en`. The proxy forwards older page links using the browser preference, with German as the fallback. The language switch keeps filters and fragments. The selected interface language is independent of the selected website text, and never translates stored content. The App Router changes language in the current document. Each locale has its own layout, so save unsaved fields before switching. The pending session screen renders a decorative globe and reserves the space for its neighbors. The first breadcrumb uses the same translated title as the home page.
 
 Use `getCopy()` in Server Components and `useCopy()` in client components. German interface text is the source for [English copy](i18n/en.json). Use `href` for ordinary pages. Keep `/auth` and `/api` paths unchanged. Server Actions only use the validated language hint to prefix app-owned destinations. Refresh both localized paths when changing shared data.
 
@@ -89,7 +89,9 @@ The Drizzle/Postgres client is cached process-wide so local Next.js HMR does not
 - Stable dashboard reads use the shared `dashboard` cache profile and explicit tags from `lib/cache/tags.ts`.
 - Website project lists queue projects and mascot options together after the owner check and transaction-local role change. The public feed queues all four reads on one read-only, repeatable-read transaction. Validate links after the reads finish and reject the entire response if any read fails.
 - Server Actions invalidate fresh reads with `updateTag(...)`; Route Handlers use `revalidateTag(..., { expire: 0 })`.
-- Cached dashboard data currently targets short-lived freshness: 1 minute stale, 5 minutes revalidate, and 1 hour expire.
+- The `dashboard` profile uses 5 minutes for stale and revalidate and 1 hour for expiry. The App Router can reuse visited dynamic pages in the same tab for 5 minutes. Other editors’ changes can take that long to appear on a return visit. Server requests still check the session and permissions.
+- After a successful write, invalidate the affected tags or paths. Clients using Route Handlers also refresh the router after saving. To check this, revisit a page via the sidebar, save an edit, then reopen the page and check for a fresh read.
+- Sign-in and sign-out notify other open Dashboard tabs to reload. Only the change signal crosses tabs. A restored document or a tab that regains focus without its session cookie rechecks access on the server.
 
 ## Shared packages
 

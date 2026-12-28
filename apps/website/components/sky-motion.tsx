@@ -92,6 +92,7 @@ export function useSkyScene<T extends Element>({
     ref,
     daytime,
     paused,
+    visible,
     toggle,
     visit,
     still: !visible || paused || resting,

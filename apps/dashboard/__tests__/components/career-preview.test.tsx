@@ -7,6 +7,11 @@ import { expect, it, vi } from 'vitest';
 import CareerPreview from '@/components/website-sections/career-preview';
 import { SectionWorkspace } from '@/components/website-sections/workspace';
 
+vi.mock(import('next/navigation'), async (original) => ({
+  ...(await original()),
+  useRouter: vi.fn().mockReturnValue({ refresh: vi.fn() }),
+}));
+
 vi.mock('@/public/images/icon/bubbles-verse-dashboard-icon.webp', () => ({
   default: { src: '/test-orbit.webp', width: 80, height: 80 },
 }));

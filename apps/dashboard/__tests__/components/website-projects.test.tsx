@@ -15,6 +15,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProjectWorkspace } from '@/components/website-projects/workspace';
 
 vi.mock('next/image', () => ({ default: () => null }));
+const refresh = vi.hoisted(() => vi.fn());
+vi.mock(import('next/navigation'), async (original) => ({
+  ...(await original()),
+  useRouter: vi.fn().mockReturnValue({ refresh }),
+}));
+beforeEach(() => {
+  refresh.mockClear();
+});
 const fetcher = vi.fn();
 const website = 'http://website.mrbubbles.test:3000';
 const sample: ProjectRecord = {
@@ -133,6 +141,7 @@ describe('project management', () => {
     fetcher.mockResolvedValueOnce(Response.json({ record }));
     await user.click(button('Entwurf speichern'));
     await screen.findByText('Entwurf gespeichert');
+    expect(refresh).toHaveBeenCalledOnce();
     expect(action(0)).toEqual({ action: 'create', draft });
     expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
       'target',
@@ -159,6 +168,7 @@ describe('project management', () => {
       ).not.toBeInTheDocument()
     );
     expect(action(2)).toEqual({ action: 'refresh' });
+    expect(refresh).toHaveBeenCalledTimes(2);
     await user.click(button('Projekte'));
     expect(
       within(
@@ -179,6 +189,7 @@ describe('project management', () => {
     );
     expect(input('Projektname')).toHaveValue('Winterhimmel');
     expect(action(0)).toMatchObject({ action: 'save', revision: 2, id: 'one' });
+    expect(refresh).not.toHaveBeenCalled();
     await user.click(button('Projekte'));
     await user.click(button('Abbrechen'));
     expect(input('Projektname')).toHaveValue('Winterhimmel');

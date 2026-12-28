@@ -10,6 +10,19 @@
     @apply bg-background;
   }
 
+  /* Match the language transition target in both headers and the pending shell. */
+  .dashboard-switches {
+    @apply flex shrink-0 items-center gap-1 md:gap-3;
+  }
+
+  .dashboard-switches [data-switch='language'] {
+    @apply w-16;
+  }
+
+  .dashboard-switches .language-code {
+    @apply w-5;
+  }
+
   .dashboard-shell-content {
     background: linear-gradient(
       180deg,

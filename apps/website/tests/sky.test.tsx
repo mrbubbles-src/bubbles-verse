@@ -480,14 +480,18 @@ it('suspends the scenery outside the viewport and keeps a manual pause on return
   const sky = container.querySelector('.city-sky');
   expect(sky).toHaveAttribute('aria-hidden', 'true');
   expect(sky).toHaveAttribute('data-still', 'false');
+  expect(sky).not.toHaveAttribute('data-offscreen');
   act(() => visible(false));
   expect(sky).toHaveAttribute('data-still', 'true');
+  expect(sky).toHaveAttribute('data-offscreen', 'true');
   act(() => visible(true));
   expect(sky).toHaveAttribute('data-still', 'false');
   await user.click(screen.getByRole('button', { name: /pausieren/ }));
+  expect(sky).not.toHaveAttribute('data-offscreen');
   act(() => visible(false));
   act(() => visible(true));
   expect(sky).toHaveAttribute('data-still', 'true');
+  expect(sky).not.toHaveAttribute('data-offscreen');
   await user.click(screen.getByRole('button', { name: /fortsetzen/ }));
   expect(sky).toHaveAttribute('data-still', 'false');
   unmount();

@@ -40,7 +40,6 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     appleWebApp: {
       capable: true,
-      statusBarStyle: 'black-translucent',
       title: 'It Counts',
     },
   };
@@ -65,7 +64,6 @@ export default async function RootLayout({
       suppressHydrationWarning
       className={`${montserrat.variable} ${poppins.variable} antialiased`}>
       <head>
-        <meta name="apple-mobile-web-app-title" content="It Counts" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

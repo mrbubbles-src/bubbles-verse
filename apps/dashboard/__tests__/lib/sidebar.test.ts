@@ -6,6 +6,10 @@ import {
 import { describe, expect, it } from 'vitest';
 
 describe('dashboard sidebar helpers', () => {
+  it('uses the same home label as the sidebar without linking to itself', () => {
+    expect(getDashboardBreadcrumbs('/')).toEqual([{ label: 'Zentrale' }]);
+  });
+
   it('only offers usage to the server-verified AI owner', () => {
     for (const role of ['owner', 'editor', 'guest_author'] as const) {
       for (const verified of [false, true]) {
@@ -18,7 +22,7 @@ describe('dashboard sidebar helpers', () => {
       }
     }
     expect(getDashboardBreadcrumbs('/ai-usage')).toEqual([
-      { label: 'Dashboard', href: '/' },
+      { label: 'Zentrale', href: '/' },
       { label: 'KI-Verbrauch' },
     ]);
   });
@@ -37,7 +41,7 @@ describe('dashboard sidebar helpers', () => {
         expect(links.includes(path)).toBe(role === 'owner');
     }
     expect(getDashboardBreadcrumbs('/website/project-texts')).toEqual([
-      { label: 'Dashboard', href: '/' },
+      { label: 'Zentrale', href: '/' },
       { label: 'Website' },
       { label: 'Projekte' },
     ]);
@@ -131,7 +135,7 @@ describe('dashboard sidebar helpers', () => {
 
   it('builds nested Vault breadcrumbs for entry routes', () => {
     expect(getDashboardBreadcrumbs('/vault/entries/new')).toEqual([
-      { label: 'Dashboard', href: '/' },
+      { label: 'Zentrale', href: '/' },
       { label: 'Coding Vault', href: '/vault' },
       { label: 'Einträge', href: '/vault/entries' },
       { label: 'Neuer Eintrag' },
@@ -140,7 +144,7 @@ describe('dashboard sidebar helpers', () => {
 
   it('builds entry breadcrumbs for standalone preview routes', () => {
     expect(getDashboardBreadcrumbs('/vault/preview/entry-id')).toEqual([
-      { label: 'Dashboard', href: '/' },
+      { label: 'Zentrale', href: '/' },
       { label: 'Coding Vault', href: '/vault' },
       { label: 'Einträge', href: '/vault/entries' },
       { label: 'Vorschau' },

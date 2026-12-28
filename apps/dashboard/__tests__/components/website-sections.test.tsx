@@ -1,6 +1,7 @@
 import type { SectionRecord } from '@/lib/website-sections/contract';
 import type { Section } from '@bubbles/website-content/sections';
 
+import { measureUsage } from '@bubbles/ai/usage';
 import {
   fireEvent,
   render,
@@ -14,6 +15,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SectionWorkspace } from '@/components/website-sections/workspace';
 
 vi.mock('next/image', () => ({ default: () => null }));
+const refresh = vi.hoisted(() => vi.fn());
+vi.mock(import('next/navigation'), async (original) => ({
+  ...(await original()),
+  useRouter: vi.fn().mockReturnValue({ refresh }),
+}));
+beforeEach(() => {
+  refresh.mockClear();
+});
 const fetcher = vi.fn();
 const website = 'http://website.mrbubbles.test:3000';
 const dotty: SectionRecord = {
@@ -67,7 +76,14 @@ describe('website section editor', () => {
       })
     );
     fetcher.mockResolvedValueOnce(
-      Response.json({ kind: 'translation', fields })
+      Response.json({
+        kind: 'translation',
+        fields,
+        usage: {
+          ...measureUsage({ source: 'api', model: 'small' }, 'success'),
+          saved: true,
+        },
+      })
     );
   }
   it('can translate an individual role without sending the employer, dates or other roles', async () => {
@@ -98,6 +114,7 @@ describe('website section editor', () => {
       fields: { title: 'Lehrer' },
     });
     expect(input('Rollenbezeichnung')).toHaveValue('Teacher');
+    expect(refresh).toHaveBeenCalledOnce();
     expect(input('Unternehmen oder Einrichtung')).toHaveValue('DCI');
     expect(fetcher).toHaveBeenCalledTimes(2);
   });

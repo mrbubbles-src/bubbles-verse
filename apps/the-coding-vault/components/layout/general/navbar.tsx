@@ -42,7 +42,7 @@ export default function Navbar() {
       actions={
         <>
           <LanguageSwitch />
-          <ThemeToggle systemMenu />
+          <ThemeToggle />
           <AppSwitcher current="the-coding-vault" />
         </>
       }

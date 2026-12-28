@@ -9,6 +9,14 @@ import { ProjectWorkspace } from '@/components/website-projects/workspace';
 import { SectionWorkspace } from '@/components/website-sections/workspace';
 
 vi.mock('next/image', () => ({ default: () => null }));
+const refresh = vi.hoisted(() => vi.fn());
+vi.mock(import('next/navigation'), async (original) => ({
+  ...(await original()),
+  useRouter: vi.fn().mockReturnValue({ refresh }),
+}));
+beforeEach(() => {
+  refresh.mockClear();
+});
 const fetcher = vi.fn();
 beforeEach(() => vi.stubGlobal('fetch', fetcher.mockReset()));
 afterEach(() => vi.unstubAllGlobals());
@@ -218,6 +226,7 @@ describe('arrangement mode', () => {
       await screen.findByRole('button', { name: 'Entwurf bar bearbeiten' })
     ).toHaveTextContent('Platz 1');
     expect(button('Entwurf secret bearbeiten')).toBeVisible();
+    expect(refresh).toHaveBeenCalledOnce();
   });
   it('shows the published order and keeps a failed rearrangement available until cancellation', async () => {
     const user = userEvent.setup();
@@ -241,5 +250,6 @@ describe('arrangement mode', () => {
     await user.click(button('Anordnen'));
     expect(screen.getAllByRole('listitem')[0]).toHaveTextContent('1dotty');
     expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(refresh).not.toHaveBeenCalled();
   });
 });
