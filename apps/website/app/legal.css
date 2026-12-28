@@ -55,6 +55,12 @@
   width: 24%;
 }
 
+.light .legal-orbit .lucide {
+  z-index: 1;
+  width: 20%;
+  translate: -55% 22%;
+}
+
 .legal-columns {
   display: grid;
   align-items: start;

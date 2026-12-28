@@ -13,7 +13,7 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_CLOUDINARY_PRIVATE_CDN:
       process.env.NEXT_PUBLIC_CLOUDINARY_PRIVATE_CDN === 'true' ? 'true' : '',
   },
-  transpilePackages: ['@bubbles/social-cards', '@bubbles/ui'],
+  transpilePackages: ['@bubbles/social-cards', '@bubbles/theme', '@bubbles/ui'],
   pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
   reactStrictMode: true,
   poweredByHeader: false,

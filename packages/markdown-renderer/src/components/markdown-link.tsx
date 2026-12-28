@@ -3,7 +3,13 @@
 import type { Route } from 'next';
 import type { ComponentPropsWithoutRef, ReactElement, ReactNode } from 'react';
 
-import { Children, cloneElement, isValidElement } from 'react';
+import {
+  Children,
+  cloneElement,
+  createContext,
+  isValidElement,
+  useContext,
+} from 'react';
 
 import Link from 'next/link';
 
@@ -21,38 +27,16 @@ import {
   TooltipTrigger,
 } from '@bubbles/ui/shadcn/tooltip';
 
+import { isSafeMarkdownUrl } from '../lib/markdown-url';
+
 export type MarkdownLinkProps = ComponentPropsWithoutRef<'a'>;
 
 type ElementWithChildrenProps = {
   children?: ReactNode;
 };
 
-const SAFE_EXTERNAL_PROTOCOLS = new Set(['http:', 'https:', 'mailto:', 'tel:']);
-
-/**
- * Resolve whether an href is safe to render as an external link.
- *
- * @param href - Link target provided by markdown content.
- * @returns Sanitized absolute-or-external href or `null` when unsafe.
- */
-function getSafeExternalHref(href: string): string | null {
-  const trimmedHref = href.trim();
-
-  if (trimmedHref.length === 0) {
-    return null;
-  }
-
-  if (!/^[A-Za-z][A-Za-z\d+\-.]*:/.test(trimmedHref)) {
-    return null;
-  }
-
-  try {
-    const parsedUrl = new URL(trimmedHref);
-    return SAFE_EXTERNAL_PROTOCOLS.has(parsedUrl.protocol) ? trimmedHref : null;
-  } catch {
-    return null;
-  }
-}
+export type ArticlePreview = { origin: string | null; path?: string };
+export const ArticlePreviewContext = createContext<ArticlePreview | null>(null);
 
 /**
  * Guard anchor elements so nested anchors can be removed before render.
@@ -107,8 +91,42 @@ export function MarkdownLink({ href, children, ...props }: MarkdownLinkProps) {
   const en = language === 'en';
   const sanitizedChildren = Children.map(children, stripNestedAnchors);
 
-  if (!href) {
+  const preview = useContext(ArticlePreviewContext);
+  if (!href || !isSafeMarkdownUrl(href)) {
     return <>{sanitizedChildren}</>;
+  }
+
+  href = href.trim();
+  const absolute = /^[a-z][a-z0-9+.-]*:/i.test(href);
+  if (!absolute && !href.startsWith('#')) {
+    if (/^\/(?:vault(?:[/?#]|$)|[?#]|$)/.test(href))
+      href = localPath(language, href);
+    if (preview) {
+      const base = preview.origin && URL.parse(preview.origin);
+      const path = href.startsWith('/') ? '/' : preview.path;
+      if (!base || !['https:', 'http:'].includes(base.protocol) || !path) {
+        return (
+          <>
+            {sanitizedChildren}{' '}
+            <small className="text-muted-foreground">
+              (
+              {en
+                ? 'Link unavailable until the Vault address and article path are set'
+                : 'Link erst mit Vault-Adresse und Artikelpfad verfügbar'}
+              : {href})
+            </small>
+          </>
+        );
+      }
+      href = new URL(href, base.origin + path).href;
+    } else if (!href.startsWith('/')) {
+      // Public pages already have the correct document URL.
+      return (
+        <a href={href} className={cn(className, 'touch-hitbox')} {...props}>
+          {sanitizedChildren}
+        </a>
+      );
+    }
   }
 
   if (href.startsWith('/')) {
@@ -117,11 +135,7 @@ export function MarkdownLink({ href, children, ...props }: MarkdownLinkProps) {
         <TooltipTrigger
           render={
             <Link
-              href={
-                (/^(?:\/vault(?:[/?#]|$)|\/(?:[?#]|$))/.test(href)
-                  ? localPath(language, href)
-                  : href) as Route
-              }
+              href={href as Route}
               className={cn(className, 'touch-hitbox')}
               {...props}>
               {sanitizedChildren}
@@ -163,18 +177,12 @@ export function MarkdownLink({ href, children, ...props }: MarkdownLinkProps) {
     );
   }
 
-  const safeExternalHref = getSafeExternalHref(href);
-
-  if (!safeExternalHref) {
-    return <>{sanitizedChildren}</>;
-  }
-
   return (
     <Tooltip>
       <TooltipTrigger
         render={
           <a
-            href={safeExternalHref}
+            href={href}
             target="_blank"
             rel="noopener noreferrer"
             className={cn(className, 'touch-hitbox')}
@@ -190,8 +198,8 @@ export function MarkdownLink({ href, children, ...props }: MarkdownLinkProps) {
       />
       <TooltipContent className="z-1001 text-pretty">
         {en
-          ? `Open “${safeExternalHref}” in a new tab`
-          : `Öffne „${safeExternalHref}“ in einem neuen Tab`}
+          ? `Open “${href}” in a new tab`
+          : `Öffne „${href}“ in einem neuen Tab`}
       </TooltipContent>
     </Tooltip>
   );

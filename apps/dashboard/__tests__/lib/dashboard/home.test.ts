@@ -1,5 +1,6 @@
-import type { VaultEntryListItem } from '@/lib/vault/entries';
+import type { VaultOverviewRecentEntry } from '@/lib/vault/overview';
 
+import { formatDashboardDate } from '@/lib/dashboard/dates';
 import {
   buildDashboardHomeModel,
   getDashboardHomeModel,
@@ -7,12 +8,9 @@ import {
 } from '@/lib/dashboard/home';
 import { getDashboardProfileByAuthUserId } from '@/lib/profile/profile';
 import { listVaultCategories } from '@/lib/vault/categories';
-import { getVaultEntries, getVaultEntryListSummary } from '@/lib/vault/entries';
 import { getVaultOverviewModel } from '@/lib/vault/overview';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-
-import { db } from '@/drizzle/db';
 
 const stage = vi.hoisted(() => vi.fn(() => 'development' as string | null));
 vi.mock('@bubbles/database-access/environment', () => ({
@@ -22,11 +20,19 @@ vi.mock('@/lib/profile/profile', () => ({
   getDashboardProfileByAuthUserId: vi.fn(),
 }));
 vi.mock('@/lib/vault/categories', () => ({ listVaultCategories: vi.fn() }));
-vi.mock('@/lib/vault/entries', () => ({
-  getVaultEntries: vi.fn(),
-  getVaultEntryListSummary: vi.fn(),
-}));
-vi.mock('@/drizzle/db', () => ({ db: { select: vi.fn() } }));
+const query = vi.hoisted(() =>
+  vi.fn<(sql: string, params: unknown[]) => Promise<{ rows: string[][] }>>()
+);
+const setRole = vi.hoisted(() => vi.fn());
+vi.mock('@/drizzle/db', async () => {
+  const tx = (await import('drizzle-orm/pg-proxy')).drizzle(query);
+  return {
+    db: {
+      transaction: (run: (tx: unknown) => unknown) =>
+        run({ select: tx.select.bind(tx), execute: setRole }),
+    },
+  };
+});
 
 const guestSession = {
   user: {
@@ -50,22 +56,39 @@ const guestSession = {
 /** Builds a Vault list fixture in most-recent-first order. */
 function entry(
   index: number,
-  status: VaultEntryListItem['status']
-): VaultEntryListItem {
+  status: VaultOverviewRecentEntry['status']
+): VaultOverviewRecentEntry {
   const id = String(index);
+  const updatedAt = new Date(Date.UTC(2026, 3, 25 - index)).toISOString();
   return {
     id,
     title: `Entry ${id}`,
     slug: id,
-    description: '',
     status,
     categoryId: 'guides',
-    tags: ['React', 'HTML'],
     categoryLabel: 'Guides',
-    updatedAt: new Date(Date.UTC(2026, 3, 25 - index)).toISOString(),
-    updatedAtLabel: id,
-    previewHref: null,
+    updatedAt,
+    updatedAtLabel: formatDashboardDate(updatedAt),
   };
+}
+
+function activityRows(
+  entries: VaultOverviewRecentEntry[],
+  drafts: number,
+  published: number
+) {
+  query.mockResolvedValue({
+    rows: entries.map((row) => [
+      row.id,
+      row.status,
+      row.title,
+      row.slug,
+      row.updatedAt,
+      row.categoryId,
+      row.categoryLabel,
+      String(row.status === 'draft' ? drafts : published),
+    ]),
+  });
 }
 
 describe('dashboard home model', () => {
@@ -80,10 +103,9 @@ describe('dashboard home model', () => {
     expect(model.appSummaries).toEqual([]);
     expect(model.recentUpdates).toEqual([]);
     expect(getDashboardProfileByAuthUserId).toHaveBeenCalledWith('auth-guest');
-    expect(getVaultEntries).not.toHaveBeenCalled();
-    expect(getVaultEntryListSummary).not.toHaveBeenCalled();
+    expect(query).not.toHaveBeenCalled();
+    expect(setRole).not.toHaveBeenCalled();
     expect(listVaultCategories).not.toHaveBeenCalled();
-    expect(db.select).not.toHaveBeenCalled();
   });
 
   it('keeps the home usable in previews without loading editorial content', async () => {
@@ -94,21 +116,35 @@ describe('dashboard home model', () => {
       accessEntry: { ...guestSession.accessEntry, userRole: 'editor' },
     });
     expect(home.recentDrafts).toEqual([]);
-    expect(getVaultEntries).not.toHaveBeenCalled();
+    expect(query).not.toHaveBeenCalled();
+    expect(setRole).not.toHaveBeenCalled();
     expect(listVaultCategories).not.toHaveBeenCalled();
+  });
+
+  it('keeps both counts at zero for an empty library', async () => {
+    activityRows([], 0, 0);
+    vi.mocked(getDashboardProfileByAuthUserId).mockResolvedValue(null);
+    const home = await getDashboardHomeModel({
+      ...guestSession,
+      accessEntry: { ...guestSession.accessEntry, userRole: 'editor' },
+    });
+    expect(home.appSummaries[0]).toMatchObject({
+      draftCount: 0,
+      publishedCount: 0,
+    });
+    expect(home.recentDrafts).toEqual([]);
+    expect(home.recentUpdates).toEqual([]);
+    expect(query).toHaveBeenCalledTimes(1);
   });
 
   it('uses the entry summary on home without loading the category list', async () => {
     vi.mocked(getDashboardProfileByAuthUserId).mockResolvedValue(null);
-    vi.mocked(getVaultEntryListSummary).mockResolvedValue({
-      totalEntries: 9,
-      draftEntries: 1,
-      publishedEntries: 8,
-    });
-    vi.mocked(getVaultEntries).mockResolvedValue(
-      Array.from({ length: 5 }, (_, i) =>
+    activityRows(
+      Array.from({ length: 6 }, (_, i) =>
         entry(i, i === 0 ? 'draft' : 'published')
-      )
+      ),
+      1,
+      8
     );
     vi.mocked(listVaultCategories).mockResolvedValue([]);
 
@@ -125,7 +161,14 @@ describe('dashboard home model', () => {
         publishedCount: 8,
       },
     ]);
-    expect(getVaultEntryListSummary).toHaveBeenCalledTimes(1);
+    expect(query).toHaveBeenCalledTimes(1);
+    expect(setRole).toHaveBeenCalledTimes(1);
+    const [sql, params] = query.mock.calls[0]!;
+    expect(sql).toContain('"coding_vault_dev"."content_items"');
+    expect(sql).toContain('count(*) over (partition by');
+    expect(sql).toContain('row_number() over');
+    expect(sql).toContain('"position" <= $1');
+    expect(params).toEqual([5]);
     expect(listVaultCategories).not.toHaveBeenCalled();
   });
 
@@ -135,18 +178,7 @@ describe('dashboard home model', () => {
       const rows = Array.from({ length: 11 }, (_, i) =>
         entry(i, i < 5 ? 'published' : 'draft')
       );
-      vi.mocked(getVaultEntryListSummary).mockResolvedValue({
-        totalEntries: 11,
-        draftEntries: 6,
-        publishedEntries: 5,
-      });
-      vi.mocked(getVaultEntries).mockImplementation(async (filters) =>
-        rows
-          .filter(
-            (row) => filters?.status === 'all' || row.status === filters?.status
-          )
-          .slice(0, filters?.pageSize)
-      );
+      activityRows(rows.slice(0, 10), 6, 5);
       vi.mocked(getDashboardProfileByAuthUserId).mockResolvedValue(null);
       vi.mocked(listVaultCategories).mockResolvedValue([]);
 
@@ -175,10 +207,8 @@ describe('dashboard home model', () => {
       expect(listVaultCategories).toHaveBeenCalledTimes(
         surface === 'home' ? 0 : 1
       );
-      expect(getVaultEntries).toHaveBeenCalledTimes(2);
-      expect(getVaultEntries).toHaveBeenCalledWith(
-        expect.objectContaining({ status: 'draft', page: 1, pageSize: 5 })
-      );
+      expect(query).toHaveBeenCalledTimes(1);
+      expect(setRole).toHaveBeenCalledTimes(1);
     }
   );
 
@@ -188,12 +218,7 @@ describe('dashboard home model', () => {
       const rows = Array.from({ length: 5 }, (_, i) =>
         entry(i, i < draftCount ? 'draft' : 'published')
       );
-      vi.mocked(getVaultEntryListSummary).mockResolvedValue({
-        draftEntries: draftCount,
-        publishedEntries: 5,
-        totalEntries: draftCount + 5,
-      });
-      vi.mocked(getVaultEntries).mockResolvedValue(rows);
+      activityRows(rows, draftCount, 5);
       vi.mocked(listVaultCategories).mockResolvedValue([]);
 
       const model = await getVaultOverviewModel();
@@ -201,7 +226,8 @@ describe('dashboard home model', () => {
       expect(model.recentDrafts).toEqual(
         rows.filter((row) => row.status === 'draft')
       );
-      expect(getVaultEntries).toHaveBeenCalledTimes(1);
+      expect(query).toHaveBeenCalledTimes(1);
+      expect(setRole).toHaveBeenCalledTimes(1);
     }
   );
 

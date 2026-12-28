@@ -10,6 +10,10 @@ Use `appGuide` from `@bubbles/ui/lib/app-guide` in a static route handler for a 
 
 Use `@bubbles/ui/lib/language-routing` in the proxy for legacy page URLs and validate `[lang]` in the server layout. Keep API routes, assets and auth callbacks outside the matcher. Pass the language to `LanguageProvider` from `@bubbles/ui/components/language-provider` and place `LanguageSwitch` from `@bubbles/ui/components/language` near the theme control. The address identifies the language without a cookie.
 
+Use `LanguageLink` for translated slugs such as `/de/datenschutz` and `/en/privacy`. It reads filters and fragments on activation and navigates through the App Router with `scroll: false`. If a newly streamed segment scrolls to the fragment, the link restores the previous position before the new page snapshot. Modified clicks and no-script visits retain ordinary link behavior.
+
+Set `style={{ viewTransitionName: 'root' }}` on the application’s `<html>` element to keep both page snapshots available alongside the named globe. Only explicit language changes carry the `language` transition type. The shared stylesheet turns the page for one second. If a streamed layout initially replaces its header with a loading state, render the decorative `LanguageGlobe` at the matching position. Reduced motion skips the turn.
+
 `createCopy` in `@bubbles/ui/lib/languages` pairs one source language with a translated dictionary. Use `t` for literals with numbered placeholders and `label` for existing lists of interface text. Never translate user data or persisted identifiers through a UI dictionary. Use `href` to keep internal page links in the selected language. See [It Counts](../../apps/it-counts/i18n).
 
 The sidebar user menu localizes profile and sign-out actions. For POST logout, pass a same-app `afterLogoutHref` such as `/en/login` for the hidden `next` field. The receiving endpoint must validate the destination.
@@ -26,9 +30,9 @@ The app menu loads transparent 48 × 48 PNGs from `src/assets/favicons` on the c
 
 The switcher opens the selected app’s language root in a new tab. It drops the current path, query and fragment. Development uses the workspace hosts and ports. Builds use the public domains. The Dashboard link is marked private and still requires sign-in.
 
-If a local app uses a different port, start the dev processes with the same port map, for example `NEXT_PUBLIC_BUBBLES_DEV_PORTS='teacherbuddy=3102&the-coding-vault=3101'`. This changes only the local menu links. Start each target server on its matching port. Public domains and build links stay fixed.
+If a local app uses a different port, start the dev processes with the same port map, for example `NEXT_PUBLIC_BUBBLES_DEV_PORTS='teacherbuddy=3102&the-coding-vault=3101'`. The menu and Dashboard article previews share these development addresses through `appOrigin` in `@bubbles/ui/lib/app-origins`. Start each target server on its matching port. Public domains and build links stay fixed.
 
-Use `SwitchHint` from `@bubbles/ui/components/switch-hint` around an existing focusable header control. Use its accessible name for the label. The hint appears below the control and can be disabled while a menu is open.
+Use `SwitchHint` from `@bubbles/ui/components/switch-hint` around an existing focusable header control. Use its accessible name for the label. The hint appears below the control and can be disabled while a menu is open. Keep the switches inside the same `LanguageProvider` so all hints finish closing before the page turn starts.
 
 ## Add to a workspace
 
@@ -80,7 +84,7 @@ The global stylesheet also exposes runtime CSS tokens such as
 CSS that cannot use Tailwind utilities directly. Tailwind consumers can use the
 matching `shadow-bubbles` and `inset-shadow-bubbles` utilities.
 
-Use [Scroll Area](https://ui.shadcn.com/docs/components/base/scroll-area) from `@bubbles/ui/shadcn/scroll-area` for native scrolling with a draggable vertical thumb. Pass an accessible name and role through `viewportProps`. Constrain the viewport height in the consuming app. The content element tracks size changes when nested disclosures open and close.
+Use [Scroll Area](https://ui.shadcn.com/docs/components/base/scroll-area) from `@bubbles/ui/shadcn/scroll-area` for native scrolling with a draggable thumb. It defaults to vertical scrolling. Set `orientation="horizontal"` for a horizontal thumb. Pass an accessible name and role through `viewportProps`. Constrain the viewport along the scrolling axis in the consuming app. The content element tracks size changes when nested disclosures open and close.
 
 The [Magic UI marquee](https://magicui.design/docs/components/marquee) is available at `@bubbles/ui/shadcn/marquee`. Repeated groups are hidden from assistive technology and inert by default. For clickable repeats, supply `copies` with no IDs or tab stops. The consuming app supplies a pause control and a static or scrollable alternative for keyboard, touch and reduced motion.
 
@@ -215,4 +219,4 @@ Normal dropdown hover and focus states now keep `foreground` text instead of swi
 
 App-specific top bars now belong in `BubblesAppHeader`, which apps inject into the layout through the `header` prop. That keeps package-level sidebar behavior opinionated while route metadata, timers, help affordances, theme controls, and similar extras stay app-owned. Both shared components expose focused `classNames` hook points so small per-app alignment tweaks no longer require package edits.
 
-Use `mobileTopActions` for mobile-only utilities. The shared `actions` slot appears below the title on small screens and beside it from the `md` breakpoint. Its controls stay mounted as the layout changes, preserving state and focus.
+Use `topActions` for a single group of language, theme and app controls at the right edge. Each named globe must appear only once per layout, even when a duplicate would be hidden by CSS. Use `mobileTopActions` for mobile-only utilities. The `actions` slot moves from below the title to beside it when the toolbar container reaches `@3xl`. Its controls stay mounted as the layout changes, preserving state and focus.

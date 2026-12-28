@@ -25,6 +25,10 @@ vi.hoisted(async () => {
 afterAll(() => vi.unstubAllGlobals());
 
 const routeLang = vi.hoisted(() => vi.fn());
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
+  useRouter: () => ({ push: vi.fn() }),
+}));
 vi.mock('next/root-params', () => ({ lang: routeLang }));
 const tags = vi.hoisted(() => vi.fn());
 vi.mock('next/cache', () => ({ cacheLife: vi.fn(), cacheTag: tags }));

@@ -93,12 +93,12 @@ describe('AppShell', () => {
         <div>Editor</div>
       </AppShell>
     );
-    const links = screen.getAllByRole('link', { name: 'Switch to English' });
-    for (const link of links)
-      expect(link).toHaveAttribute(
-        'href',
-        '/en/vault/entries/new?draft=99abc099abc099abc099abc0'
-      );
+    expect(
+      screen.getByRole('link', { name: 'Switch to English' })
+    ).toHaveAttribute(
+      'href',
+      '/en/vault/entries/new?draft=99abc099abc099abc099abc0'
+    );
   });
 
   it('renders the shared sidebar navigation and owner footer menu', () => {

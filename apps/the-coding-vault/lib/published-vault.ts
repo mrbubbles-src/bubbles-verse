@@ -54,6 +54,16 @@ async function readPublished<T>(
   const db = getCachedBubblesPostgresClient({
     appKey: 'published-vault-' + stage,
     databaseUrl,
+    // At most navigation + article per instance. Bound both the local queue
+    // and a stalled pooler after the TCP handshake.
+    options: {
+      max: 2,
+      max_pipeline: 1,
+      connect_timeout: 2,
+      queue_timeout: 3,
+      query_timeout: 2,
+      cancel_timeout: 1,
+    },
   });
   const result = await db.begin('read only', async (tx) => {
     if (stage === 'development') {

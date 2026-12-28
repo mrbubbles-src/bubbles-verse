@@ -147,6 +147,7 @@ export type BubblesAppHeaderClassNames = {
   subtitle?: string;
   subtitleAction?: string;
   mobileTopActions?: string;
+  topActions?: string;
   actions?: string;
 };
 
@@ -158,6 +159,8 @@ export type BubblesAppHeaderProps = {
   subtitle?: ReactNode;
   subtitleAction?: ReactNode;
   mobileTopActions?: ReactNode;
+  /** One persistent group at the right edge, even when actions wrap below. */
+  topActions?: ReactNode;
   actions?: ReactNode;
   classNames?: BubblesAppHeaderClassNames;
 };

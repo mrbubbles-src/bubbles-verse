@@ -173,7 +173,7 @@ export function Projects({
       id="projekte"
       tabIndex={-1}
       aria-labelledby={bandOnly ? undefined : 'projects-title'}>
-      <SectionSky />
+      <SectionSky scene="observatory" />
       {!bandOnly && (
         <div className="wrap">
           <h2 id="projects-title">

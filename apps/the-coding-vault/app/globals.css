@@ -473,58 +473,6 @@ h6 {
     z-index: 1;
   }
 }
-@property --cx {
-  syntax: '<percentage>';
-  inherits: false;
-  initial-value: 50%;
-}
-@property --cy {
-  syntax: '<percentage>';
-  inherits: false;
-  initial-value: 50%;
-}
-
-@property --r {
-  syntax: '<percentage>';
-  inherits: false;
-  initial-value: 0%;
-}
-
-::view-transition-old(root) {
-  animation: none;
-  backface-visibility: hidden;
-  contain: paint;
-}
-
-::view-transition-new(root) {
-  animation: circle-in 1300ms ease-in-out both;
-  will-change: clip-path;
-  backface-visibility: hidden;
-  transform: translateZ(0);
-  contain: paint;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation: none !important;
-  }
-}
-@keyframes circle-in {
-  0% {
-    --cx: var(--vt-x, 50%);
-    --cy: var(--vt-y, 50%);
-    --r: 0%;
-    clip-path: circle(var(--r) at var(--cx) var(--cy));
-  }
-  100% {
-    --cx: 10%;
-    --cy: 90%;
-    --r: 185%;
-    clip-path: circle(var(--r) at var(--cx) var(--cy));
-  }
-}
-
 /* Sonner success/error toast colors (Catppuccin) */
 [data-sonner-toaster][data-sonner-theme='light']
   [data-sonner-toast][data-type='error'] {

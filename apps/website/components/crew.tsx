@@ -15,7 +15,7 @@ export function Crew({ labels }: { labels: Dictionary['crew'] }) {
       className="crew"
       aria-labelledby="crew-title"
       tabIndex={-1}>
-      <SectionSky />
+      <SectionSky scene="lanterns" />
       <div className="crew-inner wrap">
         <div className="crew-copy">
           <h2 id="crew-title">
@@ -23,8 +23,7 @@ export function Crew({ labels }: { labels: Dictionary['crew'] }) {
             <LogbookSketch motif="mug" />
           </h2>
           <p>{labels.intro}</p>
-          <p>{labels.setup}</p>
-          <strong>{labels.quote}</strong>
+          <p>{labels.detail}</p>
         </div>
         <figure className="crew-photo">
           <Image

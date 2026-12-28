@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-400 -400 800 800" fill="none">
+  <defs>
+    <radialGradient id="halo">
+      <stop stop-color="#f8c3ff" stop-opacity=".1"/>
+      <stop offset=".36" stop-color="#be8bff" stop-opacity=".17"/>
+      <stop offset=".66" stop-color="#977aff" stop-opacity=".21"/>
+      <stop offset="1" stop-color="#8176ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ice" x1="0" y1="0" x2="1" y2=".5">
+      <stop stop-color="#9872e8" stop-opacity=".5"/>
+      <stop offset=".4" stop-color="#87bdff"/>
+      <stop offset=".62" stop-color="#a8e8ff" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#5866ed" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="coral">
+      <stop stop-color="#926aff" stop-opacity=".56"/>
+      <stop offset=".33" stop-color="#fa9dc7"/>
+      <stop offset=".58" stop-color="#ffce96" stop-opacity=".64"/>
+      <stop offset="1" stop-color="#bf7bf8" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glint">
+      <stop stop-color="#fffadf"/><stop offset=".23" stop-color="#ffe6aa" stop-opacity=".41"/>
+      <stop offset="1" stop-color="#ffbf9b" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="dust" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="17"/>
+    </filter>
+    <path id="arm" d="M37 1C76-34 119 71 38 116S-173 116-190-27C-219-251 155-368 352-118"/>
+    <path id="stream" d="M-111 109C-232 31-195-133-45-195S248-198 336-111"/>
+    <g id="band" stroke-linecap="round">
+      <use href="#arm" filter="url(#dust)" stroke-width="31" opacity=".47"/>
+      <use href="#arm" transform="rotate(10) scale(1.05)" filter="url(#dust)" stroke-width="12" opacity=".52"/>
+      <use href="#stream" stroke-width="2.6" stroke-dasharray=".1 8 .1 16 .3 3 0 30 .1 14 0 24" opacity=".83"/>
+      <use href="#arm" stroke-width="3.1" stroke-dasharray=".1 35 .1 13 .6 42 .1 67" opacity=".89"/>
+      <use href="#arm" transform="rotate(3)" stroke-width="1.7" stroke-dasharray="0 14 .2 26 .1 4 .1 11 .1 7 .1 18 0 3"/>
+      <use href="#stream" transform="rotate(9) scale(1.13)" stroke-width="1.8" stroke-dasharray=".1 25 0 41 .1 13 .2 82 0 9"/>
+      <use href="#stream" transform="rotate(-20) scale(1.28)" stroke-width="3.1" stroke-dasharray=".2 17 0 53 .3 25 .1 52"/>
+      <path d="M-172 53Q-222-57-116-168C-199-91-215-18-172 53M-100-171Q-22-236 79-225Q-14-241-100-171" stroke="none" fill="currentColor" opacity=".21"/>
+      <path d="M-206-32C-203-175 11-324 225-217M-163-62Q-145-142-40-181" opacity=".32"/>
+    </g>
+    <g id="flare">
+      <circle r="25" fill="url(#glint)"/>
+      <path d="M-8 0C-1 0-1-2 0-12C1-2 1 0 8 0C1 0 1 2 0 12C-1 2-1 0-8 0" fill="currentColor"/>
+    </g>
+    <g id="cluster">
+      <circle cx="-24" cy="-6" r="1.2"/><circle cx="-36" cy="8" r="1.5"/>
+      <circle cx="-40" cy="4" r=".8"/><circle cx="-11" cy="22" r="1.3"/>
+      <circle cx="18" cy="-20" r="1.6"/><circle cx="7" cy="-4" r=".7"/>
+      <circle cx="-2" cy="29" r=".8"/><circle cx="34" cy="8" r="2.2"/>
+      <circle cx="12" cy="14" r=".9"/><circle cx="-11" cy="-13" r="1.2"/>
+    </g>
+  </defs>
+  <g>
+    <circle r="378" fill="url(#halo)"/>
+    <use href="#band" stroke="url(#ice)" color="#a6e2fc"/>
+    <use href="#band" transform="rotate(180)" stroke="url(#coral)" color="#ffc39e"/>
+    <use href="#arm" transform="rotate(89) scale(1.11)" stroke="#9362fa" stroke-width="26" filter="url(#dust)" opacity=".34"/>
+    <use href="#arm" transform="rotate(-91) scale(1.12)" stroke="#9e62fa" stroke-width="36" filter="url(#dust)" opacity=".27"/>
+  </g>
+  <g fill="#e1defe" opacity=".7">
+    <use href="#cluster" x="-165" y="-89"/><use href="#cluster" x="80" y="-165"/>
+    <use href="#cluster" x="203" y="52"/><use href="#cluster" x="-74" y="189"/>
+    <use href="#cluster" transform="translate(-231 118) rotate(45) scale(.8)"/>
+    <use href="#cluster" transform="translate(241 -143) rotate(-35) scale(1.2)"/>
+    <use href="#cluster" transform="translate(-49 -145) rotate(55) scale(.76)"/>
+    <use href="#cluster" transform="translate(88 100) rotate(-57) scale(.8)"/>
+  </g>
+  <g color="#d3f0ff">
+    <use href="#flare" x="-175" y="-64"/><use href="#flare" transform="translate(148 -181) scale(.72)"/>
+    <use href="#flare" transform="translate(-248 57) scale(.47)"/>
+  </g>
+  <g color="#ffe7bc">
+    <use href="#flare" x="215" y="27"/><use href="#flare" transform="translate(-56 175) scale(.88)"/>
+    <use href="#flare" transform="translate(92 -101) scale(.5)"/>
+  </g>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" fill="none">
+  <defs>
+    <linearGradient id="mist" x2="0" y2="1">
+      <stop stop-color="#4f64e3" stop-opacity="0"/>
+      <stop offset=".58" stop-color="#5168de" stop-opacity=".36"/>
+      <stop offset="1" stop-color="#9388ff"/>
+    </linearGradient>
+    <filter id="soft">
+      <feGaussianBlur stdDeviation="3 7"/>
+    </filter>
+    <filter id="fog" x="-15%" y="-30%" width="130%" height="160%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <path id="fold" d="M-63 250C99 222 152 338 276 362C452 395 517 156 662 183S763 141 1022 69V0H-63Z"/>
+  </defs>
+  <use href="#fold" fill="url(#mist)" filter="url(#fog)"/>
+  <use href="#fold" fill="url(#mist)" filter="url(#soft)" opacity=".76"/>
+  <path d="M-44 285C120 75 172 446 454 304Q280 385 131 230Q61 142-44 285" fill="#47bbfa" opacity=".63" filter="url(#soft)"/>
+</svg>

@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Keep the page turn and globe visible when switching languages while the translated Dashboard checks the session.
+
+- Show authorized shortcuts while the two work lists load. Read profile completeness with the profile and fetch the two lists and totals in one Vault query. Bound database waits and report slow access checks without user data.
+- Keep relative links in the Vault preview anchored to the public article path.
+- Separate publication commands and Orbit translation selection from the controls. Bind confirmations to the revision and previews to their source and target.
+
 - Separate parent headers from the inset rows of subcategories. Move subcategories between parent groups. Update the affected post URLs in the same transaction. Preview parent icons before enabling storage with migration 0014. Accept dropped images in website upload fields.
 
 - Search posts while typing and combine removable filters for tags, status and categories. Arrange category groups, their children and roles within a career entry using drag or keyboard controls.

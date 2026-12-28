@@ -2,16 +2,17 @@ import {
   DASHBOARD_CACHE_PROFILE,
   DASHBOARD_CACHE_TAGS,
 } from '@/lib/cache/tags';
-import { getVaultEntries, getVaultEntryListSummary } from '@/lib/vault/entries';
+import { formatDashboardDate } from '@/lib/dashboard/dates';
+import { withVault } from '@/lib/vault/database';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
-const recentPage = { query: '', categoryId: null, page: 1, pageSize: 5 };
+import { desc, eq, lte, sql } from 'drizzle-orm';
 
-/**
- * Loads the five most recently edited entries and drafts for both overviews.
- * Reuses the recent rows when they already contain every draft needed.
- */
+const pageSize = 5;
+
+/** One snapshot for both queues and totals. The five newest entries overall
+ * must be among the five newest of each status, even if all are published. */
 export async function getRecentVaultActivity() {
   'use cache';
 
@@ -23,23 +24,58 @@ export async function getRecentVaultActivity() {
     DASHBOARD_CACHE_TAGS.vaultCategories
   );
 
-  const filters = { ...recentPage, status: 'all' } as const;
-  const [recentUpdates, summary] = await Promise.all([
-    getVaultEntries(filters),
-    getVaultEntryListSummary(filters),
-  ]);
-  const visibleDrafts = recentUpdates.filter(
-    (entry) => entry.status === 'draft'
-  );
-  const recentDrafts =
-    visibleDrafts.length < Math.min(summary.draftEntries, recentPage.pageSize)
-      ? await getVaultEntries({ ...recentPage, status: 'draft' })
-      : visibleDrafts;
+  const rows = await withVault(async (tx, tables) => {
+    const {
+      contentItems: items,
+      vaultEntries: entries,
+      vaultCategories: categories,
+    } = tables;
+    const ranked = tx
+      .select({
+        id: items.id,
+        status: items.status,
+        title: items.title,
+        slug: items.slug,
+        updatedAt: items.updatedAt,
+        categoryId: entries.primaryCategoryId,
+        total: sql<number>`count(*) over (partition by ${items.status})`
+          .mapWith(Number)
+          .as('total'),
+        position: sql<number>`row_number() over (
+          partition by ${items.status} order by ${items.updatedAt} desc, ${items.id}
+        )`.as('position'),
+      })
+      .from(items)
+      .innerJoin(entries, eq(items.id, entries.contentItemId))
+      .as('ranked');
 
+    return tx
+      .select({
+        id: ranked.id,
+        status: ranked.status,
+        title: ranked.title,
+        slug: ranked.slug,
+        updatedAt: ranked.updatedAt,
+        categoryId: ranked.categoryId,
+        categoryLabel: categories.name,
+        total: ranked.total,
+      })
+      .from(ranked)
+      .innerJoin(categories, eq(categories.id, ranked.categoryId))
+      .where(lte(ranked.position, pageSize))
+      .orderBy(desc(ranked.updatedAt), ranked.id);
+  });
+
+  const counts = { draft: 0, published: 0 };
+  const recent = [];
+  for (const { total, ...row } of rows) {
+    counts[row.status] = total;
+    recent.push({ ...row, updatedAtLabel: formatDashboardDate(row.updatedAt) });
+  }
   return {
-    recentDrafts,
-    recentUpdates,
-    draftCount: summary.draftEntries,
-    publishedCount: summary.publishedEntries,
+    recentDrafts: recent.filter((entry) => entry.status === 'draft'),
+    recentUpdates: recent.slice(0, pageSize),
+    draftCount: counts.draft,
+    publishedCount: counts.published,
   };
 }

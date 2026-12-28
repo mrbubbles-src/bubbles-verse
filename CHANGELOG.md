@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Share the theme button and switch languages without a full reload across all five apps. The Vault retains its system preference and the Website keeps the current reading position.
+
 - Open another Bubbles-Verse app in a new tab from the header. Keep the current language and show compact hints below the controls. The Website still links to the apps through Projects.
 
 - Use consistent small corners across apps. Keep icons unframed and preserve intentional circles for avatars, indicators and illustrations.

@@ -242,13 +242,16 @@ nav .moving-label,
 /* Let the skyline meet the content at the spires, independently of text wrapping. */
 .intro {
   /* Both landscapes and the occlusion mask are 2172 × 724. Crop the sides
-     on phones and scale all three uniformly, even on ultrawide displays. */
-  --sky-height: max(14rem, 100vw / 3);
+     in portrait orientation and always scale all three together. */
+  --sky-height: max(14rem, 100vw / 3, min(56vw, 40svh));
+  --sky-clearance: calc(var(--sky-height) * 0.68);
   --panorama: 33% bottom / auto var(--sky-height) no-repeat;
   position: relative;
   isolation: isolate;
+  /* The sticky header already takes up space. Longer introductions can grow. */
+  min-block-size: calc(100svh - var(--bar-height));
   padding-block: clamp(2.5rem, min(4.7vw, 7svh), 5rem)
-    calc(var(--sky-height) * 0.68 + 1.25rem);
+    calc(var(--sky-clearance) + 1.25rem);
 }
 
 .intro::before {
@@ -432,7 +435,7 @@ nav .moving-label,
       minmax(var(--gutter), 1fr) calc(var(--copy-width) * 0.57)
       calc(var(--copy-width) * 0.43) minmax(var(--gutter), 1fr);
     grid-template-rows: auto calc(var(--sky-height) * 0.72) auto auto;
-    padding: 0;
+    padding: 0 0 1.25rem;
   }
   .intro-content,
   .intro-copy {
@@ -456,6 +459,7 @@ nav .moving-label,
   }
   .portrait {
     grid-area: 1 / 3;
+    align-self: center;
     width: 92%;
     margin: clamp(1.65rem, 6.8vw, 2.4rem) 2% 0 auto;
     padding: clamp(0.35rem, 1.7vw, 0.6rem);
@@ -499,12 +503,14 @@ nav .moving-label,
   }
   .intro-copy p {
     grid-area: 3 / 2 / 4 / 4;
+    align-self: end;
     margin: 1.15rem 0 0;
     line-height: 1.58;
   }
 
   .intro-actions {
     grid-area: 4 / 2 / 5 / 4;
+    align-self: start;
     margin: 1.3rem 0 0;
     gap: clamp(0.65rem, 8vw - 0.9rem, 1.5rem);
   }
@@ -521,6 +527,10 @@ nav .moving-label,
 }
 
 @media (min-width: 40rem) {
+  .intro {
+    align-content: center;
+  }
+
   .intro-content {
     display: grid;
     align-items: center;
@@ -555,6 +565,36 @@ nav .moving-label,
 @media (min-width: 40rem) and (max-height: 48rem) {
   .intro {
     padding-top: 2rem;
+  }
+}
+
+/* On short laptop screens the full-width panorama takes up more of the
+   viewport. Fit the greeting and print above the spires, allowing longer copy to grow. */
+@media (min-width: 56rem) and (height < 64rem) {
+  .intro {
+    --intro-room: calc(
+      100svh - var(--bar-height) - var(--sky-clearance) - 0.625rem
+    );
+    padding-block: clamp(1.25rem, var(--intro-room) * 0.07, 3rem)
+      calc(var(--sky-clearance) + 0.625rem);
+  }
+
+  .intro h1 {
+    font-size: clamp(3.75rem, min(7.1vw, var(--intro-room) * 0.19), 6rem);
+  }
+
+  .intro-copy {
+    gap: clamp(1.125rem, var(--intro-room) * 0.055, 2rem);
+  }
+
+  .intro-copy p {
+    max-width: 28em;
+    font-size: clamp(1.05rem, min(1.42vw, 2.08svh), 1.19rem);
+    line-height: 1.55;
+  }
+
+  .portrait {
+    max-width: clamp(14.5rem, var(--intro-room) * 0.7, 21rem);
   }
 }
 

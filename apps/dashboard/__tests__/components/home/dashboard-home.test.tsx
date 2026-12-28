@@ -150,3 +150,19 @@ describe('DashboardHome', () => {
     );
   });
 });
+
+it('offers authorized shortcuts during loading without claiming the queues are empty', () => {
+  const { quickActions, canManageVault } = modelFor('editor');
+  render(<DashboardHome model={{ quickActions, canManageVault }} loading />);
+  expect(screen.getByRole('link', { name: 'Neuer Eintrag' })).toHaveAttribute(
+    'href',
+    '/de/vault/entries/new'
+  );
+  expect(
+    screen.getByRole('status', { name: 'Dashboard lädt' })
+  ).toBeInTheDocument();
+  expect(screen.queryByText(/keine offenen Entwürfe/)).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('link', { name: 'Zugangsverwaltung' })
+  ).not.toBeInTheDocument();
+});

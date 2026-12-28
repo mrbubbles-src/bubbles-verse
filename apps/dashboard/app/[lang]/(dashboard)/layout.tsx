@@ -7,9 +7,6 @@ import { ownerUsageRuntime } from '@/lib/project-texts/access';
 import { Suspense } from 'react';
 
 import { headers } from 'next/headers';
-import { connection } from 'next/server';
-
-import { ThemeProvider } from '@bubbles/theme';
 
 import AppShell from '@/components/app-shell';
 import { LoginSuccessToast } from '@/components/auth/login-success-toast';
@@ -44,14 +41,12 @@ async function DashboardShellFallback() {
   const { t } = await getCopy();
 
   return (
-    <ThemeProvider attribute="class" defaultTheme="dark">
-      <main>
-        <DashboardRouteLoadingDetails
-          layout="shell"
-          message={t('Wir prüfen deine Sitzung.')}
-        />
-      </main>
-    </ThemeProvider>
+    <main>
+      <DashboardRouteLoadingDetails
+        layout="shell"
+        message={t('Wir prüfen deine Sitzung.')}
+      />
+    </main>
   );
 }
 
@@ -66,13 +61,13 @@ async function AuthenticatedDashboardShell({
 }: {
   children: React.ReactNode;
 }) {
-  const { href } = await getCopy();
-
-  await connection();
-
-  const session = await requireDashboardSession();
+  const [session, requestHeaders, { href }] = await Promise.all([
+    requireDashboardSession(),
+    headers(),
+    getCopy(),
+  ]);
   const { accessEntry, user } = session;
-  const showUsage = !!ownerUsageRuntime(session, await headers());
+  const showUsage = !!ownerUsageRuntime(session, requestHeaders);
   const metadata: BubblesSidebarUser = {
     name:
       typeof user.user_metadata?.full_name === 'string'
@@ -93,7 +88,7 @@ async function AuthenticatedDashboardShell({
   };
 
   return (
-    <ThemeProvider attribute="class" defaultTheme="dark">
+    <>
       <LoginSuccessToast />
       <Suspense fallback={null}>
         <DashboardRedirectFeedbackToast />
@@ -105,6 +100,6 @@ async function AuthenticatedDashboardShell({
         role={toDashboardAccessRole(accessEntry.userRole)}>
         {children}
       </AppShell>
-    </ThemeProvider>
+    </>
   );
 }

@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Preserve relative article links. Resolve preview links on the public Vault and explain missing article paths in both languages.
+
 - Animate disclosure transitions and keep headings clickable across their width.
 
 - Size tables to their reading column. Extra-wide tables scroll independently of the surrounding text.

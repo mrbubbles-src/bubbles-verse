@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 134">
+  <defs>
+    <linearGradient id="sunlight" x2="0" y2="1">
+      <stop stop-color="#fffefc"/>
+      <stop offset=".58" stop-color="#fff8f1"/>
+      <stop offset="1" stop-color="#fffafa" stop-opacity=".12"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sunlight)" d="M0 56Q38 44 99 54C110 45 131 44 145 51Q166 22 200 27Q227 -3 277 18C305 16 326 39 333 52Q351 47 364 62C399 50 409 71 423 70Q474 74 492 85Q449 80 392 84Q255 103 169 89Q137 93 109 76C64 76 10 69 0 56Z"/>
+  <path fill="url(#sunlight)" d="M35 102Q47 100 64 101Q79 90 97 98C135 87 172 99 180 104Q221 112 259 108Q141 126 35 102ZM352 112Q380 111 396 99Q430 95 467 109Q409 116 352 112Z"/>
+  <path fill="#fffaf4" d="M60 29Q79 20 101 27Q126 25 139 28Q112 34 60 29ZM380 52Q398 44 415 48Q440 48 451 53Q420 58 380 52Z"/>
+</svg>

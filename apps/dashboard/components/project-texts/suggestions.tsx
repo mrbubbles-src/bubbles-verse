@@ -68,15 +68,9 @@ export function OrbitPanel({
   const [mode, show] = useState<'suggest' | 'translate'>();
   const translating = mode === 'translate';
   const translation = useTranslation(groups, language);
-  const taskKey = JSON.stringify(
-    translating
-      ? [
-          translation.group.id,
-          translation.input,
-          translation.group.copy[translation.to],
-        ]
-      : [suggestions?.title, suggestions?.notes]
-  );
+  const taskKey = translating
+    ? translation.taskKey
+    : JSON.stringify([suggestions?.title, suggestions?.notes]);
   const {
     source,
     local,

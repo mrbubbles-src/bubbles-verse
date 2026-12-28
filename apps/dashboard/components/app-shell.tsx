@@ -139,25 +139,17 @@ function Shell({
             classNames={{
               root: 'bg-background/85',
               inner: 'px-2 py-3 sm:px-6 lg:px-8',
-              actions: 'hidden @3xl/toolbar:flex',
             }}
-            mobileTopActions={
+            topActions={
               <>
-                <LanguageSwitch query={languageQuery} />
-                <ThemeToggle />
-                <AppSwitcher current="dashboard" />
-              </>
-            }
-            actions={
-              <div className="hidden items-center gap-2 @3xl/toolbar:flex">
                 <Separator
                   orientation="vertical"
-                  className="data-vertical:h-8"
+                  className="hidden @3xl/toolbar:block data-vertical:h-8"
                 />
                 <LanguageSwitch query={languageQuery} />
                 <ThemeToggle />
                 <AppSwitcher current="dashboard" />
-              </div>
+              </>
             }
           />
         )

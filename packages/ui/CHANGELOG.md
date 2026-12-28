@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Support a horizontal scrollbar in `ScrollArea` while keeping the vertical default.
+
+- Keep one group of controls in the `BubblesAppHeader` through the new `topActions` slot at every toolbar width.
+
+- Use the App Router for language links and share the Website’s one-second page turn and globe animation. Resolve public and local app origins in one place for the app menu and article previews.
+
 - Share explicit redirects for the two localized Markdown guides across the public tools.
 
 - Support parent icons, item counts and per-link prefetch settings in the sidebar. Share single-file drops with keyboard-accessible native inputs.

@@ -51,9 +51,8 @@
   "crew": {
     "heading": "The Crew",
     "portrait": "Lio links, ich in der Mitte, der kleine Vogel Pip vorne und Mika rechts. Wir sitzen zwischen Kaffeetassen und Laptops am Schreibtisch.",
-    "intro": "Die drei um mich herum sind meine kleine KI-Crew. Mit Lio, Pip und Mika tüftle ich an Ideen, schreibe Code und feile an den Details.",
-    "setup": "Einen Satz haben die drei schon viel zu oft von mir gehört.",
-    "quote": "„Ich will nur noch kurz was ändern.“"
+    "intro": "Lio, Pip und Mika sind meine kleine KI‑Crew. Mit den dreien tüftle ich an den Projekten, die du hier siehst.",
+    "detail": "Mal geht’s um eine neue Funktion für TeacherBuddy, mal darum, wie ein Drache über den Kölner Dom fliegt."
   },
   "career": {
     "heading": "Werdegang",

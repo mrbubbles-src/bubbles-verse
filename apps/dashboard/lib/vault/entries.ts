@@ -92,6 +92,7 @@ export type VaultEntryInitialData = {
 };
 
 export type VaultEntryPreviewData = {
+  slug: string;
   id: string;
   title: string;
   description: string;
@@ -649,6 +650,7 @@ export async function getVaultEntryPreviewData(
     db
       .select({
         id: contentItems.id,
+        slug: contentItems.slug,
         title: contentItems.title,
         description: contentItems.description,
         serializedContent: contentItems.serializedContent,

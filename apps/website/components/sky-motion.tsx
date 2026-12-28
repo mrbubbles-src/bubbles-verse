@@ -36,23 +36,31 @@ function shouldRest() {
 const SkySettings = createContext({
   visit: createVisitorSequence(),
   paused: false,
+  daytime: false,
   resting: false,
   toggle: () => {},
 });
 
 /** Connects the skyline's pause control to all sky and sketch animations on this page. */
-export function SkyMotionProvider({ children }: { children: ReactNode }) {
+export function SkyMotionProvider({
+  children,
+  daytime = false,
+}: {
+  children: ReactNode;
+  daytime?: boolean;
+}) {
   const [visit] = useState(createVisitorSequence);
   const [paused, setPaused] = useState(false);
   const resting = useSyncExternalStore(subscribe, shouldRest, () => false);
   const value = useMemo(
     () => ({
       paused,
+      daytime,
       visit,
       resting,
       toggle: () => setPaused((current) => !current),
     }),
-    [paused, resting, visit]
+    [daytime, paused, resting, visit]
   );
   return <SkySettings.Provider value={value}>{children}</SkySettings.Provider>;
 }
@@ -64,7 +72,7 @@ export function useSkyScene<T extends Element>({
 }: { initiallyVisible?: boolean; rootMargin?: string } = {}) {
   const ref = useRef<T>(null);
   const [visible, setVisible] = useState(initiallyVisible);
-  const { paused, resting, toggle, visit } = useContext(SkySettings);
+  const { daytime, paused, resting, toggle, visit } = useContext(SkySettings);
   useEffect(() => {
     if (!ref.current) return;
     if (typeof IntersectionObserver === 'undefined') {
@@ -80,5 +88,12 @@ export function useSkyScene<T extends Element>({
     observer.observe(ref.current);
     return () => observer.disconnect();
   }, [rootMargin]);
-  return { ref, paused, toggle, visit, still: !visible || paused || resting };
+  return {
+    ref,
+    daytime,
+    paused,
+    toggle,
+    visit,
+    still: !visible || paused || resting,
+  };
 }

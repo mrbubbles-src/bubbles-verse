@@ -246,7 +246,8 @@ it.each(['de', 'en'] as const)(
     for (const member of ['Lio Codex', 'Manuel', 'Pip Dot', 'Mika ChatGPT']) {
       expect(caption).toHaveTextContent(member);
     }
-    expect(section).toHaveTextContent(crew.quote);
+    expect(section).toHaveTextContent(crew.intro);
+    expect(section).toHaveTextContent(crew.detail);
   }
 );
 

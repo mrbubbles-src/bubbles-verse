@@ -74,3 +74,21 @@ describe('MarkdownLink', () => {
     expect(container.textContent).toContain('Unsafe');
   });
 });
+
+it.each(['../other', 'next', './next?x=3#title', '?filter=1', '#title'])(
+  'keeps public article URLs relative to the document (%s)',
+  (href) => {
+    const { container } = render(<MarkdownLink href={href}>Read</MarkdownLink>);
+    expect(container.querySelector('a')).toHaveAttribute('href', href);
+  }
+);
+it.each([
+  '//other.test',
+  ' /\\other.test',
+  'data:text/html,hi',
+  'javascript:alert(1)',
+  'x\ny',
+])('rejects unsafe article links (%s)', (href) => {
+  const { container } = render(<MarkdownLink href={href}>Read</MarkdownLink>);
+  expect(container.querySelector('a')).toBeNull();
+});

@@ -148,6 +148,10 @@ it('connects each project mention to the matching story when its anchor receives
 it('tells the four siblings’ stories by keyboard and pointer', async () => {
   const user = userEvent.setup();
   render(<MascotFamily labels={de.mascots} items={mascots} />);
+  expect(screen.getAllByRole('tabpanel', { hidden: true })).toHaveLength(
+    mascots.length
+  );
+  expect(screen.getAllByRole('tabpanel')).toHaveLength(1);
   expect(screen.getByRole('tab', { name: 'Buddy' })).toHaveAttribute(
     'aria-selected',
     'true'
