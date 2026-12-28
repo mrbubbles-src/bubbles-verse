@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Center the signature, legal links and credit on narrow screens and keep their line spacing even.
+
 - Use the warm link hover color in both themes.
 
 - Support dynamic legal destinations when the consuming app generates typed routes.

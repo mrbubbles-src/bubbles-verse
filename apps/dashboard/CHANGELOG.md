@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Reuse visited pages for up to five minutes in a tab. Refresh after saves and recheck other open tabs on account changes.
+- Align the globe across loading and signed-in headers. Start breadcrumbs with Zentrale or Home.
+
 - Keep the page turn and globe visible when switching languages while the translated Dashboard checks the session.
 
 - Show authorized shortcuts while the two work lists load. Read profile completeness with the profile and fetch the two lists and totals in one Vault query. Bound database waits and report slow access checks without user data.

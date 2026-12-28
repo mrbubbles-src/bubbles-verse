@@ -14,6 +14,8 @@ import type { UsageReceipt } from '@bubbles/ai/usage';
 
 import { useRef, useState } from 'react';
 
+import { useRouter } from 'next/navigation';
+
 import { useCopy } from '@/i18n/client';
 
 type Options = {
@@ -46,6 +48,7 @@ function initialSelection(model?: ProjectModel): ModelSelection {
 /** Both editing tasks share an explicit billing source, model and account. */
 export function useOrbit({ sources, taskKey, busy, setBusy }: Options) {
   const { t, label } = useCopy();
+  const router = useRouter();
 
   const [source, selectSource] = useState<ProjectTextSource>(sources[0]!);
   const [profile, setProfile] = useState<ChatGPTProfile>();
@@ -109,6 +112,8 @@ export function useOrbit({ sources, taskKey, busy, setBusy }: Options) {
       const failed = !response.ok;
       const reply: ProjectTextReply = await response.json();
       if (failed && reply.kind !== 'error') throw new Error('Request failed');
+      // The usage overview also changes when a failed request was billed.
+      if ('usage' in reply && reply.usage?.saved) router.refresh();
       switch (reply.kind) {
         case 'ready':
           if (profile?.id !== reply.profile?.id) save(undefined);

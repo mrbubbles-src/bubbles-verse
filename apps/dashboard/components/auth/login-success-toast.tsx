@@ -1,6 +1,7 @@
 'use client';
 
 import { consumeDashboardLoginAttempt } from '@/lib/auth/login-feedback';
+import { notifySessionChange } from '@/lib/auth/session-tabs';
 
 import { useEffect } from 'react';
 
@@ -22,6 +23,7 @@ export function LoginSuccessToast() {
 
   useEffect(() => {
     if (!consumeDashboardLoginAttempt()) return;
+    notifySessionChange();
     toast.success(t('Erfolgreich angemeldet.'));
   }, [t]);
 

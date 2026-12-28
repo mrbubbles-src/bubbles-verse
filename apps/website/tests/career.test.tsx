@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 
@@ -189,7 +189,10 @@ it('limits the timeline to three closed summaries through expansions, reflow and
   const first = screen.getByRole('heading', { name: /Novari Education/ });
   lineHeight = 120;
   act(() => resize.get(first)?.());
-  expect(timeline.style.getPropertyValue('--career-fold')).toBe('342px');
+  expect(timeline.style.getPropertyValue('--career-fold')).toBe('278px');
+  await waitFor(() =>
+    expect(timeline.style.getPropertyValue('--career-fold')).toBe('342px')
+  );
   expect(resize.has(screen.getByRole('heading', { name: 'Teststation' }))).toBe(
     false
   );

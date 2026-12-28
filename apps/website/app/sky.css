@@ -28,21 +28,34 @@
   display: none;
 }
 
-.night-sky {
+.night-sky::before {
+  content: '';
+  position: absolute;
+  inset: 0;
   background:
     radial-gradient(ellipse at 93% 58%, #765ca62b, transparent 38%),
     radial-gradient(ellipse at 8% 18%, #36478226, transparent 42%);
-  /* Match the panorama's crop so the lights pass behind the spires. */
+  mask-image: linear-gradient(
+    #0003,
+    #0006 var(--bar-height),
+    black calc(var(--bar-height) + 2.5rem),
+    black 79%,
+    transparent 95%
+  );
+}
+
+/* Put the fixed skyline in front of the visitors. Masking the entire moving
+   sky forces the browser to composite a viewport-sized group on every pass. */
+.night-sky::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--sky-height) * 0.66);
+  background: var(--skyline) var(--panorama);
   mask:
-    linear-gradient(
-      #0003,
-      #0006 var(--bar-height),
-      black calc(var(--bar-height) + 2.5rem),
-      black 79%,
-      transparent 95%
-    ),
+    linear-gradient(black 68%, transparent 85%),
     url('/images/sky/horizon.svg') var(--panorama);
-  mask-composite: subtract;
+  mask-composite: intersect;
 }
 
 /* Keep the constellation and its button on the same spot above the cathedral. */
@@ -87,23 +100,27 @@
   outline-offset: 3px;
 }
 
-/* Keep the widest part of the reading column free of points of light. */
+/* Leave a quiet pocket behind the greeting, with open sky around it. */
 .starlight {
   position: absolute;
   inset: 0 0 calc(var(--sky-height) * 0.37);
   overflow: clip;
-  mask-image: linear-gradient(
-    black,
-    transparent 17%,
-    transparent 73%,
-    black 86%
-  );
+  mask-image:
+    radial-gradient(
+      ellipse 52% 23% at 20% 45%,
+      transparent 42%,
+      #0007 65%,
+      black
+    ),
+    linear-gradient(transparent, black calc(var(--bar-height) + 1.5rem));
+  mask-composite: intersect;
 }
 
+/* Paint the star field once. Only the small, staggered glints animate. */
 .distant-stars {
   position: absolute;
   inset: 0;
-  --brightness: 1;
+  opacity: 0.82;
 }
 
 .distant-stars,
@@ -114,19 +131,17 @@
 
 .starlight::before,
 .starlight::after {
-  --brightness: 0.6;
   content: '';
   position: absolute;
-  inset: -18%;
-  rotate: -6deg;
+  z-index: -1;
+  inset: 0;
   background-size: 563px 331px;
   background-position: -83px 31px;
-  opacity: var(--brightness);
+  opacity: 0.5;
 }
 
 .starlight::after {
-  --brightness: 0.4;
-  rotate: 4deg;
+  opacity: 0.33;
   background-size: 809px 480px;
   background-position: 201px -75px;
 }
@@ -197,6 +212,8 @@
   inset: 0;
   background-position: 32% 30%;
   opacity: 0.95;
+  --star-margin: max(var(--gutter), (100% - var(--page-width)) / 2);
+  --star-center: transparent;
   mask-image:
     linear-gradient(
       transparent,
@@ -207,8 +224,8 @@
     linear-gradient(
       to right,
       black,
-      transparent max(var(--gutter), (100% - var(--page-width)) / 2),
-      transparent min(100% - var(--gutter), (100% + var(--page-width)) / 2),
+      var(--star-center) var(--star-margin),
+      var(--star-center) calc(100% - var(--star-margin)),
       black
     ),
     linear-gradient(
@@ -223,13 +240,11 @@
 
 .section-sky .starlight::before,
 .section-sky .starlight::after {
-  inset: 0;
-  rotate: none;
   background-position: inherit;
 }
 
 .section-sky .starlight::before {
-  --brightness: 1;
+  opacity: 0.82;
   background-size: inherit;
 }
 
@@ -326,6 +341,15 @@
 }
 
 @media (width < 40rem) {
+  .starlight span {
+    width: 1.55rem;
+  }
+
+  .section-sky .starlight {
+    --star-margin: calc(var(--gutter) * 2);
+    --star-center: #0002;
+  }
+
   .city-sky .planet {
     --diameter: min(2.85rem, 12vw);
   }
@@ -426,33 +450,10 @@
     animation: glimmer ease-in-out infinite;
   }
 
-  /* Vary each field independently behind the individual glints. */
-  .distant-stars {
-    animation: shimmer 7.3s ease-in-out -2s infinite;
-  }
-
-  .starlight::before {
-    animation: shimmer 5.7s ease-in-out -1s infinite;
-  }
-
-  .starlight::after {
-    animation: shimmer 4.3s ease-in-out -3s infinite reverse;
-  }
-
-  @keyframes shimmer {
-    0%,
-    100% {
-      opacity: calc(var(--brightness) * 0.56);
-    }
-    30% {
-      opacity: var(--brightness);
-    }
-    58% {
-      opacity: calc(var(--brightness) * 0.72);
-    }
-    75% {
-      opacity: calc(var(--brightness) * 0.9);
-    }
+  /* A paused animation can keep its own graphics layer. Release the glints
+     only off screen, preserving the exact frame during a manual pause. */
+  [data-offscreen] .starlight span {
+    animation-name: none;
   }
 
   .swifts {

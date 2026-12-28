@@ -1,1 +1,11 @@
 @import '@bubbles/ui/globals.css';
+
+/* The iOS Home Screen status bar can blur content below its inset, even
+   when WebKit has already subtracted the inset from the viewport. */
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) and (orientation: portrait) {
+    .app-header {
+      padding-top: max(2.5rem, env(safe-area-inset-top, 0px) + 0.75rem);
+    }
+  }
+}

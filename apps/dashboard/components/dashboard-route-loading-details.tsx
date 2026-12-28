@@ -86,11 +86,18 @@ export function DashboardRouteLoadingDetails({
                 <Skeleton key={width} className={`h-5 ${width}`} />
               ))}
             </div>
-            <div className="dashboard-shell-content min-w-0 flex-1">
-              <div className="flex items-center justify-between gap-6 border-b border-border/35 px-4 py-3 lg:px-7">
+            <div className="dashboard-shell-content min-w-0 flex-1 md:my-2 md:mr-2">
+              <div className="flex items-center justify-between gap-1 px-2 py-3 sm:gap-3 sm:px-6 lg:px-8">
                 <Skeleton className="size-11 shrink-0 rounded-full" />
-                <Skeleton className="h-8 w-full max-w-sm" />
-                <LanguageGlobe />
+                <Skeleton className="h-8 w-full max-w-sm min-w-0" />
+                <div className="dashboard-switches">
+                  <div className="flex h-9 w-16 items-center justify-center gap-1">
+                    <LanguageGlobe />
+                    <Skeleton className="h-3 w-5" />
+                  </div>
+                  <Skeleton className="size-9" />
+                  <Skeleton className="size-9" />
+                </div>
               </div>
               <div className="dashboard-main">
                 <Content layout="shell" />

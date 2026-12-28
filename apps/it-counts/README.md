@@ -2,6 +2,8 @@
 
 `it-counts` is a local-first walking and movement XP tracker. Users log minutes, earn daily XP tiers, and progress through level windows without streak pressure.
 
+On iPhones, the Home Screen app uses the default status bar and extra top spacing in portrait. Check the wordmark and controls at rest and after pulling down on an installed copy. A Safari tab or a resized desktop viewport does not reproduce the system overlay.
+
 ## Stack
 
 - Next.js 16 App Router

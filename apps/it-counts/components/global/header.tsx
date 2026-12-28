@@ -15,7 +15,7 @@ const Header = () => {
   const { t, href } = useCopy();
 
   return (
-    <header className="bubbles-frame flex max-w-md items-center justify-between gap-1 py-3">
+    <header className="app-header bubbles-frame flex max-w-md items-center justify-between gap-1 py-3">
       <Link href={href()} className="max-w-30 min-w-0">
         <Image
           src={Logo}

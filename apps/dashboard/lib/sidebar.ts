@@ -116,7 +116,7 @@ export function getDashboardSidebarData(
   const overviewItems: BubblesSidebarItem[] = [
     {
       id: 'dashboard',
-      title: label('Zentrale'),
+      title: label(ROUTE_PAGE_META_BY_PATH['/'].title),
       href: url('/'),
       icon: DashboardSquare01Icon,
     },
@@ -255,9 +255,10 @@ export function getDashboardSidebarData(
 export function getDashboardBreadcrumbs(pathname: string): BubblesBreadcrumb[] {
   const routePath = getDashboardRoutePath(pathname);
   const currentPage = ROUTE_PAGE_META_BY_PATH[routePath];
+  const home = { label: ROUTE_PAGE_META_BY_PATH['/'].title, href: '/' };
 
   if (routePath === '/') {
-    return [{ label: 'Dashboard' }];
+    return [{ label: home.label }];
   }
 
   if (
@@ -265,19 +266,15 @@ export function getDashboardBreadcrumbs(pathname: string): BubblesBreadcrumb[] {
     routePath === '/account' ||
     routePath === '/ai-usage'
   ) {
-    return [{ label: 'Dashboard', href: '/' }, { label: currentPage.title }];
+    return [home, { label: currentPage.title }];
   }
 
   if (routePath.startsWith('/website/')) {
-    return [
-      { label: 'Dashboard', href: '/' },
-      { label: 'Website' },
-      { label: currentPage.title },
-    ];
+    return [home, { label: 'Website' }, { label: currentPage.title }];
   }
 
   const vaultBreadcrumbs: BubblesBreadcrumb[] = [
-    { label: 'Dashboard', href: '/' },
+    home,
     { label: 'Coding Vault', href: '/vault' },
   ];
 

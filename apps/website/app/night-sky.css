@@ -44,6 +44,14 @@
   aspect-ratio: 680 / 256;
   right: 0;
   top: 1.4rem;
+}
+
+/* Fade the landscape alone. The moving telescope, meteor and windows don't
+   need to be composited into the same mask as the full hillside. */
+.observatory::before {
+  content: '';
+  position: absolute;
+  inset: 0;
   background:
     url('/images/sky/observatory-dome.svg') center / contain no-repeat,
     radial-gradient(
@@ -62,13 +70,15 @@
 #projekte:has(.project-band h2) .observatory {
   top: 0;
   width: clamp(16rem, 42vw, 26rem);
+}
+
+#projekte:has(.project-band h2) .observatory::before {
   mask-image:
     linear-gradient(to right, transparent 16%, black 47%),
     linear-gradient(black 59%, transparent 74%);
 }
 
-.observatory::before {
-  content: '';
+.meteor {
   position: absolute;
   top: 24%;
   left: 36%;
@@ -80,19 +90,22 @@
   box-shadow: -2px 0 7px #ffd5ce66;
 }
 
-/* Both SVGs share a 680 × 256 viewBox. The shutter stays put while the
-   tube turns around its mounting point at (492, 85) inside the dome. */
+/* Only turn the telescope's 120 × 120 crop of the 680 × 256 landscape.
+   The shutter stays fixed and the mount remains at (492, 85). */
 .telescope {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: calc(400 / 680 * 100%);
+  width: calc(120 / 680 * 100%);
+  aspect-ratio: 1;
   clip-path: polygon(
     0 0,
-    74% 0,
-    74% 24%,
-    73% 28%,
-    72.3% 33%,
-    72% 39.5%,
-    0 39.5%
+    86% 0,
+    86% 51.2%,
+    80.33% 59.73%,
+    76.37% 70.4%,
+    74.67% 84.27%,
+    0 84.27%
   );
 }
 
@@ -101,7 +114,7 @@
   position: absolute;
   inset: 0;
   background: url('/images/sky/telescope.svg') center / contain no-repeat;
-  transform-origin: 72.35% 33.2%;
+  transform-origin: calc(92 / 120 * 100%) calc(85 / 120 * 100%);
 }
 
 /* The galaxy follows the portraits when the two columns stack. */
@@ -120,8 +133,7 @@
 .stardust {
   inset: 0;
   background: url('/images/sky/stars.svg') 50% 30% / 29rem auto;
-  opacity: 0.6;
-  --brightness: 0.65;
+  opacity: 0.53;
   mask-image: radial-gradient(
     ellipse 42% 52% at 72% 50%,
     black 36%,
@@ -418,7 +430,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .observatory::before {
+  .meteor {
     animation: meteor 18s linear -1s infinite;
   }
 
@@ -432,7 +444,6 @@
   .ridges::after {
     content: '';
     position: absolute;
-    mix-blend-mode: screen;
     animation: window-light 5.8s ease-in-out infinite;
   }
 
@@ -476,10 +487,6 @@
       radial-gradient(ellipse 16% 32% at 58% 53%, var(--window-glow));
     animation-duration: 6.4s;
     animation-delay: -3.4s;
-  }
-
-  .stardust {
-    animation: shimmer 7.1s ease-in-out -4s infinite;
   }
 
   .dark .orbit-stage::before {

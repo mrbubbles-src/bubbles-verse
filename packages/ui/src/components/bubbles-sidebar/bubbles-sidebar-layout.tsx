@@ -30,6 +30,7 @@ import { BubblesSidebarUserMenu } from './bubbles-sidebar-user-menu';
 
 type BubblesSidebarLayoutProps = {
   sidebarData: BubblesSidebarData;
+  additionalNavigation?: ReactNode;
   user?: BubblesSidebarUser;
   sidebarFooter?: ReactNode;
   defaultOpen?: boolean;
@@ -45,6 +46,7 @@ type BubblesSidebarLayoutProps = {
  */
 export function BubblesSidebarLayout({
   sidebarData,
+  additionalNavigation,
   user,
   sidebarFooter,
   defaultOpen = true,
@@ -98,6 +100,7 @@ export function BubblesSidebarLayout({
         </SidebarHeader>
         <SidebarContent className={classNames?.sidebarContent}>
           <BubblesSidebarNav sections={sidebarData.sections} />
+          {additionalNavigation}
         </SidebarContent>
         {user ? (
           <SidebarFooter className={classNames?.sidebarFooter}>

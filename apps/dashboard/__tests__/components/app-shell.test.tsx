@@ -20,6 +20,7 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => searchParams,
   useRouter: () => ({
     push: pushMock,
+    prefetch: vi.fn(),
   }),
 }));
 

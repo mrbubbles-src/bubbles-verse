@@ -27,7 +27,7 @@ import Earth from '@/public/images/sky/earth.svg';
 const push = vi.hoisted(() => vi.fn());
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
-  useRouter: () => ({ push }),
+  useRouter: () => ({ push, prefetch: vi.fn() }),
 }));
 
 /** Mimics motion and screen-size queries for the theme provider and mobile menu. */
@@ -54,6 +54,7 @@ afterEach(() => {
   Reflect.deleteProperty(document, 'startViewTransition');
   document.documentElement.style.removeProperty('--vt-x');
   document.documentElement.style.removeProperty('--vt-y');
+  document.documentElement.style.removeProperty('--vt-radius');
   localStorage.removeItem('website-theme');
   document.documentElement.classList.remove('light', 'dark');
 });

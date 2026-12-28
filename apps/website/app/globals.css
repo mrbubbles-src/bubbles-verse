@@ -435,7 +435,10 @@ nav .moving-label,
       minmax(var(--gutter), 1fr) calc(var(--copy-width) * 0.57)
       calc(var(--copy-width) * 0.43) minmax(var(--gutter), 1fr);
     grid-template-rows: auto calc(var(--sky-height) * 0.72) auto auto;
-    padding: 0 0 1.25rem;
+    /* Safari shows the page behind its floating toolbar. Fill that space
+       without pushing the links under the expanded bar. */
+    min-block-size: calc(100lvh - var(--bar-height));
+    padding: 0 0 max(1.25rem, 100lvh - 100svh);
   }
   .intro-content,
   .intro-copy {

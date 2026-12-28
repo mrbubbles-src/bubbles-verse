@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Give the logo and controls more clearance under the iPhone status bar when launched from the Home Screen in portrait.
+
 - Keep the German and English home pages separate from the static Markdown guides. Existing guide links redirect to `guide.md`.
 
 - Use a full-width trigger for level requirements and respect reduced motion.

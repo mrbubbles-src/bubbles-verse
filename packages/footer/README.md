@@ -10,6 +10,8 @@ import { Footer } from '@bubbles/footer';
 
 The footer owns the year, author, Catppuccin credit, translated legal links and responsive layout. Keep it after the main landmark and clear of sticky navigation. The optional image, custom links and children remain available for existing consumers. The personal website keeps the illustrated contact section separate.
 
+The available width inside `.footer-row` determines the breaks. Below 44rem the signature and credit stack and center. Below 30rem the two legal links share a separate line. Reserve space for a floating control with `--footer-clearance` only while it sits beside the text.
+
 ## Before releasing a new app
 
 1. Confirm that Manuel operates the app and that the [shared notice and release requirements](../../docs/contracts/app-notices.md) apply.
