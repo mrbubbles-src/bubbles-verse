@@ -1,0 +1,346 @@
+/* The skyline fades into a cool morning. The sky warms towards the footer.
+   Keep the middle of the page clear for copy and controls. */
+.day-sky,
+.day-sky > span {
+  position: absolute;
+  pointer-events: none;
+}
+
+.day-sky {
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 91% 18%, #c1e3ff 0, transparent 46%),
+    radial-gradient(ellipse at 0% 57%, #dad9fa, transparent 39%),
+    var(--background);
+  mask-image: linear-gradient(transparent, black 5rem, black 80%, transparent);
+}
+
+.cloud-bank {
+  width: clamp(17rem, 42vw, 52rem);
+  aspect-ratio: 640/264;
+  right: -6%;
+  top: -1%;
+  background: url('/images/sky/cumulus.svg') center / contain no-repeat;
+}
+
+.high-cloud {
+  width: clamp(10rem, 24vw, 30rem);
+  aspect-ratio: 500/134;
+  left: -7%;
+  top: 26%;
+  background: url('/images/sky/cirrus.svg') center / contain no-repeat;
+}
+
+.day-flight {
+  width: clamp(3rem, 6.4vw, 7rem);
+  aspect-ratio: 155/70;
+  right: 12%;
+  top: 12%;
+  opacity: 0.72;
+  background: url('/images/sky/swifts.svg') center / contain no-repeat;
+}
+
+:where(#projekte, .career-band) .day-flight {
+  width: clamp(2.2rem, 4vw, 4.5rem);
+  aspect-ratio: 96/128;
+  top: clamp(2.6rem, 4vw, 4.5rem);
+  right: 18%;
+  opacity: 1;
+  background-image: url('/images/sky/balloon.svg');
+}
+
+.mascots .day-sky {
+  mask-image: none;
+  background:
+    linear-gradient(
+      var(--background),
+      transparent 16%,
+      transparent 82%,
+      #f9e2e4
+    ),
+    radial-gradient(ellipse at 33% 44%, #f6f7ff 3%, transparent 58%),
+    radial-gradient(ellipse at 81% 17%, #b4dcfa, transparent 55%),
+    linear-gradient(#e2edff, #dcd7fa 77%, #f9e2e4);
+}
+
+.mascots .cloud-bank {
+  top: auto;
+  bottom: -3%;
+  width: clamp(21rem, 53vw, 64rem);
+}
+
+.mascots .high-cloud {
+  top: 1%;
+  left: 32%;
+  width: clamp(9rem, 19vw, 22rem);
+}
+
+.mascots .day-flight {
+  right: 6%;
+}
+
+.crew .day-sky {
+  mask-image: none;
+  background:
+    linear-gradient(#f9e2e4, transparent 20%, transparent 77%, #ffdfce),
+    radial-gradient(ellipse at 74% 60%, #fff0dd 0%, transparent 57%),
+    linear-gradient(160deg, #f8d4cd, #ffdbce 70%, #ffc99e);
+}
+
+.crew .cloud-bank {
+  right: auto;
+  left: -7%;
+  top: auto;
+  bottom: -5%;
+  scale: -1 1;
+}
+
+.crew .high-cloud {
+  left: auto;
+  right: -3%;
+  top: 3%;
+  width: clamp(16rem, 36vw, 42rem);
+}
+
+.crew .day-flight {
+  top: 11%;
+  right: 16%;
+  scale: -1 1;
+}
+
+.career-band .day-sky {
+  mask-image: none;
+  background:
+    linear-gradient(#ffdfce, transparent 24%, transparent 80%, #ffe1d8),
+    radial-gradient(ellipse at 75% 38%, #f8f6ff 20%, transparent 66%),
+    linear-gradient(#cfd8fa, #efeafa 68%, #ffe1d8);
+}
+
+.career-band .cloud-bank {
+  top: auto;
+  bottom: -3%;
+  width: min(35%, 36rem);
+  right: auto;
+  left: -8%;
+  scale: -1 1;
+}
+
+.career-band .high-cloud {
+  top: 1%;
+  left: auto;
+  right: -2%;
+}
+
+.career-band .day-flight {
+  right: auto;
+  top: 65%;
+  left: max(8%, (100% - var(--page-width)) / 2 + 3rem);
+}
+
+#kontakt .day-sky {
+  /* Fade the entire sunset, including the sun's halo and the moving cloud. */
+  mask-image: linear-gradient(black 74%, #000e 81%, #0003 95%, transparent 99%);
+  background:
+    radial-gradient(
+      circle at 54% 60%,
+      #fff9db 0 2.8rem,
+      #ffcb89 2.9rem,
+      transparent 10rem
+    ),
+    linear-gradient(#ffe1d8, #ffc699 64%, var(--paper));
+}
+
+#kontakt .cloud-bank {
+  right: -5%;
+  top: 32%;
+  width: min(60vw, 58rem);
+  opacity: 0.86;
+}
+
+#kontakt .high-cloud {
+  top: 9%;
+  left: 38%;
+}
+
+#kontakt .day-flight {
+  top: 32%;
+  right: 44%;
+}
+
+@media (width < 64rem) {
+  .career-band .day-flight {
+    top: 1.15rem;
+    left: auto;
+    right: 8%;
+  }
+}
+
+@media (48rem <= width < 64rem) {
+  #kontakt .day-sky {
+    mask-image: linear-gradient(black 84%, #000d 90%, transparent 99%);
+    background:
+      radial-gradient(
+        circle at 54% 80%,
+        #fff9db 0 1.8rem,
+        #ffcb89 1.9rem,
+        transparent 7rem
+      ),
+      linear-gradient(#ffe1d8, #ffc699 64%, var(--paper));
+  }
+
+  #kontakt .day-flight {
+    top: 60%;
+  }
+}
+
+@media (width < 58rem) {
+  .mascots .cloud-bank {
+    bottom: -3rem;
+    opacity: 0.6;
+  }
+
+  .crew .high-cloud {
+    top: 0;
+    right: -8%;
+  }
+
+  .crew .day-flight {
+    top: 1.2rem;
+    right: 8%;
+  }
+}
+
+@media (width < 48rem) {
+  .day-sky {
+    mask-image: linear-gradient(
+      transparent,
+      black 2.8rem,
+      black 83%,
+      transparent
+    );
+  }
+
+  #projekte .cloud-bank {
+    right: -23%;
+    top: 0.5rem;
+  }
+
+  #projekte .day-flight {
+    right: 10%;
+    top: 2.4rem;
+  }
+
+  .mascots .high-cloud {
+    left: 20%;
+  }
+
+  .mascots .day-flight {
+    top: 1.2rem;
+    right: 8%;
+  }
+
+  .career-band .cloud-bank {
+    top: 0.3rem;
+    bottom: auto;
+    width: 13rem;
+    opacity: 0.75;
+  }
+
+  #kontakt .day-sky {
+    background:
+      radial-gradient(
+        circle at 81% 72%,
+        #fff9db 0 1.9rem,
+        #ffcb89 2rem,
+        transparent 7rem
+      ),
+      linear-gradient(#ffe1d8, #ffc699 64%, var(--paper));
+  }
+
+  #kontakt .high-cloud {
+    top: 0;
+    left: auto;
+    right: 0;
+  }
+
+  #kontakt .cloud-bank {
+    width: 18rem;
+    top: 65%;
+    right: -20%;
+  }
+
+  #kontakt .day-flight {
+    top: 62%;
+    right: 8%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cloud-bank {
+    animation: cloud-drift 43s ease-in-out -10s infinite alternate;
+  }
+
+  .high-cloud {
+    animation: cloud-drift 26s ease-in-out -16s infinite alternate-reverse;
+  }
+
+  .day-flight {
+    animation: catch-breeze 18s ease-in-out -4s infinite alternate;
+  }
+
+  :where(#projekte, .career-band) .day-flight {
+    animation: balloon-ride 26s ease-in-out -9s infinite alternate;
+    transform-origin: 50% 30%;
+  }
+
+  .crew .day-flight {
+    animation-delay: -14s;
+  }
+
+  #kontakt .day-flight {
+    animation-delay: -9s;
+  }
+
+  .career-band .day-flight {
+    animation-delay: -25s;
+  }
+
+  @keyframes cloud-drift {
+    from {
+      translate: -9% 0;
+    }
+    to {
+      translate: 8% -4%;
+    }
+  }
+
+  @keyframes catch-breeze {
+    from {
+      translate: -3vw 0.4rem;
+      rotate: -6deg;
+    }
+    57% {
+      translate: 1vw -0.5rem;
+      rotate: 5deg;
+    }
+    to {
+      translate: 3vw 0;
+      rotate: 1deg;
+    }
+  }
+
+  @keyframes balloon-ride {
+    from {
+      translate: -3vw 12%;
+      rotate: -5deg;
+    }
+    58% {
+      translate: 1vw -18%;
+      rotate: 4deg;
+    }
+    to {
+      translate: 4vw 0;
+      rotate: -2deg;
+    }
+  }
+}

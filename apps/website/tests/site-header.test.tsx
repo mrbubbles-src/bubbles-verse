@@ -1,6 +1,9 @@
 import type { Language, SitePage } from '@/data/languages';
 
-import { ThemeProvider } from '@bubbles/theme';
+import { Activity } from 'react';
+
+import { ThemeProvider, ThemeToggle } from '@bubbles/theme';
+import { LanguageProvider } from '@bubbles/ui/components/language-provider';
 import {
   act,
   fireEvent,
@@ -19,6 +22,13 @@ import { SiteHeader } from '@/components/site-header';
 import { Sky } from '@/components/sky';
 import de from '@/i18n/de.json';
 import en from '@/i18n/en.json';
+import Earth from '@/public/images/sky/earth.svg';
+
+const push = vi.hoisted(() => vi.fn());
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
+  useRouter: () => ({ push }),
+}));
 
 /** Mimics motion and screen-size queries for the theme provider and mobile menu. */
 function mockMedia(reduceMotion = false) {
@@ -32,6 +42,7 @@ function mockMedia(reduceMotion = false) {
 }
 
 beforeEach(() => {
+  push.mockClear();
   mockMedia();
   window.history.replaceState(null, '', '/de');
 });
@@ -54,18 +65,20 @@ function renderHeader(
   available = { projects: true, mascots: true, career: true, contact: true }
 ) {
   const header = (
-    <ThemeProvider
-      attribute="class"
-      defaultTheme="dark"
-      enableSystem={false}
-      storageKey="website-theme">
-      <SiteHeader
-        language={language}
-        page={page}
-        labels={language === 'de' ? de.navigation : en.navigation}
-        available={available}
-      />
-    </ThemeProvider>
+    <LanguageProvider language={language}>
+      <ThemeProvider
+        attribute="class"
+        defaultTheme="dark"
+        enableSystem={false}
+        storageKey="website-theme">
+        <SiteHeader
+          language={language}
+          page={page}
+          labels={language === 'de' ? de.navigation : en.navigation}
+          available={available}
+        />
+      </ThemeProvider>
+    </LanguageProvider>
   );
 
   // The theme bootstrap script ships in the initial document before hydration.
@@ -127,7 +140,7 @@ it.each([
     expect(switcher).toHaveAttribute('hreflang', target);
     expect(switcher.querySelector('img')).toHaveAttribute(
       'src',
-      '/images/sky/earth.svg'
+      typeof Earth === 'string' ? Earth : Earth.src
     );
     expect(switcher).not.toHaveAttribute('target');
   }
@@ -164,7 +177,16 @@ it('carries links to the current story across the language switch', async () => 
 
 it('keeps the crew in view after scrolling to it without a menu link', () => {
   renderHeader();
-  render(<section id="the-crew" />);
+  render(
+    <>
+      <section id="the-crew" />
+      <section id="kontakt" hidden />
+    </>
+  );
+  vi.spyOn(
+    document.getElementById('the-crew')!,
+    'getBoundingClientRect'
+  ).mockReturnValue(new DOMRect(0, 100, 550, 630));
   vi.stubGlobal('scrollY', 1200);
   const link = screen.getByRole('link', { name: 'Switch to English' });
   link.addEventListener('click', (event) => event.preventDefault());
@@ -263,29 +285,15 @@ it('keeps native titles off the controls and reserves hints for the two header s
   ).toBeVisible();
 });
 
-it('only animates navigation to the matching translation and releases the listener on unmount', () => {
-  const { unmount } = renderHeader('en', 'privacy');
-  const skipTransition = vi.fn();
-  const swap = (path: string | null) => {
-    const activation = path
-      ? { entry: { url: new URL(path, location.origin).href } }
-      : null;
-    window.dispatchEvent(
-      Object.assign(new Event('pageswap'), {
-        activation,
-        viewTransition: { skipTransition },
-      })
-    );
-  };
-  swap('/de/datenschutz#inhalt');
-  expect(skipTransition).not.toHaveBeenCalled();
-  swap('/en/legal-notice');
-  swap('/de/impressum');
-  swap(null);
-  expect(skipTransition).toHaveBeenCalledTimes(3);
-  unmount();
-  swap('/en');
-  expect(skipTransition).toHaveBeenCalledTimes(3);
+it('uses the translated legal slug and keeps its fragment in the same document', () => {
+  renderHeader('en', 'privacy');
+  window.history.replaceState(null, '', '/en/privacy#inhalt');
+  const link = screen.getByRole('link', { name: 'Auf Deutsch wechseln' });
+  expect(fireEvent.click(link)).toBe(false);
+  expect(push).toHaveBeenCalledExactlyOnceWith('/de/datenschutz#inhalt', {
+    scroll: false,
+    transitionTypes: ['language'],
+  });
 });
 
 it('returns focus on Escape and closes the mobile navigation after following a link', async () => {
@@ -410,4 +418,34 @@ it('starts at night and remembers a switch to daytime across visits', async () =
     screen.getByRole('button', { name: 'Dunkle Ansicht einschalten' })
   );
   expect(document.documentElement).toHaveClass('dark');
+});
+
+it('keeps the most recent palette when an inactive language becomes visible again', async () => {
+  const languageLayouts = (active: Language) =>
+    (['de', 'en'] as const).map((language) => (
+      <Activity
+        key={language}
+        mode={active === language ? 'visible' : 'hidden'}>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark"
+          enableSystem={false}
+          storageKey="website-theme">
+          <ThemeToggle language={language} />
+        </ThemeProvider>
+      </Activity>
+    ));
+  const { rerender } = render(languageLayouts('de'));
+  const user = userEvent.setup();
+  await user.click(
+    screen.getByRole('button', { name: 'Helle Ansicht einschalten' })
+  );
+  rerender(languageLayouts('en'));
+  expect(document.documentElement).toHaveClass('light');
+  await user.click(
+    screen.getByRole('button', { name: 'Switch to dark theme' })
+  );
+  rerender(languageLayouts('de'));
+  expect(document.documentElement).toHaveClass('dark');
+  expect(localStorage.getItem('website-theme')).toBe('dark');
 });

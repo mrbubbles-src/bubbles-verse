@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" fill="none">
+  <defs>
+    <linearGradient id="veil" x2="0" y2="1">
+      <stop stop-color="#b984ff" stop-opacity="0"/>
+      <stop offset=".45" stop-color="#8976ff" stop-opacity=".16"/>
+      <stop offset=".72" stop-color="#4fcbfb" stop-opacity=".56"/>
+      <stop offset="1" stop-color="#66ffd2"/>
+    </linearGradient>
+    <pattern id="rays" width="87" height="520" patternTransform="skewX(-11)" patternUnits="userSpaceOnUse">
+      <path fill="url(#veil)" d="M2 32H5V410H2ZM16 81H24V433H16ZM27 41H29V402H27ZM56 99H57V389H56ZM62 78H69V452H62ZM80 128H81V359H80Z"/>
+      <path fill="url(#veil)" opacity=".42" d="M7 68H11V402H7ZM35 40H45V409H35ZM49 82H52V357H49ZM58 110H61V399H58ZM72 31H80V368H72Z"/>
+    </pattern>
+    <filter id="soft">
+      <feGaussianBlur stdDeviation="3 7"/>
+    </filter>
+    <filter id="fog" x="-15%" y="-30%" width="130%" height="160%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <filter id="fine">
+      <feGaussianBlur stdDeviation="1 3"/>
+    </filter>
+    <path id="curtain" d="M-78 147C66 121 130 322 229 318C289 315 269 377 409 335S645 177 729 190S850 203 1016 41V0H-78Z"/>
+  </defs>
+  <g>
+    <use href="#curtain" fill="url(#veil)" filter="url(#fog)" opacity=".76"/>
+    <use href="#curtain" fill="url(#veil)" filter="url(#soft)" opacity=".53"/>
+    <use href="#curtain" fill="url(#rays)" filter="url(#fine)" opacity=".72"/>
+    <g filter="url(#soft)">
+      <path d="M-20 177C99 169 99 301 227 316C292 324 268 369 395 340Q305 355 281 323C273 310 242 310 231 307C122 271 92 144-20 145Z" fill="#70fcd4" opacity=".82"/>
+      <path d="M260 345C376 431 511 275 587 238C546 246 370 400 260 345" fill="#9eedfc" opacity=".7"/>
+    </g>
+    <path d="M17 183C127 150 131 355 331 358M91 286C231 322 245 434 454 313" stroke="#7fffea" stroke-width="1.5" filter="url(#fine)" opacity=".54"/>
+  </g>
+</svg>

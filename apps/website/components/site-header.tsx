@@ -11,8 +11,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import { privacyPath } from '@bubbles/footer/legal';
-import { startVt, useTheme } from '@bubbles/theme';
-import { SwitchHint } from '@bubbles/ui/components/switch-hint';
+import { ThemeToggle, useTheme } from '@bubbles/theme';
+import { LanguageLink } from '@bubbles/ui/components/language';
 import { Button } from '@bubbles/ui/shadcn/button';
 import {
   Sheet,
@@ -24,8 +24,7 @@ import {
   SheetTrigger,
 } from '@bubbles/ui/shadcn/sheet';
 import { TooltipProvider } from '@bubbles/ui/shadcn/tooltip';
-import { Folders, Mail, Menu, Moon, Orbit, Route, Sun, X } from 'lucide-react';
-import { flushSync } from 'react-dom';
+import { Folders, Mail, Menu, Orbit, Route, X } from 'lucide-react';
 
 import { paths } from '@/data/languages';
 import { useMovingUnderline } from './use-moving-underline';
@@ -141,76 +140,11 @@ function languageFragment(page: SitePage) {
   const readingLine = window.innerHeight * (atEnd ? 1 : 0.4);
   let fragment = '';
   for (const section of document.querySelectorAll('section[id]')) {
-    if (section.getBoundingClientRect().top <= readingLine)
-      fragment = section.id;
+    // A cached language may still have its sections mounted but hidden.
+    const { top, height } = section.getBoundingClientRect();
+    if (height > 0 && top <= readingLine) fragment = section.id;
   }
   return fragment;
-}
-
-/** Links to the translated page, retaining the current section or mascot fragment. */
-function LanguageLink({
-  language,
-  page,
-  privacyApp,
-  emptyPreview,
-  label,
-}: {
-  language: Language;
-  page: SitePage;
-  privacyApp?: LegalApp;
-  emptyPreview?: boolean;
-  label: string;
-}) {
-  const target = language === 'de' ? 'en' : 'de';
-  const href =
-    page === 'privacy'
-      ? privacyPath(target, privacyApp)
-      : paths[target][page] + (emptyPreview ? '/empty-preview' : '');
-
-  useEffect(() => {
-    // Both documents opt in via CSS. Skip unrelated full-page navigations.
-    const filterTransition = (event: PageSwapEvent) => {
-      if (!event.viewTransition) return;
-      const destination = event.activation?.entry.url;
-      if (!destination || new URL(destination).pathname !== href) {
-        event.viewTransition.skipTransition();
-      }
-    };
-    window.addEventListener('pageswap', filterTransition);
-    return () => window.removeEventListener('pageswap', filterTransition);
-  }, [href]);
-
-  return (
-    <SwitchHint label={label} language={target}>
-      <Button
-        variant="ghost"
-        nativeButton={false}
-        role="link"
-        data-switch="language"
-        className="language-link"
-        aria-label={label}
-        lang={target}
-        render={
-          <a
-            href={href}
-            hrefLang={target}
-            onClick={(event) => {
-              // Mascot tabs use replaceState, which doesn't fire hashchange.
-              event.currentTarget.hash = languageFragment(page);
-            }}>
-            <Image
-              src="/images/sky/earth.svg"
-              alt=""
-              width={26}
-              height={26}
-              unoptimized
-            />
-            {target.toUpperCase()}
-          </a>
-        }
-      />
-    </SwitchHint>
-  );
 }
 
 /** Provides in-page navigation and a persistent choice of Cologne by day or night. */
@@ -220,14 +154,13 @@ export function SiteHeader({
   ...navigation
 }: Navigation & { page?: SitePage; privacyApp?: LegalApp }) {
   const { language, labels } = navigation;
+  const target = language === 'de' ? 'en' : 'de';
+  const translation =
+    page === 'privacy'
+      ? privacyPath(target, privacyApp)
+      : paths[target][page] + (navigation.emptyPreview ? '/empty-preview' : '');
   const header = useRef<HTMLElement>(null);
-  const { isHydrated, resolvedTheme, setTheme } = useTheme();
-  const isDark = resolvedTheme === 'dark';
-  const themeLabel = isHydrated
-    ? isDark
-      ? labels.light
-      : labels.dark
-    : labels.theme;
+  const { isHydrated } = useTheme();
 
   useEffect(() => {
     const bar = header.current;
@@ -272,35 +205,13 @@ export function SiteHeader({
         <SectionLinks {...navigation} />
         <TooltipProvider delay={520} timeout={180}>
           <LanguageLink
-            language={language}
-            page={page}
-            privacyApp={privacyApp}
-            emptyPreview={navigation.emptyPreview}
+            className="language-link"
+            target={target}
+            href={translation}
+            fragment={() => languageFragment(page)}
             label={labels.switchLanguage}
           />
-          <SwitchHint label={themeLabel} language={language}>
-            <Button
-              data-switch="theme"
-              className="theme-toggle"
-              variant="ghost"
-              size="icon"
-              aria-label={themeLabel}
-              onClick={(event) => {
-                const { left, top, width, height } =
-                  event.currentTarget.getBoundingClientRect();
-                const origin = event.detail
-                  ? event.nativeEvent
-                  : { clientX: left + width / 2, clientY: top + height / 2 };
-                // Commit the new theme before the browser captures the second frame.
-                startVt(
-                  () => flushSync(() => setTheme(isDark ? 'light' : 'dark')),
-                  origin
-                );
-              }}>
-              <Sun aria-hidden className="sun" />
-              <Moon aria-hidden className="moon" />
-            </Button>
-          </SwitchHint>
+          <ThemeToggle labels={labels} language={language} />
         </TooltipProvider>
         <MobileMenu {...navigation} />
       </div>

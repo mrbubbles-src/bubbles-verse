@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 248" fill="none">
+  <defs>
+    <radialGradient id="dawn" cx=".51" cy=".82" r=".5" gradientTransform="translate(0 -.49) scale(1 1.6)">
+      <stop stop-color="#ffe294"/><stop offset=".18" stop-color="#ffac85"/>
+      <stop offset=".4" stop-color="#d56682" stop-opacity=".85"/>
+      <stop offset=".7" stop-color="#764675" stop-opacity=".57"/>
+      <stop offset="1" stop-color="#794478" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="river" x2="0" y2="1">
+      <stop stop-color="#88547a"/><stop offset=".26" stop-color="#49385e"/>
+      <stop offset="1" stop-color="#2a243d"/>
+    </linearGradient>
+    <linearGradient id="arch" x2="0" y2="1">
+      <stop stop-color="#66416a"/><stop offset="1" stop-color="#2d2549"/>
+    </linearGradient>
+    <linearGradient id="stones" x2="0" y2="1">
+      <stop stop-color="#75436e"/><stop offset=".7" stop-color="#34274f"/><stop offset="1" stop-color="#211e38"/>
+    </linearGradient>
+    <pattern id="lights" width="38" height="9" patternUnits="userSpaceOnUse">
+      <path d="M1 3h2v3H1Zm9 0h2v3h-2Zm8 0h1v3h-1Zm14 0h3v3h-3Z" fill="#ffb57d"/>
+    </pattern>
+    <g id="tower">
+      <path fill="url(#stones)" d="M-11 184V131L-9 112-7 123-6 101-3 84 0 59 3 84 6 101 7 123 9 112 11 131V184Z"/>
+      <path d="M1 67 5 103 7 122 9 117 11 132V169H8V130L4 118Z" fill="#ae7585"/>
+      <path d="M0 64V55M-2 59H2M-4 108 0 83 4 108M-6 128H6M-9 145H9M-7 153V166M7 153V166" stroke="#432e53" stroke-width="1.5"/>
+      <path d="M-2 146V136L0 132 2 136V146ZM-2 126V115L0 110 2 115V126Z" fill="#e39379"/>
+      <path d="M-9 150H8M1 85V103M-7 129H10" stroke="#b37c8e"/>
+    </g>
+    <g id="crossing">
+      <path d="M0 185Q52 114 104 185H99Q51 132 5 185Z" fill="url(#arch)"/>
+      <path d="M3 185Q52 121 101 185M13 185V174M25 185V162M38 185V157M52 185V155M66 185V157M79 185V162M91 185V174" stroke="#41294c" stroke-width="2.1"/>
+      <path d="M8 179 25 182 38 155 52 183 66 155 79 183 91 172M0 185Q52 109 104 185" stroke="#704369"/>
+      <path d="M-7 189H7L5 204H-5Z" fill="#26223e"/>
+    </g>
+    <path id="glimmer" d="M-3 0H4M-5 3H0M2 3H6M-3 7H2M0 10H4M-7 14H-2M-2 19H6M-3 26H1" stroke="#ffc783" stroke-linecap="round"/>
+  </defs>
+  <path fill="url(#dawn)" d="M0 0H800V207H0Z"/>
+  <g fill="#ffc899">
+    <path d="M362 107Q418 107 435 103L457 102 469 98 509 100 495 103 518 104 432 107Z" opacity=".27"/>
+    <path d="M382 113L422 110 457 112Z" opacity=".41"/>
+    <path d="M170 138L280 133 232 139 256 141 211 140Z" opacity=".35"/>
+    <path d="M433 147L497 143 535 144 496 147Z" opacity=".61"/>
+    <path d="M542 130L573 124 613 122 582 128 651 128Z" opacity=".24"/>
+  </g>
+  <!-- The far bank and Groß St. Martin. -->
+  <path fill="#81476b" opacity=".72" d="M0 186H108L125 177 169 178 181 170H201V158H226V175H244V165H279V179H327V173H375V163H386V176H404V168H416V176H439V163H450V171H460L471 160 495 163V173H512V156H523V161H539V173H552V165H569V172H611V153H623V142H629V175H668V169H694V183H800V205H0Z"/>
+  <path fill="#523457" d="M205 189V162H214V146L217 137 220 145 228 121 236 145 239 137 242 146V171L250 166 271 183V192Z"/>
+  <path d="M220 147H236L228 130ZM222 155V160M227 155V160M232 155V160" stroke="#ac6582" stroke-width="2"/>
+  <path fill="url(#stones)" d="M259 182V167L264 157 270 167 274 154 296 139 303 131 307 109 310 131 319 144 365 149 369 137 373 157V185Z"/>
+  <path fill="#362548" d="M258 171L271 154H295L306 134 319 154H367L374 171Z"/>
+  <path fill="#b77480" d="M274 164V157L277 153 280 157V164ZM289 164V157L292 153 295 157V164ZM303 164V152L307 146 311 152V164Z"/>
+  <use href="#tower" x="331"/><use href="#tower" x="355"/>
+  <path d="M337 137L343 126 349 137V172H337Z" fill="#3c2951"/>
+  <path d="M280 154V134M288 152V140M311 163V146M316 171V140M261 170V150M368 171V130" stroke="#4c3052" stroke-width="2"/>
+  <!-- The three spans of the Hohenzollernbrücke. -->
+  <use href="#crossing" x="392"/><use href="#crossing" x="496"/><use href="#crossing" x="600"/>
+  <path fill="#292440" d="M377 183H756V191H377Z"/>
+  <path d="M384 186H746" stroke="#ffc497" stroke-width="2" stroke-dasharray="3 7"/>
+  <path d="M0 184H176L184 176H198L205 185H212V174L222 164 233 174V178H243V169H254V177H269L277 169H291L302 179V173H316V168H331V180H345V176L354 167 363 176V180H378L388 171 399 180V207H0Z" fill="#2c2342"/>
+  <path d="M159 189H197V183H226V174H234V183H247V177H259V181H289V186H305V180H336V192H365V182H388V194H159Z" fill="url(#lights)" opacity=".86"/>
+  <path d="M0 191H115L126 185H164L169 191H193V187H243L249 192H302V188H316V194H346L358 188H379L386 193H404V206H0Z" fill="#201e38"/>
+  <path d="M100 196H398" stroke="#ffb575" stroke-dasharray="5 6 2 3 3 7 11 13" stroke-width="2"/>
+  <path d="M0 203H800V248H0Z" fill="url(#river)"/>
+  <path d="M400 206H488L493 203H412ZM509 213H581L605 207H498ZM610 207H733V203H610Z" fill="#241f3f" opacity=".73"/>
+  <path d="M19 219H713M124 209H428M208 229H661M22 215H368M300 212H540M322 226H670M292 234H406" stroke="#2f2647" stroke-width="1.3" stroke-dasharray="4 32 19 8 26 20"/>
+  <g opacity=".66">
+    <use href="#glimmer" x="226" y="205"/><use href="#glimmer" x="277" y="206"/>
+    <use href="#glimmer" x="312" y="205"/><use href="#glimmer" x="354" y="207"/>
+    <use href="#glimmer" x="386" y="206"/><use href="#glimmer" x="435" y="205"/>
+    <use href="#glimmer" x="497" y="209"/><use href="#glimmer" x="586" y="206"/>
+  </g>
+</svg>

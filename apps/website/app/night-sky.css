@@ -1,0 +1,666 @@
+/* Match the sky at adjoining edges, even when an optional section is absent. */
+.dark .section-sky {
+  --violet-horizon: #352344;
+  --midnight: #1a1b37;
+  --foothills: #16223c;
+  --window-glow: #fff3b7 10%, #ffb04799 42%, transparent;
+}
+
+.night-scene {
+  display: none;
+  position: absolute;
+  inset: 0;
+}
+
+.dark .night-scene {
+  display: block;
+}
+
+.night-scene > span {
+  position: absolute;
+}
+
+/* Only share the deeper blue where the two sections actually meet. */
+.dark :is(#projekte:has(+ .mascots), #projekte + .mascots) .section-sky {
+  --project-horizon: var(--midnight);
+}
+
+/* The telescope peeks over the project covers. */
+.dark #projekte .section-sky {
+  background:
+    linear-gradient(
+      var(--background),
+      transparent 5rem,
+      transparent 70%,
+      var(--project-horizon, var(--background))
+    ),
+    radial-gradient(ellipse at 92% 0, #393564, transparent 37%),
+    radial-gradient(ellipse at 0% 34%, #362550, transparent 47%), #191b36;
+}
+
+.observatory {
+  /* Keep the winding path above the covers until it fits in the outer margin. */
+  width: min(36vw, clamp(32rem, 100% - var(--page-width) - 10rem, 40rem));
+  aspect-ratio: 680 / 256;
+  right: 0;
+  top: 1.4rem;
+  background:
+    url('/images/sky/observatory-dome.svg') center / contain no-repeat,
+    radial-gradient(
+      ellipse 85% 50% at 82% 49%,
+      #c67b9d,
+      #504780 48%,
+      transparent
+    );
+  mask-image:
+    linear-gradient(to right, transparent 16%, black 47%),
+    linear-gradient(black 58%, transparent 98%);
+  mask-composite: intersect;
+}
+
+/* Without pinned projects the strip controls share the heading row. */
+#projekte:has(.project-band h2) .observatory {
+  top: 0;
+  width: clamp(16rem, 42vw, 26rem);
+  mask-image:
+    linear-gradient(to right, transparent 16%, black 47%),
+    linear-gradient(black 59%, transparent 74%);
+}
+
+.observatory::before {
+  content: '';
+  position: absolute;
+  top: 24%;
+  left: 36%;
+  width: 18%;
+  height: 2px;
+  rotate: -22deg;
+  border-radius: 100%;
+  background: linear-gradient(90deg, #fff5db 4%, #fab9d2 12%, transparent);
+  box-shadow: -2px 0 7px #ffd5ce66;
+}
+
+/* Both SVGs share a 680 × 256 viewBox. The shutter stays put while the
+   tube turns around its mounting point at (492, 85) inside the dome. */
+.telescope {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(
+    0 0,
+    74% 0,
+    74% 24%,
+    73% 28%,
+    72.3% 33%,
+    72% 39.5%,
+    0 39.5%
+  );
+}
+
+.telescope::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/images/sky/telescope.svg') center / contain no-repeat;
+  transform-origin: 72.35% 33.2%;
+}
+
+/* The galaxy follows the portraits when the two columns stack. */
+.dark .mascots .section-sky {
+  background:
+    linear-gradient(
+      var(--project-horizon, var(--background)),
+      transparent 19%,
+      transparent 75%,
+      var(--violet-horizon)
+    ),
+    radial-gradient(ellipse at 70% 54%, #393171, transparent 53%),
+    radial-gradient(ellipse at 9% 12%, #302657, transparent 50%), #121631;
+}
+
+.stardust {
+  inset: 0;
+  background: url('/images/sky/stars.svg') 50% 30% / 29rem auto;
+  opacity: 0.6;
+  --brightness: 0.65;
+  mask-image: radial-gradient(
+    ellipse 42% 52% at 72% 50%,
+    black 36%,
+    transparent
+  );
+}
+
+.dark .orbit-stage {
+  isolation: isolate;
+}
+
+.dark .orbit-stage::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+  inset: -23% -25%;
+  background: url('/images/sky/galaxy.svg') center / contain no-repeat;
+  mask-image: radial-gradient(circle closest-side, black 73%, transparent);
+  /* Rotate within the disc, keeping its projected tilt fixed in the sky. */
+  rotate: -22deg;
+  scale: 1 0.73;
+}
+
+.dark .siblings [role='tab'][aria-selected='false'] {
+  --link-ink: #e6deff;
+  color: var(--link-ink);
+}
+
+/* Keep the label legible as stars pass behind the moving portraits. */
+.dark .siblings .moving-label::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: -90% -65%;
+  background: radial-gradient(
+    ellipse closest-side,
+    #201843be 23%,
+    #1e193cb5 48%,
+    #231a474d 74%,
+    transparent
+  );
+}
+
+/* Carry the warm light from the workbench into the sky. */
+.dark .mascots ~ .crew .section-sky {
+  --crew-start: var(--violet-horizon);
+}
+
+/* Let the lantern halos reach up into the previous sky. Keep horizontal clipping. */
+.dark .crew,
+.dark .crew .section-sky {
+  overflow-y: visible;
+}
+
+.dark .crew .section-sky {
+  background:
+    linear-gradient(
+      var(--crew-start, var(--background)),
+      transparent 23%,
+      transparent 64%,
+      var(--midnight)
+    ),
+    radial-gradient(ellipse at 78% 6%, #833c49, transparent 47%),
+    radial-gradient(ellipse at 21% 68%, #723145, transparent 48%), #39213b;
+}
+
+.sky-lantern {
+  width: clamp(2.4rem, 4vw, 4.5rem);
+  aspect-ratio: 3 / 4;
+  top: 12%;
+  right: 13%;
+  rotate: 8deg;
+}
+
+.sky-lantern::before {
+  content: '';
+  position: absolute;
+  inset: -145% -210%;
+  background: radial-gradient(
+    closest-side,
+    #ffd477db,
+    #ff822f70 22%,
+    #fc7c2d26 49%,
+    transparent
+  );
+}
+
+.sky-lantern::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/images/sky/lantern.svg') center / contain no-repeat;
+}
+
+.sky-lantern:nth-child(2) {
+  width: clamp(1.3rem, 2.2vw, 2.55rem);
+  top: 7%;
+  right: 28%;
+  rotate: -9deg;
+}
+
+.sky-lantern:nth-child(3) {
+  width: clamp(1rem, 1.35vw, 1.8rem);
+  right: 5%;
+  top: 22%;
+}
+
+.sky-lantern:nth-child(4) {
+  width: min(2.6vw, 3.2rem);
+  right: auto;
+  top: 66%;
+  left: 2%;
+  rotate: -6deg;
+}
+
+/* The aurora stays behind the ridgeline while the logbook expands. */
+.dark .career-band .section-sky {
+  background:
+    linear-gradient(
+      var(--midnight),
+      transparent 28%,
+      transparent 80%,
+      var(--foothills)
+    ),
+    radial-gradient(ellipse at 8% 83%, #285565, transparent 46%),
+    radial-gradient(ellipse at 89% 102%, #463461, transparent 55%), #131b38;
+}
+
+.career-band .night-scene {
+  mask-image: linear-gradient(transparent, black 5rem);
+}
+
+.aurora {
+  position: absolute;
+  width: min(73vw, 68rem);
+  height: auto;
+  bottom: 0;
+  left: -7%;
+  opacity: 0.76;
+  background: radial-gradient(
+    ellipse 42% 34% at 33% 48%,
+    #597cf960,
+    #704ced16 76%,
+    transparent
+  );
+  /* Let the bright folds fade before they can wash out the dates. */
+  mask-image:
+    linear-gradient(transparent, black 37%),
+    linear-gradient(to right, black 38%, #0005 56%, transparent 69%);
+  mask-composite: intersect;
+}
+
+/* Static artwork also covers reduced motion and unavailable 2D contexts. */
+.aurora:not([data-painted]) {
+  background:
+    url('/images/sky/aurora.svg') center / contain no-repeat,
+    url('/images/sky/aurora-fold.svg') center / contain no-repeat;
+}
+
+.ridges {
+  inset: auto 0 0;
+  height: clamp(8rem, 14vw, 15rem);
+  background: url('/images/sky/ridges.svg') bottom / 100% 100% no-repeat;
+}
+
+/* The first light on the Rhine is framed by the links and signature. */
+.dark .crew + #kontakt .section-sky {
+  --contact-start: var(--midnight);
+}
+
+.dark #kontakt .section-sky {
+  background: linear-gradient(
+    var(--contact-start, var(--foothills)),
+    #23203e 65%,
+    var(--paper)
+  );
+}
+
+#kontakt .night-scene {
+  container: riverbank / size;
+}
+
+.first-light {
+  width: min(95vw - 30rem, 44rem);
+  aspect-ratio: 800 / 248;
+  bottom: 0;
+  left: calc(50% + 2.85rem);
+  translate: -50% 0;
+  background: url('/images/sky/first-light.svg') center / contain no-repeat;
+  mask-image: linear-gradient(
+    to right,
+    transparent 9%,
+    black 33% 63%,
+    transparent 81%
+  );
+}
+
+.first-light::before {
+  content: '';
+  position: absolute;
+  left: 53%;
+  top: 84%;
+  width: 13%;
+  height: 8%;
+  background: repeating-linear-gradient(
+    175deg,
+    transparent 0 3px,
+    #ffce8b 4px 5px
+  );
+  mask-image: radial-gradient(ellipse closest-side, #000a, transparent);
+}
+
+/* The bridge deck in first-light.svg is 183 units down a 248-unit viewBox. */
+.first-light::after {
+  content: '';
+  position: absolute;
+  left: 54%;
+  bottom: 26%;
+  width: 13.5%;
+  aspect-ratio: 108 / 14;
+  background: url('/images/sky/early-train.svg') center / contain no-repeat;
+}
+
+@media (width < 64rem) {
+  .aurora {
+    width: min(85vw, 33rem);
+    inset: max(-5.5vw, -2.5rem) -9% auto auto;
+    scale: -1 1;
+  }
+
+  .ridges {
+    height: 6rem;
+  }
+
+  .first-light {
+    width: min(76vw - 18rem, 30rem);
+    left: calc(50% + 3.5rem);
+  }
+}
+
+@media (width < 58rem) {
+  .stardust {
+    mask-image: radial-gradient(
+      ellipse 26rem min(55vw, 18rem),
+      black 44%,
+      transparent
+    );
+  }
+
+  .sky-lantern {
+    width: 2.2rem;
+    top: 1.25rem;
+    right: 10%;
+  }
+
+  .sky-lantern:nth-child(2) {
+    width: 1.25rem;
+    top: 3rem;
+    right: 22%;
+  }
+
+  .sky-lantern:nth-child(3) {
+    width: 0.9rem;
+    right: 3%;
+    top: 4.25rem;
+  }
+
+  .sky-lantern:nth-child(4) {
+    display: none;
+  }
+}
+
+@media (width < 48rem) {
+  .observatory {
+    top: clamp(1.4rem, 4rem - 8vw, 2.15rem);
+    right: clamp(-1.6rem, 8vw - 3.75rem, 0rem);
+    width: min(65vw, 18rem);
+  }
+
+  .ridges {
+    width: 46rem;
+    height: 6.8rem;
+  }
+}
+
+/* When the signature wraps below the links, the river moves to its right. */
+@container riverbank (height > 20rem) and (width < 58rem) {
+  .first-light {
+    width: min(73vw, 28rem);
+    left: max(79%, 17.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .observatory::before {
+    animation: meteor 18s linear -1s infinite;
+  }
+
+  .telescope::before {
+    animation: telescope-scan 22s cubic-bezier(0.45, 0, 0.3, 1) infinite;
+  }
+
+  /* Only the light moves. The window frames stay part of the landscape. */
+  .observatory::after,
+  .ridges::before,
+  .ridges::after {
+    content: '';
+    position: absolute;
+    mix-blend-mode: screen;
+    animation: window-light 5.8s ease-in-out infinite;
+  }
+
+  /* Five windows in the 680 × 256 observatory illustration. */
+  .observatory::after {
+    left: 66.5%;
+    top: 44%;
+    width: 21%;
+    height: 18%;
+    background:
+      radial-gradient(ellipse 13% 48% at 15% 44%, var(--window-glow)),
+      radial-gradient(ellipse 13% 48% at 30% 46%, var(--window-glow)),
+      radial-gradient(ellipse 13% 48% at 46% 46%, var(--window-glow)),
+      radial-gradient(ellipse 13% 48% at 62% 46%, var(--window-glow)),
+      radial-gradient(ellipse 13% 40% at 86% 59%, var(--window-glow));
+  }
+
+  /* The two cabins scale with the stretched 1440 × 214 ridgeline. */
+  .ridges::before,
+  .ridges::after {
+    width: 5%;
+    height: 18%;
+  }
+
+  .ridges::before {
+    left: 18.5%;
+    top: 49%;
+    background:
+      radial-gradient(ellipse 16% 32% at 29% 45%, var(--window-glow)),
+      radial-gradient(ellipse 16% 32% at 44% 45%, var(--window-glow)),
+      radial-gradient(ellipse 16% 32% at 73% 55%, var(--window-glow));
+    animation-duration: 4.8s;
+    animation-delay: -1s;
+  }
+
+  .ridges::after {
+    left: 80.3%;
+    top: 61.5%;
+    background:
+      radial-gradient(ellipse 16% 32% at 43% 48%, var(--window-glow)),
+      radial-gradient(ellipse 16% 32% at 58% 53%, var(--window-glow));
+    animation-duration: 6.4s;
+    animation-delay: -3.4s;
+  }
+
+  .stardust {
+    animation: shimmer 7.1s ease-in-out -4s infinite;
+  }
+
+  .dark .orbit-stage::before {
+    animation: spiral 68s linear infinite;
+  }
+
+  .orbit-stage[data-still='true']::before {
+    animation-play-state: paused;
+  }
+
+  .sky-lantern {
+    --flame-period: 5.6s;
+    --flame-phase: -1s;
+    animation: lantern-rise 15s ease-in-out -7s infinite alternate;
+  }
+
+  .sky-lantern:nth-child(2) {
+    --flame-period: 6.7s;
+    --flame-phase: -3.8s;
+    animation-delay: -18s;
+    animation-duration: 17s;
+  }
+
+  .sky-lantern:nth-child(3) {
+    --flame-period: 4.9s;
+    --flame-phase: -2.1s;
+    animation-delay: -3s;
+    animation-duration: 10s;
+  }
+
+  .sky-lantern:nth-child(4) {
+    --flame-period: 6.1s;
+    --flame-phase: -5.2s;
+    animation-delay: -16s;
+    animation-duration: 13s;
+  }
+
+  .sky-lantern::before,
+  .sky-lantern::after {
+    animation: lantern-halo var(--flame-period) ease-in-out var(--flame-phase)
+      infinite;
+  }
+
+  .sky-lantern::after {
+    animation-name: lantern-flame;
+  }
+
+  .first-light::before {
+    animation: river-light 5s ease-in-out -2s infinite alternate;
+  }
+
+  .first-light::after {
+    animation: early-train 38s linear -9s infinite;
+  }
+
+  @keyframes early-train {
+    from {
+      translate: 175%;
+      opacity: 0;
+    }
+    8%,
+    35% {
+      opacity: 1;
+    }
+    43%,
+    to {
+      translate: -43%;
+      opacity: 0;
+    }
+  }
+
+  @keyframes meteor {
+    0% {
+      opacity: 0;
+      transform: translateX(65%);
+    }
+    5% {
+      opacity: 1;
+    }
+    13%,
+    100% {
+      opacity: 0;
+      transform: translateX(-90%);
+    }
+  }
+
+  @keyframes telescope-scan {
+    0%,
+    7%,
+    89%,
+    100% {
+      rotate: 0deg;
+    }
+    19% {
+      rotate: 9deg;
+    }
+    24%,
+    44% {
+      rotate: 8deg;
+    }
+    61%,
+    80% {
+      rotate: -5deg;
+    }
+  }
+
+  @keyframes spiral {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+
+  @keyframes window-light {
+    0%,
+    100% {
+      opacity: 0.06;
+    }
+    48% {
+      opacity: 0.42;
+    }
+    72% {
+      opacity: 0.16;
+    }
+    83% {
+      opacity: 0.24;
+    }
+  }
+
+  @keyframes lantern-rise {
+    from {
+      transform: translate(-20%, 23%) rotate(-7deg);
+    }
+    to {
+      transform: translate(20%, -23%) rotate(5deg);
+    }
+  }
+
+  @keyframes lantern-halo {
+    0%,
+    100% {
+      opacity: 0.69;
+      scale: 0.94;
+    }
+    36% {
+      opacity: 1;
+      scale: 1.08;
+    }
+    62% {
+      opacity: 0.8;
+      scale: 0.99;
+    }
+    74% {
+      opacity: 0.91;
+      scale: 1.03;
+    }
+  }
+
+  @keyframes lantern-flame {
+    0%,
+    100% {
+      filter: brightness(0.96);
+    }
+    36% {
+      filter: brightness(1.1);
+    }
+    62% {
+      filter: brightness(1);
+    }
+    74% {
+      filter: brightness(1.055);
+    }
+  }
+
+  @keyframes river-light {
+    from {
+      translate: -17% -8%;
+      opacity: 0.3;
+    }
+    to {
+      translate: 23% 12%;
+      opacity: 0.95;
+    }
+  }
+}

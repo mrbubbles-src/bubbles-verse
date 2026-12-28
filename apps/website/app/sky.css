@@ -100,7 +100,13 @@
   );
 }
 
-.starlight,
+.distant-stars {
+  position: absolute;
+  inset: 0;
+  --brightness: 1;
+}
+
+.distant-stars,
 .starlight::before,
 .starlight::after {
   background-image: url('/images/sky/stars.svg');
@@ -108,20 +114,21 @@
 
 .starlight::before,
 .starlight::after {
+  --brightness: 0.6;
   content: '';
   position: absolute;
   inset: -18%;
   rotate: -6deg;
   background-size: 563px 331px;
   background-position: -83px 31px;
-  opacity: 0.6;
+  opacity: var(--brightness);
 }
 
 .starlight::after {
+  --brightness: 0.4;
   rotate: 4deg;
   background-size: 809px 480px;
   background-position: 201px -75px;
-  opacity: 0.4;
 }
 
 .starlight span {
@@ -140,7 +147,7 @@
   opacity: 0.8;
 }
 
-.starlight span:nth-child(3n + 1) {
+.starlight span:nth-of-type(3n + 1) {
   color: #ffd2ad;
   background: radial-gradient(
     closest-side,
@@ -167,7 +174,7 @@
   );
 }
 
-.starlight span:nth-child(even)::before {
+.starlight span:nth-of-type(even)::before {
   inset: 26% 32%;
 }
 
@@ -192,6 +199,12 @@
   opacity: 0.95;
   mask-image:
     linear-gradient(
+      transparent,
+      black 0.6rem,
+      black calc(100% - 0.6rem),
+      transparent
+    ),
+    linear-gradient(
       to right,
       black,
       transparent max(var(--gutter), (100% - var(--page-width)) / 2),
@@ -202,19 +215,28 @@
       to bottom,
       black,
       transparent var(--strip),
-      transparent calc(100% - 2rem),
+      transparent calc(100% - var(--sky-end, 2rem)),
       black
     );
+  mask-composite: intersect, add;
 }
 
 .section-sky .starlight::before,
 .section-sky .starlight::after {
-  content: none;
+  inset: 0;
+  rotate: none;
+  background-position: inherit;
 }
 
-.light .section-sky .starlight {
-  filter: brightness(0.55) saturate(1.8);
-  opacity: 0.65;
+.section-sky .starlight::before {
+  --brightness: 1;
+  background-size: inherit;
+}
+
+.light .starlight,
+.light .section-sky .flight-path,
+.dark .day-sky {
+  display: none;
 }
 
 .crew .starlight {
@@ -404,20 +426,32 @@
     animation: glimmer ease-in-out infinite;
   }
 
-  .section-sky .starlight span {
-    animation-name: margin-glimmer;
+  /* Vary each field independently behind the individual glints. */
+  .distant-stars {
+    animation: shimmer 7.3s ease-in-out -2s infinite;
   }
 
-  @keyframes margin-glimmer {
+  .starlight::before {
+    animation: shimmer 5.7s ease-in-out -1s infinite;
+  }
+
+  .starlight::after {
+    animation: shimmer 4.3s ease-in-out -3s infinite reverse;
+  }
+
+  @keyframes shimmer {
     0%,
-    19%,
     100% {
-      scale: 0.48;
-      opacity: 0.5;
+      opacity: calc(var(--brightness) * 0.56);
     }
-    9% {
-      scale: 1.08;
-      opacity: 1;
+    30% {
+      opacity: var(--brightness);
+    }
+    58% {
+      opacity: calc(var(--brightness) * 0.72);
+    }
+    75% {
+      opacity: calc(var(--brightness) * 0.9);
     }
   }
 
@@ -426,7 +460,8 @@
   }
 
   :is(.city-sky, .section-sky)[data-still='true'] *,
-  :is(.city-sky, .section-sky)[data-still='true'] *::before {
+  :is(.city-sky, .section-sky)[data-still='true'] *::before,
+  :is(.city-sky, .section-sky)[data-still='true'] *::after {
     animation-play-state: paused;
   }
 

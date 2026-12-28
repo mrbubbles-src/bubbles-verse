@@ -6,7 +6,7 @@ import { defaultLanguage } from '@/data/languages';
 import { getWebsiteContent } from '@/data/website-content';
 import { getDictionary, routeLanguage } from '@/i18n/dictionaries';
 
-// Language changes use a full document transition. A page-wide loading fallback
+// Keep the previous page visible until the translation is ready. A fallback
 // would snapshot an empty region in place of the portrait and navigation.
 export const instant = false;
 

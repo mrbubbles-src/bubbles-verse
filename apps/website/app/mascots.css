@@ -1,6 +1,5 @@
 .mascots {
   overflow-x: clip;
-  margin-top: clamp(3rem, 5.5vw, 5rem);
   background:
     radial-gradient(
       ellipse at 68% 32%,
@@ -92,6 +91,8 @@
 }
 
 .siblings [data-orbit] {
+  /* The spark leaves the flow during motion. Keep the inline baseline out of the layout. */
+  display: flex;
   position: relative;
   width: 100%;
   height: auto;
@@ -205,8 +206,17 @@
   visibility: hidden;
 }
 
+/* Share the tallest speaker and story rows across the entire orbit. */
+.story-stack {
+  display: grid;
+  grid-template-rows: auto auto;
+  row-gap: 0.9rem;
+  min-width: 0;
+}
 .siblings [role='tabpanel'] {
-  min-height: 10em;
+  grid-area: 1 / 1 / 3 / 2;
+  display: grid;
+  grid-template-rows: subgrid;
   font-size: 1rem;
   /* Keep the story clear of the fixed back-to-top button on narrow screens. */
   padding-inline-end: max(
@@ -219,9 +229,8 @@
   display: grid;
   grid-template-columns: clamp(3.2rem, 6vw, 4.7rem) minmax(0, 1fr);
   gap: 0.9rem;
-  align-items: center;
+  align-items: start;
   overflow-wrap: anywhere;
-  margin-block-end: 0.9rem;
 }
 
 .story-speaker img {
@@ -246,9 +255,13 @@
   text-wrap: balance;
 }
 
-/* Base UI briefly mounts both panels during a change. */
-.siblings [role='tabpanel'][data-ending-style] {
-  display: none;
+@layer base {
+  /* Override the reset's hidden display only for sizing. Inactive panels
+   remain invisible, unfocusable and excluded from the accessible tree. */
+  .story-stack [role='tabpanel']:is([hidden], [data-ending-style]) {
+    display: grid !important;
+    visibility: hidden;
+  }
 }
 
 @media (min-width: 35rem) {
@@ -269,9 +282,10 @@
   .siblings .orbit-stage {
     grid-area: 1/2/3/3;
   }
-  .siblings [role='tabpanel'] {
+  .story-stack {
     grid-area: 2/1/3/2;
-    align-self: start;
+  }
+  .siblings [role='tabpanel'] {
     padding-inline-end: 0;
   }
 }

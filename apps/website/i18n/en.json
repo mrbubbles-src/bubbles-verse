@@ -51,9 +51,8 @@
   "crew": {
     "heading": "The Crew",
     "portrait": "Lio on the left, me in the middle, Pip the little bird in front and Mika on the right, gathered around a desk with coffee mugs and laptops.",
-    "intro": "Those three around me are my little AI crew. Lio, Pip, Mika and I bounce ideas around, write code and fuss over the details.",
-    "setup": "There’s one thing they’ve heard me say far too many times.",
-    "quote": "“Just one more tiny change.”"
+    "intro": "Meet Lio, Pip and Mika, my little AI crew. The four of us work on the projects you see here.",
+    "detail": "One day we’re working on a new feature for TeacherBuddy. The next, we’re figuring out how to fly a dragon over Cologne Cathedral."
   },
   "career": {
     "heading": "My story",

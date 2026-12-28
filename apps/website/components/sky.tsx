@@ -7,11 +7,14 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '@bubbles/ui/shadcn/button';
 import { Pause, Play } from 'lucide-react';
 
+import { Aurora } from '@/components/career/aurora';
 import { FlyingDragon } from '@/components/flying-dragon';
 import { PassingPlanet } from '@/components/passing-planet';
 import { useSkyScene } from '@/components/sky-motion';
 
 import '@/app/sky.css';
+import '@/app/day-sky.css';
+import '@/app/night-sky.css';
 import '@/app/rhine-bubbles.css';
 
 // Positions in the sky, period and phase. Spread the highlights around
@@ -40,16 +43,23 @@ const stars = [
   [97, 81, 2.7, 1.8],
 ] as const;
 
-// Stagger the peaks along both edges and leave the reading column quiet.
+// The mask reveals the outer highlights first, then the wider desktop gutters.
 const marginStars = [
-  [2, 34, 11, 0],
-  [78, 2, 11, 11.3],
-  [3, 83, 11, 9.7],
-  [97, 54, 11, 8.1],
-  [32, 2, 11, 6.5],
-  [98, 18, 11, 4.9],
-  [5, 9, 11, 3.3],
-  [94, 92, 11, 1.7],
+  [2, 31, 3.6, 0.1],
+  [78, 2, 4.9, 1.9],
+  [3, 83, 3.9, 3.1],
+  [97, 54, 3.4, 2.6],
+  [32, 2, 4.2, 1.6],
+  [98, 18, 4.5, 0.9],
+  [5, 9, 3.2, 1.1],
+  [94, 92, 4.6, 3.2],
+  [1.5, 59, 5.2, 2.8],
+  [98.5, 79, 3.8, 0.5],
+  [12, 72, 4.3, 3.8],
+  [91, 39, 3.7, 0.2],
+  [55, 98, 4.8, 3.5],
+  [84, 66, 3.3, 2.3],
+  [18, 24, 4.1, 0.7],
 ] as const;
 
 /** Scatters small, individually phased highlights over the fixed star pattern. */
@@ -57,6 +67,7 @@ function Starlight({ margin = false }: { margin?: boolean }) {
   const highlights = margin ? marginStars : stars;
   return (
     <div className="starlight">
+      {!margin && <div className="distant-stars" />}
       {highlights.map(([x, y, period, phase]) => (
         <span
           key={x}
@@ -72,22 +83,46 @@ function Starlight({ margin = false }: { margin?: boolean }) {
   );
 }
 
-/** Keeps a small patch of sky at the edge of a visible section. Only mount a
- * visitor after a quiet interval, and cancel the wait if the reader moves on.
- */
-export function SectionSky() {
-  const { ref, still, visit } = useSkyScene<HTMLDivElement>();
+// The galaxy itself is centred on the responsive mascot orbit.
+const nightScenes = {
+  observatory: (
+    <span className="observatory">
+      <span className="telescope" />
+    </span>
+  ),
+  galaxy: <span className="stardust" />,
+  lanterns: (
+    <>
+      <span className="sky-lantern" />
+      <span className="sky-lantern" />
+      <span className="sky-lantern" />
+      <span className="sky-lantern" />
+    </>
+  ),
+  aurora: (
+    <>
+      <Aurora />
+      <span className="ridges" />
+    </>
+  ),
+  rhine: <span className="first-light" />,
+};
+
+/** CSS selects the scene before hydration. Visitors only arrive after a
+ * quiet interval in view, and only at night. */
+export function SectionSky({ scene }: { scene: keyof typeof nightScenes }) {
+  const { ref, daytime, still, visit } = useSkyScene<HTMLDivElement>();
   const [visitor, setVisitor] = useState<ReturnType<typeof visit>>();
   const hasVisited = useRef(false);
 
   useEffect(() => {
-    if (still || visitor) return;
+    if (daytime || still || visitor) return;
     const seconds = hasVisited.current
       ? 48 + Math.random() * 42
       : 5 + Math.random() * 7;
     const timer = window.setTimeout(() => setVisitor(visit()), seconds * 1000);
     return () => window.clearTimeout(timer);
-  }, [still, visitor, visit]);
+  }, [daytime, still, visitor, visit]);
 
   function finish() {
     hasVisited.current = true;
@@ -97,7 +132,13 @@ export function SectionSky() {
   return (
     <div className="section-sky" ref={ref} data-still={still} aria-hidden>
       <Starlight margin />
-      {visitor && (
+      <div className="night-scene">{nightScenes[scene]}</div>
+      <div className="day-sky">
+        <span className="cloud-bank" />
+        <span className="high-cloud" />
+        <span className="day-flight" />
+      </div>
+      {!daytime && visitor && (
         <div className="flight-path">
           {visitor === 'dragon' ? (
             <FlyingDragon onLand={finish} />

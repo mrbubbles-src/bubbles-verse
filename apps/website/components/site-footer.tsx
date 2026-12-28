@@ -38,7 +38,7 @@ export async function SiteFooter({
 export function Contact({ heading }: { heading: string }) {
   return (
     <section id="kontakt" tabIndex={-1} aria-labelledby="contact-title">
-      <SectionSky />
+      <SectionSky scene="rhine" />
       <div className="wrap">
         <div>
           <h2 id="contact-title">

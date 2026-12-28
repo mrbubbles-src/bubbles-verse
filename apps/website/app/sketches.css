@@ -12,6 +12,26 @@
   fill: color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
+.dark .sketch .day-sketch,
+.light .sketch .night-sketch {
+  display: none;
+}
+
+.sketch .day-ink {
+  stroke: var(--accent);
+  fill: #ffbb88;
+}
+
+.sketch .summit .day-ink,
+.sketch.mug .day-ink {
+  fill: var(--accent);
+}
+
+.sketch .sun-cloud .day-ink {
+  fill: #ffd883;
+  stroke: #b96332;
+}
+
 .sketch.route {
   width: min(3.35em, 19vw);
 }
@@ -25,14 +45,42 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .sketch:is(.comet, .letter, .route) {
+    overflow: visible;
+  }
+
   .sketch :is(.ink, .plane) {
     transform-box: fill-box;
     transform-origin: center;
   }
 
-  /* Draw the trail once per entry. Only the small stars keep moving. */
+  /* Travel by whole dash/gap pairs so the pauses and loop seams stay invisible. */
+  .comet .trail {
+    --distance: -32;
+  }
+
+  .summit .trail {
+    --distance: -33;
+  }
+
   .sketch[data-still='false'] .trail {
-    animation: trace-sketch 1300ms ease-out 160ms both;
+    animation:
+      trace-sketch 1300ms ease-out 160ms both,
+      follow-trail 8.6s ease-in-out 3.6s infinite;
+  }
+
+  .orbit[data-still='false'] .trail {
+    animation-name: trace-sketch;
+  }
+
+  @keyframes follow-trail {
+    from {
+      stroke-dashoffset: 0;
+    }
+    28%,
+    to {
+      stroke-dashoffset: var(--distance, -28);
+    }
   }
 
   .sketch.mug {
@@ -87,6 +135,71 @@
     }
   }
 
+  .comet[data-still='false'] .kite {
+    transform-origin: 5px 42px;
+    animation: catch-wind 8.2s ease-in-out infinite;
+  }
+
+  .comet[data-still='false'] .kite-sail {
+    transform-origin: 101px 36px;
+    animation: kite-turn 8.2s ease-in-out infinite;
+  }
+
+  @keyframes catch-wind {
+    12% {
+      rotate: 1.8deg;
+    }
+    29% {
+      rotate: -5.5deg;
+    }
+    42% {
+      rotate: -2.5deg;
+    }
+    53% {
+      rotate: -4deg;
+    }
+    75% {
+      rotate: 0deg;
+    }
+  }
+
+  @keyframes kite-turn {
+    18% {
+      rotate: 6deg;
+    }
+    33% {
+      rotate: -9deg;
+    }
+    47% {
+      rotate: 4deg;
+    }
+    60% {
+      rotate: -5deg;
+    }
+    75% {
+      rotate: 0deg;
+    }
+  }
+
+  .route[data-still='false'] .flag {
+    transform-origin: 113px 10px;
+    animation: flag-wave 4.4s ease-in-out infinite;
+  }
+
+  /* Keep the hoist on the pole, including in browsers without animated paths. */
+  @keyframes flag-wave {
+    14%,
+    44% {
+      d: path('M113 4q8 3 18 0t17 1l-6 6 5 7q-8-3-17 0t-17 0Z');
+      transform: skewY(-7deg) scaleX(0.9);
+    }
+    29%,
+    63% {
+      d: path('M113 4q8-4 18 0t17-1l-6 9 5 6q-8 4-17 0t-17 0Z');
+      transform: skewY(4deg);
+    }
+  }
+
   .comet[data-still='false'] .ink {
     animation:
       shooting-star 1650ms ease-in-out 180ms,
@@ -113,7 +226,16 @@
   }
 
   .letter[data-still='false'] .plane {
-    animation: lift-off 1350ms ease-in-out 150ms;
+    /* Keep transform free for the independent mail-link hover/focus response. */
+    animation:
+      lift-off 1350ms ease-in-out 150ms,
+      paper-glide 8.6s ease-in-out 3.6s infinite;
+  }
+
+  /* SVG descendants can keep animating even inside a hidden group. */
+  .dark .sketch .day-sketch *,
+  .light .sketch .night-sketch * {
+    animation: none;
   }
 
   #kontakt:has(.mail-link:is(:hover, :focus-visible))
@@ -198,6 +320,25 @@
     48% {
       translate: 4px -3px;
       rotate: -7deg;
+    }
+  }
+
+  @keyframes paper-glide {
+    8% {
+      translate: -2px 2px;
+      rotate: 4deg;
+    }
+    21% {
+      translate: 7px -6px;
+      rotate: -8deg;
+    }
+    33% {
+      translate: 3px -2px;
+      rotate: 3deg;
+    }
+    44% {
+      translate: 0;
+      rotate: 0deg;
     }
   }
 }

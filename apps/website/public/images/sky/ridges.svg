@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 214" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="distance">
+      <stop stop-color="#478595"/><stop offset=".38" stop-color="#414679"/>
+      <stop offset=".67" stop-color="#333666"/><stop offset="1" stop-color="#474076"/>
+    </linearGradient>
+    <linearGradient id="hills" x2="0" y2="1">
+      <stop stop-color="#253959"/><stop offset=".7" stop-color="#212746"/><stop offset="1" stop-color="#16233c"/>
+    </linearGradient>
+    <linearGradient id="night" x2="0" y2="1">
+      <stop stop-color="#101732"/><stop offset="1" stop-color="#16223c"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#ffbc82" stop-opacity=".54"/><stop offset="1" stop-color="#ff8f5e" stop-opacity="0"/>
+    </radialGradient>
+    <path id="pine" d="M0 0-5 19-2 17-11 34-7 32-16 51-9 48-21 69-2 63V73H2V63L20 70 11 53 16 54 7 33 12 35 3 19 6 21Z"/>
+    <g id="stand">
+      <use href="#pine" transform="translate(0 11) scale(.93)"/>
+      <use href="#pine" transform="translate(19 34) scale(.59)"/>
+      <use href="#pine" transform="translate(36 0) scale(1.05)"/>
+      <use href="#pine" transform="translate(55 22) scale(.8)"/>
+      <use href="#pine" transform="translate(70 40) scale(.51)"/>
+    </g>
+    <g id="window">
+      <circle r="9" fill="url(#light)"/><path d="M-2-2H2V2H-2Z" fill="#ffd38d"/>
+      <path d="M0-2V2" stroke="#98524c" stroke-width=".75"/>
+    </g>
+  </defs>
+  <path d="M0 88 73 47 109 55 145 45 172 57 237 91 265 84 295 88 338 68 386 88 410 86 484 112 539 109 573 119 600 115 645 141 766 142 827 157 985 136 1017 138 1067 127 1112 135 1189 116 1226 118 1308 87 1341 86 1426 54 1440 53V210H0Z" fill="url(#distance)" opacity=".73"/>
+  <path d="M0 92 74 47 95 52 63 55 48 69 39 67 15 83ZM105 61 146 45 224 87 153 53 155 59 141 54ZM252 91 264 84 285 87 268 88ZM299 88 338 68 378 86 341 75 342 79 333 76Z" fill="#96dfd9" opacity=".36"/>
+  <path d="M0 36 42 45 74 74 127 84 158 93 183 97 257 126 316 115 355 128 451 102 466 111 548 134 626 136 741 161 996 157 1069 144 1168 151 1269 127 1339 132 1440 80V210H0Z" fill="url(#hills)"/>
+  <g fill="#203150">
+    <use href="#stand" transform="translate(0 17) scale(.8)"/>
+    <use href="#stand" transform="translate(49 55) scale(.4)"/>
+    <use href="#stand" transform="translate(77 53) scale(.56)"/>
+    <use href="#stand" transform="translate(115 72) scale(.36)"/>
+    <use href="#stand" transform="translate(146 76) scale(.42)"/>
+    <use href="#stand" transform="translate(173 86) scale(.3)"/>
+    <use href="#stand" transform="translate(197 94) scale(.29)"/>
+    <use href="#stand" transform="translate(1346 105) scale(.37)"/>
+    <use href="#stand" transform="translate(1376 85) scale(.51)"/>
+    <use href="#stand" transform="translate(1411 52) scale(.72)"/>
+  </g>
+  <path d="M0 73Q101 140 203 136T443 151L492 155Q586 151 741 179T1048 164Q1145 175 1313 142L1397 118 1440 116V214H0Z" fill="url(#night)"/>
+  <g fill="#111934">
+    <use href="#pine" transform="translate(10 0) scale(1.45)"/>
+    <use href="#stand" transform="translate(30 41) scale(1.13)"/>
+    <use href="#stand" transform="translate(115 92) scale(.7)"/>
+    <use href="#stand" transform="translate(160 101) scale(.55)"/>
+    <use href="#stand" transform="translate(201 118) scale(.3)"/>
+    <use href="#stand" transform="translate(237 113) scale(.39)"/>
+    <use href="#stand" transform="translate(335 119) scale(.33)"/>
+    <use href="#stand" transform="translate(354 107) scale(.58)"/>
+    <use href="#stand" transform="translate(399 129) scale(.31)"/>
+    <use href="#stand" transform="translate(1271 123) scale(.47)"/>
+    <use href="#stand" transform="translate(1310 109) scale(.4)"/>
+    <use href="#stand" transform="translate(1342 81) scale(.68)"/>
+    <use href="#stand" transform="translate(1399 60) scale(.89)"/>
+    <path d="M278 135V117L293 106 309 117V135ZM309 135V121L319 114 329 122V135ZM300 105H304V119H300Z"/>
+    <path d="M1179 161V147L1187 141 1197 143 1206 149V161Z"/>
+  </g>
+  <path d="m274 119 19-14 19 14-19-10ZM309 121 319 113 332 123 319 116ZM1176 149 1187 140 1198 143 1209 149 1197 145 1187 142Z" fill="#ae95c2"/>
+  <path d="M291 134V124Q293 120 295 124V134Z" fill="#674969"/>
+  <use href="#window" x="287" y="122"/><use href="#window" x="298" y="122"/>
+  <use href="#window" x="319" y="126"/>
+  <use href="#window" x="1187" y="150"/><use href="#window" x="1198" y="152"/>
+</svg>

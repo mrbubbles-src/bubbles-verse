@@ -180,7 +180,7 @@ export function MascotFamily({
       tabIndex={-1}
       className="mascots"
       aria-labelledby="mascots-title">
-      <SectionSky />
+      <SectionSky scene="galaxy" />
       <Tabs
         value={selected}
         className="siblings wrap"
@@ -256,18 +256,20 @@ export function MascotFamily({
             </div>
           )}
         </div>
-        {group.map(({ id, name, image, line, story }) => (
-          <TabsContent key={id} value={id}>
-            <div className="story-speaker">
-              <Image src={image} alt="" width={80} height={80} unoptimized />
-              <div>
-                <h3>{name}</h3>
-                <strong>{line}</strong>
+        <div className="story-stack">
+          {items.map(({ id, name, image, line, story }) => (
+            <TabsContent keepMounted key={id} value={id}>
+              <div className="story-speaker">
+                <Image src={image} alt="" width={80} height={80} unoptimized />
+                <div>
+                  <h3>{name}</h3>
+                  <strong>{line}</strong>
+                </div>
               </div>
-            </div>
-            <p>{story}</p>
-          </TabsContent>
-        ))}
+              <p>{story}</p>
+            </TabsContent>
+          ))}
+        </div>
       </Tabs>
     </section>
   );

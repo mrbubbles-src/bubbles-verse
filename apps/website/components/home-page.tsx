@@ -136,7 +136,7 @@ export function HomePage({
         <Crew labels={dictionary.crew} />
         {available.career && (
           <div className="career-band">
-            <SectionSky />
+            <SectionSky scene="aurora" />
             <section
               className="career wrap"
               id="werdegang"

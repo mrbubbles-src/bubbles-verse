@@ -6,7 +6,7 @@
   .orbit-browse,
   .project-band > .wrap button,
   .career .timeline,
-  .siblings [role='tabpanel'] {
+  .story-stack {
     display: none;
   }
 

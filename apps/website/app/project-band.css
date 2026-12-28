@@ -14,17 +14,35 @@
   display: none;
 }
 
-/* Manual scrolling is the default for small screens, touch and reduced motion. */
-.project-track {
-  --gap: clamp(1.25rem, 5vw, 2.5rem);
-  --duration: calc(var(--count) * 17s);
-  padding: 0.5rem var(--gutter);
-  overflow-x: auto;
+.project-scroll {
+  container-type: inline-size;
+}
+
+.project-scroll [data-slot='scroll-area-viewport'] {
   scroll-padding-inline: var(--gutter);
   scroll-snap-type: x proximity;
   overscroll-behavior-inline: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border) transparent;
+}
+
+.project-scroll [data-slot='scroll-area-scrollbar'] {
+  --track-color: color-mix(in oklch, var(--border) 50%, transparent);
+  height: 0.75rem;
+  margin-inline: var(--gutter);
+  border: none;
+  padding-block: 0.2rem;
+  background: linear-gradient(var(--track-color), var(--track-color)) center /
+    100% 2px no-repeat;
+}
+
+.project-scroll [data-slot='scroll-area-thumb'] {
+  background: var(--primary);
+}
+
+/* Manual scrolling is the fallback for reduced motion and disabled scripting. */
+.project-track {
+  --gap: var(--gutter);
+  width: max-content;
+  padding: 0.5rem var(--gutter) 1.25rem;
 }
 
 .project-track > div {
@@ -32,8 +50,16 @@
 }
 
 .project-track article {
-  width: min(25rem, 100vw - 2 * var(--gutter) - 0.5rem);
+  flex: none;
+  width: min(25rem, 100cqw - 2 * var(--gutter) - 0.5rem);
   scroll-snap-align: start;
+}
+
+@media (width < 24rem) {
+  .project-band > .wrap:first-child button {
+    width: 2.75rem;
+    padding-inline: 0;
+  }
 }
 
 @media (min-width: 24rem) {
@@ -42,28 +68,57 @@
   }
 }
 
-@media (scripting: enabled) and (min-width: 48rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (not (any-pointer: coarse)) {
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .project-band .band-playback {
     display: inline-flex;
   }
 
   /* Three projects must still fill a wide viewport before the second run begins. */
   .project-track article {
-    width: max(25rem, 100vw / var(--count) - var(--gap));
+    min-width: calc(100cqw / var(--count) - var(--gap));
   }
 
   /* Keyboard focus restores a native scroller with a single set of links. */
-  .project-track:not(:has(:focus-visible)) {
-    overflow: clip;
-    padding-inline: 0;
+  .project-scroll:not(:has(:focus-visible)) {
+    [data-slot='scroll-area-viewport'] {
+      scroll-snap-type: none;
+    }
+
+    .project-track {
+      padding-inline-end: 0;
+    }
+
+    /* At the end of one lap, only repeat what fits on screen. */
+    .project-track > [aria-hidden] {
+      display: flex;
+      justify-content: flex-start;
+      width: calc(100cqw - var(--gutter));
+      overflow: clip;
+    }
   }
 
-  .project-track:not(:has(:focus-visible)) > div {
-    display: flex;
-    animation-name: marquee;
-  }
+  @media (min-width: 48rem) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
+    .project-track {
+      --gap: min(5vw, 2.5rem);
+    }
 
-  .project-track:is([data-paused='true'], :hover, :focus-within) > div {
-    animation-play-state: paused;
+    .project-scroll:not(:has(:focus-visible)) .project-track {
+      width: 100cqw;
+      overflow: clip;
+      padding: 0.5rem 0;
+
+      > div {
+        animation-name: marquee;
+      }
+
+      > [aria-hidden] {
+        width: auto;
+        overflow: visible;
+      }
+    }
+
+    .project-track:is([data-paused='true'], :hover, :focus-within) > div {
+      animation-play-state: paused;
+    }
   }
 }
