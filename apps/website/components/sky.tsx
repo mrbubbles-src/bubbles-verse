@@ -87,6 +87,7 @@ function Starlight({ margin = false }: { margin?: boolean }) {
 const nightScenes = {
   observatory: (
     <span className="observatory">
+      <span className="meteor" />
       <span className="telescope" />
     </span>
   ),
@@ -111,7 +112,9 @@ const nightScenes = {
 /** CSS selects the scene before hydration. Visitors only arrive after a
  * quiet interval in view, and only at night. */
 export function SectionSky({ scene }: { scene: keyof typeof nightScenes }) {
-  const { ref, daytime, still, visit } = useSkyScene<HTMLDivElement>();
+  const { ref, daytime, still, visible, visit } = useSkyScene<HTMLDivElement>({
+    rootMargin: '0px 0px -1px',
+  });
   const [visitor, setVisitor] = useState<ReturnType<typeof visit>>();
   const hasVisited = useRef(false);
 
@@ -130,7 +133,12 @@ export function SectionSky({ scene }: { scene: keyof typeof nightScenes }) {
   }
 
   return (
-    <div className="section-sky" ref={ref} data-still={still} aria-hidden>
+    <div
+      className="section-sky"
+      ref={ref}
+      data-still={still}
+      data-offscreen={!visible || undefined}
+      aria-hidden>
       <Starlight margin />
       <div className="night-scene">{nightScenes[scene]}</div>
       <div className="day-sky">
@@ -155,7 +163,7 @@ export function SectionSky({ scene }: { scene: keyof typeof nightScenes }) {
  * changing the visitor's pause choice. CSS handles daylight and reduced motion.
  */
 export function Sky({ labels }: { labels: Dictionary['sky'] }) {
-  const { ref, paused, still, toggle } = useSkyScene<HTMLDivElement>({
+  const { ref, paused, still, visible, toggle } = useSkyScene<HTMLDivElement>({
     initiallyVisible: true,
   });
   const [flying, setFlying] = useState(false);
@@ -163,7 +171,12 @@ export function Sky({ labels }: { labels: Dictionary['sky'] }) {
 
   return (
     <>
-      <div ref={ref} className="city-sky" aria-hidden data-still={still}>
+      <div
+        ref={ref}
+        className="city-sky"
+        aria-hidden
+        data-still={still}
+        data-offscreen={!visible || undefined}>
         {/* The constellation belongs to the distant sky. Its transparent
             trigger stays outside the masked, decorative layers. */}
         <div className="draco" data-flying={flying} />

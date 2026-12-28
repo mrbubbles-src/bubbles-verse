@@ -41,7 +41,9 @@ test('switches languages in place, including a cached return by keyboard', async
             await page.locator('[data-switch="theme"]:visible').click();
           await root.waitFor();
           for (const [width, height] of [
+            [320, 640],
             [390, 844],
+            [440, 956],
             [820, 1180],
             [1441, 867],
             [2490, 1329],
@@ -55,6 +57,27 @@ test('switches languages in place, including a cached return by keyboard', async
               })
             );
             const size = `${language} ${theme} ${width}×${height}`;
+            if (width <= 440) {
+              const footer = page.locator('.footer-row:visible');
+              const lines = await footer
+                .locator('a')
+                .evaluateAll((links) =>
+                  links.map((link) =>
+                    Math.round(link.getBoundingClientRect().top)
+                  )
+                );
+              const [author, imprint, privacy, credit] = lines;
+              assert.equal(imprint, privacy, `${size}: legal links split`);
+              assert.ok(
+                author < imprint && privacy < credit,
+                `${size}: signature order`
+              );
+              const gap = privacy - author;
+              assert.ok(
+                Math.abs(credit - privacy - gap) <= 2,
+                `${size}: uneven footer rows`
+              );
+            }
             assert.ok(
               skies[0]?.top >= height - 0.5,
               `${size}: next section at ${skies[0]?.top}`
@@ -67,6 +90,50 @@ test('switches languages in place, including a cached return by keyboard', async
               );
             }
           }
+        }
+      }
+    }
+  );
+
+  await t.test(
+    'restores glints and the greeting after scrolling past the night sky',
+    async (t) => {
+      const page = await browser.newPage({
+        colorScheme: 'dark',
+        reducedMotion: 'no-preference',
+      });
+      t.after(() => page.close());
+      await page.goto(origin + '/de');
+      await page.locator('.site-header[data-hydrated]').waitFor();
+      const sky = page.locator('.city-sky');
+      const glint = sky.locator('.starlight span').first();
+      for (const [width, height] of [
+        [440, 868],
+        [1441, 867],
+      ]) {
+        await page.setViewportSize({ width, height });
+        await page.locator('#the-crew').scrollIntoViewIfNeeded();
+        await page
+          .locator('.city-sky[data-offscreen]')
+          .waitFor({ state: 'attached' });
+        assert.equal(
+          await glint.evaluate((el) => el.getAnimations().length),
+          0
+        );
+        await page.evaluate(() =>
+          globalThis.scrollTo({ top: 0, behavior: 'instant' })
+        );
+        await page.locator('.city-sky[data-still="false"]').waitFor();
+        assert.ok(await glint.evaluate((el) => el.getAnimations().length > 0));
+        for (const selector of [
+          '.intro h1',
+          '.intro-copy p',
+          '.portrait img',
+        ]) {
+          assert.ok(
+            await page.locator(selector).isVisible(),
+            `${width}px: ${selector}`
+          );
         }
       }
     }
