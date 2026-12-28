@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Run Dashboard functions in Frankfurt near Supabase to shorten database round trips on first visits.
 - Reuse visited pages for up to five minutes in a tab. Refresh after saves and recheck other open tabs on account changes.
 - Align the globe across loading and signed-in headers. Start breadcrumbs with Zentrale or Home.
 

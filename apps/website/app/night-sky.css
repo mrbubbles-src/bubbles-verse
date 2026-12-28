@@ -408,6 +408,14 @@
   }
 }
 
+@media (width < 40rem) {
+  /* Anchor the observatory directly to the sky. A full-height wrapper here
+     can cost Safari a separate layer as tall as the stacked project list. */
+  .dark #projekte .night-scene {
+    display: contents;
+  }
+}
+
 @media (width < 48rem) {
   .observatory {
     top: clamp(1.4rem, 4rem - 8vw, 2.15rem);

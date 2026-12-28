@@ -1,6 +1,7 @@
 'use client';
 
 import type { Dictionary } from '@/i18n/dictionaries';
+import type { CSSProperties } from 'react';
 
 import { useEffect, useRef, useState } from 'react';
 
@@ -17,34 +18,42 @@ import '@/app/day-sky.css';
 import '@/app/night-sky.css';
 import '@/app/rhine-bubbles.css';
 
-// Positions in the sky, period and phase. Spread the highlights around
-// the reading column and stagger their peaks even on the first frame.
-const stars = [
-  [3, 38, 3.1, 0.6],
-  [7, 68, 4.7, 3.2],
-  [9, 17, 3.7, 1.4],
-  [14, 86, 2.9, 1.2],
-  [18, 54, 4.3, 0.5],
-  [24, 6, 2.8, 1.8],
-  [28, 79, 3.4, 0.8],
-  [35, 91, 4.2, 2.4],
-  [41, 5, 3.7, 1.3],
-  [47, 72, 2.7, 0.1],
-  [51, 35, 4.5, 2.7],
-  [55, 14, 3.1, 0.4],
-  [57, 57, 2.8, 1.6],
-  [65, 81, 3.3, 1.2],
-  [70, 8, 3.9, 2.2],
-  [77, 89, 3.6, 0.4],
-  [82, 30, 2.9, 1.3],
-  [87, 67, 4.4, 2.8],
-  [91, 22, 3.4, 0.1],
-  [94, 49, 3.8, 2],
-  [97, 81, 2.7, 1.8],
-] as const;
+type Star = readonly [
+  x: number,
+  y: number,
+  period: number,
+  phase: number,
+  mobile?: readonly [x: number, y: number],
+];
+
+// The mobile portrait sits next to the greeting. Move the highlights into
+// the open sky around both without remounting them on rotation.
+const stars: Star[] = [
+  [3, 38, 3.1, 0.6, [3, 35]],
+  [7, 68, 4.7, 3.2, [6, 64]],
+  [9, 17, 3.7, 1.4, [9, 24]],
+  [14, 86, 2.9, 1.2, [13, 86]],
+  [18, 54, 4.3, 0.5, [18, 30]],
+  [24, 6, 2.8, 1.8, [24, 23]],
+  [28, 79, 3.4, 0.8, [28, 77]],
+  [35, 91, 4.2, 2.4, [36, 92]],
+  [41, 5, 3.7, 1.3, [42, 26]],
+  [47, 72, 2.7, 0.1, [47, 73]],
+  [51, 35, 4.5, 2.7, [54, 36]],
+  [55, 14, 3.1, 0.4, [55, 24]],
+  [57, 57, 2.8, 1.6, [53, 63]],
+  [65, 81, 3.3, 1.2, [65, 82]],
+  [70, 8, 3.9, 2.2, [71, 74]],
+  [77, 89, 3.6, 0.4, [77, 91]],
+  [82, 30, 2.9, 1.3, [84, 79]],
+  [87, 67, 4.4, 2.8, [97, 70]],
+  [91, 22, 3.4, 0.1, [96, 24]],
+  [94, 49, 3.8, 2, [96.8, 46]],
+  [97, 81, 2.7, 1.8, [97, 87]],
+];
 
 // The mask reveals the outer highlights first, then the wider desktop gutters.
-const marginStars = [
+const marginStars: Star[] = [
   [2, 31, 3.6, 0.1],
   [78, 2, 4.9, 1.9],
   [3, 83, 3.9, 3.1],
@@ -60,7 +69,7 @@ const marginStars = [
   [55, 98, 4.8, 3.5],
   [84, 66, 3.3, 2.3],
   [18, 24, 4.1, 0.7],
-] as const;
+];
 
 /** Scatters small, individually phased highlights over the fixed star pattern. */
 function Starlight({ margin = false }: { margin?: boolean }) {
@@ -68,15 +77,18 @@ function Starlight({ margin = false }: { margin?: boolean }) {
   return (
     <div className="starlight">
       {!margin && <div className="distant-stars" />}
-      {highlights.map(([x, y, period, phase]) => (
+      {highlights.map(([x, y, period, phase, mobile]) => (
         <span
           key={x}
-          style={{
-            left: `${x}%`,
-            top: `${y}%`,
-            animationDuration: `${(period * 1.18).toFixed(2)}s`,
-            animationDelay: `-${phase}s`,
-          }}
+          style={
+            {
+              '--star-inset': `${y}% auto auto ${x}%`,
+              '--mobile-inset':
+                mobile && `${mobile[1]}% auto auto ${mobile[0]}%`,
+              animationDuration: `${(period * 1.18).toFixed(2)}s`,
+              animationDelay: `-${phase}s`,
+            } as CSSProperties
+          }
         />
       ))}
     </div>
