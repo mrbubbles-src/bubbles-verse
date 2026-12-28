@@ -15,6 +15,8 @@ import {
 
 import { useEffect, useState } from 'react';
 
+import { useRouter } from 'next/navigation';
+
 import { HelpTip } from '@bubbles/ui/components/text-hint';
 import { ArrowLeft01Icon, HugeiconsIcon } from '@bubbles/ui/lib/hugeicons';
 import { cn } from '@bubbles/ui/lib/utils';
@@ -63,6 +65,7 @@ export function PublicationActions<T extends Version>({
   changed,
 }: Props<T>) {
   const { t, language } = useCopy();
+  const router = useRouter();
 
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
@@ -129,6 +132,7 @@ export function PublicationActions<T extends Version>({
       if (command.action === 'publish' || command.action === 'withdraw')
         setPending(Boolean(reply.refreshPending));
       onChange(reply.record);
+      router.refresh();
     } catch {
       setError(
         t(

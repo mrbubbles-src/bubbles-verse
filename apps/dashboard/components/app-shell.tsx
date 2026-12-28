@@ -7,11 +7,14 @@ import type {
 } from '@bubbles/ui/lib/bubbles-sidebar';
 
 import { canManageDashboardVault } from '@/lib/account/dashboard-access.shared';
+import { watchDashboardSession } from '@/lib/auth/session-tabs';
 import { getDashboardPageInfoByPath } from '@/lib/page-meta';
 import {
   getDashboardBreadcrumbs,
   getDashboardSidebarData,
 } from '@/lib/sidebar';
+
+import { useEffect } from 'react';
 
 import { usePathname, useSearchParams } from 'next/navigation';
 
@@ -45,7 +48,7 @@ function DashboardHomeHeader({
           className="-ml-1 size-11 rounded-xs [&>svg]:size-6"
         />
         <DashboardSearch sections={sections} />
-        <div className="flex items-center gap-1 md:gap-3">
+        <div className="dashboard-switches">
           <LanguageSwitch />
           <ThemeToggle />
           <AppSwitcher current="dashboard" />
@@ -70,6 +73,8 @@ type AppShellProps = {
  * and the top-level editorial framing stay consistent across app sections.
  */
 export default function AppShell({ draftOwner, ...props }: AppShellProps) {
+  useEffect(() => watchDashboardSession(() => window.location.reload()), []);
+
   return (
     <DraftOwner value={draftOwner}>
       <Shell {...props} />
@@ -146,9 +151,11 @@ function Shell({
                   orientation="vertical"
                   className="hidden @3xl/toolbar:block data-vertical:h-8"
                 />
-                <LanguageSwitch query={languageQuery} />
-                <ThemeToggle />
-                <AppSwitcher current="dashboard" />
+                <div className="dashboard-switches">
+                  <LanguageSwitch query={languageQuery} />
+                  <ThemeToggle />
+                  <AppSwitcher current="dashboard" />
+                </div>
               </>
             }
           />

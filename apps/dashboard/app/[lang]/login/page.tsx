@@ -6,6 +6,7 @@ import {
   readDashboardReturnMessage,
   rememberDashboardLoginAttempt,
 } from '@/lib/auth/login-feedback';
+import { notifySessionChange, sessionEnded } from '@/lib/auth/session-tabs';
 import { getPublicDashboardEnv } from '@/lib/env';
 import { createDashboardBrowserSupabaseClient } from '@/lib/supabase/client';
 
@@ -86,6 +87,10 @@ export default function LoginPage() {
     'idle'
   );
   const isPending = pending || status === 'redirecting';
+
+  useEffect(() => {
+    if (sessionEnded()) notifySessionChange();
+  }, []);
 
   return (
     <main className="relative flex min-h-dvh flex-1 items-center justify-center px-6 py-16">

@@ -7,6 +7,8 @@ import { orderResult } from '@/lib/website-order/contract';
 
 import { useEffect, useRef, useState } from 'react';
 
+import { useRouter } from 'next/navigation';
+
 import { toast } from '@bubbles/ui/lib/sonner';
 import { Button } from '@bubbles/ui/shadcn/button';
 
@@ -37,6 +39,7 @@ export function OrderEditor({
   onSaved: (changes: OrderChange[]) => void;
 }) {
   const { t } = useCopy();
+  const router = useRouter();
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus();
@@ -79,6 +82,7 @@ export function OrderEditor({
         );
       else toast.success(t('Reihenfolge veröffentlicht.'));
       onSaved(changes);
+      router.refresh();
     } catch {
       setError(
         t(
