@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Verteile die Lichtpunkte auf dem Handy um Begrüßung und Porträt. Verdichte den Sternenhimmel und verkleinere die Grafikebenen beim Scrollen durch die Projekte.
+
 - Lass mehr Sterne über dem mobilen Einstieg funkeln. Verkleinere die animierten Ebenen um den Dom, die Sternwarte und die Skizzen, damit beim Scrollen weniger Bildteile neu gezeichnet werden müssen.
 - Passe die Höhe des Werdegangs nach einem Größenwechsel im nächsten Bild an. Halte die Fußzeile auf schmalen Geräten mittig und den Weg nach oben frei.
 

@@ -18,6 +18,28 @@ function observePageTurn() {
   return names;
 }
 
+function mobileSkyLayout(main) {
+  const obstacles = [
+    globalThis.document.querySelector('.site-header'),
+    main.querySelector('.intro h1'),
+    main.querySelector('.portrait'),
+  ].map((el) => el.getBoundingClientRect());
+  const stars = [...main.querySelectorAll('.city-sky .starlight span')];
+  const covered = stars.filter((star) => {
+    const { left, top, width, height } = star.getBoundingClientRect();
+    const x = left + width / 2;
+    const y = top + height / 2;
+    return obstacles.some(
+      (box) =>
+        x >= box.left && x <= box.right && y >= box.top && y <= box.bottom
+    );
+  });
+  const grouped = [...main.querySelectorAll('.starlight')].some(
+    (el) => globalThis.getComputedStyle(el).maskImage !== 'none'
+  );
+  return { count: stars.length, covered: covered.length, grouped };
+}
+
 test('switches languages in place, including a cached return by keyboard', async (t) => {
   const browser = await chromium.launch();
   t.after(() => browser.close());
@@ -58,6 +80,22 @@ test('switches languages in place, including a cached return by keyboard', async
             );
             const size = `${language} ${theme} ${width}×${height}`;
             if (width <= 440) {
+              const main = page.locator('main:visible');
+              if (theme === 'dark') {
+                const sky = await main.evaluate(mobileSkyLayout);
+                assert.ok(sky.count > 0, `${size}: missing highlights`);
+                assert.equal(sky.covered, 0, `${size}: obscured highlights`);
+                assert.equal(
+                  sky.grouped,
+                  false,
+                  `${size}: masked animation group`
+                );
+              } else {
+                assert.equal(
+                  await main.locator('.starlight:visible').count(),
+                  0
+                );
+              }
               const footer = page.locator('.footer-row:visible');
               const lines = await footer
                 .locator('a')
@@ -112,7 +150,17 @@ test('switches languages in place, including a cached return by keyboard', async
         [1441, 867],
       ]) {
         await page.setViewportSize({ width, height });
-        await page.locator('#the-crew').scrollIntoViewIfNeeded();
+        // Without published projects, centering the crew can leave the skyline in view.
+        await page.evaluate(() =>
+          globalThis.scrollTo({
+            top: globalThis.document.documentElement.scrollHeight,
+            behavior: 'instant',
+          })
+        );
+        assert.ok(
+          await sky.evaluate((el) => el.getBoundingClientRect().bottom < 0),
+          `${width}px: the sky must be fully off screen`
+        );
         await page
           .locator('.city-sky[data-offscreen]')
           .waitFor({ state: 'attached' });
