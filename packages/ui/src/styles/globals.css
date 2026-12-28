@@ -377,6 +377,14 @@ html {
       scale 300ms,
       opacity 240ms;
   }
+  [data-switch='language'][aria-busy='true'] img {
+    animation: language-pending 850ms ease-in-out infinite alternate;
+  }
+  @keyframes language-pending {
+    to {
+      rotate: -35deg;
+    }
+  }
   @media (hover: hover) {
     [data-switch='language']:hover img {
       transform: rotate(-18deg) scale(1.09);

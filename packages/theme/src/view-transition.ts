@@ -6,24 +6,23 @@ export function startVt(
   cb: () => void,
   ev?: { clientX: number; clientY: number }
 ) {
-  if (typeof document === 'undefined') return cb();
-
-  // Reduced motion respektieren
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+  if (
+    typeof document === 'undefined' ||
+    typeof document.startViewTransition !== 'function' ||
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  )
     return cb();
 
-  // Koordinaten in % → CSS-Variablen, die dein circle-in nutzen
-  if (ev) {
-    const x = Math.round((ev.clientX / window.innerWidth) * 100);
-    const y = Math.round((ev.clientY / window.innerHeight) * 100);
-    const root = document.documentElement;
-    root.style.setProperty('--vt-x', `${x}%`);
-    root.style.setProperty('--vt-y', `${y}%`);
-  }
-
-  if (typeof document.startViewTransition === 'function') {
-    document.startViewTransition(cb);
-    return;
-  }
-  return cb();
+  // Reach the farthest corner exactly once, including for a centred reveal.
+  const { innerWidth: width, innerHeight: height } = window;
+  const x = ev?.clientX ?? width / 2;
+  const y = ev?.clientY ?? height / 2;
+  const radius = Math.ceil(
+    Math.hypot(Math.max(x, width - x), Math.max(y, height - y))
+  );
+  const { style } = document.documentElement;
+  style.setProperty('--vt-x', `${x}px`);
+  style.setProperty('--vt-y', `${y}px`);
+  style.setProperty('--vt-radius', `${radius}px`);
+  document.startViewTransition(cb);
 }

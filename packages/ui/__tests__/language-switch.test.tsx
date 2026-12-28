@@ -6,15 +6,48 @@ import { LanguageSwitch } from '../src/components/language';
 import { LanguageProvider } from '../src/components/language-provider';
 
 const push = vi.hoisted(() => vi.fn());
+const prefetch = vi.hoisted(() => vi.fn());
 vi.mock('next/navigation', () => ({
   usePathname: () => '/de/posts/topic',
-  useRouter: () => ({ push }),
+  useRouter: () => ({ push, prefetch }),
 }));
 
 afterEach(() => {
   window.history.replaceState(null, '', '/');
   push.mockClear();
+  prefetch.mockClear();
   vi.unstubAllGlobals();
+});
+
+it('warms only the translated shell on intent and respects invalidation and filter changes', () => {
+  render(
+    <LanguageProvider language="de">
+      <LanguageSwitch query={{ page: '3' }} />
+    </LanguageProvider>
+  );
+  const link = screen.getByRole('link');
+  expect(prefetch).not.toHaveBeenCalled();
+  window.history.replaceState(
+    null,
+    '',
+    '/de/posts/topic?tag=one&tag=two&page=1#heading'
+  );
+  fireEvent.pointerEnter(link);
+  fireEvent.focus(link);
+  expect(prefetch).toHaveBeenCalledExactlyOnceWith(
+    '/en/posts/topic?tag=one&tag=two&page=3',
+    { kind: 'shell', onInvalidate: expect.any(Function) }
+  );
+  prefetch.mock.calls[0]![1].onInvalidate();
+  fireEvent.pointerEnter(link);
+  expect(prefetch).toHaveBeenCalledTimes(2);
+  window.history.replaceState(null, '', '/de/posts/topic?tag=new');
+  fireEvent.focus(link);
+  expect(prefetch).toHaveBeenLastCalledWith(
+    '/en/posts/topic?tag=new&page=3',
+    expect.objectContaining({ kind: 'shell' })
+  );
+  expect(push).not.toHaveBeenCalled();
 });
 
 it('turns the page in the same document with current filters, overrides and fragment', () => {

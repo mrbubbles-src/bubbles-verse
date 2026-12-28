@@ -4,7 +4,7 @@
 
 - Keep the selected palette when a cached language layout becomes visible again.
 
-- Use the same sun, moon and 1.25-second reveal for both the direct switch and the optional light, dark and system menu. Keyboard activation starts the reveal at the control.
+- Toggle directly between light and dark. Size the 1.25-second reveal to the farthest corner from the pointer or keyboard control.
 
 - Add a small sun and moon transition on hover and respect reduced motion.
 
