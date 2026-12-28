@@ -12,6 +12,8 @@ Use `@bubbles/ui/lib/language-routing` in the proxy for legacy page URLs and val
 
 Use `LanguageLink` for translated slugs such as `/de/datenschutz` and `/en/privacy`. It reads filters and fragments on activation and navigates through the App Router with `scroll: false`. If a newly streamed segment scrolls to the fragment, the link restores the previous position before the new page snapshot. Modified clicks and no-script visits retain ordinary link behavior.
 
+Focus or pointer entry prefetches the target route shell once per URL until invalidation. The globe gives feedback while the router is pending. In a loading header, reserve the same widths and gaps for adjacent controls so the globe stays on its axis.
+
 Set `style={{ viewTransitionName: 'root' }}` on the application’s `<html>` element to keep both page snapshots available alongside the named globe. Only explicit language changes carry the `language` transition type. The shared stylesheet turns the page for one second. If a streamed layout initially replaces its header with a loading state, render the decorative `LanguageGlobe` at the matching position. Reduced motion skips the turn.
 
 `createCopy` in `@bubbles/ui/lib/languages` pairs one source language with a translated dictionary. Use `t` for literals with numbered placeholders and `label` for existing lists of interface text. Never translate user data or persisted identifiers through a UI dictionary. Use `href` to keep internal page links in the selected language. See [It Counts](../../apps/it-counts/i18n).
@@ -206,6 +208,7 @@ Shared `SelectContent` now uses a more opaque popover surface and stronger highl
 `BubblesSidebarLayout` now stays focused on the shell itself:
 
 - sidebar provider + inset layout
+- optional `additionalNavigation` after the primary links for independently streamed sections
 - centered logo behavior in expanded/collapsed states
 - recursive navigation
 - optional authenticated footer menu

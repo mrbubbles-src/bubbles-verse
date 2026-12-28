@@ -2,11 +2,48 @@ import { createElement } from 'react';
 
 import { LanguageProvider } from '@bubbles/ui/components/language-provider';
 import { expect, spyOn, test } from 'bun:test';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderToReadableStream, renderToStaticMarkup } from 'react-dom/server';
 
 import { getPublishedLibrary } from '../components/layout/vault/published-library';
+import VaultSidebar from '../components/layout/vault/sidebar/vault-sidebar';
 import VaultIndex from '../components/layout/vault/vault-index';
 import * as categories from '../lib/cache';
+
+test('streams the entrance and All posts link before categories, even when the sidebar read fails', async () => {
+  const { promise, resolve } = Promise.withResolvers();
+  const stream = await renderToReadableStream(
+    createElement(
+      LanguageProvider,
+      { language: 'en' },
+      createElement(
+        VaultSidebar,
+        { initial: promise, defaultOpen: true, sidebarFooter: null },
+        createElement('main', null, 'Welcome to the library')
+      )
+    )
+  );
+  const reader = stream.pipeThrough(new TextDecoderStream()).getReader();
+  let html = '';
+  try {
+    while (!html.includes('Welcome to the library')) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      html += value;
+    }
+    expect(html).toContain('Welcome to the library');
+    expect(html).toContain('href="/en/vault"');
+    expect(html).toContain('All posts');
+    expect(html).not.toContain('Categories couldn’t load.');
+  } finally {
+    resolve(null);
+  }
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    html += value;
+  }
+  expect(html).toContain('Categories couldn’t load.');
+});
 
 test('the initial HTML includes the published branch and its parent icon without relying on hydration', async () => {
   const child = {
