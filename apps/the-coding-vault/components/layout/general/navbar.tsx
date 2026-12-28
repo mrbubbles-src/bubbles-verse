@@ -4,11 +4,11 @@ import type { BubblesBreadcrumb } from '@bubbles/ui/lib/bubbles-sidebar';
 
 import { usePathname } from 'next/navigation';
 
+import { ThemeToggle } from '@bubbles/theme';
 import { AppSwitcher } from '@bubbles/ui/components/app-switcher';
 import { BubblesAppHeader } from '@bubbles/ui/components/bubbles-app-header';
 import { LanguageSwitch } from '@bubbles/ui/components/language';
 
-import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { useCopy } from '@/i18n/client';
 
 export default function Navbar() {
@@ -42,7 +42,7 @@ export default function Navbar() {
       actions={
         <>
           <LanguageSwitch />
-          <ThemeToggle />
+          <ThemeToggle systemMenu />
           <AppSwitcher current="the-coding-vault" />
         </>
       }

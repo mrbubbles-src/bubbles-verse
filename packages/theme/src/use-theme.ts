@@ -7,7 +7,7 @@ export type Theme = 'dark' | 'light';
 export type ThemeProviderValue = {
   theme: Theme | 'system';
   resolvedTheme: Theme;
-  setTheme: (next: Theme) => void;
+  setTheme: (next: Theme | 'system') => void;
   isHydrated: boolean;
 };
 

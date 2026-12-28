@@ -96,7 +96,10 @@ export default async function RootLayout({
 
   const { language } = await getCopy();
   return (
-    <html lang={language} suppressHydrationWarning>
+    <html
+      lang={language}
+      style={{ viewTransitionName: 'root' }}
+      suppressHydrationWarning>
       <head>
         <script
           type="application/ld+json"

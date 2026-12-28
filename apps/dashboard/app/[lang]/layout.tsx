@@ -54,6 +54,7 @@ export default async function RootLayout({
   return (
     <html
       lang={language}
+      style={{ viewTransitionName: 'root' }}
       suppressHydrationWarning
       className={`${montserrat.variable} ${poppins.variable} ${firaCode.variable} antialiased`}>
       <head>

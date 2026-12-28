@@ -19,7 +19,7 @@ Start with the [Dashboard documentation index](docs/README.md) for the current d
 
 ## Languages
 
-Page paths below are relative to `/de` or `/en`. The proxy forwards older page links using the browser preference, with German as the fallback. The language switch keeps filters and fragments. The selected interface language is independent of the selected website text, and never translates stored content. A full language switch reloads the route. Save any unsaved fields first.
+Page paths below are relative to `/de` or `/en`. The proxy forwards older page links using the browser preference, with German as the fallback. The language switch keeps filters and fragments. The selected interface language is independent of the selected website text, and never translates stored content. The App Router changes language in the current document. Each locale has its own layout, so save unsaved fields before switching. The pending session screen renders only the decorative globe to keep the page turn intact without exposing signed-in controls.
 
 Use `getCopy()` in Server Components and `useCopy()` in client components. German interface text is the source for [English copy](i18n/en.json). Use `href` for ordinary pages. Keep `/auth` and `/api` paths unchanged. Server Actions only use the validated language hint to prefix app-owned destinations. Refresh both localized paths when changing shared data.
 
@@ -80,7 +80,7 @@ Vitest runs `.test.ts` files in the Node environment and `.test.tsx` files in js
 
 `bun run typecheck` now runs `next typegen` first so Next's generated route types stay in sync before plain `tsc` validation runs.
 
-The Drizzle/Postgres client is cached process-wide so local Next.js HMR does not open fresh Supabase connections on every reload. That keeps simple allowlist checks from timing out during `next dev`.
+The Drizzle/Postgres client is cached process-wide so local Next.js HMR does not open fresh Supabase connections on every reload. Each instance uses up to three connections. Connection setup has a three-second timeout, queueing four seconds, each query eight seconds and cancellation one second.
 
 ## Caching
 
@@ -124,6 +124,8 @@ The dashboard checks a [bound GitHub identity and live Supabase session](docs/de
 
 The home page, sidebar and search follow the current allowlist role. Guest authors can open their profile, editors can manage Vault content and owners can also manage dashboard access.
 
+After the live session and allowlist checks, editors and owners can use shortcuts while the work lists load. The profile query counts social links for that profile. A single Vault query ranks posts per status, returns up to five of each and supplies both totals.
+
 The dashboard lists recent saved drafts under Continue working. The adjacent list omits posts already shown there. The Vault overview keeps its separate lists.
 
 New user profiles are created on demand. Reloading the profile page or opening it in two tabs reuses the same profile.
@@ -149,7 +151,7 @@ The home feed, access table and Vault lists use German dates in `Europe/Berlin` 
 
 - The proxy skips Supabase for anonymous requests. It refreshes expiring sessions before protected pages render and forwards cookie changes to the current request and the browser. The server verifies the user and active binding for each request. On `/login`, a browser with an auth cookie returns to the dashboard only after Supabase confirms the user. An expired session can sign in again.
 - The proxy matcher covers page routes. API handlers perform their own authorization.
-- The request-time allowlist read logs slow development timings and retries one transient Postgres statement timeout before surfacing the auth error.
+- The request-time allowlist read logs only elapsed time and attempt number for slow calls and retries one transient Postgres statement timeout before surfacing the auth error.
 - The sidebar submits a same-origin form to `POST /auth/logout`. It keeps the existing global Supabase sign-out. The optional form field `next` accepts a local dashboard path, including query and fragment. Invalid destinations return to `/login` on the configured origin. URL parameters cannot start a sign-out or supply this destination.
 - A GET rechecks dashboard access. Only a confirmed denial clears the current session locally so a revoked account can sign in again. Valid sessions, prefetches and HEAD requests are left alone.
 - GitHub OAuth returns to `/auth/callback`, where the PKCE auth code is exchanged for the dashboard session cookie before returning to the localized home. On sign-in only, the host-only cookie `bv-login-lang` carries `de` or `en` for up to ten minutes at `/auth/callback`. The callback clears it. Missing or invalid values fall back to ordinary language negotiation. Permissions are checked independently.

@@ -2,4 +2,8 @@
 
 Wrap the app in `ThemeProvider` with its existing next-themes options. Read the selected preference from `useTheme().theme` and the effective light or dark palette from `resolvedTheme`. A system preference can resolve to either palette. Render browser-only controls once `isHydrated` is true.
 
-`ThemeToggle` and `startVt` respect reduced motion. Apps can keep their own switch and transitions while using the shared provider. Wrap the toggle in the UI package’s `LanguageProvider` to select German or English labels.
+The server document runs the theme bootstrap before paint. Client-side language navigation uses the existing document. When a cached layout becomes visible again, the provider restores the most recently stored preference for its storage key.
+
+Use `<ThemeToggle />` inside the provider. The shared UI stylesheet supplies the 1.25-second circular reveal. It starts at the pointer or the center of the keyboard-activated control. The document class determines the visible icon before hydration. Reduced motion and browsers without View Transitions switch immediately.
+
+Use `<ThemeToggle systemMenu />` to offer light, dark and system preferences. `LanguageProvider` from `@bubbles/ui` supplies the German or English labels. The Website passes `language` and its own `labels` for the two actions and initial tooltip.

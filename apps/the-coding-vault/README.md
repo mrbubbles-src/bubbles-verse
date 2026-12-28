@@ -4,6 +4,8 @@
 
 `/robots.txt` links to the bilingual `/sitemap.xml`. The request uses the sidebar’s published categories and includes the home page, library and current article URLs. Nested slugs keep their path segments. There is no cross-request list to retain a withdrawn URL. A failing Dashboard reader fails the request instead of serving a previous list. Preview deployments advertise no links.
 
+The [deployment configuration](vercel.json) targets Frankfurt, near the database. The [public reader](lib/published-vault.ts) allows two connections per instance with one statement in flight per connection. Setup and each query have two seconds each, queueing has three and cancellation has one. See the [reader performance check](docs/development/reader-performance.md) for measurements and verification steps.
+
 The library and sitemap share the sidebar's published entries. Opening **All posts** updates the persistent sidebar from that same response. It needs no extra API call or polling. To verify, open a post in a test Vault, withdraw the last published post in its category and select **All posts** without reloading. The link and its empty branch must disappear in both places, even if drafts remain.
 
 The article loading boundary lives under `vault/[...slug]`. Keeping it off the library route lets readers see **All posts** in the HTML even when JavaScript is off. The library skips article prefetches. Next 16.5 supplies encoded path segments to the page and decoded segments to metadata and image handlers. When upgrading, check the article body, title, preview image and canonical URL on a path such as `css/Größen & Maße`.

@@ -50,8 +50,12 @@ export default function AppShell({
         <BubblesAppHeader
           breadcrumbs={breadcrumbs}
           classNames={{ inner: 'px-2 sm:px-6 lg:px-8' }}
-          mobileTopActions={
+          topActions={
             <>
+              <Separator
+                orientation="vertical"
+                className="hidden @3xl/toolbar:block data-vertical:h-8"
+              />
               <LanguageSwitch />
               <ThemeToggle />
               <AppSwitcher current="teacherbuddy" />
@@ -62,15 +66,6 @@ export default function AppShell({
               <PageInfoDialog currentPath={pathname} pages={pages} />
               <div className="flex min-w-0 justify-center md:w-auto md:justify-start">
                 <QuizTimerCard />
-              </div>
-              <div className="hidden items-center gap-2 @3xl/toolbar:flex">
-                <Separator
-                  orientation="vertical"
-                  className="data-vertical:h-8"
-                />
-                <LanguageSwitch />
-                <ThemeToggle />
-                <AppSwitcher current="teacherbuddy" />
               </div>
             </div>
           }
