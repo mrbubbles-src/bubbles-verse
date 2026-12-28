@@ -2,6 +2,12 @@
 
 import { useEffect, useRef } from 'react';
 
+/** Each touch or momentum scroll replaces the previous reading pause. */
+function scheduleResume(resume: () => void) {
+  const timer = window.setTimeout(resume, 3000);
+  return () => window.clearTimeout(timer);
+}
+
 /** Drive the native scroll position so a swipe can take over at any point in the loop. */
 export function useProjectScroll(duration: number, paused: boolean) {
   const ref = useRef<HTMLDivElement>(null);
@@ -24,14 +30,24 @@ export function useProjectScroll(duration: number, paused: boolean) {
     )
       return;
 
+    const events = new AbortController();
+    const { signal } = events;
     let visible = false;
     let held = false;
     let frame = 0;
-    let resume = 0;
+    let cancelResume: (() => void) | undefined;
 
     const sync = () => {
+      // Disconnecting an observer does not discard an already queued entry.
+      if (signal.aborted) return;
       cancelAnimationFrame(frame);
-      if (!visible || held || resume || document.hidden || !copy.offsetWidth)
+      if (
+        !visible ||
+        held ||
+        cancelResume ||
+        document.hidden ||
+        !copy.offsetWidth
+      )
         return;
       // The copy fills exactly one viewport. On desktop CSS handles the
       // animation inside a clipped row, leaving no native overflow.
@@ -52,22 +68,21 @@ export function useProjectScroll(duration: number, paused: boolean) {
     function hold() {
       held = true;
       cancelAnimationFrame(frame);
-      clearTimeout(resume);
-      resume = 0;
+      cancelResume?.();
+      cancelResume = undefined;
     }
 
     function release() {
       held = false;
       cancelAnimationFrame(frame);
-      clearTimeout(resume);
-      resume = window.setTimeout(() => {
-        resume = 0;
+      cancelResume?.();
+      cancelResume = scheduleResume(() => {
+        cancelResume = undefined;
         sync();
-      }, 3000);
+      });
     }
 
-    const events = new AbortController();
-    const options = { passive: true, signal: events.signal };
+    const options = { passive: true, signal };
     root.addEventListener('touchstart', hold, options);
     root.addEventListener('touchend', release, options);
     root.addEventListener('touchcancel', release, options);
@@ -97,7 +112,7 @@ export function useProjectScroll(duration: number, paused: boolean) {
     viewport.addEventListener(
       'scroll',
       () => {
-        if (resume) release();
+        if (cancelResume) release();
       },
       options
     );
@@ -116,7 +131,7 @@ export function useProjectScroll(duration: number, paused: boolean) {
       view.disconnect();
       size.disconnect();
       cancelAnimationFrame(frame);
-      clearTimeout(resume);
+      cancelResume?.();
     };
   }, [duration, paused]);
 

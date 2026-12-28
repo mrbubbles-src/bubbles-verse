@@ -150,7 +150,18 @@ it('hands the loop to touch, waits for inertia and resumes from the manual posit
   fireEvent.click(screen.getByRole('button', { name: de.projects.pause }));
   viewport.scrollLeft = 190;
   fireEvent.touchEnd(viewport);
+  // An entry queued before disconnect may arrive after the explicit pause.
+  visibility!([{ isIntersecting: true }]);
+  resizeCopy!();
   tick(4500);
   expect(viewport.scrollLeft).toBe(190);
+
+  fireEvent.click(screen.getByRole('button', { name: de.projects.resume }));
+  visibility!([{ isIntersecting: true }]);
+  fireEvent.touchStart(viewport);
+  fireEvent.touchEnd(viewport);
   unmount();
+  expect(vi.getTimerCount()).toBe(0);
+  tick(4500);
+  expect(viewport.scrollLeft).toBe(190);
 });
