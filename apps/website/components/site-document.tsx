@@ -3,10 +3,10 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
 import { ThemeProvider } from '@bubbles/theme';
+import { LanguageProvider } from '@bubbles/ui/components/language-provider';
 import { config } from '@fortawesome/fontawesome-svg-core';
 
 import { InteractionMotion } from '@/components/interaction-motion';
-import { SkyMotionProvider } from '@/components/sky-motion';
 import { profile, profileTitle } from '@/data/profile';
 
 import '@/app/globals.css';
@@ -24,7 +24,7 @@ export function documentMetadata(description: string): Metadata {
   };
 }
 
-/** Renders the translated root document, including the initial theme and transition opt-in. */
+/** Renders the translated root document, including the initial theme. */
 export function SiteDocument({
   children,
   language,
@@ -36,34 +36,19 @@ export function SiteDocument({
     <html
       lang={language}
       className="dark"
+      style={{ viewTransitionName: 'root' }}
       data-scroll-behavior="smooth"
       suppressHydrationWarning>
       <body id="oben" tabIndex={-1}>
-        {/* React hoists the opt-in into the head. Next may still be streaming
-            the header when the browser prepares its first snapshot. */}
-        <style href="language-transition" precedence="website">{`
-          @media (prefers-reduced-motion: no-preference) {
-            @supports selector(:active-view-transition-type(language)) {
-              @view-transition { navigation: auto; types: language; }
-            }
-          }
-        `}</style>
-        <link
-          rel="expect"
-          // eslint-disable-next-line react/no-unknown-property -- The plugin lacks the standard link[rel=expect] blocking attribute.
-          blocking="render"
-          href="#site-header"
-          media="(prefers-reduced-motion: no-preference)"
-        />
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          enableSystem={false}
-          storageKey="website-theme">
-          <InteractionMotion>
-            <SkyMotionProvider>{children}</SkyMotionProvider>
-          </InteractionMotion>
-        </ThemeProvider>
+        <LanguageProvider language={language}>
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="dark"
+            enableSystem={false}
+            storageKey="website-theme">
+            <InteractionMotion>{children}</InteractionMotion>
+          </ThemeProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

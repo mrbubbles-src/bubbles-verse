@@ -2,7 +2,23 @@
 
 ## Unreleased
 
-- Verbinde auf dem Handy den Namen, das Porträt und Köln zu einem eigenen Einstieg. Der Sternenhimmel begleitet alle Abschnitte. Tasse, Lichtpunkte und Sterne lassen sich gemeinsam pausieren.
+- Lass die weiteren Projekte auch auf Touchgeräten langsam durchlaufen. Wischen, die farblich zum Werdegang passende Scrollleiste und die Pausentaste geben jederzeit die Kontrolle zurück.
+
+- Zeige auf Laptopbildschirmen mehr vom Rhein und lass zwischen dem Weg zur Sternwarte und den Projektbildern Platz.
+
+- Zeige vor dem ersten Scrollen in beiden Ansichten nur den Einstieg mit Köln. Schließe die Lücke im Himmel zwischen dem Projektlaufband und dem Bubbles-Verse.
+
+- Lass die Sterne versetzt funkeln, die Galaxie kreisen und einzelne Falten im Polarlicht über den beleuchteten Häusern wandern. Das Teleskop schwenkt gelegentlich in der geöffneten Kuppel. Die Laternen pulsieren zeitversetzt und leuchten bis in den vorherigen Abschnitt.
+
+- Bewege Papierflieger, Drachen, Gipfelfahne und gestrichelte Wege in kurzen Abständen. Gib den Stationen im Werdegang seitlich Platz. Die helle Navigation lässt mehr vom Hintergrund durchscheinen. Sonne und Wolken gehen weich in die Fußzeile über.
+
+- Folge im dunklen Design der Nacht von der Sternwarte über die Galaxie, Papierlaternen und Polarlichter bis zum ersten Zug über den Rhein. Der Maskottchen-Orbit behält seine Höhe, wenn sich die Systemeinstellung für reduzierte Bewegung ändert.
+
+- Wechsle zwischen Deutsch und Englisch im selben Dokument. Porträt, aktuelle Sprungmarke und Farbwahl bleiben beim Umblättern erhalten.
+
+- Verbinde auf dem Handy den Namen, das Porträt und Köln zu einem eigenen Einstieg. Nachts begleitet der Sternenhimmel alle Abschnitte. Tagsüber ziehen Wolken, Heißluftballons und Vögel über die Seite. Planeten und Sterne bleiben der Nacht vorbehalten. Tasse, Lichtpunkte und Sterne lassen sich gemeinsam pausieren.
+
+- Halte beim Maskottchenwechsel Spruch, Geschichte und Folgeabschnitt an ihrer Position. Die Crew erzählt in beiden Sprachen von der Arbeit an TeacherBuddy und dem Drachen über Köln.
 
 - Zeige Porträt und Namen direkt am Spruch. Im Orbit wechseln bei größeren Familien die äußeren Figuren, während die ausgewählte Geschichte stehen bleibt. „The Crew“ stellt die vier am Schreibtisch in einem eigenen Abschnitt vor.
 

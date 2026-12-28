@@ -1,7 +1,17 @@
 'use client';
 
+import type {
+  Confirmation,
+  PublicationCommand,
+  Version,
+} from '@/lib/website-sections/publication-state';
 import type { ProjectStage } from '@bubbles/website-content/projects';
 import type { Section } from '@bubbles/website-content/sections';
+
+import {
+  confirmedCommand,
+  publicationState,
+} from '@/lib/website-sections/publication-state';
 
 import { useEffect, useState } from 'react';
 
@@ -23,12 +33,6 @@ import { Button } from '@bubbles/ui/shadcn/button';
 import { useCopy } from '@/i18n/client';
 import { publicationMessage } from '@/i18n/publication';
 
-type Confirmation = 'withdraw' | 'publish' | 'leave';
-type Version = {
-  id: string;
-  revision: number;
-  publishedRevision: number | null;
-};
 type Props<T extends Version> = {
   section: Section | 'projects';
   record?: T;
@@ -67,23 +71,18 @@ export function PublicationActions<T extends Version>({
   const withdrawLabel = home
     ? t('Standardtexte wiederherstellen')
     : t('Von Website nehmen');
-  const visible = record?.publishedRevision != null;
+  const state = publicationState({
+    record,
+    home,
+    busy,
+    changed,
+    validated,
+    issue,
+    pending,
+  });
+  const { visible, current, publish, withdraw } = state;
   const local = stage === 'development';
   const backLabel = section === 'projects' ? t('Projekte') : t('Zurück');
-  const saved = Boolean(record) && !changed;
-  const current = visible && record?.publishedRevision === record?.revision;
-  const canPublish = saved && !current && !issue && Boolean(validated);
-  const status = changed
-    ? t('Ungespeicherte Änderungen')
-    : current
-      ? t('Veröffentlicht')
-      : !record
-        ? home
-          ? t('Die Website verwendet die Standardtexte.')
-          : t('Neuer Entwurf')
-        : visible
-          ? t('Entwurf gespeichert. Die bisherige Fassung ist weiter sichtbar.')
-          : t('Entwurf gespeichert');
   const target = local
     ? t('deiner lokalen Website')
     : t('der öffentlichen Website');
@@ -98,13 +97,8 @@ export function PublicationActions<T extends Version>({
     return () => window.removeEventListener('beforeunload', warn);
   }, [busy, changed]);
 
-  async function send(command: {
-    action: 'create' | 'save' | 'withdraw' | 'publish' | 'refresh';
-    id?: string;
-    revision?: number;
-    draft?: object;
-  }) {
-    if (busy) return;
+  async function send(command?: PublicationCommand) {
+    if (!command || busy) return;
     setSaving(true);
     setError('');
     try {
@@ -145,31 +139,14 @@ export function PublicationActions<T extends Version>({
       setSaving(false);
     }
   }
-  function save() {
-    if (!validated || !changed) return;
-    void send(
-      record
-        ? {
-            action: 'save',
-            id: record.id,
-            revision: record.revision,
-            draft: validated,
-          }
-        : { action: 'create', draft: validated }
-    );
-  }
   function proceed() {
     ask(undefined);
-    if (confirm === 'leave') {
-      onBack();
-      return;
-    }
-    if (!confirm || !record || changed || busy) return;
-    if (confirm === 'publish' && !canPublish) return;
-    void send({ action: confirm, id: record.id, revision: record.revision });
+    if (!confirm || busy) return;
+    if (confirm === 'leave') return onBack();
+    void send(confirmedCommand(state, confirm));
   }
   const leave = confirm === 'leave';
-  const withdrawing = confirm === 'withdraw';
+  const withdrawing = confirm && !leave && confirm.action === 'withdraw';
   const action = leave
     ? t('Änderungen verwerfen')
     : withdrawing
@@ -196,8 +173,8 @@ export function PublicationActions<T extends Version>({
           <Button
             type="button"
             variant="outline"
-            disabled={busy || changed}
-            onClick={() => ask('withdraw')}>
+            disabled={!withdraw}
+            onClick={() => ask(withdraw)}>
             {withdrawLabel}
           </Button>
         </div>
@@ -226,8 +203,8 @@ export function PublicationActions<T extends Version>({
             <Button
               variant="outline"
               type="button"
-              disabled={busy}
-              onClick={() => void send({ action: 'refresh' })}>
+              disabled={!state.refresh}
+              onClick={() => void send(state.refresh)}>
               {t('Website aktualisieren')}
             </Button>
           </div>
@@ -246,7 +223,9 @@ export function PublicationActions<T extends Version>({
           <div
             role="status"
             className="col-span-3 row-start-1 min-w-0 px-1 text-sm leading-snug text-muted-foreground sm:col-span-1 sm:col-start-2">
-            <span className="block font-medium text-foreground">{status}</span>
+            <span className="block font-medium text-foreground">
+              {t(state.status)}
+            </span>
             {issue && (!current || changed) && (
               <p>{publicationMessage(issue, language)}</p>
             )}
@@ -255,16 +234,16 @@ export function PublicationActions<T extends Version>({
             <Button
               className="col-start-3"
               type="button"
-              disabled={busy || !changed || !validated}
-              onClick={save}>
+              disabled={!state.save}
+              onClick={() => void send(state.save)}>
               {t('Entwurf speichern')}
             </Button>
           ) : !current ? (
             <Button
               type="button"
               className="col-start-3"
-              disabled={busy || !canPublish}
-              onClick={() => ask('publish')}>
+              disabled={!publish}
+              onClick={() => ask(publish)}>
               {t('Veröffentlichen')}
             </Button>
           ) : (

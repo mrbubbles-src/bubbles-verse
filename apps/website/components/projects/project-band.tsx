@@ -7,7 +7,10 @@ import { useState } from 'react';
 
 import { Button } from '@bubbles/ui/shadcn/button';
 import { Marquee } from '@bubbles/ui/shadcn/marquee';
+import { ScrollArea } from '@bubbles/ui/shadcn/scroll-area';
 import { GalleryHorizontal, List, Pause, Play } from 'lucide-react';
+
+import { useProjectScroll } from './use-project-scroll';
 
 import '@/app/project-band.css';
 
@@ -19,7 +22,7 @@ interface ProjectBandProps {
   copies: ReactNode;
 }
 
-/** Shows three or more compact projects in a swipeable strip, a desktop loop or a static list. */
+/** Shows three or more compact projects in a pausable loop or a static list. */
 export function ProjectBand({
   labels,
   count,
@@ -29,6 +32,9 @@ export function ProjectBand({
 }: ProjectBandProps) {
   const [paused, setPaused] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const duration = count * 17;
+  const scrollArea = useProjectScroll(duration, paused || expanded);
+  const titleId = standalone ? 'projects-title' : 'other-title';
   const playbackLabel = paused ? labels.resume : labels.pause;
   const listName = expanded
     ? labels.strip
@@ -38,9 +44,7 @@ export function ProjectBand({
     : labels.showList.replace('{count}', String(count));
 
   return (
-    <section
-      className="project-band"
-      aria-labelledby={standalone ? 'projects-title' : 'other-title'}>
+    <section className="project-band" aria-labelledby={titleId}>
       <div className="wrap flex items-center justify-between gap-2">
         {standalone ? (
           <h2 id="projects-title">{labels.heading}</h2>
@@ -80,34 +84,45 @@ export function ProjectBand({
           {children}
         </div>
       ) : (
-        <Marquee
-          id="other-projects"
-          className="project-track"
-          repeat={2}
-          pauseOnHover
-          copies={copies}
-          data-paused={paused}
-          style={{ '--count': count } as CSSProperties}
-          onMouseDown={(event) => {
-            // A visible copy can open links without moving focus into the hidden group.
-            if (
-              event.target instanceof Element &&
-              event.target.closest('[aria-hidden="true"] a')
-            ) {
-              event.preventDefault();
+        <ScrollArea
+          ref={scrollArea}
+          className="project-scroll"
+          orientation="horizontal"
+          viewportProps={{ role: 'group', 'aria-labelledby': titleId }}>
+          <Marquee
+            id="other-projects"
+            className="project-track"
+            repeat={2}
+            pauseOnHover
+            copies={copies}
+            data-paused={paused}
+            style={
+              {
+                '--count': count,
+                '--duration': `${duration}s`,
+              } as CSSProperties
             }
-          }}
-          onFocus={(event) => {
-            if (event.target.matches(':focus-visible')) {
-              event.target.closest('article')?.scrollIntoView?.({
-                block: 'nearest',
-                inline: 'nearest',
-                behavior: 'instant',
-              });
-            }
-          }}>
-          {children}
-        </Marquee>
+            onMouseDown={(event) => {
+              // A visible copy can open links without moving focus into the hidden group.
+              if (
+                event.target instanceof Element &&
+                event.target.closest('[aria-hidden="true"] a')
+              ) {
+                event.preventDefault();
+              }
+            }}
+            onFocus={(event) => {
+              if (event.target.matches(':focus-visible')) {
+                event.target.closest('article')?.scrollIntoView?.({
+                  block: 'nearest',
+                  inline: 'nearest',
+                  behavior: 'instant',
+                });
+              }
+            }}>
+            {children}
+          </Marquee>
+        </ScrollArea>
       )}
     </section>
   );

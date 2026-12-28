@@ -361,3 +361,33 @@ describe('website section editor', () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 });
+
+it('restores homepage defaults only on confirmation and keeps the saved draft', async () => {
+  const { defaultHomeTexts } =
+    await import('@bubbles/website-content/home-copy');
+  const record: SectionRecord = {
+    id: 'intro',
+    revision: 4,
+    publishedRevision: 4,
+    draft: { kind: 'intro', order: 1, copy: defaultHomeTexts },
+  };
+  const user = mount('texts', [record]);
+  const label = 'Standardtexte wiederherstellen';
+  await user.click(button(label));
+  expect(fetcher).not.toHaveBeenCalled();
+  fetcher.mockResolvedValueOnce(
+    Response.json({
+      record: { ...record, revision: 5, publishedRevision: null },
+    })
+  );
+  await user.click(dialog().getByRole('button', { name: label }));
+  expect(payload(0)).toEqual({
+    section: 'texts',
+    action: 'withdraw',
+    id: 'intro',
+    revision: 4,
+  });
+  await screen.findByText('Entwurf gespeichert');
+  expect(input('Begrüßung')).toHaveValue(defaultHomeTexts.de.greeting);
+  expect(fetcher).toHaveBeenCalledTimes(1);
+});

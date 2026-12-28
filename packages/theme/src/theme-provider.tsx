@@ -13,9 +13,36 @@ import type { ThemeProviderValue } from './use-theme';
 import { ThemeProviderContext } from './use-theme';
 
 /** Publish the selected preference and effective palette without notifying consumers on unrelated renders. */
-function ThemeBridge({ children }: { children: React.ReactNode }) {
+function ThemeBridge({
+  children,
+  storageKey,
+}: {
+  children: React.ReactNode;
+  storageKey: string;
+}) {
   const { theme, resolvedTheme, setTheme } = useNextTheme();
   const isHydrated = useHydrated();
+
+  // An App Router layout can return from a hidden Activity with an old
+  // next-themes state. Reconcile on reveal, before painting the cached page.
+  const restorePreference = React.useEffectEvent(() => {
+    let saved: string | null;
+    try {
+      saved = window.localStorage.getItem(storageKey);
+    } catch {
+      return;
+    }
+    if (
+      saved !== theme &&
+      (saved === 'light' || saved === 'dark' || saved === 'system')
+    ) {
+      setTheme(saved);
+    }
+  });
+  React.useLayoutEffect(() => {
+    restorePreference();
+  }, []);
+
   const value = React.useMemo<ThemeProviderValue>(
     () => ({
       theme: theme === 'light' || theme === 'dark' ? theme : 'system',
@@ -41,9 +68,21 @@ export function ThemeProvider({
   children,
   ...props
 }: NextThemeProviderProps & { children: React.ReactNode }) {
+  // Only the server document needs the pre-paint bootstrap. A client-side
+  // locale navigation already has a themed document and a live provider.
+  const hydrated = useHydrated();
+  const [clientMount] = React.useState(hydrated);
   return (
-    <NextThemesProvider {...props}>
-      <ThemeBridge>{children}</ThemeBridge>
+    <NextThemesProvider
+      {...props}
+      scriptProps={
+        clientMount
+          ? { ...props.scriptProps, type: 'text/plain' }
+          : props.scriptProps
+      }>
+      <ThemeBridge storageKey={props.storageKey ?? 'theme'}>
+        {children}
+      </ThemeBridge>
     </NextThemesProvider>
   );
 }

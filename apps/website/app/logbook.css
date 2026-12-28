@@ -17,6 +17,7 @@ h2 {
 
 .timeline {
   --indent: 2.5rem;
+  --item-inset: clamp(0.5rem, 1.4vw, 1rem);
   --date-width: 8rem;
   --marker-y: 1.9rem;
   --rail: 1rem;
@@ -62,30 +63,22 @@ h2 {
   background: var(--primary);
 }
 
-.timeline::before,
-.timeline::after {
-  content: '';
-  position: absolute;
-  pointer-events: none;
-  z-index: 2;
-  inset-inline: 0 var(--rail);
-  block-size: 1.4rem;
-  opacity: 0;
-  background: linear-gradient(var(--background), transparent);
+/* Fade the scrolling list itself so the sky remains visible in both themes. */
+.timeline[data-overflow-y-start] {
+  --fade-start: 1.4rem;
 }
 
-.timeline::before {
-  inset-block-start: 0;
+.timeline[data-overflow-y-end] {
+  --fade-end: 1.4rem;
 }
 
-.timeline::after {
-  inset-block-end: 0;
-  rotate: 180deg;
-}
-
-.timeline[data-overflow-y-start]::before,
-.timeline[data-overflow-y-end]::after {
-  opacity: 1;
+.timeline [data-slot='scroll-area-viewport'] {
+  mask-image: linear-gradient(
+    transparent,
+    black var(--fade-start, 0px),
+    black calc(100% - var(--fade-end, 0px)),
+    transparent
+  );
 }
 
 .timeline .career-trigger:focus-visible,
@@ -99,6 +92,11 @@ h2 {
   padding-left: var(--indent);
 }
 
+/* Extend the hit area towards the rail while keeping every date on its axis. */
+.station > h3 {
+  margin-inline-start: calc(-1 * var(--item-inset));
+}
+
 .station:not(:last-child) > h3 {
   padding-block-end: 1rem;
 }
@@ -108,7 +106,7 @@ h2 {
   content: '';
   position: absolute;
   left: 13px;
-  inset-block: var(--marker-y) calc(-1 * var(--marker-y));
+  inset-block: calc(var(--marker-y) + 1.375rem) calc(1.375rem - var(--marker-y));
   background: var(--border);
   width: 1px;
 }
@@ -123,7 +121,6 @@ h2 {
 span.station-marker {
   display: grid;
   place-items: center;
-  background: var(--background);
   color: var(--primary);
   width: 1.75rem;
   height: 2.75rem;
@@ -150,6 +147,11 @@ span.station-marker {
   letter-spacing: -0.03em;
   line-height: 1.35;
   overflow-wrap: anywhere;
+}
+
+.career-trigger {
+  padding-inline: var(--item-inset);
+  border-radius: var(--radius);
 }
 
 .career-trigger > svg {
@@ -254,11 +256,6 @@ span.station-marker {
     transition-duration: 300ms, 220ms;
   }
 
-  .timeline::before,
-  .timeline::after {
-    transition: opacity 180ms ease-out;
-  }
-
   .station-marker svg {
     transition: rotate 220ms ease-out;
   }
@@ -331,6 +328,11 @@ span.station-marker {
 .signature .brand-letters {
   width: 100%;
   height: auto;
+}
+
+/* Reserve the source ratio before a rounded, resized copy of the icon loads. */
+.signature img {
+  aspect-ratio: 634 / 590;
 }
 
 .signature .brand-letters {

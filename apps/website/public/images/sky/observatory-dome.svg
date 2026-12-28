@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 256" fill="none">
+  <defs>
+    <linearGradient id="distance">
+      <stop stop-color="#b789e3" stop-opacity="0"/>
+      <stop offset=".46" stop-color="#b789e3" stop-opacity=".46"/>
+      <stop offset="1" stop-color="#8696df" stop-opacity=".7"/>
+    </linearGradient>
+    <linearGradient id="slope" x2="0" y2="1">
+      <stop stop-color="#7567a9"/><stop offset="1" stop-color="#292553"/>
+    </linearGradient>
+    <linearGradient id="hill" x2="0" y2="1">
+      <stop stop-color="#242044"/><stop offset=".62" stop-color="#161834"/>
+      <stop offset="1" stop-color="#131833" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="wall">
+      <stop stop-color="#443660"/><stop offset=".25" stop-color="#9580a5"/>
+      <stop offset=".7" stop-color="#524974"/><stop offset="1" stop-color="#282948"/>
+    </linearGradient>
+    <radialGradient id="dome" gradientUnits="userSpaceOnUse" cx="478" cy="50" r="95">
+      <stop stop-color="#ffdea9"/><stop offset=".25" stop-color="#eea5a7"/>
+      <stop offset=".52" stop-color="#987db8"/><stop offset=".87" stop-color="#51477f"/>
+      <stop offset="1" stop-color="#363265"/>
+    </radialGradient>
+    <linearGradient id="slit" x2=".45" y2="1">
+      <stop stop-color="#493056"/><stop offset=".44" stop-color="#15132f"/>
+      <stop offset="1" stop-color="#0e1028"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#ffac59" stop-opacity=".85"/><stop offset="1" stop-color="#ff814a" stop-opacity="0"/>
+    </radialGradient>
+    <path id="pine" d="M0 0-5 18-3 17-8 26-5 25-11 38-6 36-14 49 14 49 6 36 11 38 5 25 8 26 3 17 5 18Z"/>
+    <g id="window">
+      <circle r="19" fill="url(#glow)"/>
+      <path d="M-5 10V-4a5 5 0 0 1 10 0V10Z" fill="#ffcc76" stroke="#432e50" stroke-width="2"/>
+      <path d="M-3.5 0v-4a3.5 3.5 0 0 1 7 0V0Z" fill="#fff5c3"/>
+      <path d="M0-8V10M-4 0H4" stroke="#965264" stroke-width="1.5"/>
+    </g>
+  </defs>
+  <!-- The distant ridge disappears into the light below the summit. -->
+  <path fill="url(#distance)" d="m0 167 78-14 39 5 38-9 13 1 30-12 22 5 58-19 38 8 28-12 68 13 50-8 86 8 82-25 50 4v88H0Z"/>
+  <path fill="url(#slope)" d="m112 192 123-33 42 5 61-21 45 4 41-14 85 15 73-16 98-5v112H112Z"/>
+  <g fill="#4a447a">
+    <use href="#pine" transform="translate(356 125) scale(.5)"/><use href="#pine" transform="translate(370 114) scale(.8)"/>
+    <use href="#pine" transform="translate(385 120) scale(.6)"/><use href="#pine" transform="translate(423 105) scale(.8)"/>
+    <use href="#pine" transform="translate(435 94)"/><use href="#pine" transform="translate(638 83) scale(1.35)"/>
+    <use href="#pine" transform="translate(658 95)"/><use href="#pine" transform="translate(670 79) scale(1.4)"/>
+  </g>
+  <!-- The tube is a separate layer so the dome only contains the open shutter. -->
+  <path d="M455 107a58 58 0 0 1 116 0Z" fill="url(#dome)" stroke="#242247" stroke-width="3"/>
+  <path d="M456 105q5-47 46-55" stroke="#ffe0bf" stroke-width="3"/>
+  <path d="M464 106C466 79 478 59 502 50Q513 47 525 50L515 106Z" fill="url(#slit)" stroke="#241934" stroke-width="2"/>
+  <path d="M465 103Q469 66 501 51" stroke="#9e6580" stroke-width="2.5"/>
+  <path d="M471 102Q472 74 494 59" stroke="#5b3e62" stroke-width="2"/>
+  <path d="M491 105C490 77 502 54 522 49Q566 55 571 105Z" fill="#34254b" stroke="#241934" stroke-width="2.5"/>
+  <path d="M497 105C496 77 505 57 524 50A58 58 0 0 1 571 105Z" fill="url(#dome)" stroke="#242247" stroke-width="2.5"/>
+  <path d="M497 104C496 77 506 57 524 50" stroke="#ffceac" stroke-width="2.5"/>
+  <path d="M524 51Q537 61 537 104M527 52Q555 61 557 104" stroke="#3b2b5b" stroke-width="2.6"/>
+  <path d="M527 52Q540 64 540 102M534 55Q557 64 560 100" stroke="#fbb8bf" opacity=".6" stroke-width="1.8"/>
+  <path fill="url(#wall)" stroke="#242041" stroke-width="4" d="M459 109h107v53H459Z"/>
+  <path d="M450 103h125v11H450Z" fill="#292043"/><path d="M450 103h122" stroke="#ffba93" stroke-width="3"/>
+  <path d="M457 114h111l-3 6H462Z" fill="#322347" opacity=".55"/>
+  <use href="#window" x="473" y="133"/><use href="#window" x="495" y="134"/>
+  <use href="#window" x="518" y="134"/><use href="#window" x="541" y="134"/>
+  <path fill="#42335b" stroke="#271e43" stroke-width="3" d="M554 155v-21l22-18 25 16v26Z"/>
+  <path d="m547 135 28-22 32 22" stroke="#201b39" stroke-width="7"/>
+  <path d="m547 133 28-22 26 16" stroke="#d88ea3" stroke-width="2"/>
+  <use href="#window" x="575" y="140"/>
+  <path fill="url(#hill)" d="M0 213q215-14 304-40l39-5 31-10 39-2 48-13 57 5 19-4 27 6 38-5 42-15 36 8v118H0Z"/>
+  <path d="m272 179 56-13 33-4 39-10 27-1 35-8 42 5-53-1-23 8-20 1-13 4-36 5Z" fill="#e1a1bd" opacity=".7"/>
+  <g fill="#1e1c3e">
+    <use href="#pine" transform="translate(307 144) scale(.68)"/><use href="#pine" transform="translate(324 150) scale(.54)"/>
+    <use href="#pine" transform="translate(393 117) scale(.84)"/><use href="#pine" transform="translate(410 103) scale(1.12)"/>
+    <use href="#pine" transform="translate(429 123) scale(.64)"/><use href="#pine" transform="translate(600 108) scale(.96)"/>
+    <use href="#pine" transform="translate(621 67) scale(1.74)"/><use href="#pine" transform="translate(652 83) scale(1.45)"/>
+    <use href="#pine" transform="translate(679 53) scale(2.1)"/>
+  </g>
+  <path d="M548 151q-97 0-75 7t-54 10q-44 1-102 21 51-24 112-25t40-6q-18-7 79-7Z" fill="#876285" opacity=".72"/>
+  <g fill="#ffd6a9"><circle cx="464" cy="155" r="2"/><circle cx="475" cy="162" r="1.7"/><circle cx="402" cy="168" r="1.7"/><circle cx="367" cy="173" r="1.4"/></g>
+</svg>

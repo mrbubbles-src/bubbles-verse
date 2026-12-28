@@ -2,7 +2,7 @@
 
 ## Languages
 
-Use `/de` or `/en` before the page path. Existing links use the browser language. The header switch keeps the current tool. English UI messages have German translations in `i18n/de.json`. Both languages share the same local classes, quizzes, timer and projects. Only new automatic class names use the selected language. Names, questions and the import file format stay as entered.
+Use `/de` or `/en` before the page path. Existing links use the browser language. The header switch changes languages in the current document and keeps the selected tool. English UI messages have German translations in `i18n/de.json`. Both languages share the same local classes, quizzes, timer and projects. Only new automatic class names use the selected language. Names, questions and the import file format stay as entered.
 
 TeacherBuddy is a Next.js app for managing students, building quizzes, and running quick classroom activities from a single dashboard.
 
@@ -92,12 +92,11 @@ teacherbuddy/
 │   ├── play/              # Quiz play + timer card
 │   ├── breakout/          # Breakout groups
 │   ├── projects/           # Project lists
-│   ├── utility/           # Theme toggle, etc.
+│   ├── utility/           # Page help and import examples
 │   └── app-shell.tsx      # Layout shell (shared sidebar/header + main)
 ├── context/                # React context
 │   ├── app-store.tsx      # Store provider, public hook and persistence
-│   ├── store/             # State definitions and reducers
-│   └── theme-provider.tsx  # next-themes
+│   └── store/             # State definitions and reducers
 ├── hooks/                  # Custom hooks (use-timer, use-copy-to-clipboard, etc.)
 ├── lib/                    # Utilities and types
 │   ├── models.ts          # TypeScript types
@@ -115,7 +114,7 @@ teacherbuddy/
 - **App Store**: `context/app-store.tsx` provides `useAppStore()` and hydrates persisted state from `localStorage`. The reducers in `context/store/` handle state transitions, including class and student changes.
 - **Hydration**: Components check `state.ui.isHydrated` and show skeletons until data is loaded.
 - **Server components**: Dashboard cards are server-rendered; feature pages are client-driven.
-- **Shared app shell**: `components/app-shell.tsx` now composes `@bubbles/ui/components/bubbles-sidebar-layout` with an injected `@bubbles/ui/components/bubbles-app-header`, so TeacherBuddy keeps route-specific breadcrumbs, subtitle copy, help trigger, timer controls, and theme toggles app-local.
+- **Shared app shell** uses `BubblesSidebarLayout` and `BubblesAppHeader` in `components/app-shell.tsx`. The `topActions` slot keeps one set of language, theme and app controls at all widths. `@bubbles/theme` provides the theme button and the layout’s theme provider. Help and the timer move to the second row on narrow screens.
 - **Collapsed navigation**: When the shared sidebar is collapsed, TeacherBuddy now renders a clean icon-only rail instead of partially visible labels.
 - The shared footer links to the legal notice and classroom privacy information. The dashboard links to the source.
 - **Type guards**: `lib/type-guards.ts` validates persisted data from `localStorage`.

@@ -1,3 +1,4 @@
+import { LanguageGlobe } from '@bubbles/ui/components/language';
 import { Skeleton } from '@bubbles/ui/shadcn/skeleton';
 
 type Layout = 'shell' | 'list' | 'projects' | 'website' | 'profile' | 'usage';
@@ -89,7 +90,7 @@ export function DashboardRouteLoadingDetails({
               <div className="flex items-center justify-between gap-6 border-b border-border/35 px-4 py-3 lg:px-7">
                 <Skeleton className="size-11 shrink-0 rounded-full" />
                 <Skeleton className="h-8 w-full max-w-sm" />
-                <Skeleton className="size-10 shrink-0 rounded-full" />
+                <LanguageGlobe />
               </div>
               <div className="dashboard-main">
                 <Content layout="shell" />

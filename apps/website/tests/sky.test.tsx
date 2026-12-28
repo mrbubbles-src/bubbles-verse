@@ -148,6 +148,89 @@ it('shares unique visitors across sections and leaves several worlds between dra
   }
 });
 
+it('prerenders both skies as decoration and keeps the intro separate', () => {
+  const page = document.createElement('div');
+  page.innerHTML = renderToStaticMarkup(
+    <SkyMotionProvider>
+      <Sky labels={de.sky} />
+      <SectionSky scene="observatory" />
+      <SectionSky scene="galaxy" />
+      <SectionSky scene="lanterns" />
+      <SectionSky scene="aurora" />
+      <SectionSky scene="rhine" />
+    </SkyMotionProvider>
+  );
+  expect(page.querySelector('.city-sky .night-scene')).toBeNull();
+  expect(page.querySelectorAll('.observatory .telescope')).toHaveLength(1);
+  expect(page.querySelector('canvas.aurora')).not.toHaveAttribute(
+    'data-painted'
+  );
+  const sections = page.querySelectorAll('.section-sky');
+  expect(sections).toHaveLength(5);
+  for (const section of sections) {
+    expect(section).toHaveAttribute('aria-hidden', 'true');
+    expect(section.querySelector('.night-scene')).not.toBeEmptyDOMElement();
+    expect(section.querySelector('.day-sky')).not.toBeEmptyDOMElement();
+    expect(
+      section.querySelector('a, button, [tabindex], .flight-path')
+    ).toBeNull();
+  }
+});
+
+it('holds the last aurora frame while paused or in daylight and stops on unmount', () => {
+  vi.useFakeTimers();
+  const clear = vi.fn();
+  vi.stubGlobal(
+    'CanvasRenderingContext2D',
+    class {
+      canvas = document.createElement('canvas');
+      clearRect = clear;
+      createLinearGradient = () => ({ addColorStop() {} });
+      fillRect() {}
+      resetTransform() {}
+      transform() {}
+      drawImage() {}
+    }
+  );
+  const drawing = vi
+    .spyOn(HTMLCanvasElement.prototype, 'getContext')
+    .mockImplementation(() => new CanvasRenderingContext2D());
+  const scene = (daytime: boolean) => (
+    <SkyMotionProvider daytime={daytime}>
+      <Sky labels={de.sky} />
+      <SectionSky scene="aurora" />
+    </SkyMotionProvider>
+  );
+  const advance = () => act(() => vi.advanceTimersByTime(120));
+  try {
+    const { container, rerender, unmount } = render(scene(true));
+    advance();
+    expect(drawing).not.toHaveBeenCalled();
+    rerender(scene(false));
+    advance();
+    expect(container.querySelector('.aurora')).toHaveAttribute('data-painted');
+    expect(clear.mock.calls.length).toBeGreaterThan(1);
+    fireEvent.click(screen.getByRole('button', { name: de.sky.pause }));
+    clear.mockClear();
+    advance();
+    expect(clear).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: de.sky.resume }));
+    advance();
+    expect(clear).toHaveBeenCalled();
+    rerender(scene(true));
+    clear.mockClear();
+    advance();
+    expect(clear).not.toHaveBeenCalled();
+    rerender(scene(false));
+    unmount();
+    clear.mockClear();
+    advance();
+    expect(clear).not.toHaveBeenCalled();
+  } finally {
+    drawing.mockRestore();
+  }
+});
+
 it('only schedules a distant visitor in view and leaves a long pause between visits', () => {
   vi.useFakeTimers();
   let visible: (next: boolean) => void;
@@ -163,7 +246,7 @@ it('only schedules a distant visitor in view and leaves a long pause between vis
   );
   const { container } = render(
     <SkyMotionProvider>
-      <SectionSky />
+      <SectionSky scene="observatory" />
     </SkyMotionProvider>
   );
   const scene = container.querySelector('.section-sky');
@@ -174,6 +257,10 @@ it('only schedules a distant visitor in view and leaves a long pause between vis
     });
   expect(scene).toHaveAttribute('data-still', 'true');
   expect(scene?.querySelectorAll('.starlight span').length).toBeGreaterThan(0);
+  expect(scene?.querySelector('.day-sky .cloud-bank')).toBeInTheDocument();
+  expect(scene?.querySelector('.day-sky .day-flight')).toBeInTheDocument();
+  expect(scene?.querySelector('.night-scene .observatory')).toBeInTheDocument();
+  expect(scene?.querySelector('.rhine-bubbles')).toBeNull();
   act(() => visible(true));
   advance(4900);
   expect(visitor()).toBeNull();
@@ -196,6 +283,30 @@ it('only schedules a distant visitor in view and leaves a long pause between vis
   advance(43000);
   advance(20);
   expect(visitor()).toBeInTheDocument();
+});
+
+it('cancels a pending visit at sunrise and keeps all planets out of daytime sections', () => {
+  vi.useFakeTimers();
+  const scene = (daytime: boolean) => (
+    <SkyMotionProvider daytime={daytime}>
+      <SectionSky scene="lanterns" />
+    </SkyMotionProvider>
+  );
+  const { container, rerender } = render(scene(false));
+  const advance = (ms: number) =>
+    act(() => {
+      vi.advanceTimersByTime(ms);
+    });
+  advance(40);
+  advance(4200);
+  rerender(scene(true));
+  advance(120000);
+  expect(container.querySelector('.flight-path')).toBeNull();
+  rerender(scene(false));
+  advance(12000);
+  expect(container.querySelector('.flight-path')).toBeInTheDocument();
+  rerender(scene(true));
+  expect(container.querySelector('.flight-path')).toBeNull();
 });
 
 it('waits for a scroll towards projects even if the comet is in view on load', () => {
@@ -241,7 +352,7 @@ it('stops sketches and background visitors together when motion is reduced or pa
   const { container } = render(
     <SkyMotionProvider>
       <Sky labels={de.sky} />
-      <SectionSky />
+      <SectionSky scene="aurora" />
       <LogbookSketch motif="route" />
       <LogbookSketch motif="comet" />
       <LogbookSketch motif="orbit" />
@@ -249,7 +360,17 @@ it('stops sketches and background visitors together when motion is reduced or pa
   );
   const orbit = container.querySelector('.sketch.orbit');
   expect(orbit).toHaveAttribute('aria-hidden', 'true');
-  expect(orbit?.querySelectorAll('.ink')).toHaveLength(2);
+  expect(orbit?.querySelectorAll('path.ink')).toHaveLength(2);
+  expect(orbit?.querySelector('.day-sketch.sun-cloud')).toBeInTheDocument();
+  expect(
+    container.querySelector('.comet .day-sketch.kite')
+  ).toBeInTheDocument();
+  expect(
+    container.querySelector('.route .day-sketch.summit')
+  ).toBeInTheDocument();
+  expect(
+    container.querySelector('.route .night-sketch[data-constellation="aries"]')
+  ).toBeInTheDocument();
   expect(orbit?.querySelector('.satellite')).toBeInTheDocument();
   const scenes = container.querySelectorAll('.city-sky, .section-sky, .sketch');
   const checkRest = (still: boolean) => {
@@ -314,19 +435,28 @@ it('only advances on a completed flight and varies direction, height and timing'
   }
 });
 
-it('staggers the highlights independently from the traveling planet', () => {
-  const { container } = render(<Sky labels={de.sky} />);
-  const stars = Array.from(
-    container.querySelectorAll<HTMLElement>('.starlight span')
-  );
-  expect(
-    new Set(stars.map((star) => star.style.animationDelay)).size
-  ).toBeGreaterThan(5);
-  expect(
-    new Set(stars.map((star) => star.style.animationDuration)).size
-  ).toBeGreaterThan(5);
-  expect(container.querySelector('.planet .starlight')).toBeNull();
-});
+it.each(['intro', 'sections'])(
+  'staggers the highlights in the %s independently from the traveling planet',
+  (area) => {
+    const { container } = render(
+      area === 'intro' ? (
+        <Sky labels={de.sky} />
+      ) : (
+        <SectionSky scene="lanterns" />
+      )
+    );
+    const stars = Array.from(
+      container.querySelectorAll<HTMLElement>('.starlight span')
+    );
+    expect(
+      new Set(stars.map((star) => star.style.animationDelay)).size
+    ).toBeGreaterThan(5);
+    expect(
+      new Set(stars.map((star) => star.style.animationDuration)).size
+    ).toBeGreaterThan(5);
+    expect(container.querySelector('.planet .starlight')).toBeNull();
+  }
+);
 
 it('suspends the scenery outside the viewport and keeps a manual pause on return', async () => {
   const user = userEvent.setup();

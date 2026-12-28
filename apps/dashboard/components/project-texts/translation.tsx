@@ -4,15 +4,13 @@ import type { ProjectLanguage } from '@/lib/project-texts/contract';
 import type {
   TranslatedCopy,
   TranslationField,
-  TranslationTopic,
 } from '@/lib/project-texts/translation';
+import type { TranslationSource } from '@/lib/project-texts/translation-selection';
 import type { ProjectDraft } from '@bubbles/website-content/projects';
 import type { SectionDraft } from '@bubbles/website-content/sections';
 
-import {
-  translationInput,
-  translationLabels,
-} from '@/lib/project-texts/translation';
+import { translationLabels } from '@/lib/project-texts/translation';
+import { translationSelection } from '@/lib/project-texts/translation-selection';
 
 import { useState } from 'react';
 
@@ -26,17 +24,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@bubbles/ui/shadcn/select';
-import { mascotMention } from '@bubbles/website-content/project-copy';
 
 import { useCopy } from '@/i18n/client';
 
-export type TranslationGroup = {
-  id: string;
+export type TranslationGroup = TranslationSource & {
   label: string;
-  topic: TranslationTopic;
-  copy: Record<ProjectLanguage, TranslatedCopy>;
-  mentionLength?: number;
-  activeRole?: boolean;
   onSelect?: () => void;
   apply: (lang: ProjectLanguage, translated: TranslatedCopy) => void;
 };
@@ -134,46 +126,17 @@ export function useTranslation(
 
   const [selected, select] = useState('');
   const [omitted, omit] = useState(() => new Set<TranslationField>());
-  const group =
-    (selected.startsWith('role-') && groups.find((g) => g.activeRole)) ||
-    groups.find((g) => g.id === selected) ||
-    groups[0]!;
-  const to = from === 'de' ? 'en' : 'de';
-  const original = group.copy[from];
-  const fields = (Object.keys(original) as TranslationField[]).filter((k) =>
-    original[k]?.trim()
-  );
-  const chosen = fields.filter((k) => !omitted.has(k));
-  const hasMarker = chosen.some((k) => original[k]?.includes(mascotMention));
-  const parsed = translationInput.safeParse({
-    from,
-    topic: group.topic,
-    fields: Object.fromEntries(chosen.map((k) => [k, original[k]])),
-    ...(hasMarker && { mentionLength: group.mentionLength }),
-  });
-  const issue = !fields.length
-    ? t('Schreib zuerst einen Text in der ausgewählten Sprache.')
-    : !chosen.length
-      ? t('Wähle mindestens ein Feld.')
-      : hasMarker && !group.mentionLength
-        ? t('Wähle für den Platzhalter ein Maskottchen aus.')
-        : !parsed.success
-          ? t('Prüfe Länge und Platzhalter deiner Texte.')
-          : null;
+  const selection = translationSelection(groups, selected, from, omitted);
   const name =
     from === 'de'
       ? t('Ins Englische übersetzen')
       : t('Ins Deutsche übersetzen');
   return {
     groups,
-    group,
-    fields,
-    chosen,
+    ...selection,
     omitted,
-    to: to as ProjectLanguage,
     name,
-    issue,
-    input: parsed.data,
+    issue: selection.issue && t(selection.issue),
     select: (id: string) => {
       groups.find((g) => g.id === id)?.onSelect?.();
       select(id);

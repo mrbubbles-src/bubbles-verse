@@ -4,6 +4,8 @@ All notable changes to this package will be documented in this file.
 
 ## [Unreleased]
 
+- Accept per-app connection caps and time limits for pool waits, queries and cancellation. Existing client defaults stay unchanged.
+
 - Use Postgres.js 4 with v3 parameter inference to preserve date and timestamp behavior for existing data.
 
 ### Added

@@ -156,4 +156,23 @@ describe('database access Postgres client helpers', () => {
       max_lifetime: 1800,
     });
   });
+
+  it('keeps pool limits local to the configured app', () => {
+    const limits = {
+      max: 2,
+      max_pipeline: 1,
+      queue_timeout: 3,
+      query_timeout: 2,
+      cancel_timeout: 1,
+    };
+    const client = getCachedBubblesPostgresClient({
+      appKey: 'published-vault',
+      databaseUrl: 'postgres://fixture',
+      options: limits,
+    });
+    expect(client.options).toMatchObject(limits);
+    for (const name of Object.keys(limits)) {
+      expect(getBubblesPostgresClientOptions()).not.toHaveProperty(name);
+    }
+  });
 });

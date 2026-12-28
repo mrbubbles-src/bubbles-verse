@@ -6,13 +6,13 @@ import { home, vaultMetadata } from '@/lib/social';
 import { Fira_Code, Fira_Mono, Montserrat, Poppins } from 'next/font/google';
 import { cookies } from 'next/headers';
 
+import { ThemeProvider } from '@bubbles/theme';
 import { LanguageProvider } from '@bubbles/ui/components/language-provider';
 import { SidebarProvider } from '@bubbles/ui/shadcn/sidebar';
 import { Toaster } from '@bubbles/ui/shadcn/sonner';
 
 import AdminSidebar from '@/components/layout/admin/sidebar/admin-sidebar';
 import { VaultFrame } from '@/components/layout/general/vault-frame';
-import { ThemeProvider } from '@/context/theme-provider';
 import { getCopy } from '@/i18n/server';
 
 import '@bubbles/ui/globals.css';
@@ -62,7 +62,10 @@ export default async function RootLayout({
   const cookieStore = await cookies();
   const defaultOpen = cookieStore.get('sidebar_state')?.value === 'true';
   return (
-    <html lang={language} suppressHydrationWarning>
+    <html
+      lang={language}
+      style={{ viewTransitionName: 'root' }}
+      suppressHydrationWarning>
       <body
         className={`${firaCode.variable} ${firaCodeMono.variable} ${montserrat.variable} ${poppins.variable} flex min-h-screen flex-col scroll-smooth antialiased`}>
         <LanguageProvider language={language}>

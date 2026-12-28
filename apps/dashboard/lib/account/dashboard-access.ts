@@ -71,7 +71,7 @@ function isStatementTimeoutError(error: Error) {
 }
 
 /**
- * Logs slow dashboard access reads during local development.
+ * Report slow lookups without logging identity or query data.
  *
  * @param event Short event label for the timing log.
  * @param elapsedMs Query duration in milliseconds.
@@ -82,9 +82,7 @@ function logDashboardAccessReadTiming(
   elapsedMs: number,
   attempt: number
 ) {
-  if (process.env.NODE_ENV !== 'development') {
-    return;
-  }
+  if (process.env.NODE_ENV === 'test') return;
 
   const message =
     event === 'retry'

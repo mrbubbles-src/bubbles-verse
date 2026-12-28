@@ -2,13 +2,20 @@ import postgres from 'postgres';
 
 export type BubblesPostgresClient = postgres.Sql;
 
-export type BubblesPostgresClientOptions = {
+type PoolLimits = Pick<
+  postgres.Options,
+  'max' | 'max_pipeline' | 'queue_timeout' | 'query_timeout' | 'cancel_timeout'
+>;
+
+type ClientDefaults = {
   prepare?: boolean;
   infer?: boolean;
   idle_timeout?: number;
   connect_timeout?: number;
   max_lifetime?: number;
 };
+
+export type BubblesPostgresClientOptions = PoolLimits & ClientDefaults;
 
 const DEFAULT_POSTGRES_CLIENT_OPTIONS = {
   prepare: false,
@@ -17,7 +24,7 @@ const DEFAULT_POSTGRES_CLIENT_OPTIONS = {
   idle_timeout: 20,
   connect_timeout: 10,
   max_lifetime: 60 * 30,
-} satisfies Required<BubblesPostgresClientOptions>;
+} satisfies Required<ClientDefaults>;
 
 const POSTGRES_CLIENT_CACHE_PROPERTY =
   '__bubblesDatabaseAccessPostgresClientCache';
@@ -39,7 +46,7 @@ export function getBubblesPostgresClientOptions(
   return {
     ...DEFAULT_POSTGRES_CLIENT_OPTIONS,
     ...overrides,
-  } satisfies Required<BubblesPostgresClientOptions>;
+  } satisfies BubblesPostgresClientOptions;
 }
 
 /**

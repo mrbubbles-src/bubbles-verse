@@ -5,13 +5,22 @@ import type { DashboardHomeModel } from '@/lib/dashboard/home';
 import Image from 'next/image';
 import Link from 'next/link';
 
+import { Skeleton } from '@bubbles/ui/shadcn/skeleton';
+
 import { HomeWorkArea } from '@/components/home/home-work-area';
 import { ModuleStatusLine } from '@/components/home/module-status-line';
 import { QuickActions } from '@/components/home/quick-actions';
 import { useCopy } from '@/i18n/client';
 import Orbit from '@/public/images/icon/bubbles-verse-dashboard-icon.webp';
 
-export function DashboardHome({ model }: { model: DashboardHomeModel }) {
+type HomeProps =
+  | { model: DashboardHomeModel; loading?: false }
+  | {
+      model: Pick<DashboardHomeModel, 'canManageVault' | 'quickActions'>;
+      loading: true;
+    };
+
+export function DashboardHome({ model, loading }: HomeProps) {
   const { t, href } = useCopy();
   const website = model.quickActions.filter((action) =>
     action.href.startsWith('/website/')
@@ -22,7 +31,8 @@ export function DashboardHome({ model }: { model: DashboardHomeModel }) {
   const account = model.quickActions.filter(
     (action) => !website.includes(action) && !vault.includes(action)
   );
-  const summary = model.appSummaries.find((app) => app.appSlug === 'vault');
+  const summary =
+    !loading && model.appSummaries.find((app) => app.appSlug === 'vault');
   return (
     <div className="dashboard-home">
       <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
@@ -67,10 +77,20 @@ export function DashboardHome({ model }: { model: DashboardHomeModel }) {
               <QuickActions actions={vault} />
             </section>
           </nav>
-          <HomeWorkArea
-            recentDrafts={model.recentDrafts}
-            recentUpdates={model.recentUpdates}
-          />
+          {loading ? (
+            <div
+              role="status"
+              aria-label={t('Dashboard lädt')}
+              className="dashboard-console-grid">
+              <Skeleton className="h-36" />
+              <Skeleton className="h-36" />
+            </div>
+          ) : (
+            <HomeWorkArea
+              recentDrafts={model.recentDrafts}
+              recentUpdates={model.recentUpdates}
+            />
+          )}
         </>
       )}
     </div>

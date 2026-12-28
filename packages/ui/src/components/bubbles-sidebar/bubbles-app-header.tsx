@@ -18,10 +18,11 @@ export function BubblesAppHeader({
   subtitle,
   subtitleAction,
   mobileTopActions,
+  topActions,
   actions,
   classNames,
 }: BubblesAppHeaderProps) {
-  const hasBreadcrumbs = breadcrumbs && breadcrumbs.length > 0;
+  const hasBreadcrumbs = !!breadcrumbs?.length;
   const hasSubtitleRow = Boolean(
     subtitle || (!hasBreadcrumbs && subtitleAction)
   );
@@ -35,9 +36,16 @@ export function BubblesAppHeader({
       <div
         className={cn(
           'flex flex-col gap-3 px-4 py-3 md:px-6 @3xl/toolbar:grid @3xl/toolbar:grid-cols-[minmax(0,1fr)_auto] @3xl/toolbar:items-center @3xl/toolbar:gap-6',
+          topActions &&
+            actions &&
+            '@3xl/toolbar:grid-cols-[minmax(0,1fr)_auto_auto] @3xl/toolbar:gap-x-5',
           classNames?.inner
         )}>
-        <div className="flex min-w-0 items-center justify-between gap-1 md:gap-4">
+        <div
+          className={cn(
+            'flex min-w-0 items-center justify-between gap-1 md:gap-4',
+            topActions && '@3xl/toolbar:contents'
+          )}>
           <div
             className={cn(
               'flex min-w-0 flex-1 items-center gap-1 sm:gap-3 md:gap-4',
@@ -102,6 +110,15 @@ export function BubblesAppHeader({
                 classNames?.mobileTopActions
               )}>
               {mobileTopActions}
+            </div>
+          ) : null}
+          {topActions ? (
+            <div
+              className={cn(
+                'flex shrink-0 items-center gap-1 self-center @3xl/toolbar:order-last @3xl/toolbar:gap-2',
+                classNames?.topActions
+              )}>
+              {topActions}
             </div>
           ) : null}
         </div>

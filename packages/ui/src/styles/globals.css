@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
+@import './view-transitions.css';
 
 @custom-variant dark (&:is(.dark *));
 @source '../../../../apps/**/*.{ts,tsx}';
@@ -438,47 +439,6 @@ html {
     min-width: 44px;
     min-height: 44px;
     z-index: 1;
-  }
-}
-@property --vt-x {
-  syntax: '<percentage>';
-  inherits: true;
-  initial-value: 50%;
-}
-@property --vt-y {
-  syntax: '<percentage>';
-  inherits: true;
-  initial-value: 50%;
-}
-@property --r {
-  syntax: '<percentage>';
-  inherits: false;
-  initial-value: 0%;
-}
-
-::view-transition-old(root) {
-  animation: none;
-  backface-visibility: hidden;
-}
-
-::view-transition-new(root) {
-  animation: circle-in 1000ms ease both;
-  will-change: clip-path;
-  clip-path: circle(var(--r) at var(--vt-x, 50%) var(--vt-y, 50%));
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation: none !important;
-  }
-}
-@keyframes circle-in {
-  from {
-    --r: 0%;
-  }
-  to {
-    --r: 185%;
   }
 }
 @layer base {

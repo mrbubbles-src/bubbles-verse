@@ -16,7 +16,10 @@ const replaceStateMock =
     (data: string | null, unused: string, url?: string | URL | null) => void
   >();
 
-vi.mock('next/navigation', () => ({ usePathname: () => '/de/login' }));
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/de/login',
+  useRouter: () => ({ push: vi.fn() }),
+}));
 vi.mock('@/lib/env', () => ({
   getPublicDashboardEnv: () => getPublicDashboardEnvMock(),
 }));

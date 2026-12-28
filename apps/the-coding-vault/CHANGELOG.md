@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Run the public reader in Frankfurt with a bounded connection pool. Propagate database failures and keep each read tied to current publications.
+- Use the shared theme control with the system option and animate language changes.
+
 - Keep the German and English home pages separate from the static Markdown guides. Existing guide links redirect to `guide.md`.
 
 - Align nested post links with the outer edge of the sidebar. Run theme initialization before the first paint and avoid a duplicate executable script on client remounts.

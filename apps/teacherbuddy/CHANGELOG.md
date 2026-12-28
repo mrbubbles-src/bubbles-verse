@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Switch languages in the current document and keep one animated globe in the header across screen sizes.
+
 - Keep the German and English home pages separate from the static Markdown guides. Existing guide links redirect to `guide.md`.
 
 - Bring back short tool descriptions and remove the extra source link. Drop class, student and quiz files onto the corresponding import fields.

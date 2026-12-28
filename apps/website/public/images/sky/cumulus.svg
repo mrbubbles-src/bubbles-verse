@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 264" fill="none">
+  <defs>
+    <linearGradient id="cloud" x2="0.08" y2="1">
+      <stop stop-color="#fffefb"/>
+      <stop offset=".43" stop-color="#fff9f3"/>
+      <stop offset=".81" stop-color="#f0eafa"/>
+      <stop offset="1" stop-color="#e6e2fb" stop-opacity=".14"/>
+    </linearGradient>
+    <linearGradient id="shadow" x1="0" y1="0" x2=".09" y2=".93">
+      <stop stop-color="#cfcefa" stop-opacity=".69"/>
+      <stop offset=".69" stop-color="#e2dbf5" stop-opacity=".54"/>
+      <stop offset="1" stop-color="#ffeae6" stop-opacity=".28"/>
+    </linearGradient>
+    <linearGradient id="peach" x2=".04" y2="1">
+      <stop stop-color="#fffefa"/>
+      <stop offset=".43" stop-color="#fff4e8"/>
+      <stop offset="1" stop-color="#ffefe9" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#cloud)" d="M4 210Q32 203 73 202C70 197 82 193 97 195Q112 176 135 183C137 167 164 160 185 173Q191 157 209 160C211 126 237 103 274 107Q277 88 300 88C310 37 363 24 399 43C438 5 520 16 542 70Q569 56 597 73Q629 38 664 60L662 248C528 256 354 225 257 241Q222 238 206 222Q69 220 4 210Z"/>
+  <path fill="url(#shadow)" d="M231 166Q212 153 226 133Q240 108 278 117Q285 93 305 96C300 70 343 33 379 46C327 44 322 91 339 104Q310 109 316 144Q299 120 275 148C248 133 232 155 231 166ZM368 119C364 82 399 65 427 71Q453 27 497 40C534 56 526 97 524 104Q548 76 571 103Q562 112 560 130C542 115 520 126 518 144Q497 128 473 136C490 112 435 74 410 114Q391 97 368 119Z"/>
+  <path fill="url(#peach)" d="M159 219C186 212 242 215 250 207Q285 170 336 182C353 144 413 136 438 166Q480 119 536 157C567 104 637 104 652 122V255L147 255Z"/>
+  <path fill="url(#shadow)" d="M343 204Q357 155 414 168C371 173 381 214 381 214ZM444 197C437 172 474 144 504 158Q481 156 478 177C461 175 449 187 444 197ZM533 182Q540 150 570 134Q542 164 570 184C551 172 540 181 533 182Z"/>
+  <path fill="#fffdf9" opacity=".8" d="M56 178Q74 166 100 170Q84 175 56 178ZM62 230Q98 223 171 228Q129 234 62 230ZM183 238Q222 233 252 239Q215 241 183 238ZM194 148Q195 133 210 130Q205 145 194 148Z"/>
+</svg>

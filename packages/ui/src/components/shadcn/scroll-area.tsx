@@ -3,13 +3,15 @@
 import { ScrollArea as ScrollAreaPrimitive } from '@base-ui/react/scroll-area';
 import { cn } from '@bubbles/ui/lib/utils';
 
-/** Wraps native scrolling with a vertical thumb. Name the focusable viewport via viewportProps. */
+/** Wraps native scrolling with a draggable thumb. Name the focusable viewport via viewportProps. */
 function ScrollArea({
   className,
   children,
+  orientation = 'vertical',
   viewportProps,
   ...props
 }: ScrollAreaPrimitive.Root.Props & {
+  orientation?: ScrollAreaPrimitive.Scrollbar.Props['orientation'];
   viewportProps?: Pick<
     ScrollAreaPrimitive.Viewport.Props,
     'aria-label' | 'aria-labelledby' | 'aria-describedby' | 'role'
@@ -29,7 +31,7 @@ function ScrollArea({
           {children}
         </ScrollAreaPrimitive.Content>
       </ScrollAreaPrimitive.Viewport>
-      <ScrollBar />
+      <ScrollBar orientation={orientation} />
       <ScrollAreaPrimitive.Corner />
     </ScrollAreaPrimitive.Root>
   );

@@ -103,6 +103,7 @@ describe('BubblesAppHeader', () => {
     renderHeader(
       <BubblesAppHeader
         actions={<button type="button">Timer</button>}
+        topActions={<a href="/en">English</a>}
         mobileTopActions={<button type="button">Theme</button>}
         classNames={{
           root: 'header-root',
@@ -114,6 +115,7 @@ describe('BubblesAppHeader', () => {
           subtitle: 'header-subtitle',
           subtitleAction: 'header-subtitle-action',
           mobileTopActions: 'header-mobile-top-actions',
+          topActions: 'header-top-actions',
           actions: 'header-actions',
         }}
         subtitle={<span>Subtitle</span>}
@@ -135,5 +137,8 @@ describe('BubblesAppHeader', () => {
       document.querySelector('.header-mobile-top-actions')
     ).toBeInTheDocument();
     expect(document.querySelector('.header-actions')).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'English' }).parentElement
+    ).toHaveClass('header-top-actions');
   });
 });

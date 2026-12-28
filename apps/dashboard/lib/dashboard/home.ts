@@ -1,25 +1,14 @@
 import type { DashboardAccessRole } from '@/lib/account/dashboard-access';
 import type { DashboardSession } from '@/lib/auth/session';
-import type { VaultEntryListItem } from '@/lib/vault/entries';
 
 import {
   canManageDashboardVault,
   toDashboardAccessRole,
 } from '@/lib/account/dashboard-access.shared';
-import {
-  DASHBOARD_CACHE_PROFILE,
-  DASHBOARD_CACHE_TAGS,
-} from '@/lib/cache/tags';
 import { getDashboardProfileByAuthUserId } from '@/lib/profile/profile';
 import { getRecentVaultActivity } from '@/lib/vault/recent-activity';
 
-import { cacheLife, cacheTag } from 'next/cache';
-
 import { applicationStage } from '@bubbles/database-access/environment';
-import { count, eq } from 'drizzle-orm';
-
-import { db } from '@/drizzle/db';
-import { profileSocialLinks } from '@/drizzle/db/schema';
 
 export type DashboardHomeRecentItem = {
   id: string;
@@ -120,34 +109,14 @@ export function getDashboardRoleLabel(role: DashboardAccessRole) {
 }
 
 /**
- * Counts saved social links for one shared author profile.
- *
- * @param profileId Shared `profiles.id` value.
- * @returns Number of stored social links.
- */
-async function countProfileSocialLinks(profileId: string) {
-  'use cache';
-
-  cacheLife(DASHBOARD_CACHE_PROFILE);
-  cacheTag(DASHBOARD_CACHE_TAGS.home);
-
-  const [result] = await db
-    .select({ total: count() })
-    .from(profileSocialLinks)
-    .where(eq(profileSocialLinks.profileId, profileId));
-
-  return result?.total ?? 0;
-}
-
-/**
  * Builds quick actions from the current dashboard role and profile state.
  *
  * @param input Minimal role/profile context for first-click actions.
  * @returns Ordered action list for the dashboard home hero.
  */
-function buildDashboardQuickActions(input: {
+export function buildDashboardQuickActions(input: {
   role: DashboardAccessRole;
-  profileComplete: boolean;
+  profileComplete?: boolean;
   showUsage?: boolean;
 }) {
   const actions: DashboardHomeQuickAction[] = [];
@@ -203,7 +172,10 @@ function buildDashboardQuickActions(input: {
     );
   }
 
-  if (!input.profileComplete || !canManageDashboardVault(input.role)) {
+  if (
+    input.profileComplete !== undefined &&
+    (!input.profileComplete || !canManageDashboardVault(input.role))
+  ) {
     actions.push({
       label: input.profileComplete
         ? 'Profil bearbeiten'
@@ -278,7 +250,7 @@ function toHomeRecentItem({
   title,
   status,
   updatedAt,
-}: VaultEntryListItem): DashboardHomeRecentItem {
+}: Omit<DashboardHomeRecentItem, 'appSlug'>): DashboardHomeRecentItem {
   return { id, title, appSlug: 'vault', status, updatedAt };
 }
 
@@ -317,9 +289,6 @@ export async function getDashboardHomeModel(
       ? getHomeVaultData()
       : null,
   ]);
-  const socialLinkCount = profile
-    ? await countProfileSocialLinks(profile.id)
-    : 0;
 
   return buildDashboardHomeModel({
     showUsage,
@@ -337,7 +306,7 @@ export async function getDashboardHomeModel(
       slug: profile?.slug ?? null,
       bioComplete: Boolean(profile?.bio.trim()),
       avatarComplete: Boolean(profile?.avatarUrl),
-      socialLinkCount,
+      socialLinkCount: profile?.socialLinkCount ?? 0,
     },
   });
 }

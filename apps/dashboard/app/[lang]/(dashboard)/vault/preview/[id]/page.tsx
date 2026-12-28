@@ -51,6 +51,7 @@ async function EditVaultEntryPreview({
       })}
       fallbackDescription={previewData.description}
       fallbackSerializedContent={previewData.serializedContent}
+      fallbackSlug={previewData.slug}
       fallbackTitle={previewData.title}
       mode="edit"
     />
