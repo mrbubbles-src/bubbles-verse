@@ -145,8 +145,24 @@ async function selectDashboardProfileByAuthUserId(authUserId: string) {
 export async function getDashboardProfileByAuthUserId(authUserId: string) {
   'use cache';
 
-  const profile = await selectDashboardProfileByAuthUserId(authUserId);
+  // The home checklist should never wait for a second connection after the profile.
+  const [profile] = await db
+    .select({
+      id: profiles.id,
+      displayName: profiles.displayName,
+      slug: profiles.slug,
+      bio: profiles.bio,
+      avatarUrl: profiles.avatarUrl,
+      socialLinkCount: db.$count(
+        profileSocialLinks,
+        eq(profileSocialLinks.profileId, profiles.id)
+      ),
+    })
+    .from(profiles)
+    .where(eq(profiles.authUserId, authUserId))
+    .limit(1);
   cacheTag(DASHBOARD_CACHE_TAGS.profile(authUserId));
+  cacheTag(DASHBOARD_CACHE_TAGS.home);
   if (!profile) {
     cacheLife({ stale: 0, revalidate: 0, expire: 0 });
     return null;

@@ -23,6 +23,16 @@ declare global {
 function createDashboardSqlClient() {
   return getCachedBubblesPostgresClient({
     appKey: 'dashboard',
+    // Keep parallel reads on separate connections. A transaction pooler may
+    // stall if a second query is sent before the first reply arrives.
+    options: {
+      max: 3,
+      max_pipeline: 1,
+      connect_timeout: 3,
+      queue_timeout: 4,
+      query_timeout: 8,
+      cancel_timeout: 1,
+    },
     databaseUrl: process.env.DATABASE_URL!,
   });
 }

@@ -57,9 +57,9 @@ describe('dashboard profile bootstrap', () => {
   });
 
   it('lets a missing profile expire immediately and caches a subsequently present profile', async () => {
-    query
-      .mockResolvedValueOnce({ rows: [] })
-      .mockResolvedValueOnce({ rows: [profileRow] });
+    query.mockResolvedValueOnce({ rows: [] }).mockResolvedValueOnce({
+      rows: [['profile-1', 'Name', 'author', 'Bio', '', '2']],
+    });
     await expect(getDashboardProfileByAuthUserId('auth-1')).resolves.toBeNull();
     expect(cacheLife).toHaveBeenLastCalledWith({
       stale: 0,
@@ -68,7 +68,16 @@ describe('dashboard profile bootstrap', () => {
     });
     await expect(
       getDashboardProfileByAuthUserId('auth-1')
-    ).resolves.toMatchObject({ id: 'profile-1' });
+    ).resolves.toMatchObject({
+      id: 'profile-1',
+      displayName: 'Name',
+      socialLinkCount: 2,
+    });
+    expect(query).toHaveBeenCalledTimes(2);
+    expect(query.mock.calls[1]?.[0]).toContain(
+      '"profile_social_links"."profileId" = "profiles"."id"'
+    );
+    expect(query.mock.calls[1]?.[1]).toEqual(['auth-1', 1]);
     expect(cacheLife).toHaveBeenLastCalledWith(DASHBOARD_CACHE_PROFILE);
     expect(cacheTag).toHaveBeenCalledWith(
       DASHBOARD_CACHE_TAGS.profile('auth-1')

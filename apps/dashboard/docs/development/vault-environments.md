@@ -15,6 +15,10 @@ The Dashboard owns the migrations for both apps. The [Vault section](../../app/%
 - Author identities, social links and module registration remain shared in `public`. Only production publications activate [public author cards](author-cards.md). Profile changes can affect both environments.
 - New editor uploads use `bubbles-verse/<development|production>/coding-vault/entries`. Existing URLs stay valid. A public Cloudinary URL remains accessible to anyone who has it.
 
+## Article preview links
+
+The preview resolves relative links against the local draft slug or the saved article path. It uses the public Vault in the current language. The default origin matches the app switcher, including local port overrides. Set `NEXT_PUBLIC_CODING_VAULT_APP_URL` (legacy `NEXT_PUBLIC_VAULT_APP_URL`) to pair a different Vault. A missing path leaves a visible explanation beside the affected link. Fragments still navigate within the preview.
+
 ## Category links and icons
 
 A parent or child slug change and a move use a single writer transaction. The target path is `parent/child/post` or `parent/post` for a direct assignment. The post keeps its last segment, ID, content, timestamps, tags and publication state. Paths longer than 240 characters, invalid paths and collisions, including those with drafts, abort the change. There are no automatic redirects. Duplicating a post in a subcategory uses its current category path and the last segment of the original URL. The draft gets a unique copy suffix. The original keeps its URL.

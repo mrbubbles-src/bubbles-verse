@@ -223,3 +223,20 @@ test('the optional public header includes the exact parent name and icon, never 
   expect(categories[0].vaultEntries).toHaveLength(1);
   expect(await publishedCategories()).toEqual([]);
 });
+
+test('limits concurrent connections and propagates a stalled pool instead of an empty publication', async () => {
+  begin.mockRejectedValueOnce(
+    Object.assign(new Error('pool unavailable'), { code: 'QUEUE_TIMEOUT' })
+  );
+  await expect(publishedCategories()).rejects.toThrow('pool unavailable');
+  expect(connect.mock.calls[0][0].options).toMatchObject({
+    max: 2,
+    max_pipeline: 1,
+    queue_timeout: 3,
+    connect_timeout: 2,
+    query_timeout: 2,
+    cancel_timeout: 1,
+  });
+  expect(query).not.toHaveBeenCalled();
+  expect(await publishedCategories()).toEqual([]);
+});
