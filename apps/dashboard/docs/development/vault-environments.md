@@ -17,7 +17,9 @@ The Dashboard owns the migrations for both apps. The [Vault section](../../app/%
 
 ## Article preview links
 
-The preview resolves relative links against the local draft slug or the saved article path. It uses the public Vault in the current language. The default origin matches the app switcher, including local port overrides. Set `NEXT_PUBLIC_CODING_VAULT_APP_URL` (legacy `NEXT_PUBLIC_VAULT_APP_URL`) to pair a different Vault. A missing path leaves a visible explanation beside the affected link. Fragments still navigate within the preview.
+The preview resolves relative links against the local draft slug or the saved article path. It encodes each segment of an unchanged legacy address just like the public reader, even for articles without a category prefix. New and edited addresses need a complete category and article path. A missing path leaves a visible explanation beside the affected link. Fragments still navigate within the preview.
+
+The preview uses the public Vault in the current language. The default origin matches the app switcher, including local port overrides. Set `NEXT_PUBLIC_CODING_VAULT_APP_URL` (legacy `NEXT_PUBLIC_VAULT_APP_URL`) to pair a different Vault.
 
 ## Category links and icons
 

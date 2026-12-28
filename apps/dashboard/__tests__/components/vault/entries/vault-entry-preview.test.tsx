@@ -1,7 +1,7 @@
 import type { MarkdownEditorDraft } from '@bubbles/markdown-editor';
 
 import { LanguageProvider } from '@bubbles/ui/components/language-provider';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { VaultEntryPreview } from '@/components/vault/entries/vault-entry-preview';
@@ -105,6 +105,68 @@ describe('VaultEntryPreview', () => {
     const preview = await screen.findByText('# Edited');
     expect(preview).toHaveAttribute('data-origin', 'https://paired.example');
     expect(preview).toHaveAttribute('data-path', '/en/vault/ui/react/new');
+  });
+
+  it.each([
+    ['legacy', '/de/vault/legacy'],
+    ['css/Größen & Maße', '/de/vault/css/Gr%C3%B6%C3%9Fen%20%26%20Ma%C3%9Fe'],
+    ['old/examples/a?b#c%', '/de/vault/old/examples/a%3Fb%23c%25'],
+  ])('keeps the saved path %s with and without a local draft', (slug, path) => {
+    loadEditDraftMock.mockReturnValue(null);
+    render(
+      <VaultEntryPreview
+        draftScope="vault-entry:entry-id"
+        fallbackSlug={slug}
+        fallbackSerializedContent="# Saved"
+        mode="edit"
+      />
+    );
+    expect(screen.getByText('# Saved')).toHaveAttribute('data-path', path);
+
+    loadEditDraftMock.mockReturnValue({
+      content: { blocks: [], time: 1, version: '2.31.0' },
+      title: 'Edited',
+      slug,
+      status: 'unpublished',
+    });
+    serializeToMdxMock.mockReturnValue('# Edited');
+    fireEvent(window, new StorageEvent('storage'));
+    expect(screen.getByText('# Edited')).toHaveAttribute('data-path', path);
+  });
+
+  it.each(['a//b', './example', 'css/../example', 'a'.repeat(241)])(
+    'does not use an unusable saved path (%s)',
+    (slug) => {
+      loadEditDraftMock.mockReturnValue(null);
+      render(
+        <VaultEntryPreview
+          draftScope="vault-entry:entry-id"
+          fallbackSlug={slug}
+          fallbackSerializedContent="# Saved"
+          mode="edit"
+        />
+      );
+      expect(screen.getByText('# Saved')).not.toHaveAttribute('data-path');
+    }
+  );
+
+  it('does not treat a changed incomplete draft path as a saved legacy slug', () => {
+    loadEditDraftMock.mockReturnValue({
+      content: { blocks: [], time: 1, version: '2.31.0' },
+      title: 'Edited',
+      slug: 'incomplete',
+      status: 'unpublished',
+    });
+    serializeToMdxMock.mockReturnValue('# Edited');
+    render(
+      <VaultEntryPreview
+        draftScope="vault-entry:entry-id"
+        fallbackSlug="legacy"
+        fallbackSerializedContent="# Saved"
+        mode="edit"
+      />
+    );
+    expect(screen.getByText('# Edited')).not.toHaveAttribute('data-path');
   });
 
   it('falls back to persisted content when no edit draft exists', async () => {

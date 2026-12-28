@@ -48,13 +48,17 @@ function vaultOrigin() {
   return appOrigin('the-coding-vault');
 }
 
-/** Only complete category/article paths can anchor relative preview links. */
-function isArticleSlug(slug: unknown): slug is string {
-  return (
-    typeof slug === 'string' &&
-    slug.length <= 240 &&
-    /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*){1,2}$/.test(slug)
-  );
+/** Match the public reader for saved URLs, including articles predating categories. */
+function articlePreviewPath(slug: unknown, savedSlug?: string) {
+  if (typeof slug !== 'string' || slug.length > 240) return;
+  const segments = slug.split('/');
+  if (segments.some((part) => !part || part === '.' || part === '..')) return;
+  if (slug !== savedSlug) {
+    if (segments.length < 2 || segments.length > 3) return;
+    if (!segments.every((part) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(part)))
+      return;
+  }
+  return '/vault/' + segments.map(encodeURIComponent).join('/');
 }
 
 /**
@@ -126,8 +130,7 @@ export function VaultEntryPreview({
   const title =
     draft?.title?.trim() || fallbackTitle?.trim() || t('Neuer Eintrag');
   const description = draft?.description?.trim() || fallbackDescription?.trim();
-  const slug = draft?.slug ?? fallbackSlug;
-  const path = isArticleSlug(slug) ? href('/vault/' + slug) : undefined;
+  const path = articlePreviewPath(draft?.slug ?? fallbackSlug, fallbackSlug);
   const hasContent = serializedContent.length > 0;
 
   return (
@@ -155,7 +158,7 @@ export function VaultEntryPreview({
         <section className="min-h-[50dvh]">
           <MdxRenderer
             content={serializedContent}
-            articlePreview={{ origin: vaultOrigin(), path }}
+            articlePreview={{ origin: vaultOrigin(), path: path && href(path) }}
           />
         </section>
       ) : (
