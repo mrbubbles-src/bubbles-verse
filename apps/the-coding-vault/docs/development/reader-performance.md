@@ -6,12 +6,12 @@ The [reader](../../lib/published-vault.ts) checks publication in a read-only tra
 
 One run on 28 December 2026 used Bun, a local production build and an isolated PostgreSQL instance with synthetic data. The HTTP check used an empty library, then one published post. The separate database check timed a published-post join under the reader role with the same pool options. Durations are in milliseconds. Lease time includes connection setup when a new connection is required. Do not add these columns together.
 
-| Read | Setup | Lease | Select | Transaction | Full HTTP response |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| First | 15.38 | 16.09 | 1.16 | 19.56 | 471.83 |
-| Warm | reused | 0.01 | 0.23 | 0.73 | 12.29 |
-| Five concurrent | 2.89 for one new connection | 0–2.87 | 0.20–0.68 | 1.17–4.30 | 15.86–21.33 |
-| After 21 seconds idle | 3.18 | 3.32 | 0.80 | 4.84 | 11.64 |
+| Read                  |                       Setup |  Lease |    Select | Transaction | Full HTTP response |
+| --------------------- | --------------------------: | -----: | --------: | ----------: | -----------------: |
+| First                 |                       15.38 |  16.09 |      1.16 |       19.56 |             471.83 |
+| Warm                  |                      reused |   0.01 |      0.23 |        0.73 |              12.29 |
+| Five concurrent       | 2.89 for one new connection | 0–2.87 | 0.20–0.68 |   1.17–4.30 |        15.86–21.33 |
+| After 21 seconds idle |                        3.18 |   3.32 |      0.80 |        4.84 |              11.64 |
 
 ## Recheck
 
