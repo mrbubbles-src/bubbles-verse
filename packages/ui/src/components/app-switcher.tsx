@@ -10,6 +10,7 @@ import teacherBuddy from '../assets/favicons/teacherbuddy.png';
 import codingVault from '../assets/favicons/the-coding-vault.png';
 import website from '../assets/favicons/website.png';
 import { useHydrated } from '../hooks/use-hydrated';
+import { appOrigin } from '../lib/app-origins';
 import {
   ArrowUpRight01Icon,
   DialpadCircle01Icon,
@@ -32,36 +33,26 @@ const apps = [
     id: 'teacherbuddy',
     name: 'TeacherBuddy',
     icon: teacherBuddy,
-    local: 'teacherbuddy.mrbubbles.test:3002',
-    host: 'teacherbuddy.mrbubbles-src.dev',
   },
   {
     id: 'the-coding-vault',
     name: 'The Coding Vault',
     icon: codingVault,
-    local: 'vault.mrbubbles.test:3001',
-    host: 'thecodingvault.mrbubbles-src.dev',
   },
   {
     id: 'it-counts',
     name: 'It Counts',
     icon: itCounts,
-    local: 'itcounts.mrbubbles.test:3003',
-    host: 'it-counts.mrbubbles-src.dev',
   },
   {
     id: 'website',
     name: 'MrBubbles',
     icon: website,
-    local: 'website.mrbubbles.test:3000',
-    host: 'mrbubbles-src.dev',
   },
   {
     id: 'dashboard',
     name: 'Dashboard',
     icon: dashboard,
-    local: 'dashboard.mrbubbles.test:3004',
-    host: 'dashboard.mrbubbles-src.dev',
   },
 ] as const;
 
@@ -76,10 +67,6 @@ export function AppSwitcher({ current }: { current: App }) {
   const de = language === 'de';
   const label = de ? 'App wechseln' : 'Switch apps';
   const [open, setOpen] = useState(false);
-  const localPorts =
-    process.env.NODE_ENV === 'development'
-      ? new URLSearchParams(process.env.NEXT_PUBLIC_BUBBLES_DEV_PORTS)
-      : null;
 
   return (
     <DropdownMenu onOpenChange={setOpen}>
@@ -141,21 +128,12 @@ export function AppSwitcher({ current }: { current: App }) {
             );
           }
 
-          let base = 'https://' + app.host;
-          if (localPorts) {
-            const url = new URL('http://' + app.local);
-            const port = localPorts.get(app.id);
-            if (port && /^[1-9]\d{0,4}$/.test(port) && Number(port) <= 65535) {
-              url.port = port;
-            }
-            base = url.origin;
-          }
           return (
             <DropdownMenuLinkItem
               key={app.id}
               label={app.name}
               closeOnClick
-              href={base + '/' + language}
+              href={appOrigin(app.id) + '/' + language}
               target="_blank"
               rel={
                 privateApp

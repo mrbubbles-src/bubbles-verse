@@ -46,6 +46,8 @@ export function ArticleBody({ content }: { content: string }) {
 }
 ```
 
+For cross-app previews, pass `articlePreview={{ origin, path }}` to `MdxRenderer` from `@bubbles/markdown-renderer/preview`. Use the public Vault origin and a localized path such as `/de/vault/css/grid`. Missing paths produce a visible explanation for relative links. Root links still use the configured origin. Fragments stay on the preview page. Without this option, browsers resolve relative links against the article itself.
+
 `MarkdownImage` supports both Cloudinary-backed payloads (`public_id`) and
 plain external image URLs. Server rendering requests a JPEG that fits inside 24 × 24 pixels and ignores responses over 16 KiB, missing lengths, errors and timeouts. Client previews reuse the figure without a blur request. `MarkdownLink` keeps internal/hash behavior from the
 references, but only renders external anchors for safe schemes such as

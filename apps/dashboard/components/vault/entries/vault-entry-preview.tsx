@@ -16,6 +16,7 @@ import {
   serializeToMdx,
 } from '@bubbles/markdown-editor';
 import { MdxRenderer } from '@bubbles/markdown-renderer/preview';
+import { appOrigin } from '@bubbles/ui/lib/app-origins';
 import { Badge } from '@bubbles/ui/shadcn/badge';
 
 import { useCopy } from '@/i18n/client';
@@ -26,8 +27,26 @@ type VaultEntryPreviewProps = {
   fallbackDescription?: string;
   fallbackSerializedContent?: string;
   fallbackTitle?: string;
+  fallbackSlug?: string;
   mode: 'create' | 'edit';
 };
+
+/** Match the public app switcher unless a paired Vault is explicitly configured. */
+function vaultOrigin() {
+  const configured =
+    process.env.NEXT_PUBLIC_CODING_VAULT_APP_URL?.trim() ||
+    process.env.NEXT_PUBLIC_VAULT_APP_URL?.trim();
+  if (configured) {
+    const url = URL.parse(configured);
+    return url &&
+      ['http:', 'https:'].includes(url.protocol) &&
+      !url.username &&
+      !url.password
+      ? url.origin
+      : null;
+  }
+  return appOrigin('the-coding-vault');
+}
 
 /**
  * Renders the standalone fullscreen preview for Vault drafts and entries.
@@ -44,9 +63,10 @@ export function VaultEntryPreview({
   fallbackDescription,
   fallbackSerializedContent,
   fallbackTitle,
+  fallbackSlug,
   mode,
 }: VaultEntryPreviewProps) {
-  const { t } = useCopy();
+  const { t, href } = useCopy();
 
   const [draft, setDraft] = useState<MarkdownEditorDraft | null>(null);
   const owner = useContext(DraftOwner);
@@ -97,6 +117,13 @@ export function VaultEntryPreview({
   const title =
     draft?.title?.trim() || fallbackTitle?.trim() || t('Neuer Eintrag');
   const description = draft?.description?.trim() || fallbackDescription?.trim();
+  const slug = draft?.slug ?? fallbackSlug;
+  const path =
+    typeof slug === 'string' &&
+    slug.length <= 240 &&
+    /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*){1,2}$/.test(slug)
+      ? href('/vault/' + slug)
+      : undefined;
   const hasContent = serializedContent.length > 0;
 
   return (
@@ -122,7 +149,10 @@ export function VaultEntryPreview({
 
       {hasContent ? (
         <section className="min-h-[50dvh]">
-          <MdxRenderer content={serializedContent} />
+          <MdxRenderer
+            content={serializedContent}
+            articlePreview={{ origin: vaultOrigin(), path }}
+          />
         </section>
       ) : (
         <section className="flex min-h-[40dvh] items-center justify-center rounded-3xl border border-dashed border-border/60 px-8 py-12 text-center">
