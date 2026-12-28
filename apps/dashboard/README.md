@@ -82,6 +82,8 @@ Vitest runs `.test.ts` files in the Node environment and `.test.tsx` files in js
 
 The Drizzle/Postgres client is cached process-wide so local Next.js HMR does not open fresh Supabase connections on every reload. Each instance uses up to three connections. Connection setup has a three-second timeout, queueing four seconds, each query eight seconds and cancellation one second.
 
+The [Vercel configuration](vercel.json) runs Dashboard functions in Frankfurt (`fra1`), near Supabase in `eu-central-1`. After deployment, check the function region in the deployment summary. Measure the first visit to a protected page through the end of its streamed response, separately from a repeat visit in the same tab. The first bytes can arrive before the session and database reads finish.
+
 ## Caching
 
 - Next.js Cache Components are enabled for the dashboard.

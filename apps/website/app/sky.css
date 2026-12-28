@@ -100,20 +100,10 @@
   outline-offset: 3px;
 }
 
-/* Leave a quiet pocket behind the greeting, with open sky around it. */
 .starlight {
   position: absolute;
   inset: 0 0 calc(var(--sky-height) * 0.37);
   overflow: clip;
-  mask-image:
-    radial-gradient(
-      ellipse 52% 23% at 20% 45%,
-      transparent 42%,
-      #0007 65%,
-      black
-    ),
-    linear-gradient(transparent, black calc(var(--bar-height) + 1.5rem));
-  mask-composite: intersect;
 }
 
 /* Paint the star field once. Only the small, staggered glints animate. */
@@ -148,6 +138,7 @@
 
 .starlight span {
   position: absolute;
+  inset: var(--star-inset);
   width: clamp(1.25rem, 2vw, 2rem);
   aspect-ratio: 1;
   translate: -50% -50%;
@@ -211,10 +202,9 @@
 .section-sky .starlight {
   inset: 0;
   background-position: 32% 30%;
-  opacity: 0.95;
   --star-margin: max(var(--gutter), (100% - var(--page-width)) / 2);
   --star-center: transparent;
-  mask-image:
+  --star-mask:
     linear-gradient(
       transparent,
       black 0.6rem,
@@ -235,7 +225,6 @@
       transparent calc(100% - var(--sky-end, 2rem)),
       black
     );
-  mask-composite: intersect, add;
 }
 
 .section-sky .starlight::before,
@@ -256,12 +245,10 @@
 
 .crew .starlight {
   background-position: 64% 67%;
-  transform: scaleX(-1);
 }
 
 .career-band .starlight {
   background-position: 85% 12%;
-  transform: scaleY(-1);
 }
 
 #projekte .section-sky .starlight {
@@ -341,13 +328,58 @@
 }
 
 @media (width < 40rem) {
-  .starlight span {
-    width: 1.55rem;
+  /* Mask only the static dots. Grouping the animated glints under a mask
+     costs WebKit another surface the size of the whole section. */
+  .night-sky .starlight::before,
+  .starlight::after {
+    content: none;
+  }
+
+  .distant-stars {
+    background:
+      url('/images/sky/stars.svg') -12px 51px / 622px auto,
+      url('/images/sky/stars.svg') -83px 31px / 480px auto,
+      url('/images/sky/stars.svg') -115px 11px / 345px auto,
+      url('/images/sky/stars.svg') 185px 139px / 408px auto;
+    opacity: 0.95;
+    mask-image:
+      radial-gradient(
+        ellipse 42% 19% at 25% 46%,
+        transparent 36%,
+        #0006 64%,
+        black
+      ),
+      linear-gradient(#0003, black calc(var(--bar-height) + 0.6rem));
+    mask-composite: intersect;
+  }
+
+  .night-sky .starlight span {
+    inset: var(--mobile-inset, var(--star-inset));
+    width: 1.86rem;
   }
 
   .section-sky .starlight {
-    --star-margin: calc(var(--gutter) * 2);
-    --star-center: #0002;
+    --star-margin: calc(var(--gutter) * 3);
+    --star-center: #0006;
+  }
+
+  .section-sky .starlight::before {
+    mask-image: var(--star-mask);
+    mask-composite: intersect, add;
+    background-image:
+      url('/images/sky/stars.svg'), url('/images/sky/stars.svg');
+    background-size:
+      598px auto,
+      421px auto;
+  }
+
+  .section-sky .starlight span {
+    width: 1.48rem;
+  }
+
+  /* The last five highlights need the wider gutters to clear the copy. */
+  .section-sky .starlight span:nth-of-type(n + 11) {
+    display: none;
   }
 
   .city-sky .planet {
@@ -373,12 +405,26 @@
     --sky-bottom: calc(var(--sky-height) * 0.45);
   }
 
-  .starlight {
+  .night-sky .starlight {
     mask-image: radial-gradient(
       ellipse max(20rem, 28vw) 62% at max(26%, 50% - 19rem) 43%,
       transparent 55%,
       black 95%
     );
+  }
+
+  .section-sky .starlight {
+    opacity: 0.95;
+    mask-image: var(--star-mask);
+    mask-composite: intersect, add;
+  }
+
+  .crew .starlight {
+    transform: scaleX(-1);
+  }
+
+  .career-band .starlight {
+    transform: scaleY(-1);
   }
 }
 

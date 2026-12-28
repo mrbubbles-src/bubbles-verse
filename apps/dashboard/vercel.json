@@ -1,4 +1,5 @@
 {
+  "regions": ["fra1"],
   "bunVersion": "1.x",
   "installCommand": "bun install --frozen-lockfile --linker hoisted"
 }
