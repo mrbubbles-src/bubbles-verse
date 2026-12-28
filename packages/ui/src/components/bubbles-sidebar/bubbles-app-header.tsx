@@ -22,7 +22,7 @@ export function BubblesAppHeader({
   actions,
   classNames,
 }: BubblesAppHeaderProps) {
-  const hasBreadcrumbs = breadcrumbs && breadcrumbs.length > 0;
+  const hasBreadcrumbs = !!breadcrumbs?.length;
   const hasSubtitleRow = Boolean(
     subtitle || (!hasBreadcrumbs && subtitleAction)
   );

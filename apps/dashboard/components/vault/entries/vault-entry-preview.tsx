@@ -48,6 +48,15 @@ function vaultOrigin() {
   return appOrigin('the-coding-vault');
 }
 
+/** Only complete category/article paths can anchor relative preview links. */
+function isArticleSlug(slug: unknown): slug is string {
+  return (
+    typeof slug === 'string' &&
+    slug.length <= 240 &&
+    /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*){1,2}$/.test(slug)
+  );
+}
+
 /**
  * Renders the standalone fullscreen preview for Vault drafts and entries.
  *
@@ -118,12 +127,7 @@ export function VaultEntryPreview({
     draft?.title?.trim() || fallbackTitle?.trim() || t('Neuer Eintrag');
   const description = draft?.description?.trim() || fallbackDescription?.trim();
   const slug = draft?.slug ?? fallbackSlug;
-  const path =
-    typeof slug === 'string' &&
-    slug.length <= 240 &&
-    /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*){1,2}$/.test(slug)
-      ? href('/vault/' + slug)
-      : undefined;
+  const path = isArticleSlug(slug) ? href('/vault/' + slug) : undefined;
   const hasContent = serializedContent.length > 0;
 
   return (
