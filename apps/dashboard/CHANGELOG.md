@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-- Define how Vault membership and connection grants limit agent reads, proposals and internal releases. Existing editorial routes are unchanged.
+- Test membership and connection grants with two isolated MCP tools for reading and submitting fixed example notes. Existing editorial routes are unchanged.
 - Run Dashboard functions in Frankfurt near Supabase to shorten database round trips on first visits.
 - Reuse visited pages for up to five minutes in a tab. Refresh after saves and recheck other open tabs on account changes.
 - Align the globe across loading and signed-in headers. Start breadcrumbs with Zentrale or Home.

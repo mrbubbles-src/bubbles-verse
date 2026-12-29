@@ -22,3 +22,11 @@ The [pilot](../../scripts/vault-mcp-pilot/notes.ts) only accepts three fixed exa
 The store must advance its version for every permission change and submission. A conditional append that loses a race causes a fresh check of the permissions, retry key and released revision. Replaying a request on the same connection returns the original receipt. Changing the submission requires a new request ID. Proposed revisions stay out of reads.
 
 Run `bun run test:run __tests__/scripts/vault-mcp-pilot` for the pilot checks.
+
+The [HTTP handler](../../scripts/vault-mcp-pilot/http.ts) serves only `POST /mcp` in the test host. It checks the configured origin, Host and any browser Origin before invoking the host's authentication adapter. Bind the store to the verified caller. Keep the adapter specific to that host. Never accept a Dashboard cookie as an MCP credential. The pilot has no Next.js route, production environment variables or database connection.
+
+1. Discover the tools and read `welcome` in `sandbox` using `read_pilot_note`. Verify the synthetic connection ID.
+2. Cancel a write in the client. Verify no submission was saved. Then allow `submit_pilot_note` with a new UUID in `requestId` and one of `paginate`, `ordering` or `count` in `sample`. Repeat the exact request. Both receipts must match.
+3. Enable internal release on the test connection. Send a new sample with `intent: "internal_if_allowed"`. Use its returned `revisionId` as `baseRevisionId` for an update. Read the updated text with its stable `noteId`.
+4. Return the connection to review. Try another new note and another update with fresh request IDs. Both should report `pending_review`. The last released version must remain readable and unchanged.
+5. Revoke the connection and repeat a call. Verify denial and check a second connection independently. Client confirmations and server release permissions are separate checks.
