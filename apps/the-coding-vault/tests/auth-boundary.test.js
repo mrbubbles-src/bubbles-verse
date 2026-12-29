@@ -1,5 +1,7 @@
+import { Buffer } from 'node:buffer';
 import { readFileSync } from 'node:fs';
 
+import * as cloudinary from '@bubbles/cloudinary/upload';
 import { afterEach, beforeEach, expect, mock, spyOn, test } from 'bun:test';
 
 const flags = {
@@ -28,6 +30,7 @@ mock.module('../lib/auth', () => ({
   getCurrentUser: currentUser,
 }));
 const { POST: saveEntry } = await import('../app/api/vault/save-entry/route');
+const { POST: upload } = await import('../app/api/vault/image-upload/route');
 const { POST: login } = await import('../app/api/auth/login/route');
 const { POST: register } = await import('../app/api/auth/register/route');
 
@@ -172,6 +175,113 @@ test('disables writing when authentication is unavailable', async () => {
   } finally {
     mock.module('../lib/runtime-fallbacks', () => flags);
   }
+});
+
+const moderator = { ...user, role: 'MODERATOR' };
+const origin = 'https://vault.example.test';
+function imageRequest() {
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAADElEQVQImWMwTpsJAAICATMDms/iAAAAAElFTkSuQmCC',
+    'base64'
+  );
+  const body = new FormData();
+  body.set('image', new File([png], 'private-name.png', { type: 'image/png' }));
+  return new Request(origin + '/api/vault/image-upload', {
+    method: 'POST',
+    headers: { origin },
+    body,
+  });
+}
+
+test('rejects uploads in reader and fallback modes before session or body access', async () => {
+  for (const disabled of [
+    'isDatabaseFallbackEnabled',
+    'isAuthFallbackEnabled',
+  ]) {
+    mock.module('../lib/runtime-fallbacks', () => ({
+      ...flags,
+      [disabled]: true,
+    }));
+    try {
+      const req = imageRequest();
+      expect((await upload(req)).status).toBe(503);
+      expect(req.bodyUsed).toBe(false);
+    } finally {
+      mock.module('../lib/runtime-fallbacks', () => flags);
+    }
+  }
+  expect(currentUser).not.toHaveBeenCalled();
+  expect(where).not.toHaveBeenCalled();
+});
+
+test('denies cross-origin, anonymous, self-registered and demoted uploaders', async () => {
+  const req = imageRequest();
+  req.headers.delete('origin');
+  expect((await upload(req)).status).toBe(403);
+  req.headers.set('origin', 'https://other.example.test');
+  expect((await upload(req)).status).toBe(403);
+  req.headers.set('origin', origin);
+  req.headers.set('sec-fetch-site', 'cross-site');
+  expect((await upload(req)).status).toBe(403);
+  expect(currentUser).not.toHaveBeenCalled();
+  req.headers.delete('sec-fetch-site');
+  currentUser.mockResolvedValueOnce({ error: 'no-token' });
+  expect((await upload(req)).status).toBe(401);
+  expect((await upload(req)).status).toBe(403);
+  expect(where).not.toHaveBeenCalled();
+  currentUser.mockResolvedValue({ user: moderator });
+  expect((await upload(req)).status).toBe(403);
+  where.mockResolvedValueOnce([]);
+  expect((await upload(req)).status).toBe(403);
+  where.mockRejectedValueOnce(new Error('private database details'));
+  const failed = await upload(req);
+  expect(failed.status).toBe(503);
+  expect(await failed.text()).not.toContain('database details');
+  expect(req.bodyUsed).toBe(false);
+});
+
+test('normalizes a legacy image and limits its destination and response fields', async () => {
+  currentUser.mockResolvedValue({ user: moderator });
+  where.mockResolvedValue([moderator]);
+  const send = spyOn(cloudinary, 'uploadImage').mockImplementation(
+    async (file, options) => ({
+      original_filename: 'cover',
+      secure_url: 'https://example.test/cover.webp',
+      width: 1,
+      height: 1,
+      public_id: options.folder + '/' + options.publicId,
+      internal: 'not for the client',
+    })
+  );
+  const oversized = imageRequest();
+  oversized.headers.set('content-length', '6000000');
+  expect((await upload(oversized)).status).toBe(413);
+  expect(oversized.bodyUsed).toBe(false);
+  expect(send).not.toHaveBeenCalled();
+  const saved = await upload(imageRequest());
+  expect(saved.status).toBe(200);
+  expect(saved.headers.get('cache-control')).toBe('private, no-store');
+  expect(send).toHaveBeenCalledTimes(1);
+  const [file, options] = send.mock.calls[0];
+  expect(file.type).toBe('image/webp');
+  expect(file.name).not.toContain('private-name');
+  expect(options.folder).toBe('vault-uploads');
+  expect(options.publicId).toMatch(/^[a-f0-9-]{36}$/);
+  expect(await saved.json()).toEqual({
+    success: 1,
+    file: {
+      original_filename: 'cover',
+      display_name: 'cover',
+      public_id: 'vault-uploads/' + options.publicId,
+      width: 1,
+      height: 1,
+      url: 'https://example.test/cover.webp',
+    },
+  });
+  send.mockRejectedValueOnce(new Error('private upload details'));
+  const failure = await upload(imageRequest());
+  expect(failure.status).toBe(502);
+  expect(await failure.text()).not.toContain('private upload details');
 });
 
 test('requires a valid editor payload and positive integer order', async () => {

@@ -140,6 +140,7 @@
       "name": "the-coding-vault",
       "version": "0.1.0",
       "dependencies": {
+        "@bubbles/cloudinary": "workspace:*",
         "@bubbles/database-access": "workspace:*",
         "@bubbles/footer": "workspace:*",
         "@bubbles/markdown-renderer": "workspace:*",
@@ -170,7 +171,6 @@
         "@types/mdx": "^2.0.14",
         "bcryptjs": "^3.0.3",
         "class-variance-authority": "catalog:ui-runtime",
-        "cloudinary": "catalog:cloudinary",
         "clsx": "catalog:ui-runtime",
         "dotenv": "catalog:app-runtime",
         "drizzle-orm": "catalog:database",

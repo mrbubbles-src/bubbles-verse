@@ -34,7 +34,7 @@ Enable `VAULT_CONTENT_ENABLED=1` and provide the server's `DATABASE_URL` for the
 - For a different local port, set `NEXT_PUBLIC_BUBBLES_DEV_PORTS=the-coding-vault=3101` and start Next with `--port 3101`. The alternative must match the running server’s `PORT`. Host and loopback checks still apply.
 - The sidebar and **All posts** group published entries under their parent. Only the parent has an icon. Each branch opens independently. A legacy post directly assigned to a parent stays reachable. To load exact parent labels, order and icons, follow the [Dashboard migration steps](../dashboard/docs/development/vault-environments.md#category-links-and-icons).
 - The sidebar and `/vault/[...slug]` share request-scoped reads. Published articles can use nested slugs. Drafts and draft-only categories are omitted. Only the Dashboard edits entries.
-- This mode disables legacy credentials, sign-up and article writes. With the reader off, the default fallback supports UI work without a database. Keep credentials, user records and tokens out of logs.
+- This mode disables legacy credentials, sign-up, article writes and image uploads. With the reader off, the default fallback supports UI work without a database. Keep credentials, user records and tokens out of logs.
 
 ## Public guide
 
@@ -80,6 +80,8 @@ Published articles preserve nested toggles. The legacy `VaultImage` and
 keyboard, click or hover. Publication dates use Europe/Berlin.
 
 The legacy entry editor submits JSON to `POST /api/vault/save-entry`. The route uses the authenticated session for authorship and the existing submission role policy. The database creates entries as unpublished. Sidebar data includes only published entries. The no-database fallback rejects writes.
+
+Legacy uploads create public assets immediately. `POST /api/vault/image-upload` requires the same browser origin and a `MODERATOR` or `SUPERADMIN` role in both the session and the current legacy user record. Self-registered guests can submit text drafts. The shared [image validator](../../packages/cloudinary/src/images.ts) accepts one JPEG, PNG or WebP up to 4 MiB, strips metadata and re-encodes it as WebP. The server chooses a new asset ID in `vault-uploads`. Never send private material to this endpoint.
 
 In legacy mode the sidebar renders anonymously. A mounted account menu refreshes its
 session when the page regains focus or is restored from browser history.

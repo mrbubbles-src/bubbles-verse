@@ -1,70 +1,76 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { v2 as cloudinary } from 'cloudinary';
-import type { UploadApiResponse } from 'cloudinary';
+import { getCurrentUser } from '@/lib/auth';
+import { canUploadEntryImage } from '@/lib/roles';
+import {
+  isAuthFallbackEnabled,
+  isDatabaseFallbackEnabled,
+} from '@/lib/runtime-fallbacks';
 
-cloudinary.config({
-  cloud_name: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.NEXT_PUBLIC_CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
-});
+import { randomUUID } from 'node:crypto';
 
-export async function POST(req: NextRequest) {
-  const formData = await req.formData();
-  const file = formData.get('image') as File;
+import { ImageInputError, readImage } from '@bubbles/cloudinary/images';
+import { uploadImage } from '@bubbles/cloudinary/upload';
+import { eq } from 'drizzle-orm';
 
-  if (!file) {
-    return NextResponse.json(
-      { success: 0, message: 'No file uploaded' },
-      { status: 400 },
-    );
+import { users } from '@/drizzle/db/schema';
+
+const headers = { 'Cache-Control': 'private, no-store' };
+
+function reject(status: number, message = 'Zugriff verweigert.') {
+  return Response.json({ success: 0, message }, { status, headers });
+}
+
+/** Only the isolated legacy editor may create public assets. */
+export async function POST(request: Request) {
+  if (isDatabaseFallbackEnabled || isAuthFallbackEnabled) {
+    return reject(503, 'Bild-Uploads sind deaktiviert.');
+  }
+  const site = request.headers.get('sec-fetch-site');
+  if (
+    (site && site !== 'same-origin') ||
+    request.headers.get('origin') !== new URL(request.url).origin
+  )
+    return reject(403);
+
+  const session = await getCurrentUser();
+  if ('error' in session) return reject(401, 'Bitte melde dich erneut an.');
+  if (!canUploadEntryImage(session.user.role)) return reject(403);
+
+  try {
+    // The role in a legacy session can outlive a demotion or account removal.
+    const { db } = await import('@/drizzle/db');
+    const [current] = await db
+      .select({ role: users.role })
+      .from(users)
+      .where(eq(users.id, session.user.id));
+    if (!current || !canUploadEntryImage(current.role)) return reject(403);
+  } catch {
+    return reject(503, 'Zugriff konnte nicht geprüft werden.');
   }
 
-  const buffer = Buffer.from(await file.arrayBuffer());
-
-  const uploadResult = await new Promise<UploadApiResponse>(
-    (resolve, reject) => {
-      cloudinary.uploader
-        .upload_stream(
-          {
-            folder: 'vault-uploads',
-            filename_override: file.name.split('.')[0],
-          },
-          (error, result) => {
-            if (error || !result) reject(error);
-            else resolve(result);
-          },
-        )
-        .end(buffer);
-    },
-  );
-  const {
-    secure_url,
-    display_name,
-    public_id,
-    original_filename,
-    width,
-    height,
-  } = uploadResult;
-
-  return NextResponse.json({
-    success: 1,
-    file: {
-      url: secure_url,
-      original_filename: original_filename,
-      display_name: display_name,
-      public_id: public_id,
-      width: width,
-      height: height,
-    },
-  } satisfies {
-    success: 1;
-    file: {
-      url: string;
-      original_filename: string;
-      display_name: string;
-      public_id: string;
-      width: number;
-      height: number;
-    };
-  });
+  try {
+    const file = await readImage(request);
+    const folder = 'vault-uploads';
+    const publicId = randomUUID();
+    const image = await uploadImage(file, { folder, publicId });
+    if (image.public_id !== folder + '/' + publicId)
+      return reject(502, 'Unerwartetes Upload-Ziel.');
+    return Response.json(
+      {
+        success: 1,
+        file: {
+          url: image.secure_url,
+          original_filename: image.original_filename,
+          display_name: image.original_filename,
+          public_id: image.public_id,
+          width: image.width,
+          height: image.height,
+        },
+      },
+      { headers }
+    );
+  } catch (error) {
+    if (error instanceof ImageInputError)
+      return reject(error.status, error.message);
+    return reject(502, 'Das Bild konnte nicht gespeichert werden.');
+  }
 }
