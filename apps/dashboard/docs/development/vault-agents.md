@@ -32,3 +32,23 @@ The [HTTP handler](../../scripts/vault-mcp-pilot/http.ts) serves only `POST /mcp
 3. Enable internal release on the test connection. Send a new sample with `intent: "internal_if_allowed"`. Use its returned `revisionId` as `baseRevisionId` for an update. Read the updated text with its stable `noteId`.
 4. Return the connection to review. Try another new note and another update with fresh request IDs. Both should report `pending_review`. The last released version must remain readable and unchanged.
 5. Revoke the connection and repeat a call. Verify denial and check a second connection independently. Client confirmations and server release permissions are separate checks.
+
+### Local Codex client
+
+Use a fresh terminal for the client. Generate a temporary token. Only the SHA-256 digest should appear on screen.
+
+```sh
+export VAULT_PILOT_TOKEN="$(openssl rand -hex 32)"
+printf %s "$VAULT_PILOT_TOKEN" | openssl dgst -sha256
+```
+
+In a second terminal without the token, change to `apps/dashboard` and run `bun run vault:pilot <digest>`. Replace the placeholder with just the 64 lowercase hex characters from the digest. The server binds to `127.0.0.1:39891`. It starts in `review`. Enter `read`, `review` or `release` to change rights, `status` to count submissions and `revoke` to stop. Closing the terminal or reaching 30 minutes also ends the test.
+
+In the client terminal, check `codex mcp list` for name conflicts. For a new test name, register the local server and start Codex from the same shell.
+
+```sh
+codex mcp add coding_vault_pilot --url http://127.0.0.1:39891/mcp --bearer-token-env-var VAULT_PILOT_TOKEN
+codex
+```
+
+Once finished, stop the test server, remove only the entry created for this test with `codex mcp remove coding_vault_pilot` and run `unset VAULT_PILOT_TOKEN`. Never reuse this token in a project or another client. Site-hosted plugins use their own connection.
