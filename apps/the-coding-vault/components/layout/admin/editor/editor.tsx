@@ -1,5 +1,7 @@
 'use client';
 
+import type { submissionOptions } from '@/lib/submission-options';
+
 import { useEffect, useRef } from 'react';
 
 import editorjsCodecup from '@calumk/editorjs-codecup';
@@ -20,15 +22,10 @@ import ToggleBlock from 'editorjs-toggle-block';
 
 import EditorForm from '@/components/layout/admin/editor/editor-form';
 import { useCopy } from '@/i18n/client';
-import { ICategories } from '@/types/types';
 
-const Editor = ({
-  maxOrder,
-  categories,
-}: {
-  maxOrder: number;
-  categories: ICategories[];
-}) => {
+export type EditorProps = ReturnType<typeof submissionOptions>;
+
+const Editor = ({ maxOrder, categories, allowImageUpload }: EditorProps) => {
   const { t } = useCopy();
 
   const editorRef = useRef<EditorJS | null>(null);
@@ -116,20 +113,22 @@ const Editor = ({
             cols: 3,
           },
         },
-        image: {
-          class: ImageTool,
-          config: {
-            endpoints: {
-              byFile: '/api/vault/image-upload',
-            },
-            features: {
-              caption: 'optional',
-              stretch: false,
-              background: false,
-              border: false,
+        ...(allowImageUpload && {
+          image: {
+            class: ImageTool,
+            config: {
+              endpoints: {
+                byFile: '/api/vault/image-upload',
+              },
+              features: {
+                caption: 'optional',
+                stretch: false,
+                background: false,
+                border: false,
+              },
             },
           },
-        },
+        }),
         delimiter: {
           class: Delimiter as unknown as ToolConstructable,
           config: {
@@ -174,7 +173,7 @@ const Editor = ({
         })
         .catch((e) => console.error('EditorJS cleanup failed:', e));
     };
-  }, [t]);
+  }, [t, allowImageUpload]);
 
   const editorOutput = async () => {
     if (!editorRef.current) return;

@@ -42,7 +42,7 @@ const EditorForm = ({
 }: {
   editorOutput: () => Promise<OutputData | undefined>;
   maxOrder: number;
-  categories: ICategories[];
+  categories: Pick<ICategories, 'id' | 'name'>[];
 }) => {
   const { t, label } = useCopy();
 

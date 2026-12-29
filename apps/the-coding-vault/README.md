@@ -75,6 +75,8 @@ bun run dev
 
 The Dashboard owns migrations for shared Supabase content. Never apply this app’s legacy `drizzle/` migrations or seed to that project.
 
+The isolated legacy submission form and API recheck the signed-in account role. Guests can submit text drafts in categories with a published post. Their suggested order uses published posts only. A moderator or superadmin can start a category and upload a public image. The editor receives category IDs and labels without any nested entries. Unpublished articles stay out of public article and navigation queries.
+
 Dashboard entries use server-serialized Markdown. Legacy entries convert stored Editor.js blocks. Both render through
 **`@bubbles/markdown-renderer`**. The app imports
 **`@bubbles/markdown-renderer/styles/renderer`** from the Vault layout instead

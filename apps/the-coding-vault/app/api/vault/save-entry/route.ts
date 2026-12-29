@@ -1,4 +1,5 @@
 import { getCurrentUser } from '@/lib/auth';
+import { currentSubmitter } from '@/lib/legacy-submitter';
 import { canSubmitEntry } from '@/lib/roles';
 import {
   isAuthFallbackEnabled,
@@ -89,10 +90,31 @@ export async function POST(req: Request) {
   }
 
   try {
+    const author = await currentSubmitter(session.user);
+    if (!author)
+      return NextResponse.json(
+        { message: 'Zugriff verweigert.' },
+        { status: 403 }
+      );
     const { db } = await import('@/drizzle/db');
+    if (author.role === 'GUEST') {
+      const visible = await db.query.vaultEntries.findFirst({
+        columns: { id: true },
+        where: (entries, { and, eq }) =>
+          and(
+            eq(entries.categoryId, parsed.data.categoryId),
+            eq(entries.published, true)
+          ),
+      });
+      if (!visible)
+        return NextResponse.json(
+          { message: 'Zugriff verweigert.' },
+          { status: 403 }
+        );
+    }
     await db
       .insert(vaultEntries)
-      .values({ ...parsed.data, authorId: session.user.id });
+      .values({ ...parsed.data, authorId: author.id });
     return NextResponse.json({ message: 'Eintrag gespeichert.' });
   } catch {
     return NextResponse.json(

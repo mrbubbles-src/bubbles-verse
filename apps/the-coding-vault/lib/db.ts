@@ -34,6 +34,7 @@ const getCategories = cache(async (): Promise<Array<ICategories>> => {
     const dbCategories = await db.query.categories.findMany({
       with: {
         vaultEntries: {
+          where: (entries, { eq }) => eq(entries.published, true),
           columns: {
             id: true,
             title: true,
@@ -90,7 +91,8 @@ const getVaultEntryBySlug = cache(async (slug: string) => {
   }
 
   const entry = await db.query.vaultEntries.findFirst({
-    where: (entries, { eq }) => eq(entries.slug, slug),
+    where: (entries, { and, eq }) =>
+      and(eq(entries.slug, slug), eq(entries.published, true)),
     columns: {
       title: true,
       content: true,
@@ -101,7 +103,7 @@ const getVaultEntryBySlug = cache(async (slug: string) => {
       updatedAt: true,
     },
     with: {
-      user: true,
+      user: { columns: { username: true, authorInfo: true } },
     },
   });
 

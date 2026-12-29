@@ -1,4 +1,5 @@
 import { getCurrentUser } from '@/lib/auth';
+import { currentSubmitter } from '@/lib/legacy-submitter';
 import { canUploadEntryImage } from '@/lib/roles';
 import {
   isAuthFallbackEnabled,
@@ -9,9 +10,6 @@ import { randomUUID } from 'node:crypto';
 
 import { ImageInputError, readImage } from '@bubbles/cloudinary/images';
 import { uploadImage } from '@bubbles/cloudinary/upload';
-import { eq } from 'drizzle-orm';
-
-import { users } from '@/drizzle/db/schema';
 
 const headers = { 'Cache-Control': 'private, no-store' };
 
@@ -36,13 +34,7 @@ export async function POST(request: Request) {
   if (!canUploadEntryImage(session.user.role)) return reject(403);
 
   try {
-    // The role in a legacy session can outlive a demotion or account removal.
-    const { db } = await import('@/drizzle/db');
-    const [current] = await db
-      .select({ role: users.role })
-      .from(users)
-      .where(eq(users.id, session.user.id));
-    if (!current || !canUploadEntryImage(current.role)) return reject(403);
+    if (!(await currentSubmitter(session.user))) return reject(403);
   } catch {
     return reject(503, 'Zugriff konnte nicht geprüft werden.');
   }

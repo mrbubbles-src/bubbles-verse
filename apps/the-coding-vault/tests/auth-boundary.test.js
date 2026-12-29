@@ -10,6 +10,7 @@ const flags = {
   isDatabaseFallbackEnabled: false,
 };
 const where = mock();
+const visibleEntry = mock();
 const values = mock();
 const compare = mock();
 const issueSession = mock();
@@ -18,6 +19,7 @@ const currentUser = mock();
 mock.module('../lib/runtime-fallbacks', () => flags);
 mock.module('../drizzle/db', () => ({
   db: {
+    query: { vaultEntries: { findFirst: visibleEntry } },
     select: () => ({ from: () => ({ where }) }),
     insert: () => ({ values }),
   },
@@ -52,6 +54,7 @@ const user = {
 beforeEach(() => {
   currentUser.mockReset().mockResolvedValue({ user });
   where.mockReset().mockResolvedValue([user]);
+  visibleEntry.mockReset().mockResolvedValue({ id: 'public' });
   compare.mockReset().mockResolvedValue(true);
   issueSession.mockReset().mockResolvedValue('test-session');
   values.mockReset().mockResolvedValue(undefined);
@@ -160,6 +163,18 @@ test('saves only supported draft fields for the signed-in author', async () => {
 test('rejects a missing session before any storage access', async () => {
   currentUser.mockResolvedValue({ error: 'no-token' });
   expect((await saveEntry(request(draft))).status).toBe(401);
+  expect(values).not.toHaveBeenCalled();
+});
+
+test('rejects stale authors and guest submissions to hidden or missing categories', async () => {
+  where
+    .mockResolvedValueOnce([])
+    .mockResolvedValueOnce([{ role: 'MODERATOR' }]);
+  expect((await saveEntry(request(draft))).status).toBe(403);
+  expect((await saveEntry(request(draft))).status).toBe(403);
+  expect(visibleEntry).not.toHaveBeenCalled();
+  visibleEntry.mockResolvedValue(undefined);
+  expect((await saveEntry(request(draft))).status).toBe(403);
   expect(values).not.toHaveBeenCalled();
 });
 
