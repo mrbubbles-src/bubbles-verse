@@ -23,6 +23,8 @@ The store must advance its version for every permission change and submission. A
 
 Run `bun run test:run __tests__/scripts/vault-mcp-pilot` for the pilot checks.
 
+Use the [pilot skill](../../scripts/vault-mcp-pilot/skills/coding-vault/SKILL.md) with the matching test connection. Package it as `skills/coding-vault/SKILL.md`. It accepts synthetic test requests only. Keep credentials and site-specific identifiers out of the skill.
+
 The [HTTP handler](../../scripts/vault-mcp-pilot/http.ts) serves only `POST /mcp` in the test host. It checks the configured origin, Host and any browser Origin before invoking the host's authentication adapter. Bind the store to the verified caller. Keep the adapter specific to that host. Never accept a Dashboard cookie as an MCP credential. The pilot has no Next.js route, production environment variables or database connection.
 
 1. Discover the tools and read `welcome` in `sandbox` using `read_pilot_note`. Verify the synthetic connection ID.
