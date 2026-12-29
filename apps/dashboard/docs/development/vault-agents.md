@@ -35,6 +35,10 @@ The [HTTP handler](../../scripts/vault-mcp-pilot/http.ts) serves only `POST /mcp
 
 ### Local Codex client
 
+Run `bun run vault:pilot:check` from `apps/dashboard` with Node, Bun and the Codex CLI installed on Linux or macOS. This starts an isolated server, checks the skill and both tools through the experimental Codex app-server API, and tests retries, read-only access and release revocation. It uses a temporary Codex home and no model turn. The test stops both processes and removes its files. It does not cover Cloud identity or interactive confirmations.
+
+### Interactive confirmation test
+
 Use a fresh terminal for the client. Generate a temporary token. Only the SHA-256 digest should appear on screen.
 
 ```sh
