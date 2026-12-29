@@ -1,21 +1,16 @@
 import { createElement } from 'react';
 
+import * as menu from '@bubbles/ui/shadcn/dropdown-menu';
 import { afterEach, expect, mock, spyOn, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { toast } from 'sonner';
+
+import { LogoutButton } from '../components/ui/user-logout';
 
 let onLogout;
 const error = mock();
 const replace = mock();
 
-mock.module('@bubbles/ui/shadcn/dropdown-menu', () => ({
-  DropdownMenuItem: ({ onClick, children }) => {
-    onLogout = onClick;
-    return children;
-  },
-}));
-mock.module('sonner', () => ({ toast: { error } }));
-
-const { LogoutButton } = await import('../components/ui/user-logout');
 const previousWindow = globalThis.window;
 
 afterEach(() => {
@@ -28,6 +23,13 @@ afterEach(() => {
 
 /** Capture the shared menu's action without opening a session or reaching the network. */
 function mountLogout() {
+  spyOn(menu, 'DropdownMenuItem').mockImplementation(
+    ({ onClick, children }) => {
+      onLogout = onClick;
+      return children;
+    }
+  );
+  spyOn(toast, 'error').mockImplementation(error);
   globalThis.window = { location: { replace } };
   expect(renderToStaticMarkup(createElement(LogoutButton))).toBe('Abmelden');
   return spyOn(globalThis, 'fetch');
