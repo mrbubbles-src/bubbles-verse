@@ -23,6 +23,7 @@ The [app README](../README.md) covers setup and the current product surface. Thi
 - [Project texts, local ChatGPT and API setup](development/project-texts.md)
 - [Public author cards and access checks](development/author-cards.md)
 - [Vault and Blog schemas, publishing and recovery](development/vault-environments.md)
+- [Vault agent access and pilot checks](development/vault-agents.md)
 - [Private AI usage and estimates](development/ai-usage.md)
 - [Redesign implementation plan](development/dashboard-redesign-implementation-plan.md)
 - [Dashboard todo](development/dashboard-todo.md)
