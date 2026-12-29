@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Check the database login and effective grants of the public Vault reader with `bun run db:check:reader dev` or `prod`.
 - Disable legacy image uploads in reader and fallback modes. In isolated legacy installations, require a same-origin request and a current moderator or superadmin role before processing public images.
 - Run the public reader in Frankfurt with a bounded connection pool. Propagate database failures and keep each read tied to current publications.
 - Show the home page and primary navigation while published categories load. Switch between light and dark in one click.

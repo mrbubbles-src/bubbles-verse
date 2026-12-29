@@ -3,11 +3,12 @@ import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 
 import { withTestDatabase } from './cluster.mjs';
+import { testReaderLogin } from './reader-access.mjs';
 
 const folder = new URL('../../__tests__/drizzle/', import.meta.url);
 
 test('Dashboard database contracts', async (t) => {
-  await withTestDatabase(async (db) => {
+  await withTestDatabase(async (db, port) => {
     for (const file of readdirSync(folder)
       .filter((name) => name.endsWith('.sql'))
       .sort()) {
@@ -23,5 +24,8 @@ test('Dashboard database contracts', async (t) => {
         );
       });
     }
+    await t.test('Vault reader login and effective grants', () =>
+      testReaderLogin(db, port)
+    );
   });
 });

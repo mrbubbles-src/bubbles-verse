@@ -23,6 +23,8 @@ The preview uses the public Vault in the current language. The default origin ma
 
 ## Reader contract
 
+Use the [reader login check](../../../the-coding-vault/README.md#read-dashboard-publications) for the actual application connection. The [isolated scenarios](../../scripts/test-database/reader-access.mjs) in `bun run db:test` exercise restricted logins and reject extra privileges in a disposable cluster.
+
 After building `apps/the-coding-vault`, run `bun run db:test:reader` in the Dashboard with the same PostgreSQL 17 tools as [db:test](database-migrations.md#local-contract-tests). It starts the real build on loopback. A temporary login can switch only to the fixture's production reader role. The production environment flags belong to that process. No hosted database or deployment is involved.
 
 The [test](../../scripts/test-database/public-vault.mjs) compares the empty library, drafts, one published article, an unrelated draft edit and withdrawal. It checks both languages, HTML and React Server Component payloads, metadata, cards, categories, discovery documents and disabled legacy writes. Run it against each build when changing the category icon flag.
