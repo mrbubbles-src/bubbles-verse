@@ -6,6 +6,12 @@ Run `bun run db:check` from `apps/dashboard` before and after maintenance. It us
 - [Drizzle Kit](../../drizzle.config.ts) uses `drizzle.__dashboard_migrations`. The original `__drizzle_migrations` contains both Dashboard and Bubblophy records. Leave it intact. Do not select the shared journal or run a generic push/reset alias.
 - The initial hosted database already had 0000–0002 in the mixed journal. The 0003 indexes and the surviving 0004 policies were verified against a clean installation. Supabase recorded the SQL for 0005–0010 separately. 0011 is the first entry in its dedicated journal. A table comment identifies this audited installation. The checker verifies a digest of 0000–0010. Fresh databases use the full sequence from 0000 and require the Supabase Auth schema and roles.
 
+## Local contract tests
+
+Run `bun run db:test` from `apps/dashboard` as a regular user with PostgreSQL 17's `initdb` and `pg_ctl` on your path. The [test runner](../../scripts/test-database/scenarios.mjs) creates a disposable cluster on loopback with a random password, applies the full Drizzle journal, runs each SQL file under `__tests__/drizzle` in a rolled-back transaction and shuts down the cluster. It never uses `DATABASE_URL`.
+
+The [Auth fixture](../../scripts/test-database/supabase.sql) reproduces the tables and functions used by the migrations and the original installation's default grants in `public`. The [test owner](../../scripts/test-database/owner.sql) exercises the real GitHub binding function. Verify hosted grants, active authentication hooks and real connection roles separately. A new Supabase project can have different default grants.
+
 ## Change procedure
 
 1. Review the intended project, both histories, consumers, real grants, data counts and backups. Compare with a fresh installation. An absent journal on a populated database is a stop condition.

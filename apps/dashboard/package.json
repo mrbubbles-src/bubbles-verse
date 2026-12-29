@@ -5,6 +5,7 @@
   "packageManager": "bun@1.4.5",
   "scripts": {
     "db:check": "node --env-file-if-exists=.env scripts/check-migrations.mts",
+    "db:test": "node --test scripts/test-database/scenarios.mjs",
     "dev": "next dev --hostname dashboard.mrbubbles.test --port 3004",
     "build": "next build",
     "start": "next start",
