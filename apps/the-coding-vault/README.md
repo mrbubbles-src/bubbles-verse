@@ -30,6 +30,8 @@ Vault articles render editor embeds from supported HTTPS player URLs. Older GitH
 
 Enable `VAULT_CONTENT_ENABLED=1` and provide the server's `DATABASE_URL` for the [Dashboard-managed schemas](../dashboard/docs/development/vault-environments.md). Restart the server after changing the environment.
 
+Use the [local reader contract test](../dashboard/docs/development/vault-environments.md#reader-contract) after building this app to verify publication, draft visibility and withdrawal in both languages.
+
 - Local `next dev` reads `coding_vault_dev` at [vault.mrbubbles.test:3001](http://vault.mrbubbles.test:3001) or [localhost:3001](http://localhost:3001) from loopback. Vercel Production reads `coding_vault_prod`. Previews, local production builds and other targets have no reader.
 - For a different local port, set `NEXT_PUBLIC_BUBBLES_DEV_PORTS=the-coding-vault=3101` and start Next with `--port 3101`. The alternative must match the running server’s `PORT`. Host and loopback checks still apply.
 - The sidebar and **All posts** group published entries under their parent. Only the parent has an icon. Each branch opens independently. A legacy post directly assigned to a parent stays reachable. To load exact parent labels, order and icons, follow the [Dashboard migration steps](../dashboard/docs/development/vault-environments.md#category-links-and-icons).

@@ -6,6 +6,7 @@
   "scripts": {
     "db:check": "node --env-file-if-exists=.env scripts/check-migrations.mts",
     "db:test": "node --test scripts/test-database/scenarios.mjs",
+    "db:test:reader": "node --test scripts/test-database/public-vault.mjs",
     "dev": "next dev --hostname dashboard.mrbubbles.test --port 3004",
     "build": "next build",
     "start": "next start",

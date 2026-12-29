@@ -21,6 +21,12 @@ The preview resolves relative links against the local draft slug or the saved ar
 
 The preview uses the public Vault in the current language. The default origin matches the app switcher, including local port overrides. Set `NEXT_PUBLIC_CODING_VAULT_APP_URL` (legacy `NEXT_PUBLIC_VAULT_APP_URL`) to pair a different Vault.
 
+## Reader contract
+
+After building `apps/the-coding-vault`, run `bun run db:test:reader` in the Dashboard with the same PostgreSQL 17 tools as [db:test](database-migrations.md#local-contract-tests). It starts the real build on loopback. A temporary login can switch only to the fixture's production reader role. The production environment flags belong to that process. No hosted database or deployment is involved.
+
+The [test](../../scripts/test-database/public-vault.mjs) compares the empty library, drafts, one published article, an unrelated draft edit and withdrawal. It checks both languages, HTML and React Server Component payloads, metadata, cards, categories, discovery documents and disabled legacy writes. Run it against each build when changing the category icon flag.
+
 ## Category links and icons
 
 A parent or child slug change and a move use a single writer transaction. The target path is `parent/child/post` or `parent/post` for a direct assignment. The post keeps its last segment, ID, content, timestamps, tags and publication state. Paths longer than 240 characters, invalid paths and collisions, including those with drafts, abort the change. There are no automatic redirects. Duplicating a post in a subcategory uses its current category path and the last segment of the original URL. The draft gets a unique copy suffix. The original keeps its URL.
