@@ -24,18 +24,6 @@ vi.mock('next/navigation', () => ({
   }),
 }));
 
-vi.mock('next/link', () => ({
-  default: ({
-    children,
-    href,
-    ...props
-  }: ComponentProps<'a'> & { href: string }) => (
-    <a href={href} {...props}>
-      {children}
-    </a>
-  ),
-}));
-
 vi.mock('next/image', () => ({
   default: (
     props: ComponentProps<'img'> & {
@@ -268,12 +256,17 @@ describe('AppShell', () => {
     );
   });
 
-  it('prefers the active edit route over an older stored edit draft', async () => {
+  it('prefers the active edit route and scopes sidebar drafts to the current account', async () => {
     usePathnameMock.mockReturnValue('/de/vault/entries/entry-999');
     window.localStorage.setItem(
       'vault-local:author:edit:entry-999',
       JSON.stringify({ updatedAt: 10, draft: { title: 'Aktiver Eintrag' } })
     );
+    window.localStorage.setItem(
+      'vault-local:other:edit:entry-777',
+      JSON.stringify({ updatedAt: 20, draft: { title: 'Fremder Entwurf' } })
+    );
+    expect(listLocalDrafts('other')[0]?.title).toBe('Fremder Entwurf');
     window.localStorage.setItem(
       'editor-edit-draft',
       JSON.stringify({ scope: 'vault-entry:entry-123' })
@@ -297,6 +290,8 @@ describe('AppShell', () => {
     expect(
       await screen.findByRole('link', { name: 'Aktiver Eintrag' })
     ).toHaveAttribute('href', '/de/vault/entries/entry-999');
+    expect(document.body.innerHTML).not.toContain('Fremder Entwurf');
+    expect(document.querySelector('a[href*="entry-777"]')).toBeNull();
     expect(
       screen.getByRole('link', { name: 'Aktiver Eintrag' })
     ).toHaveAttribute('data-active', '');
