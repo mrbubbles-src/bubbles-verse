@@ -83,6 +83,39 @@ export async function testPublicRead(context) {
   });
   assert.equal(targets.results.length, 1);
   assert.equal(targets.results[0].categoryId, 'published-guide');
+  const browse = { target: publicTarget, mode: 'categories' };
+  const listed = await execute(readOnly, 'search_vault', browse);
+  assert.deepEqual(
+    listed.results.map((category) => category.categoryId),
+    ['published', 'published-guide']
+  );
+  assert.ok(!JSON.stringify(listed).includes('Undisclosed'));
+  assert.deepEqual(
+    (
+      await execute(readOnly, 'search_vault', {
+        ...browse,
+        categoryId: 'published',
+      })
+    ).results,
+    targets.results
+  );
+  assert.deepEqual(
+    (
+      await execute(readOnly, 'search_vault', {
+        ...browse,
+        query: 'Undisclosed',
+      })
+    ).results,
+    []
+  );
+  await assert.rejects(
+    execute(internal, 'search_vault', browse),
+    status('not_found')
+  );
+  await assert.rejects(
+    execute(readOnly, 'search_vault', { ...browse, tags: ['hidden'] }),
+    status('invalid')
+  );
   const results = await execute(readOnly, 'search_vault', query);
   assert.equal(results.results.length, 1);
   const [hit] = results.results;

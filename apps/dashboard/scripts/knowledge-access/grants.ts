@@ -7,6 +7,7 @@ import { sql } from 'drizzle-orm';
 const shared = [
   'scopes()',
   'search(uuid,jsonb)',
+  'categories(uuid,jsonb)',
   'article(uuid,uuid)',
   'linked_articles(uuid,uuid)',
   'prepare(uuid,uuid,text,uuid,uuid)',

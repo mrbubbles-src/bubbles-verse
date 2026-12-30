@@ -44,7 +44,9 @@ export const articleFilters = {
 
 export const searchInput = z
   .strictObject({
-    mode: z.enum(['articles', 'spaces', 'targets']).default('articles'),
+    mode: z
+      .enum(['articles', 'spaces', 'categories', 'targets'])
+      .default('articles'),
     target: internalTarget.optional(),
     ...paging,
     ...articleFilters,
@@ -52,7 +54,7 @@ export const searchInput = z
   .refine(({ mode, target, query, tags, categoryId }) => {
     if (mode === 'spaces') return !target && !categoryId && !tags;
     if (!target) return false;
-    return mode === 'targets'
+    return mode === 'targets' || mode === 'categories'
       ? !tags
       : Boolean(query || categoryId || tags?.length);
   }, 'Select an explicit target and at least one article filter, or discover spaces first.');
@@ -118,9 +120,13 @@ export async function searchInContext(
   { tx, schema }: KnowledgeContext,
   input: Search
 ) {
+  const search =
+    input.mode === 'categories'
+      ? sql`${schema}.knowledge_categories`
+      : sql`${schema}.knowledge_search`;
   const [page] = await tx.execute<{
     result: SearchPage;
-  }>(sql`select ${schema}.knowledge_search(
+  }>(sql`select ${search}(
       ${input.target?.spaceId ?? null}::uuid,${JSON.stringify(pageOptions(input))}::jsonb) as result`);
   return pageResult(input, page?.result);
 }

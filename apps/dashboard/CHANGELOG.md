@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Support optional OAuth connections for MCP with explicit consent, issuer and resource checks, and live per-connection restrictions. Exercise authorization with a disposable Codex client and HTTPS key service.
 - Package the Vault skill with a remote MCP endpoint in a local ZIP. Check portable discovery using the Codex plugin reader.
 - Expose five scoped knowledge operations over versioned HTTP and MCP when a separate agent database login is configured.
+- Let readers browse categories with current releases without a submission grant. Keep empty internal destinations visible only to writers through agent search.
 - Keep independent public article and insight proposals private until the pinned owner approves their exact version and public context.
 - Add `bun run db:test` for the migration and SQL scenarios in an isolated PostgreSQL cluster with a synthetic owner.
 - Exercise the compiled Dashboard and public reader together with `bun run db:test:stack` using local authentication and synthetic proposals.

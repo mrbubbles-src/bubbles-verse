@@ -44,6 +44,9 @@ export async function testRetrieval(context) {
     name: 'Example',
   });
   const categories = { target, mode: 'targets', categoryId: root.categoryId };
+  const browse = { target, mode: 'categories' };
+  const visible = async (extra = {}) =>
+    (await search(agent, { ...browse, ...extra })).results;
   const spaces = await search(agent, { mode: 'spaces' });
   assert.equal(spaces.results.length, 1);
   assert.equal(spaces.results[0].spaceId, spaceId);
@@ -63,6 +66,11 @@ export async function testRetrieval(context) {
       '## Handler\n\nUse `route_handler`.\n\n## Check\n\nTest the route.',
   };
   const pending = await submit(agent, input);
+  assert.deepEqual(await visible(), []);
+  await assert.rejects(
+    search(agent, { ...browse, target: { ...target, spaceId: other.spaceId } }),
+    status('not_found')
+  );
   const foreign = await submit(owner, {
     ...example(other.spaceId),
     title: 'route_handler',
@@ -83,6 +91,32 @@ export async function testRetrieval(context) {
     title: 'route_handler',
   });
   const results = await search(agent, query);
+  const firstCategory = await search(agent, { ...browse, limit: 1 });
+  assert.equal(firstCategory.results[0].categoryId, root.categoryId);
+  assert.ok(firstCategory.nextCursor);
+  const children = await visible({
+    limit: 1,
+    cursor: firstCategory.nextCursor,
+  });
+  assert.deepEqual(children, await visible({ categoryId: root.categoryId }));
+  assert.deepEqual(children, await visible({ query: 'xamp' }));
+  assert.deepEqual(children, [
+    {
+      categoryId: app.categoryId,
+      name: 'Example',
+      parentId: root.categoryId,
+      parentName: 'Collection',
+    },
+  ]);
+  await assert.rejects(
+    search(agent, {
+      ...browse,
+      mode: 'targets',
+      limit: 1,
+      cursor: firstCategory.nextCursor,
+    }),
+    status('conflict')
+  );
   assert.equal(results.results[0].itemId, second.itemId);
   assert(!JSON.stringify(results).includes('editorContent'));
   assert(!JSON.stringify(results).includes('sources'));
@@ -161,6 +195,7 @@ export async function testRetrieval(context) {
     manage({ action: 'set_grants', spaceId, membershipId, expected, actions });
   const original = ['read', 'suggest', 'release_internal'];
   await modify(original, ['suggest']);
+  await assert.rejects(search(agent, browse), status('not_found'));
   await assert.rejects(search(agent, query), status('not_found'));
   await assert.rejects(
     read(agent, { target, itemId: second.itemId }),
@@ -169,6 +204,27 @@ export async function testRetrieval(context) {
   assert.equal((await search(agent, categories)).results.length, 1);
   await modify(['suggest'], ['read']);
   await assert.rejects(search(agent, categories), status('not_found'));
+  assert.deepEqual(await visible({ query: 'Example' }), children);
+  await manage({
+    ...project,
+    action: 'edit_category',
+    categoryId: app.categoryId,
+    name: 'Later name',
+    parentId: root.categoryId,
+  });
+  assert.deepEqual(await visible({ query: 'Example' }), []);
+  assert.equal(
+    (await visible({ query: 'Later' }))[0].categoryId,
+    app.categoryId
+  );
+  await inbox(owner, {
+    action: 'withdraw',
+    itemId: second.itemId,
+    currentRevisionId: second.revisionId,
+    reason: 'Last visible article.',
+    spaceId,
+  });
+  assert.deepEqual(await visible(), []);
   await modify(['read'], original);
   console.log(
     'Verified scoped ranking, category discovery, cursors and revision-bound sections in',

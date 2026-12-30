@@ -8,13 +8,13 @@ Use HTTPS in production. For local development use a trusted loopback origin. Se
 
 The [operations](../../lib/vault/knowledge/agent/operations.ts) share input validation, database functions and return shapes. [Streamable HTTP](../../app/api/mcp/route.ts) at `/api/mcp` supports one finite JSON-RPC exchange per request. MCP discovery requires the connection. Batches and subscriptions are unavailable. Use the SDK's protocol negotiation and send `Accept: application/json, text/event-stream`. Tool responses contain compact JSON text. Inspect `isError` before using it.
 
-| MCP tool              | HTTP path                           | Operation                                                                  |
-| --------------------- | ----------------------------------- | -------------------------------------------------------------------------- |
-| `search_vault`        | `/api/v1/vault/search`              | Search releases or discover permitted spaces and writable categories.      |
-| `get_article`         | `/api/v1/vault/articles/read`       | Read the current release or its outline.                                   |
-| `get_article_section` | `/api/v1/vault/articles/section`    | Read one section at an exact revision.                                     |
-| `submit_article`      | `/api/v1/vault/submissions`         | Propose an article or request a permitted internal release.                |
-| `submit_update`       | `/api/v1/vault/submissions/updates` | Replace a section at an exact base revision using the same release policy. |
+| MCP tool              | HTTP path                           | Operation                                                                    |
+| --------------------- | ----------------------------------- | ---------------------------------------------------------------------------- |
+| `search_vault`        | `/api/v1/vault/search`              | Search releases, discover spaces or browse readable and writable categories. |
+| `get_article`         | `/api/v1/vault/articles/read`       | Read the current release or its outline.                                     |
+| `get_article_section` | `/api/v1/vault/articles/section`    | Read one section at an exact revision.                                       |
+| `submit_article`      | `/api/v1/vault/submissions`         | Propose an article or request a permitted internal release.                  |
+| `submit_update`       | `/api/v1/vault/submissions/updates` | Replace a section at an exact base revision using the same release policy.   |
 
 See [finding knowledge](knowledge-spaces.md#finding-knowledge) and [submissions and retries](knowledge-inbox.md#submit). The server checks authorization on every operation. A changed membership, disabled account or revoked token takes effect without restarting a client. A release must have both grants and an explicit `internal_if_allowed` intent.
 
@@ -44,7 +44,9 @@ The [owner's reference commands](knowledge-inbox.md#optional-private-references)
 
 ## Public reads
 
-Use `{ "kind": "public" }` as the entire target with an explicit `publicActions` read grant. The public website remains available without credentials. The [public search projection](../../drizzle/0023_vault_knowledge_public_read.sql) selects published Vault entries before ranking. A public agent may filter by `articleType` of `knowledge_article` or `development_insight`. Existing posts default to `knowledge_article`. Public target discovery requires `suggest` and only returns child categories with a live entry.
+Use `{ "kind": "public" }` as the entire target with an explicit `publicActions` read grant. The public website remains available without credentials. The [public search projection](../../drizzle/0023_vault_knowledge_public_read.sql) selects published Vault entries before ranking. A public agent may filter by `articleType` of `knowledge_article` or `development_insight`. Existing posts default to `knowledge_article`.
+
+Use `mode: "categories"` with `read` on the selected target to browse categories with current articles and their parents. Pass `categoryId` for a parent's immediate children or `query` to filter by category name. Use `mode: "targets"` with `suggest` for submission destinations. Public destinations are limited to child categories with a live entry. An internal writer can also discover empty categories in the chosen space.
 
 Public item IDs are existing text identifiers. Pass the returned opaque `revisionId` unchanged. [The read adapter](../../lib/vault/knowledge/publications/reader.ts) returns approved Markdown or extracts text from the existing serializer's public representation without evaluating MDX. For unsupported rich content it returns a read-only excerpt and the article slug. Editor state, review records, identity fields and internal targets stay off this interface.
 

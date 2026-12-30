@@ -56,6 +56,13 @@ export const testCodex = (context) =>
       ]);
       const input = { ...example(spaceId), title: 'Loopback check' };
       const { target } = input;
+      const categories = await call('search_vault', {
+        target: { kind: 'public' },
+        mode: 'categories',
+      });
+      assert.ok(
+        categories.results.some((item) => item.categoryId === 'published-guide')
+      );
       const spaces = await call('search_vault', { mode: 'spaces' });
       assert.deepEqual(
         spaces.results.map((space) => space.spaceId),

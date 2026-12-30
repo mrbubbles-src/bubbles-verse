@@ -19,7 +19,7 @@ import { articleType, publicId, publicVersion } from './fields';
 
 export const publicSearch = z
   .strictObject({
-    mode: z.enum(['articles', 'targets']).default('articles'),
+    mode: z.enum(['articles', 'categories', 'targets']).default('articles'),
     target: publicTarget,
     ...paging,
     tags: articleFilters.tags,
@@ -27,7 +27,7 @@ export const publicSearch = z
     categoryId: publicId.optional(),
   })
   .refine((input) =>
-    input.mode === 'targets'
+    input.mode === 'targets' || input.mode === 'categories'
       ? !input.articleType && !input.tags
       : Boolean(
           input.query ||
@@ -54,10 +54,14 @@ export async function searchPublic(
   { tx, schema }: KnowledgeContext,
   input: z.infer<typeof publicSearch>
 ) {
+  const options = sql`${JSON.stringify(pageOptions(input))}::jsonb`;
+  const search =
+    input.mode === 'categories'
+      ? sql`${schema}.knowledge_categories(null::uuid,${options})`
+      : sql`${schema}.knowledge_public_search(${options})`;
   const [page] = await tx.execute<{
     result: SearchPage;
-  }>(sql`select ${schema}.knowledge_public_search(
-    ${JSON.stringify(pageOptions(input))}::jsonb) as result`);
+  }>(sql`select ${search} as result`);
   return pageResult(input, page?.result);
 }
 
