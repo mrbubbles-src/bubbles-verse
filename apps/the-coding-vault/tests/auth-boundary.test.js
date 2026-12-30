@@ -12,6 +12,7 @@ const flags = {
 const where = mock();
 const visibleEntry = mock();
 const values = mock();
+const insertResult = mock();
 const compare = mock();
 const issueSession = mock();
 const currentUser = mock();
@@ -57,7 +58,10 @@ beforeEach(() => {
   visibleEntry.mockReset().mockResolvedValue({ id: 'public' });
   compare.mockReset().mockResolvedValue(true);
   issueSession.mockReset().mockResolvedValue('test-session');
-  values.mockReset().mockResolvedValue(undefined);
+  insertResult.mockReset().mockResolvedValue([{ id: 'new-draft' }]);
+  values.mockReset().mockReturnValue({
+    onConflictDoNothing: () => ({ returning: insertResult }),
+  });
 });
 afterEach(() => mock.restore());
 
@@ -152,12 +156,44 @@ test('saves only supported draft fields for the signed-in author', async () => {
     request({ ...draft, authorId: 'other', published: true })
   );
   expect(result.status).toBe(200);
+  expect(values).toHaveBeenCalledTimes(1);
   expect(values).toHaveBeenCalledWith({
     ...draft,
     authorId: user.id,
     content,
     order: 1,
   });
+});
+
+test('a guest slug collision saves a separate draft with the same response', async () => {
+  const first = await saveEntry(request(draft));
+  insertResult.mockResolvedValueOnce([]);
+  const duplicate = await saveEntry(
+    request({ ...draft, authorId: 'other', published: true })
+  );
+  expect(duplicate.status).toBe(first.status);
+  expect(await duplicate.text()).toBe(await first.text());
+  expect(values).toHaveBeenCalledTimes(3);
+  expect(values.mock.calls[2][0]).toEqual({
+    ...draft,
+    slug: expect.stringMatching(/^test-[a-f0-9-]{36}$/),
+    content,
+    authorId: user.id,
+    order: 1,
+  });
+});
+
+test('a guest slug collision only reports success if the second insert succeeds', async () => {
+  insertResult.mockResolvedValueOnce([]);
+  values
+    .mockReturnValueOnce({
+      onConflictDoNothing: () => ({ returning: insertResult }),
+    })
+    .mockRejectedValueOnce(new Error('private database detail'));
+  const failed = await saveEntry(request(draft));
+  expect(failed.status).toBe(500);
+  expect(await failed.text()).not.toContain('private database detail');
+  expect(values).toHaveBeenCalledTimes(2);
 });
 
 test('rejects a missing session before any storage access', async () => {
@@ -324,8 +360,9 @@ test('rejects cross-origin form submissions and keeps persistence errors private
   form.headers.set('content-type', 'text/plain');
   expect((await saveEntry(form)).status).toBe(415);
   expect(values).not.toHaveBeenCalled();
-  values.mockRejectedValue(new Error('private database details'));
+  insertResult.mockRejectedValue(new Error('private database details'));
   const failure = await saveEntry(request(draft));
+  expect(values).toHaveBeenCalledTimes(1);
   expect(failure.status).toBe(500);
   expect(await failure.json()).toEqual({
     message: 'Der Eintrag konnte nicht gespeichert werden.',

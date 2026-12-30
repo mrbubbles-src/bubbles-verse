@@ -6,6 +6,8 @@ import {
   isDatabaseFallbackEnabled,
 } from '@/lib/runtime-fallbacks';
 
+import { randomUUID } from 'node:crypto';
+
 import { NextResponse } from 'next/server';
 
 import { z } from 'zod';
@@ -97,6 +99,7 @@ export async function POST(req: Request) {
         { status: 403 }
       );
     const { db } = await import('@/drizzle/db');
+    const submission = { ...parsed.data, authorId: author.id };
     if (author.role === 'GUEST') {
       const visible = await db.query.vaultEntries.findFirst({
         columns: { id: true },
@@ -111,10 +114,21 @@ export async function POST(req: Request) {
           { message: 'Zugriff verweigert.' },
           { status: 403 }
         );
-    }
-    await db
-      .insert(vaultEntries)
-      .values({ ...parsed.data, authorId: author.id });
+      // Guest slugs are proposals. Keep the requested value when free and
+      // save a separate draft on collision without identifying another entry.
+      const [created] = await db
+        .insert(vaultEntries)
+        .values(submission)
+        .onConflictDoNothing({ target: vaultEntries.slug })
+        .returning({ id: vaultEntries.id });
+      if (!created) {
+        const prefix = Array.from(submission.slug).slice(0, 150).join('');
+        await db.insert(vaultEntries).values({
+          ...submission,
+          slug: prefix + '-' + randomUUID(),
+        });
+      }
+    } else await db.insert(vaultEntries).values(submission);
     return NextResponse.json({ message: 'Eintrag gespeichert.' });
   } catch {
     return NextResponse.json(
