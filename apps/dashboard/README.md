@@ -80,9 +80,9 @@ Run `bun run db:test` with PostgreSQL 17 tools on your path to exercise the [SQL
 
 Run `bun run db:test:knowledge` for the [internal Knowledge Space services](docs/development/knowledge-spaces.md). Their Dashboard endpoints require a dedicated database login and a verified session. The [API and MCP endpoints](docs/development/knowledge-api.md) have a separate agent login. The [synthetic MCP pilot](docs/development/vault-agents.md) is a separate test with no database access.
 
-Follow [Activating Vault knowledge](docs/development/knowledge-activation.md) for role provisioning, owner binding, first-client checks and shutdown.
+Follow [Activating Vault knowledge](docs/development/knowledge-activation.md) for role provisioning, owner binding, first-client checks and shutdown. [Optional MCP OAuth](docs/development/knowledge-oauth.md) describes the external issuer contract and consent tests.
 
-After building `apps/the-coding-vault`, use `bun run db:test:stack` for the [compiled Dashboard and reader scenario](docs/development/knowledge-activation.md#local-publication-test). This replaces the local Dashboard build with a test build.
+After building `apps/the-coding-vault`, use `bun run db:test:stack` with OpenSSL on your PATH for the [compiled Dashboard and reader scenario](docs/development/knowledge-activation.md#local-publication-test). This replaces the local Dashboard build with a test build.
 
 Vitest runs `.test.ts` files in the Node environment and `.test.tsx` files in jsdom. Both projects share Next.js mocks. Only the DOM project loads Testing Library and the media query stub. Use `bun run test:run --project node` or `--project dom` for focused checks.
 

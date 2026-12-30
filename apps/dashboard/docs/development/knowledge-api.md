@@ -4,7 +4,7 @@ These optional endpoints run inside the Dashboard. They require the [separate ag
 
 ## Transport
 
-Use HTTPS in production. For local development use a trusted loopback origin. Send `Authorization: Bearer <personal token>` from a secret store. A connection is valid for one audience, `api` or `mcp`. Keep tokens out of URLs, prompts, skills and logs. Disable request and response body collection at proxies and in error reporting. Requests are JSON POSTs up to 96 KiB without query parameters or cookies. Responses are private and uncached.
+Use HTTPS in production. For local development use a trusted loopback origin. Send `Authorization: Bearer <personal token>` from a secret store. A personal key is valid for one audience, `api` or `mcp`. MCP also supports [dedicated OAuth connections](knowledge-oauth.md) when configured. Keep tokens out of URLs, prompts, skills and logs. Disable request and response body collection at proxies and in error reporting. Requests are JSON POSTs up to 96 KiB without query parameters or cookies. Responses are private and uncached.
 
 The [operations](../../lib/vault/knowledge/agent/operations.ts) share input validation, database functions and return shapes. [Streamable HTTP](../../app/api/mcp/route.ts) at `/api/mcp` supports one finite JSON-RPC exchange per request. MCP discovery requires the connection. Batches and subscriptions are unavailable. Use the SDK's protocol negotiation and send `Accept: application/json, text/event-stream`. Tool responses contain compact JSON text. Inspect `isError` before using it.
 
@@ -34,7 +34,7 @@ bearer_token_env_var = "CODING_VAULT_TOKEN"
 
 Run `bun run db:test:codex` with PostgreSQL 17 tools and a recent Codex CLI supporting `app-server`. The [client scenario](../../scripts/test-database/knowledge-codex.mjs) creates an isolated home, copies the skill, and starts an ephemeral client with a temporary MCP connection. It checks discovery and invokes all five tools without a model turn. It verifies retries, direct release, section changes and a live downgrade on the same connection. No real credentials or client configuration are used. This does not test interactive client confirmation or cancellation.
 
-A private hosted plugin can package the skill and transport metadata. The connection must still map to an independently authorized identity and a limited server-side grant. The direct bearer endpoint does not implement an OAuth authorization server. Do not copy personal bearer values into plugin manifests or assume the synthetic hosted pilot can access this service.
+A private hosted plugin can package the skill and transport metadata. The connection must still map to an independently authorized identity and a limited server-side grant. The Dashboard verifies access tokens from a separately configured authorization server. Do not copy personal bearer values into plugin manifests or assume the synthetic hosted pilot can access this service.
 
 ## Public reads
 
