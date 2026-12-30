@@ -26,3 +26,5 @@ Use the relevant authorized connection. A test pilot with two fixed-sample tools
 ## Separate public work
 
 An internal audit and a public insight are independent documents. Only prepare a public version when requested. Derive a general principle with a fresh example and search using generic terms only. Omit internal names, IDs, paths, links, source references, real metrics and attribution clues from every public-facing field. Keep the public draft separate from internal history. No tool may approve a public release. Report the two results separately.
+
+Use the entire target `{ "kind": "public" }`. Check for duplicates first. Keep `intent` at `review_only`. For a new post specify `articleType` as `development_insight` for a transferable finding or `knowledge_article` for reference material. Use a public child category returned by the tool or null for a later editorial choice. Omit `sources`, slugs and private references. Use a distinct request ID. For an update include the public article ID, exact base revision and section. If a rich legacy article only has a read-only excerpt, leave it for the human editor. A public receipt always means pending review.

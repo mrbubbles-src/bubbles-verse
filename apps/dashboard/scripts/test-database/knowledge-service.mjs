@@ -9,6 +9,7 @@ import { knowledgeActors, withKnowledgeLogin } from './knowledge-accounts.mjs';
 import { testApi } from './knowledge-api.mjs';
 import { testCodex } from './knowledge-codex.mjs';
 import { testCredentials } from './knowledge-credentials.mjs';
+import { testPublicProposals } from './knowledge-public-proposals.mjs';
 import { testPublicRead } from './knowledge-public.mjs';
 import { testRetrieval } from './knowledge-retrieval.mjs';
 import { testReview } from './knowledge-review.mjs';
@@ -88,6 +89,7 @@ await withTestDatabase(async (db, port) => {
           await testReview(context);
           await testApi(context);
           await testPublicRead(context);
+          await testPublicProposals(context);
           if (scope === 'dev' && process.argv.includes('--codex'))
             await testCodex(context);
           const library = await manage({

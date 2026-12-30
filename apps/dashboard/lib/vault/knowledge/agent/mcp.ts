@@ -17,9 +17,9 @@ const descriptions: Record<Name, string> = {
   get_article_section:
     'Read one section at the selected revision. If it changed, fetch the outline again.',
   submit_article:
-    'Submit one new article after an explicit save request. Use a fresh requestId. Default to review. An internal_if_allowed request can immediately release to that internal space.',
+    'Submit one new article after an explicit save request. Use a fresh requestId. For public work provide articleType and omit sources. All public changes require personal review. An internal_if_allowed request can immediately release to that internal space.',
   submit_update:
-    'Replace one section, including its heading, at an exact base revision after an explicit request. An internal_if_allowed request can immediately replace the current internal release.',
+    'Replace one section, including its heading, at an exact base revision after an explicit request. An internal_if_allowed request can immediately replace the current internal release. Public changes always await review.',
 };
 
 function tools(context: KnowledgeContext) {

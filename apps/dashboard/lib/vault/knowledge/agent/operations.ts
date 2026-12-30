@@ -5,7 +5,6 @@ import type { z } from 'zod';
 import type { KnowledgeContext } from '../database';
 import { KnowledgeError } from '../database';
 import { knowledgeReply } from '../responses';
-import { articleUpdate, newArticle, submitInContext } from '../submissions';
 import {
   articleSchema,
   read,
@@ -15,6 +14,7 @@ import {
   sectionSchema,
 } from './read';
 import { agentRequest } from './request';
+import { create, createSchema, update, updateSchema } from './write';
 
 function operation<S extends z.ZodType>(
   schema: S,
@@ -34,8 +34,8 @@ export const operations = {
   search_vault: operation(searchSchema, search),
   get_article: operation(articleSchema, read),
   get_article_section: operation(sectionSchema, section),
-  submit_article: operation(newArticle, submitInContext),
-  submit_update: operation(articleUpdate, submitInContext),
+  submit_article: operation(createSchema, create),
+  submit_update: operation(updateSchema, update),
 };
 
 export function apiRequest(request: Request, name: keyof typeof operations) {
