@@ -120,6 +120,13 @@
       "when": 1798588931823,
       "tag": "0016_vault_knowledge_access",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798589977706,
+      "tag": "0017_vault_knowledge_inbox",
+      "breakpoints": true
     }
   ]
 }

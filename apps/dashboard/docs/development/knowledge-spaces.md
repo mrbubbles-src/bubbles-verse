@@ -10,6 +10,10 @@
 - `knowledge_items` binds an internal item to a space and author membership. `knowledge_revisions` stores immutable editor documents, server-rendered Markdown, tags and sources. A revision can only refer to a category and contributor from its own space. Its base belongs to the same item.
 - `knowledge_releases` points at exactly one revision per released item. An item without a pointer has no current release. A new revision alone never replaces what readers see. Internal releases have no website URL.
 
+[Migration 0017](../../drizzle/0017_vault_knowledge_inbox.sql) separates the original submission from the current review candidate in `knowledge_proposals`. A retry key is unique per membership and connection, including session submissions with no connection. Final decisions and `knowledge_events` are immutable. Changes to a candidate preserve its original submission.
+
+`knowledge_credentials` binds a digest to one account, purpose, audience and expiry. `credential_grants` names a specific membership for each permitted action. `credential_events` records connection changes. Revocation is permanent. These five tables have RLS enabled and no direct application grants.
+
 ## Session roles
 
 [Migration 0016](../../drizzle/0016_vault_knowledge_access.sql) adds separate non-login reader and manager roles per environment. No application login receives them automatically. Provision only a dedicated server login for one environment with no direct permissions, no inheritance and permission to switch to the specified roles. Never give these roles to the website reader, an existing writer, a client token or a Supabase API role.

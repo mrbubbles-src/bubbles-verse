@@ -15,6 +15,9 @@ declare
   second_item uuid := gen_random_uuid();
   initial uuid := gen_random_uuid();
   next_version uuid := gen_random_uuid();
+  credential uuid := gen_random_uuid();
+  proposal uuid := gen_random_uuid();
+  retry uuid := gen_random_uuid();
 begin
   foreach area in array array['coding_vault_dev','coding_vault_prod'] loop
     perform set_config('search_path', area || ',pg_catalog', true);
@@ -97,6 +100,41 @@ begin
     update knowledge_releases set "revisionId"=next_version where "itemId"=item;
     if (select count(*) from knowledge_revisions where "itemId"=item) <> 2
       then raise exception 'Pointer change lost history'; end if;
+    insert into knowledge_credentials(id,"authUserId","githubProviderId",label,audience,digest,"expiresAt")
+      values (credential,account,'1001','Limited','api',repeat('f',64),now()+interval '1 day');
+    begin
+      insert into credential_grants values(credential,membership,'review');
+      raise exception 'Delegated review';
+    exception when check_violation then null; end;
+    update knowledge_credentials set "revokedAt"=now() where id=credential;
+    begin
+      update knowledge_credentials set "revokedAt"=null where id=credential;
+      raise exception 'Credential resurrected';
+    exception when check_violation then null; end;
+    insert into knowledge_proposals(id,"spaceId","itemId","submittedRevisionId","candidateRevisionId",
+      "submittedByMembershipId","requestId","payloadHash",reason,status)
+      values(proposal,first_space,item,initial,next_version,membership,retry,repeat('0',64),'Proposal','pending_review');
+    begin
+      insert into knowledge_proposals("spaceId","itemId","submittedRevisionId","candidateRevisionId",
+        "submittedByMembershipId","requestId","payloadHash",reason,status)
+        values(first_space,item,initial,next_version,membership,retry,repeat('0',64),'Retry','pending_review');
+      raise exception 'Duplicate human submission';
+    exception when unique_violation then null; end;
+    begin
+      update knowledge_proposals set "submittedRevisionId"=next_version where id=proposal;
+      raise exception 'Changed original';
+    exception when check_violation then null; end;
+    update knowledge_proposals set status='accepted' where id=proposal;
+    begin
+      update knowledge_proposals set status='rejected' where id=proposal;
+      raise exception 'Rewrote review';
+    exception when check_violation then null; end;
+    insert into knowledge_events("spaceId","itemId","revisionId","proposalId","actorMembershipId",event)
+      values(first_space,item,next_version,proposal,membership,'accepted');
+    begin
+      delete from knowledge_events where "proposalId"=proposal;
+      raise exception 'Deleted event';
+    exception when check_violation then null; end;
     update space_memberships set "revokedAt"=now() where id=membership;
     begin
       update space_memberships set "revokedAt"=null where id=membership;
