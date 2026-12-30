@@ -129,10 +129,7 @@
       "compositePrimaryKeys": {
         "dashboard_github_allowlist_pkey": {
           "name": "dashboard_github_allowlist_pkey",
-          "columns": [
-            "github_username",
-            "email"
-          ]
+          "columns": ["github_username", "email"]
         }
       },
       "uniqueConstraints": {},
@@ -220,12 +217,8 @@
           "name": "profile_social_links_profileId_profiles_id_fk",
           "tableFrom": "profile_social_links",
           "tableTo": "profiles",
-          "columnsFrom": [
-            "profileId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["profileId"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -518,12 +511,8 @@
           "name": "content_items_appModuleId_app_modules_id_fk",
           "tableFrom": "content_items",
           "tableTo": "app_modules",
-          "columnsFrom": [
-            "appModuleId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["appModuleId"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -531,12 +520,8 @@
           "name": "content_items_authorProfileId_profiles_id_fk",
           "tableFrom": "content_items",
           "tableTo": "profiles",
-          "columnsFrom": [
-            "authorProfileId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["authorProfileId"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -544,12 +529,8 @@
           "name": "content_items_createdByProfileId_profiles_id_fk",
           "tableFrom": "content_items",
           "tableTo": "profiles",
-          "columnsFrom": [
-            "createdByProfileId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["createdByProfileId"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -557,12 +538,8 @@
           "name": "content_items_updatedByProfileId_profiles_id_fk",
           "tableFrom": "content_items",
           "tableTo": "profiles",
-          "columnsFrom": [
-            "updatedByProfileId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["updatedByProfileId"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -638,12 +615,8 @@
           "tableFrom": "content_item_tags",
           "tableTo": "content_items",
           "schemaTo": "blog_dev",
-          "columnsFrom": [
-            "contentItemId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["contentItemId"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -826,12 +799,8 @@
           "name": "content_items_appModuleId_app_modules_id_fk",
           "tableFrom": "content_items",
           "tableTo": "app_modules",
-          "columnsFrom": [
-            "appModuleId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["appModuleId"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -839,12 +808,8 @@
           "name": "content_items_authorProfileId_profiles_id_fk",
           "tableFrom": "content_items",
           "tableTo": "profiles",
-          "columnsFrom": [
-            "authorProfileId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["authorProfileId"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -852,12 +817,8 @@
           "name": "content_items_createdByProfileId_profiles_id_fk",
           "tableFrom": "content_items",
           "tableTo": "profiles",
-          "columnsFrom": [
-            "createdByProfileId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["createdByProfileId"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -865,12 +826,8 @@
           "name": "content_items_updatedByProfileId_profiles_id_fk",
           "tableFrom": "content_items",
           "tableTo": "profiles",
-          "columnsFrom": [
-            "updatedByProfileId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["updatedByProfileId"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -946,12 +903,8 @@
           "tableFrom": "content_item_tags",
           "tableTo": "content_items",
           "schemaTo": "blog_prod",
-          "columnsFrom": [
-            "contentItemId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["contentItemId"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1049,12 +1002,8 @@
           "tableFrom": "vault_categories",
           "tableTo": "vault_categories",
           "schemaTo": "coding_vault_dev",
-          "columnsFrom": [
-            "parentId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["parentId"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -1108,12 +1057,8 @@
           "tableFrom": "vault_entries",
           "tableTo": "content_items",
           "schemaTo": "coding_vault_dev",
-          "columnsFrom": [
-            "contentItemId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["contentItemId"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1122,12 +1067,8 @@
           "tableFrom": "vault_entries",
           "tableTo": "vault_categories",
           "schemaTo": "coding_vault_dev",
-          "columnsFrom": [
-            "primaryCategoryId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["primaryCategoryId"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -1310,12 +1251,8 @@
           "name": "content_items_appModuleId_app_modules_id_fk",
           "tableFrom": "content_items",
           "tableTo": "app_modules",
-          "columnsFrom": [
-            "appModuleId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["appModuleId"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -1323,12 +1260,8 @@
           "name": "content_items_authorProfileId_profiles_id_fk",
           "tableFrom": "content_items",
           "tableTo": "profiles",
-          "columnsFrom": [
-            "authorProfileId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["authorProfileId"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -1336,12 +1269,8 @@
           "name": "content_items_createdByProfileId_profiles_id_fk",
           "tableFrom": "content_items",
           "tableTo": "profiles",
-          "columnsFrom": [
-            "createdByProfileId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["createdByProfileId"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -1349,12 +1278,8 @@
           "name": "content_items_updatedByProfileId_profiles_id_fk",
           "tableFrom": "content_items",
           "tableTo": "profiles",
-          "columnsFrom": [
-            "updatedByProfileId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["updatedByProfileId"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -1430,12 +1355,8 @@
           "tableFrom": "content_item_tags",
           "tableTo": "content_items",
           "schemaTo": "coding_vault_dev",
-          "columnsFrom": [
-            "contentItemId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["contentItemId"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1533,12 +1454,8 @@
           "tableFrom": "vault_categories",
           "tableTo": "vault_categories",
           "schemaTo": "coding_vault_prod",
-          "columnsFrom": [
-            "parentId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["parentId"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -1592,12 +1509,8 @@
           "tableFrom": "vault_entries",
           "tableTo": "content_items",
           "schemaTo": "coding_vault_prod",
-          "columnsFrom": [
-            "contentItemId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["contentItemId"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1606,12 +1519,8 @@
           "tableFrom": "vault_entries",
           "tableTo": "vault_categories",
           "schemaTo": "coding_vault_prod",
-          "columnsFrom": [
-            "primaryCategoryId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["primaryCategoryId"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -1794,12 +1703,8 @@
           "name": "content_items_appModuleId_app_modules_id_fk",
           "tableFrom": "content_items",
           "tableTo": "app_modules",
-          "columnsFrom": [
-            "appModuleId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["appModuleId"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -1807,12 +1712,8 @@
           "name": "content_items_authorProfileId_profiles_id_fk",
           "tableFrom": "content_items",
           "tableTo": "profiles",
-          "columnsFrom": [
-            "authorProfileId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["authorProfileId"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -1820,12 +1721,8 @@
           "name": "content_items_createdByProfileId_profiles_id_fk",
           "tableFrom": "content_items",
           "tableTo": "profiles",
-          "columnsFrom": [
-            "createdByProfileId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["createdByProfileId"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -1833,12 +1730,8 @@
           "name": "content_items_updatedByProfileId_profiles_id_fk",
           "tableFrom": "content_items",
           "tableTo": "profiles",
-          "columnsFrom": [
-            "updatedByProfileId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["updatedByProfileId"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -1914,12 +1807,8 @@
           "tableFrom": "content_item_tags",
           "tableTo": "content_items",
           "schemaTo": "coding_vault_prod",
-          "columnsFrom": [
-            "contentItemId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["contentItemId"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1954,12 +1843,8 @@
           "tableFrom": "space_grants",
           "tableTo": "space_memberships",
           "schemaTo": "coding_vault_dev",
-          "columnsFrom": [
-            "membershipId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["membershipId"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1967,10 +1852,7 @@
       "compositePrimaryKeys": {
         "space_grants_membershipId_action_pk": {
           "name": "space_grants_membershipId_action_pk",
-          "columns": [
-            "membershipId",
-            "action"
-          ]
+          "columns": ["membershipId", "action"]
         }
       },
       "uniqueConstraints": {},
@@ -2021,14 +1903,8 @@
           "tableFrom": "knowledge_items",
           "tableTo": "space_memberships",
           "schemaTo": "coding_vault_dev",
-          "columnsFrom": [
-            "spaceId",
-            "authorMembershipId"
-          ],
-          "columnsTo": [
-            "spaceId",
-            "id"
-          ],
+          "columnsFrom": ["spaceId", "authorMembershipId"],
+          "columnsTo": ["spaceId", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -2038,10 +1914,7 @@
         "knowledge_item_identity": {
           "name": "knowledge_item_identity",
           "nullsNotDistinct": false,
-          "columns": [
-            "spaceId",
-            "id"
-          ]
+          "columns": ["spaceId", "id"]
         }
       },
       "policies": {},
@@ -2121,12 +1994,8 @@
           "tableFrom": "space_memberships",
           "tableTo": "knowledge_spaces",
           "schemaTo": "coding_vault_dev",
-          "columnsFrom": [
-            "spaceId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["spaceId"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -2136,10 +2005,7 @@
         "space_membership_identity": {
           "name": "space_membership_identity",
           "nullsNotDistinct": false,
-          "columns": [
-            "spaceId",
-            "id"
-          ]
+          "columns": ["spaceId", "id"]
         }
       },
       "policies": {},
@@ -2257,16 +2123,8 @@
           "tableFrom": "knowledge_releases",
           "tableTo": "knowledge_revisions",
           "schemaTo": "coding_vault_dev",
-          "columnsFrom": [
-            "spaceId",
-            "itemId",
-            "revisionId"
-          ],
-          "columnsTo": [
-            "spaceId",
-            "itemId",
-            "id"
-          ],
+          "columnsFrom": ["spaceId", "itemId", "revisionId"],
+          "columnsTo": ["spaceId", "itemId", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2275,14 +2133,8 @@
           "tableFrom": "knowledge_releases",
           "tableTo": "space_memberships",
           "schemaTo": "coding_vault_dev",
-          "columnsFrom": [
-            "spaceId",
-            "releasedByMembershipId"
-          ],
-          "columnsTo": [
-            "spaceId",
-            "id"
-          ],
+          "columnsFrom": ["spaceId", "releasedByMembershipId"],
+          "columnsTo": ["spaceId", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -2410,14 +2262,8 @@
           "tableFrom": "knowledge_revisions",
           "tableTo": "knowledge_items",
           "schemaTo": "coding_vault_dev",
-          "columnsFrom": [
-            "spaceId",
-            "itemId"
-          ],
-          "columnsTo": [
-            "spaceId",
-            "id"
-          ],
+          "columnsFrom": ["spaceId", "itemId"],
+          "columnsTo": ["spaceId", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2426,14 +2272,8 @@
           "tableFrom": "knowledge_revisions",
           "tableTo": "space_memberships",
           "schemaTo": "coding_vault_dev",
-          "columnsFrom": [
-            "spaceId",
-            "createdByMembershipId"
-          ],
-          "columnsTo": [
-            "spaceId",
-            "id"
-          ],
+          "columnsFrom": ["spaceId", "createdByMembershipId"],
+          "columnsTo": ["spaceId", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2442,14 +2282,8 @@
           "tableFrom": "knowledge_revisions",
           "tableTo": "space_categories",
           "schemaTo": "coding_vault_dev",
-          "columnsFrom": [
-            "spaceId",
-            "categoryId"
-          ],
-          "columnsTo": [
-            "spaceId",
-            "id"
-          ],
+          "columnsFrom": ["spaceId", "categoryId"],
+          "columnsTo": ["spaceId", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2458,16 +2292,8 @@
           "tableFrom": "knowledge_revisions",
           "tableTo": "knowledge_revisions",
           "schemaTo": "coding_vault_dev",
-          "columnsFrom": [
-            "spaceId",
-            "itemId",
-            "baseRevisionId"
-          ],
-          "columnsTo": [
-            "spaceId",
-            "itemId",
-            "id"
-          ],
+          "columnsFrom": ["spaceId", "itemId", "baseRevisionId"],
+          "columnsTo": ["spaceId", "itemId", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -2477,11 +2303,7 @@
         "knowledge_revision_identity": {
           "name": "knowledge_revision_identity",
           "nullsNotDistinct": false,
-          "columns": [
-            "spaceId",
-            "itemId",
-            "id"
-          ]
+          "columns": ["spaceId", "itemId", "id"]
         }
       },
       "policies": {},
@@ -2620,12 +2442,8 @@
           "tableFrom": "space_categories",
           "tableTo": "knowledge_spaces",
           "schemaTo": "coding_vault_dev",
-          "columnsFrom": [
-            "spaceId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["spaceId"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2634,16 +2452,8 @@
           "tableFrom": "space_categories",
           "tableTo": "space_categories",
           "schemaTo": "coding_vault_dev",
-          "columnsFrom": [
-            "spaceId",
-            "parentId",
-            "requiresRoot"
-          ],
-          "columnsTo": [
-            "spaceId",
-            "id",
-            "isRoot"
-          ],
+          "columnsFrom": ["spaceId", "parentId", "requiresRoot"],
+          "columnsTo": ["spaceId", "id", "isRoot"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -2653,19 +2463,12 @@
         "space_category_identity": {
           "name": "space_category_identity",
           "nullsNotDistinct": false,
-          "columns": [
-            "spaceId",
-            "id"
-          ]
+          "columns": ["spaceId", "id"]
         },
         "space_category_root": {
           "name": "space_category_root",
           "nullsNotDistinct": false,
-          "columns": [
-            "spaceId",
-            "id",
-            "isRoot"
-          ]
+          "columns": ["spaceId", "id", "isRoot"]
         }
       },
       "policies": {},
@@ -2766,12 +2569,8 @@
           "tableFrom": "space_grants",
           "tableTo": "space_memberships",
           "schemaTo": "coding_vault_prod",
-          "columnsFrom": [
-            "membershipId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["membershipId"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -2779,10 +2578,7 @@
       "compositePrimaryKeys": {
         "space_grants_membershipId_action_pk": {
           "name": "space_grants_membershipId_action_pk",
-          "columns": [
-            "membershipId",
-            "action"
-          ]
+          "columns": ["membershipId", "action"]
         }
       },
       "uniqueConstraints": {},
@@ -2833,14 +2629,8 @@
           "tableFrom": "knowledge_items",
           "tableTo": "space_memberships",
           "schemaTo": "coding_vault_prod",
-          "columnsFrom": [
-            "spaceId",
-            "authorMembershipId"
-          ],
-          "columnsTo": [
-            "spaceId",
-            "id"
-          ],
+          "columnsFrom": ["spaceId", "authorMembershipId"],
+          "columnsTo": ["spaceId", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -2850,10 +2640,7 @@
         "knowledge_item_identity": {
           "name": "knowledge_item_identity",
           "nullsNotDistinct": false,
-          "columns": [
-            "spaceId",
-            "id"
-          ]
+          "columns": ["spaceId", "id"]
         }
       },
       "policies": {},
@@ -2933,12 +2720,8 @@
           "tableFrom": "space_memberships",
           "tableTo": "knowledge_spaces",
           "schemaTo": "coding_vault_prod",
-          "columnsFrom": [
-            "spaceId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["spaceId"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -2948,10 +2731,7 @@
         "space_membership_identity": {
           "name": "space_membership_identity",
           "nullsNotDistinct": false,
-          "columns": [
-            "spaceId",
-            "id"
-          ]
+          "columns": ["spaceId", "id"]
         }
       },
       "policies": {},
@@ -3069,16 +2849,8 @@
           "tableFrom": "knowledge_releases",
           "tableTo": "knowledge_revisions",
           "schemaTo": "coding_vault_prod",
-          "columnsFrom": [
-            "spaceId",
-            "itemId",
-            "revisionId"
-          ],
-          "columnsTo": [
-            "spaceId",
-            "itemId",
-            "id"
-          ],
+          "columnsFrom": ["spaceId", "itemId", "revisionId"],
+          "columnsTo": ["spaceId", "itemId", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -3087,14 +2859,8 @@
           "tableFrom": "knowledge_releases",
           "tableTo": "space_memberships",
           "schemaTo": "coding_vault_prod",
-          "columnsFrom": [
-            "spaceId",
-            "releasedByMembershipId"
-          ],
-          "columnsTo": [
-            "spaceId",
-            "id"
-          ],
+          "columnsFrom": ["spaceId", "releasedByMembershipId"],
+          "columnsTo": ["spaceId", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -3222,14 +2988,8 @@
           "tableFrom": "knowledge_revisions",
           "tableTo": "knowledge_items",
           "schemaTo": "coding_vault_prod",
-          "columnsFrom": [
-            "spaceId",
-            "itemId"
-          ],
-          "columnsTo": [
-            "spaceId",
-            "id"
-          ],
+          "columnsFrom": ["spaceId", "itemId"],
+          "columnsTo": ["spaceId", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -3238,14 +2998,8 @@
           "tableFrom": "knowledge_revisions",
           "tableTo": "space_memberships",
           "schemaTo": "coding_vault_prod",
-          "columnsFrom": [
-            "spaceId",
-            "createdByMembershipId"
-          ],
-          "columnsTo": [
-            "spaceId",
-            "id"
-          ],
+          "columnsFrom": ["spaceId", "createdByMembershipId"],
+          "columnsTo": ["spaceId", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -3254,14 +3008,8 @@
           "tableFrom": "knowledge_revisions",
           "tableTo": "space_categories",
           "schemaTo": "coding_vault_prod",
-          "columnsFrom": [
-            "spaceId",
-            "categoryId"
-          ],
-          "columnsTo": [
-            "spaceId",
-            "id"
-          ],
+          "columnsFrom": ["spaceId", "categoryId"],
+          "columnsTo": ["spaceId", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -3270,16 +3018,8 @@
           "tableFrom": "knowledge_revisions",
           "tableTo": "knowledge_revisions",
           "schemaTo": "coding_vault_prod",
-          "columnsFrom": [
-            "spaceId",
-            "itemId",
-            "baseRevisionId"
-          ],
-          "columnsTo": [
-            "spaceId",
-            "itemId",
-            "id"
-          ],
+          "columnsFrom": ["spaceId", "itemId", "baseRevisionId"],
+          "columnsTo": ["spaceId", "itemId", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -3289,11 +3029,7 @@
         "knowledge_revision_identity": {
           "name": "knowledge_revision_identity",
           "nullsNotDistinct": false,
-          "columns": [
-            "spaceId",
-            "itemId",
-            "id"
-          ]
+          "columns": ["spaceId", "itemId", "id"]
         }
       },
       "policies": {},
@@ -3432,12 +3168,8 @@
           "tableFrom": "space_categories",
           "tableTo": "knowledge_spaces",
           "schemaTo": "coding_vault_prod",
-          "columnsFrom": [
-            "spaceId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["spaceId"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -3446,16 +3178,8 @@
           "tableFrom": "space_categories",
           "tableTo": "space_categories",
           "schemaTo": "coding_vault_prod",
-          "columnsFrom": [
-            "spaceId",
-            "parentId",
-            "requiresRoot"
-          ],
-          "columnsTo": [
-            "spaceId",
-            "id",
-            "isRoot"
-          ],
+          "columnsFrom": ["spaceId", "parentId", "requiresRoot"],
+          "columnsTo": ["spaceId", "id", "isRoot"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -3465,19 +3189,12 @@
         "space_category_identity": {
           "name": "space_category_identity",
           "nullsNotDistinct": false,
-          "columns": [
-            "spaceId",
-            "id"
-          ]
+          "columns": ["spaceId", "id"]
         },
         "space_category_root": {
           "name": "space_category_root",
           "nullsNotDistinct": false,
-          "columns": [
-            "spaceId",
-            "id",
-            "isRoot"
-          ]
+          "columns": ["spaceId", "id", "isRoot"]
         }
       },
       "policies": {},
@@ -3559,29 +3276,17 @@
     "public.content_status": {
       "name": "content_status",
       "schema": "public",
-      "values": [
-        "draft",
-        "published"
-      ]
+      "values": ["draft", "published"]
     },
     "public.profile_role": {
       "name": "profile_role",
       "schema": "public",
-      "values": [
-        "owner",
-        "editor",
-        "guest_author"
-      ]
+      "values": ["owner", "editor", "guest_author"]
     },
     "public.social_platform": {
       "name": "social_platform",
       "schema": "public",
-      "values": [
-        "website",
-        "github",
-        "linkedin",
-        "twitter"
-      ]
+      "values": ["website", "github", "linkedin", "twitter"]
     }
   },
   "schemas": {

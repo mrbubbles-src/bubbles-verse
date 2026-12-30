@@ -10,8 +10,21 @@
 - `knowledge_items` binds an internal item to a space and author membership. `knowledge_revisions` stores immutable editor documents, server-rendered Markdown, tags and sources. A revision can only refer to a category and contributor from its own space. Its base belongs to the same item.
 - `knowledge_releases` points at exactly one revision per released item. An item without a pointer has no current release. A new revision alone never replaces what readers see. Internal releases have no website URL.
 
+## Session roles
+
+[Migration 0016](../../drizzle/0016_vault_knowledge_access.sql) adds separate non-login reader and manager roles per environment. No application login receives them automatically. Provision only a dedicated server login for one environment with no direct permissions, no inheritance and permission to switch to the specified roles. Never give these roles to the website reader, an existing writer, a client token or a Supabase API role.
+
+The trusted server supplies the verified Supabase UUID and session UUID through transaction-local `bubbles.knowledge_user` and `bubbles.knowledge_session`. The database rechecks the existing OAuth session and GitHub binding. Unverified credential contexts are denied. These settings carry identity from the server and must never be accepted from request data or arbitrary SQL clients.
+
+- `bv_vault_<stage>_knowledge_reader` can read assigned active spaces, their categories and current internal releases with `read`. It cannot read membership lists, raw editor blocks, sources or other revisions.
+- `bv_vault_<stage>_knowledge_manager` can manage structure and assignments only for the designated owner. It cannot grant ownership, read article bodies or release content. Initial owner memberships are created with each space. Revoking another membership preserves attribution and disables its grants.
+
+Use the existing verified Dashboard binding for the first owner after confirming both immutable IDs. An empty owner table keeps management off. No owner is inferred from the first visitor. An independent Vault-only invitation flow is still separate work.
+
 ## Verification
 
 Run `bun run db:test` from the Dashboard directory. [Integrity scenarios](../../__tests__/drizzle/knowledge-integrity.sql) cover both environments. [Grant assertions](../../__tests__/drizzle/editorial-access.sql) enumerate all expected tables, require RLS and reject access by legacy roles and Supabase clients.
+
+The [session tests](../../scripts/test-database/knowledge-sessions.mjs) reuse a restricted PostgreSQL connection across three synthetic identities, revoked membership, disabled account, expired session, archive, rollback and withdrawal. The [public reader test](../../scripts/test-database/public-vault.mjs) adds an internal release between two public snapshots and checks direct item URLs.
 
 Before rollout, compare both migration histories and test restore on a copy. Until activation the application can run against the previous editorial contract. If a rehearsal fails, roll back the transaction. Preserve any populated tables and repair forward after an installation.
