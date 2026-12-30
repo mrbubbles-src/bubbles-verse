@@ -11,6 +11,7 @@ import { SignJWT } from 'jose';
 
 import { withTestDatabase } from './cluster.mjs';
 import { knowledgeActors, withKnowledgeLogin } from './knowledge-accounts.mjs';
+import { withLocalIssuer } from './knowledge-oauth-stack.mjs';
 import { withLocalApp } from './local-app.mjs';
 import { withLocalReader } from './reader.mjs';
 
@@ -68,7 +69,7 @@ async function authCookie(clients, actor, login, email) {
   );
 }
 
-async function startApps(env, clients, run) {
+async function startApps(env, clients, issuer, run) {
   await withTestDatabase(async (db, port) => {
     const { owner, member } = await knowledgeActors(db);
     const ownerCookie = await authCookie(
@@ -105,6 +106,8 @@ async function startApps(env, clients, run) {
                   origin,
                   site,
                   ownerCookie,
+                  ownerId: owner.id,
+                  issuer,
                   memberCookie,
                   memberId: member.id,
                 })
@@ -148,6 +151,10 @@ export async function withLocalDashboard(run) {
       DATABASE_URL: '',
       VAULT_KNOWLEDGE_DATABASE_URL: '',
       VAULT_AGENT_DATABASE_URL: '',
+      VAULT_MCP_OAUTH_ISSUER: '',
+      VAULT_MCP_OAUTH_JWKS_URL: '',
+      VAULT_MCP_OAUTH_CLIENT_ID: '',
+      VAULT_MCP_OAUTH_BINDING_KEY: '',
     };
     const node = which('node');
     assert.ok(node, 'Node.js is required to build the Dashboard.');
@@ -157,7 +164,9 @@ export async function withLocalDashboard(run) {
       env: { PATH: path.join(delimiter), ...env },
       stdio: 'inherit',
     });
-    await startApps(env, clients, run);
+    await withLocalIssuer((issuer, settings) =>
+      startApps({ ...env, ...settings }, clients, issuer, run)
+    );
     assert.ok(lookups >= 2);
   } finally {
     await auth.stop(true);

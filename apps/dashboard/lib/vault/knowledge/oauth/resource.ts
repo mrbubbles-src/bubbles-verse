@@ -10,12 +10,15 @@ import { oauthConfig } from './config';
 const initial: VaultScope = 'vault:read';
 
 export function protectedResource(request: Request) {
+  // Read the URL before possible early returns. Cache Components would
+  // otherwise prerender a permanent 404 when the build has no runtime secrets.
+  const query = new URL(request.url).search;
   const stage = applicationStage(process.env);
   const config = stage && oauthConfig(stage);
   if (
     !stage ||
     !config ||
-    new URL(request.url).search ||
+    query ||
     !trustedOrigin(request.headers, stage, 'agent')
   )
     return knowledgeReply({ error: 'not_found' }, 404);

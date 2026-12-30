@@ -6,7 +6,7 @@ import { exportJWK, generateKeyPair, SignJWT } from 'jose';
 import { oauthSettings } from './knowledge-oauth-consent.mjs';
 
 /** Test-only issuer. Its signing key and all token material stay in this process and its loopback clients. */
-export async function withFixtureIssuer(run) {
+export async function withFixtureIssuer(run, { tls } = {}) {
   const { publicKey, privateKey } = await generateKeyPair('RS256');
   const kid = randomUUID();
   const key = {
@@ -17,6 +17,7 @@ export async function withFixtureIssuer(run) {
   };
   let keyRequests = 0;
   const server = serve({
+    tls,
     hostname: '127.0.0.1',
     port: 0,
     development: false,

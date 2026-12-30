@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 
 import { app, withLocalDashboard } from './dashboard-fixture.mjs';
 import { modern } from './knowledge-api.mjs';
+import { testCompiledOAuth } from './knowledge-oauth-stack.mjs';
 import { assertMissingArticle } from './reader.mjs';
 
 function clients(origin, ownerCookie) {
@@ -115,7 +116,15 @@ async function checkPublic(site, hidden, visible) {
 }
 
 await withLocalDashboard(
-  async ({ origin, site, ownerCookie, memberCookie, memberId }) => {
+  async ({
+    origin,
+    site,
+    ownerCookie,
+    memberCookie,
+    memberId,
+    ownerId,
+    issuer,
+  }) => {
     const { browser, api, tools, call } = clients(origin, ownerCookie);
     await browser('spaces', { action: 'list' }, null, 401);
     const { spaceId } = await browser('spaces', {
@@ -239,6 +248,18 @@ await withLocalDashboard(
       credentialId: apiKey.credentialId,
     });
     assert.equal(audit.events[0].event, 'read_removed');
+    const oauthMarkers = await testCompiledOAuth({
+      origin,
+      app,
+      issuer,
+      ownerId,
+      memberId,
+      auth,
+      browser,
+      tools,
+      api,
+      spaceId,
+    });
     console.log(
       'Compiled Dashboard passed auth, spaces, MCP, API, downgrade and exact internal acceptance'
     );
@@ -290,6 +311,7 @@ await withLocalDashboard(
       confirmPublication: true,
     };
     const hidden = [
+      ...oauthMarkers,
       'PrivateMarker',
       memberId,
       spaceId,
