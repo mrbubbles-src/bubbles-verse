@@ -15,6 +15,7 @@ const protectedTables = [
   'knowledge_items',
   'knowledge_releases',
   'knowledge_revisions',
+  'knowledge_references',
   'knowledge_credentials',
   'credential_events',
   'credential_grants',

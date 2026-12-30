@@ -1,9 +1,9 @@
 import { vaultDevelopment, vaultProduction } from '../editorial';
-import { definePublications } from './publications';
+import { defineReferences } from './references';
 
 export const knowledgeTables = {
-  development: definePublications(vaultDevelopment),
-  production: definePublications(vaultProduction),
+  development: defineReferences(vaultDevelopment),
+  production: defineReferences(vaultProduction),
 } as const;
 
 export type KnowledgeTables = typeof knowledgeTables.development;
@@ -26,6 +26,7 @@ export const {
   publicGrants: vaultDevPublicGrants,
   publicVersions: vaultDevPublicVersions,
   publicProposals: vaultDevPublicProposals,
+  references: vaultDevReferences,
 } = knowledgeTables.development;
 
 export const {
@@ -45,4 +46,5 @@ export const {
   publicGrants: vaultProdPublicGrants,
   publicVersions: vaultProdPublicVersions,
   publicProposals: vaultProdPublicProposals,
+  references: vaultProdReferences,
 } = knowledgeTables.production;

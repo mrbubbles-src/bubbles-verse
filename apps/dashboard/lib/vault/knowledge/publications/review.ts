@@ -9,7 +9,7 @@ import { vaultEntryEditorContentSchema } from '../../editor-content';
 import { validateVaultEntryPath, VaultEntryPathError } from '../../entry-path';
 import { KnowledgeError, withKnowledge } from '../database';
 import { checkedResult, explanation } from '../submissions';
-import { publicId, publicVersion } from './reader';
+import { publicId, publicVersion } from './fields';
 import { publicDocument, publicDraft } from './submissions';
 
 const proposalId = z.uuid();

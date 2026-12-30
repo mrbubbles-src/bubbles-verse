@@ -27,7 +27,7 @@ export async function publicConnection(
   return agentFor(owner.stage, agentClient, issued.token);
 }
 
-async function seed({ area, db }, item, label, live) {
+export async function seedPublicExample({ area, db }, item, label, live) {
   const section =
     '## Overview\n\n' +
     label +
@@ -50,8 +50,8 @@ async function seed({ area, db }, item, label, live) {
 }
 
 export async function testPublicRead(context) {
-  await seed(context, 'published', 'Visible', true);
-  await seed(context, 'hidden', 'Undisclosed', false);
+  await seedPublicExample(context, 'published', 'Visible', true);
+  await seedPublicExample(context, 'hidden', 'Undisclosed', false);
   const { owner, spaceId } = context;
   const agent = await publicConnection(context, ['read', 'suggest']);
   const internal = await publicConnection(

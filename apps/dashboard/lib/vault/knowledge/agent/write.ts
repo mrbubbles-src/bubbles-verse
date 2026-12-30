@@ -3,7 +3,7 @@ import 'server-only';
 import { z } from 'zod';
 
 import type { KnowledgeContext } from '../database';
-import { articleType, publicId } from '../publications/reader';
+import { articleType, publicId } from '../publications/fields';
 import {
   proposePublic,
   publicNew,

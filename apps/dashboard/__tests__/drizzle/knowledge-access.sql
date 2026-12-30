@@ -46,13 +46,14 @@ begin
         then raise exception 'Unexpected write privileges on %',rel; end if;
       end loop;
       for rel in select oid from pg_class where relnamespace=area::regnamespace and relname in
-          ('knowledge_owner','knowledge_items','content_items','vault_categories','vault_entries','content_item_tags') loop
+          ('knowledge_owner','knowledge_items','knowledge_references','content_items','vault_categories','vault_entries','content_item_tags') loop
         if has_any_column_privilege(actor,rel,'select,insert,update') or has_table_privilege(actor,rel,'delete')
         then raise exception 'Independent application table exposed to %',actor; end if;
       end loop;
     end loop;
     if has_function_privilege(role_prefix||'agent',area||'.knowledge_issue(uuid,text,text,text,integer,jsonb)','execute')
       or has_function_privilege(role_prefix||'agent',area||'.knowledge_revoke(uuid)','execute')
+      or has_function_privilege(role_prefix||'agent',area||'.knowledge_reference_action(uuid,uuid,jsonb)','execute')
       or has_function_privilege(role_prefix||'agent',area||'.knowledge_restrict(uuid,uuid,text)','execute')
       or has_function_privilege(role_prefix||'agent',area||'.knowledge_credential_history(uuid,integer)','execute')
       or has_function_privilege(role_prefix||'agent',area||'.knowledge_set_release(uuid,uuid,boolean)','execute')

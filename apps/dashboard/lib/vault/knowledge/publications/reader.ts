@@ -15,14 +15,7 @@ import {
 import { articleFilters, pageOptions, pageResult, paging } from '../retrieval';
 import { sectionId } from '../submissions';
 import { publicTarget } from '../target';
-
-export const publicId = z
-  .string()
-  .min(1)
-  .max(200)
-  .regex(/^\P{Cc}+$/u);
-export const publicVersion = z.string().regex(/^[0-9a-f]{64}$/);
-export const articleType = z.enum(['knowledge_article', 'development_insight']);
+import { articleType, publicId, publicVersion } from './fields';
 
 export const publicSearch = z
   .strictObject({

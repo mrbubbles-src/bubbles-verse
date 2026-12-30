@@ -17,6 +17,7 @@ import { testOAuthHttp } from './knowledge-oauth-http.mjs';
 import { testPublicProposals } from './knowledge-public-proposals.mjs';
 import { testPublicReview } from './knowledge-public-review.mjs';
 import { testPublicRead } from './knowledge-public.mjs';
+import { testReferences } from './knowledge-references.mjs';
 import { testRestrictions } from './knowledge-restrictions.mjs';
 import { testRetrieval } from './knowledge-retrieval.mjs';
 import { testReview } from './knowledge-review.mjs';
@@ -98,6 +99,7 @@ await withTestDatabase(async (db, port) => {
           await testReview(context);
           await testApi(context);
           await testPublicRead(context);
+          await testReferences(context);
           const records = await testPublicProposals(context);
           await testPublicReview(context, records);
           await testRestrictions(context);

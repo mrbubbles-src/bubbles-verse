@@ -11,7 +11,7 @@ declare
   expected text[];
   protected_tables constant text[]:=array['knowledge_owner','knowledge_spaces',
     'space_categories','space_memberships','space_grants','knowledge_items',
-    'knowledge_revisions','knowledge_releases','knowledge_credentials','credential_grants',
+    'knowledge_revisions','knowledge_releases','knowledge_references','knowledge_credentials','credential_grants',
     'credential_events','knowledge_proposals','knowledge_events',
     'publication_grants','publication_versions','publication_proposals'];
   scopes constant text[]:=array['coding_vault_dev','coding_vault_prod','blog_dev','blog_prod'];

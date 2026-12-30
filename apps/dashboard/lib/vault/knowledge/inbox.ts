@@ -6,6 +6,7 @@ import { z } from 'zod';
 import type { KnowledgeSession } from './database';
 import { proposalStates } from '@/drizzle/db/knowledge/inbox';
 import { withKnowledge } from './database';
+import { publicId, publicVersion } from './publications/fields';
 import {
   checkedResult,
   draftDocument,
@@ -22,8 +23,32 @@ const page = {
 const proposal = { spaceId, proposalId: z.uuid() };
 const decision = { ...proposal, candidateRevisionId: z.uuid() };
 const recovery = { spaceId, itemId: z.uuid(), reason: explanation };
+const reference = { spaceId, itemId: z.uuid() };
 
 export const inboxCommand = z.discriminatedUnion('action', [
+  z.strictObject({ action: z.literal('list_references'), ...reference }),
+  z.strictObject({
+    action: z.literal('preview_reference'),
+    ...reference,
+    slug: z
+      .string()
+      .trim()
+      .min(1)
+      .max(240)
+      .regex(/^\P{Cc}+$/u),
+  }),
+  z.strictObject({
+    action: z.literal('link_public'),
+    ...reference,
+    currentRevisionId: z.uuid(),
+    publicItemId: publicId,
+    publicRevisionId: publicVersion,
+  }),
+  z.strictObject({
+    action: z.literal('unlink_public'),
+    ...reference,
+    referenceId: z.uuid(),
+  }),
   z.strictObject({
     action: z.literal('mine'),
     ...page,
@@ -82,6 +107,14 @@ export const inboxCommand = z.discriminatedUnion('action', [
 type Command = z.infer<typeof inboxCommand>;
 
 function statement(schema: ReturnType<typeof sql.identifier>, input: Command) {
+  if (
+    input.action === 'list_references' ||
+    input.action === 'preview_reference' ||
+    input.action === 'link_public' ||
+    input.action === 'unlink_public'
+  ) {
+    return sql`${schema}.knowledge_reference_action(${input.spaceId}::uuid,${input.itemId}::uuid,${JSON.stringify(input)}::jsonb)`;
+  }
   if ('candidateRevisionId' in input) {
     const doc =
       input.action === 'revise' ? JSON.stringify(draftDocument(input)) : null;

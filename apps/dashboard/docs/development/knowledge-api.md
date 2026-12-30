@@ -36,6 +36,12 @@ Run `bun run db:test:codex` with PostgreSQL 17 tools and a recent Codex CLI supp
 
 A [private plugin](knowledge-plugin.md) can package the skill and transport metadata. The connection must still map to an independently authorized identity and a limited server-side grant. The Dashboard verifies access tokens from a separately configured authorization server. Do not copy personal bearer values into plugin manifests or assume the synthetic hosted pilot can access this service.
 
+## Private references
+
+On an internal `get_article` or `articles/read`, pass `includeReferences: true` to receive a compact `references` array. It also works with `outlineOnly`. An agent needs read access to both the space and the public catalog, including any required OAuth consent. An inaccessible or changed reference disappears without a placeholder or count. The server checks both releases in the same statement. To read a linked article, use its exact public `itemId` and `revisionId` with the public target.
+
+The [owner's reference commands](knowledge-inbox.md#optional-private-references) are session-only. Searches, individual sections, public articles and default responses have no reference field.
+
 ## Public reads
 
 Use `{ "kind": "public" }` as the entire target with an explicit `publicActions` read grant. The public website remains available without credentials. The [public search projection](../../drizzle/0023_vault_knowledge_public_read.sql) selects published Vault entries before ranking. A public agent may filter by `articleType` of `knowledge_article` or `development_insight`. Existing posts default to `knowledge_article`. Public target discovery requires `suggest` and only returns child categories with a live entry.

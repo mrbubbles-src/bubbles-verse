@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Add isolated, initially empty Knowledge Spaces with two-level categories, revocable memberships and immutable internal revisions. Keep the public Vault and Blog tables separate.
 - Add session-only management for scoped API and MCP connections. Separate agent and human logins, cap requests and allow revocation without replacing unrelated keys.
 - Add private submissions, review, version history, withdrawal and restoration. Check exact candidate and base revisions before release.
+- Let the owner link a private release to an independently published article. Resolve references on demand for authorized readers while both editions remain current.
 - Support optional OAuth connections for MCP with explicit consent, issuer and resource checks, and live per-connection restrictions. Exercise authorization with a disposable Codex client and HTTPS key service.
 - Package the Vault skill with a remote MCP endpoint in a local ZIP. Check portable discovery using the Codex plugin reader.
 - Expose five scoped knowledge operations over versioned HTTP and MCP when a separate agent database login is configured.

@@ -8,6 +8,7 @@ import { z } from 'zod';
 import type { KnowledgeCaller, KnowledgeContext } from './database';
 import { KnowledgeError, withCaller } from './database';
 import { outline, sectionText } from './markdown';
+import { articleType, publicId, publicVersion } from './publications/fields';
 import { checkedResult, sectionId } from './submissions';
 import { internalTarget } from './target';
 
@@ -64,6 +65,7 @@ export const articleInput = z.strictObject({
   ...article,
   revisionId: z.uuid().toLowerCase().optional(),
   outlineOnly: z.boolean().default(false),
+  includeReferences: z.boolean().optional(),
 });
 export const sectionInput = z.strictObject({
   ...article,
@@ -133,6 +135,18 @@ const document = z.strictObject({
   markdown: z.string(),
 });
 
+const publicReferences = z
+  .array(
+    z.strictObject({
+      itemId: publicId,
+      revisionId: publicVersion,
+      title: z.string(),
+      slug: z.string(),
+      articleType,
+    })
+  )
+  .max(8);
+
 export function readKnowledge(session: KnowledgeCaller, input: Article) {
   return withCaller(session, (context) => readInContext(context, input));
 }
@@ -141,10 +155,18 @@ export async function readInContext(
   { tx, schema }: KnowledgeContext,
   input: Article
 ) {
+  const include = 'includeReferences' in input && input.includeReferences;
+  const pair = sql`${input.target.spaceId}::uuid,${input.itemId}::uuid`;
+  // Read the release and its optional references in the same statement snapshot.
+  const links = include
+    ? sql`${schema}.knowledge_linked_articles(${pair})`
+    : sql`null`;
   const [row] = await tx.execute<{
     result: unknown;
-  }>(sql`select ${schema}.knowledge_article(
-      ${input.target.spaceId}::uuid,${input.itemId}::uuid) as result`);
+    links: unknown;
+  }>(
+    sql`select ${schema}.knowledge_article(${pair}) as result,${links} as links`
+  );
   if (!row?.result) throw new KnowledgeError('not_found');
   const { markdown, ...info } = document.parse(row.result);
   if (input.revisionId && input.revisionId !== info.revisionId)
@@ -159,6 +181,7 @@ export async function readInContext(
   return {
     ...info,
     sections: outline(markdown),
+    ...(include && { references: publicReferences.parse(row.links) }),
     ...(!input.outlineOnly && { markdown }),
   };
 }

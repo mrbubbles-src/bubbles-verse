@@ -17,7 +17,8 @@ import {
 } from '../markdown';
 import { checkedResult, explanation, sectionId } from '../submissions';
 import { publicTarget } from '../target';
-import { articleType, publicId, publicText, publicVersion } from './reader';
+import { articleType, publicId, publicVersion } from './fields';
+import { publicText } from './reader';
 
 const fields = {
   target: publicTarget,

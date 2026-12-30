@@ -8,6 +8,7 @@ const shared = [
   'scopes()',
   'search(uuid,jsonb)',
   'article(uuid,uuid)',
+  'linked_articles(uuid,uuid)',
   'prepare(uuid,uuid,text,uuid,uuid)',
   'submit(uuid,uuid,text,uuid,uuid,text,text,jsonb)',
 ];
@@ -25,6 +26,7 @@ const calls = {
   ],
   contribute: [
     ...shared,
+    'reference_action(uuid,uuid,jsonb)',
     'issue(uuid,text,text,text,integer,jsonb)',
     'set_release(uuid,uuid,boolean)',
     'revoke(uuid)',

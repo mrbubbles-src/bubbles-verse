@@ -4,10 +4,9 @@ import { z } from 'zod';
 
 import type { KnowledgeContext } from '../database';
 import { KnowledgeError } from '../database';
+import { articleType, publicId } from '../publications/fields';
 import {
-  articleType,
   publicArticle,
-  publicId,
   publicSearch,
   publicSection,
   readPublic,
@@ -41,6 +40,7 @@ export const searchSchema = z.strictObject({
 });
 export const articleSchema = z.strictObject({
   ...publicArticle.shape,
+  includeReferences: articleInput.shape.includeReferences,
   target: destination,
   revisionId: publicId.optional(),
 });

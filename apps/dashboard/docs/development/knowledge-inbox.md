@@ -43,6 +43,17 @@ The receipt contains `proposalId`, `itemId`, `revisionId` and either `released_i
 
 Run `bun run db:test:knowledge` to exercise these workflows with separate accounts and real concurrent PostgreSQL clients. [Lock tests](../../scripts/test-database/knowledge-locks.mjs) wait for a blocked writer before committing a rights change. [Review tests](../../scripts/test-database/knowledge-review.mjs) race two decisions on the same base.
 
+## Optional private references
+
+A published explanation may inform several private reports. [Migration 0028](../../drizzle/0028_vault_private_references.sql) stores each reference only in its original space. It binds the two exact editions after release. No public page, public query, submission or approval gains a reverse pointer. Deleting a public article never depends on a private record.
+
+The following inbox commands require the pinned owner's browser session with `read` and `edit` in the space. Include the internal `spaceId` and `itemId` with each command.
+
+1. Use `preview_reference` with the public `slug`, for example `backend/performance/paging`. Verify the article and the internal release before confirming.
+2. Use `link_public` with the returned `currentRevisionId`, `publicItemId` and `publicRevisionId`. A stale selection conflicts. Repeating the same active pair returns its existing `referenceId`. Up to eight references can be attached per internal article.
+3. Use `list_references` to inspect existing associations. If an edition changed or became inaccessible, ordinary readers see no reference. The owner's list retains the removable reference ID and time with a null article.
+4. Use `unlink_public` with `referenceId` to remove the association and retain the actor and time for audit. To replace a stale pairing, unlink it and confirm a new preview. Neither operation edits either article.
+
 ## Public proposal review
 
 Use the [public proposal endpoint](../../app/api/vault/knowledge/publications/route.ts) at `POST /api/vault/knowledge/publications` with the verified owner's Dashboard session. [The command contract](../../lib/vault/knowledge/publications/review.ts) rejects unknown fields. Only the pinned Vault owner with active Dashboard ownership can handle public agent proposals. Existing human editor permissions stay unchanged. No agent or website reader can open the queue.
