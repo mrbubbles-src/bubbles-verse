@@ -1,0 +1,139 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+
+import { spaceCommand } from '../../lib/vault/knowledge/space-command';
+import { runSpaceCommand } from '../../lib/vault/knowledge/spaces';
+import { withTestDatabase } from './cluster.mjs';
+import { knowledgeActors, withKnowledgeLogin } from './knowledge-accounts.mjs';
+
+await withTestDatabase(async (db, port) => {
+  const actors = await knowledgeActors(db);
+  for (const scope of ['dev', 'prod']) {
+    await withKnowledgeLogin(db, port, scope, async (client) => {
+      const stage = scope === 'dev' ? 'development' : 'production';
+      const sessionFor = ({ id, session }) => ({
+        stage,
+        client,
+        principal: { userId: id, sessionId: session },
+      });
+      const owner = sessionFor(actors.owner);
+      const member = sessionFor(actors.member);
+      const outsider = sessionFor(actors.outsider);
+      const status = (reason) => (error) => error.reason === reason;
+      const run = (session, args) =>
+        runSpaceCommand(session, spaceCommand.parse(args));
+      const manage = (args) => run(owner, args);
+      const list = { action: 'list' };
+      const create = { action: 'create_space', name: 'Workspace' };
+      await assert.rejects(
+        run({ ...owner, client: db }, list),
+        status('unavailable')
+      );
+      await assert.rejects(
+        run(
+          { ...owner, stage: scope === 'dev' ? 'production' : 'development' },
+          list
+        ),
+        status('unavailable')
+      );
+      await assert.rejects(manage(create), status('not_found'));
+      const area = 'coding_vault_' + scope;
+      await db`insert into ${db(area)}.knowledge_owner("authUserId","githubProviderId")
+        values (${actors.owner.id},${actors.owner.provider})`;
+      const { spaceId } = await manage(create);
+      const other = await manage({ ...create, name: 'Separate' });
+      await manage({ action: 'rename_space', spaceId, name: 'Updated' });
+      assert.deepEqual(await run(member, list), { spaces: [] });
+      await assert.rejects(run(outsider, create), status('not_found'));
+      const grant = {
+        action: 'add_member',
+        spaceId,
+        userId: actors.member.id,
+        actions: ['read', 'suggest', 'release_internal'],
+      };
+      await assert.rejects(
+        manage({ ...grant, userId: randomUUID() }),
+        status('not_found')
+      );
+      const { membershipId } = await manage(grant);
+      assert.deepEqual(await run(member, list), {
+        spaces: [{ id: spaceId, name: 'Updated' }],
+      });
+      await assert.rejects(
+        run(member, { action: 'categories', spaceId: other.spaceId }),
+        status('not_found')
+      );
+      await assert.rejects(
+        run(member, { action: 'manage', spaceId }),
+        status('not_found')
+      );
+      const category = {
+        action: 'create_category',
+        spaceId,
+        name: 'Project',
+        sortOrder: 1,
+        parentId: null,
+      };
+      const root = await manage(category);
+      const child = await manage({
+        ...category,
+        parentId: root.categoryId,
+        name: 'App',
+        sortOrder: 2,
+      });
+      await manage({
+        ...category,
+        action: 'edit_category',
+        categoryId: child.categoryId,
+        parentId: root.categoryId,
+        name: 'Renamed',
+        sortOrder: 2,
+      });
+      const tree = await run(member, { action: 'categories', spaceId });
+      assert.deepEqual(
+        tree.categories.map((c) => c.name),
+        ['Project', 'Renamed']
+      );
+      assert.equal(tree.categories[1].id, child.categoryId);
+      await assert.rejects(
+        manage({
+          ...category,
+          spaceId: other.spaceId,
+          parentId: root.categoryId,
+        }),
+        status('invalid')
+      );
+      await assert.rejects(
+        manage({ ...category, parentId: child.categoryId }),
+        status('invalid')
+      );
+      const edit = {
+        action: 'set_grants',
+        spaceId,
+        membershipId,
+        expected: grant.actions,
+        actions: ['read', 'suggest'],
+      };
+      await manage(edit);
+      await assert.rejects(
+        manage({ ...edit, actions: ['read', 'release_internal'] }),
+        status('conflict')
+      );
+      const overview = await manage({ action: 'manage', spaceId });
+      assert.deepEqual(
+        overview.members.find((m) => m.membershipId === membershipId)?.actions,
+        ['read', 'suggest']
+      );
+      await manage({ action: 'set_archived', spaceId, archived: true });
+      assert.deepEqual(await run(member, list), { spaces: [] });
+      await manage({ action: 'set_archived', spaceId, archived: false });
+      await manage({ action: 'revoke_member', spaceId, membershipId });
+      await assert.rejects(manage(edit), status('not_found'));
+      assert.deepEqual(await run(member, list), { spaces: [] });
+      console.log(
+        'Verified dynamic spaces, tree, grant conflicts and revocation in',
+        stage
+      );
+    });
+  }
+});

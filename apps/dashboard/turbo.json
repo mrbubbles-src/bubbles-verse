@@ -13,7 +13,7 @@
         "WEBSITE_PROJECTS_ENABLED",
         "WEBSITE_ORIGIN"
       ],
-      "passThroughEnv": ["WEBSITE_SYNC_SECRET"]
+      "passThroughEnv": ["WEBSITE_SYNC_SECRET", "VAULT_KNOWLEDGE_DATABASE_URL"]
     },
     "build": {
       "env": [
@@ -27,7 +27,11 @@
         "WEBSITE_PROJECTS_ENABLED",
         "WEBSITE_ORIGIN"
       ],
-      "passThroughEnv": ["DASHBOARD_OPENAI_API_KEY", "WEBSITE_SYNC_SECRET"]
+      "passThroughEnv": [
+        "DASHBOARD_OPENAI_API_KEY",
+        "WEBSITE_SYNC_SECRET",
+        "VAULT_KNOWLEDGE_DATABASE_URL"
+      ]
     }
   }
 }

@@ -21,10 +21,14 @@ The trusted server supplies the verified Supabase UUID and session UUID through 
 
 Use the existing verified Dashboard binding for the first owner after confirming both immutable IDs. An empty owner table keeps management off. No owner is inferred from the first visitor. An independent Vault-only invitation flow is still separate work.
 
+The [space service](../../lib/vault/knowledge/spaces.ts) uses the separate server-only `VAULT_KNOWLEDGE_DATABASE_URL`. It never falls back to the Dashboard URL. Its [transaction wrapper](../../lib/vault/knowledge/database.ts) rejects privileged, inherited and cross-environment role memberships. The server supplies account and session IDs for each operation. Reader transactions are read-only. Management checks the pinned owner inside the transaction before processing any command.
+
 ## Verification
 
 Run `bun run db:test` from the Dashboard directory. [Integrity scenarios](../../__tests__/drizzle/knowledge-integrity.sql) cover both environments. [Grant assertions](../../__tests__/drizzle/editorial-access.sql) enumerate all expected tables, require RLS and reject access by legacy roles and Supabase clients.
 
 The [session tests](../../scripts/test-database/knowledge-sessions.mjs) reuse a restricted PostgreSQL connection across three synthetic identities, revoked membership, disabled account, expired session, archive, rollback and withdrawal. The [public reader test](../../scripts/test-database/public-vault.mjs) adds an internal release between two public snapshots and checks direct item URLs.
+
+Run `bun run db:test:knowledge` with the same PostgreSQL 17 tools to exercise the actual TypeScript services and restricted logins against a fresh database. No project credentials are needed.
 
 Before rollout, compare both migration histories and test restore on a copy. Until activation the application can run against the previous editorial contract. If a rehearsal fails, roll back the transaction. Preserve any populated tables and repair forward after an installation.
