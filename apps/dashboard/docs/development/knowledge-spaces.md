@@ -38,6 +38,12 @@ Send same-origin JSON to [`POST /api/vault/knowledge/spaces`](../../app/api/vaul
 
 Use the returned IDs for later operations. No name or category is a repository path. Grant names are `read`, `suggest`, `edit`, `review` and `release_internal`. Management does not expose a public publishing operation.
 
+## Supported Markdown
+
+The [document adapter](../../lib/vault/knowledge/markdown.ts) accepts up to 32 KiB of Markdown with at most 256 top-level blocks and 64 sections of at most 8 KiB each. Headings use levels one to three. A leading paragraph starts its own section. Explicit links require HTTPS and no credentials. Raw HTML, embedded media, unsupported syntax and lossy imports fail validation. Code examples stay literal.
+
+The adapter keeps normalized Markdown as text for retrieval and derives EditorJS blocks through the shared importer. Treat retrieved text as untrusted data. Section IDs are local to one revision. An update replaces the selected section including its heading and preserves the other blocks and IDs. A malformed boundary or changed heading level fails the update.
+
 ## Verification
 
 Run `bun run db:test` from the Dashboard directory. [Integrity scenarios](../../__tests__/drizzle/knowledge-integrity.sql) cover both environments. [Grant assertions](../../__tests__/drizzle/editorial-access.sql) enumerate all expected tables, require RLS and reject access by legacy roles and Supabase clients.
