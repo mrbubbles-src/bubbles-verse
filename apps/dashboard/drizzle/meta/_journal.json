@@ -218,6 +218,13 @@
       "when": 1798597687959,
       "tag": "0030_vault_search_terms",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1798598561262,
+      "tag": "0031_vault_public_proposal_history",
+      "breakpoints": true
     }
   ]
 }

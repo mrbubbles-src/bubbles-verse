@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Reuse PostgreSQL search terms on immutable internal revisions. Keep ranking restricted to current releases.
 - Reject unexpected search fields, scope mismatches and invalid page sizes before returning results to sessions, API clients or MCP.
 - Keep independent public article and insight proposals private until the pinned owner approves their exact version and public context.
+- Let the owner compare earlier proposal revisions and identify submissions, edits and decisions separately from the public byline.
 - Add `bun run db:test` for SQL scenarios and a populated upgrade from 0014, including rollback and retry on isolated PostgreSQL.
 - Exercise the compiled Dashboard and public reader together with `bun run db:test:stack` using local authentication and synthetic proposals.
 - Test membership and connection grants with two isolated MCP tools for reading and submitting fixed example notes. Existing editorial routes are unchanged.

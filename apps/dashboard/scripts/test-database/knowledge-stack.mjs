@@ -3,7 +3,11 @@ import { randomUUID } from 'node:crypto';
 
 import { app, withLocalDashboard } from './dashboard-fixture.mjs';
 import { modern } from './knowledge-api.mjs';
-import { checkPublic, testPublishedReference } from './knowledge-exposure.mjs';
+import {
+  checkPublic,
+  testProposalHistory,
+  testPublishedReference,
+} from './knowledge-exposure.mjs';
 import { testCompiledOAuth } from './knowledge-oauth-stack.mjs';
 
 function clients(origin, ownerCookie) {
@@ -257,7 +261,13 @@ await withLocalDashboard(
       direct.itemId,
       direct.revisionId,
       pending.proposalId,
-      suggestion.proposalId,
+      ...(await testProposalHistory(
+        browser,
+        memberCookie,
+        suggestion,
+        revision,
+        ownerId
+      )),
       review.reviewTag,
       mcpKey.token,
       mcpKey.credentialId,

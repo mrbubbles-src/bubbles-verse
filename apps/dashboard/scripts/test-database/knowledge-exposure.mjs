@@ -2,6 +2,40 @@ import assert from 'node:assert/strict';
 
 import { assertMissingArticle } from './reader.mjs';
 
+export async function testProposalHistory(
+  browser,
+  memberCookie,
+  suggestion,
+  revision,
+  ownerId
+) {
+  const proposalId = suggestion.proposalId;
+  const history = { action: 'history', proposalId };
+  const compare = {
+    action: 'compare',
+    proposalId,
+    revisionId: revision.candidateRevisionId,
+  };
+  for (const command of [history, compare])
+    await browser('publications', command, memberCookie, 404);
+  const archive = await browser('publications', history);
+  assert.equal(archive.status, 'pending_review');
+  assert.equal(archive.revisions[0].actorId, ownerId);
+  assert.equal(archive.revisions[0].credentialId, null);
+  const editions = await browser('publications', compare);
+  assert.equal(editions.selected.revisionId, revision.candidateRevisionId);
+  assert.equal(editions.previous.revisionId, suggestion.revisionId);
+  assert.equal(editions.previous.slug, null);
+  assert.equal(editions.selected.slug, 'backend/performance/paging');
+  assert.ok(!('reviewTag' in editions));
+  return [
+    proposalId,
+    ownerId,
+    revision.candidateRevisionId,
+    suggestion.revisionId,
+  ];
+}
+
 export async function testPublishedReference({
   browser,
   tools,

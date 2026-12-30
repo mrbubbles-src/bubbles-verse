@@ -62,6 +62,7 @@ begin
       or has_function_privilege(role_prefix||'agent',area||'.knowledge_published(text)','execute')
       or has_function_privilege(role_prefix||'agent',area||'.knowledge_public_owner()','execute')
       or has_function_privilege(role_prefix||'agent',area||'.knowledge_public_inbox(jsonb)','execute')
+      or has_function_privilege(role_prefix||'agent',area||'.knowledge_public_history(uuid,jsonb)','execute')
       or has_function_privilege(role_prefix||'agent',area||'.knowledge_public_preview(uuid)','execute')
       or has_function_privilege(role_prefix||'agent',area||'.knowledge_public_publish(uuid,uuid,text)','execute')
       or has_function_privilege(role_prefix||'agent',area||'.knowledge_decide(uuid,uuid,uuid,text,text,jsonb)','execute')

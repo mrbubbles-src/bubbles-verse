@@ -40,6 +40,7 @@ const calls = {
     'recover(uuid,uuid,uuid,uuid,text)',
     'review_page(uuid,jsonb)',
     'public_inbox(jsonb)',
+    'public_history(uuid,jsonb)',
     'public_publish(uuid,uuid,text)',
   ],
 };

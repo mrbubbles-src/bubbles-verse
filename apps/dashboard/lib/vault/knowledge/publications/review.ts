@@ -26,6 +26,17 @@ export const publicationCommand = z.discriminatedUnion('action', [
   }),
   z.strictObject({ action: z.literal('preview'), proposalId }),
   z.strictObject({
+    action: z.literal('history'),
+    proposalId,
+    revisionId: z.uuid().optional(),
+    limit: z.int().min(1).max(50).default(20),
+  }),
+  z.strictObject({
+    action: z.literal('compare'),
+    proposalId,
+    revisionId: z.uuid(),
+  }),
+  z.strictObject({
     action: z.literal('reject'),
     ...decision,
     note: explanation,
@@ -111,8 +122,13 @@ async function inbox(
           document: publicDocument(command, command.slug),
         }
       : command;
+  const options = sql`${JSON.stringify(args)}::jsonb`;
+  const run =
+    command.action === 'history' || command.action === 'compare'
+      ? sql`${schema}.knowledge_public_history(${command.proposalId}::uuid,${options})`
+      : sql`${schema}.knowledge_public_inbox(${options})`;
   const [row] = await tx.execute<{ result: Result }>(
-    sql`select ${schema}.knowledge_public_inbox(${JSON.stringify(args)}::jsonb) as result`
+    sql`select ${run} as result`
   );
   return checkedResult(row?.result);
 }
