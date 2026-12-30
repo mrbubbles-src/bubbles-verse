@@ -97,6 +97,8 @@ describe('MCP OAuth trust boundaries', () => {
     ['VERCEL_ENV', 'preview'],
     ['VERCEL_TARGET_ENV', 'staging'],
     ['VAULT_AGENT_DATABASE_URL', ''],
+    ['VAULT_AGENT_DATABASE_URL', 'https://test@localhost/test'],
+    ['VAULT_AGENT_DATABASE_URL', 'postgresql://localhost/test'],
     ['VAULT_MCP_OAUTH_ISSUER', ''],
     ['VAULT_MCP_OAUTH_CLIENT_ID', ' '],
     ['VAULT_MCP_OAUTH_BINDING_KEY', 'short'],

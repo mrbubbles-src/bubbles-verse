@@ -42,6 +42,19 @@ where s.user_id = :'owner_uuid'::uuid
 
 Set `NEXT_PUBLIC_APP_URL` to the actual Dashboard origin. Supply `VAULT_KNOWLEDGE_DATABASE_URL` to the Dashboard server with the session login. Supply `VAULT_AGENT_DATABASE_URL` separately with the agent login when ready for clients. Keep both out of public variables, the reader and preview environments. Production uses its own logins, `prod` roles, `coding_vault_prod` owner and HTTPS origin.
 
+## Verify the logins
+
+Before enabling traffic or after changing grants, run the [read-only check](../../scripts/knowledge-access/check.mts) from `apps/dashboard` over the same connection path as the application. Provide the dedicated URL securely to the process. Use `VAULT_KNOWLEDGE_DATABASE_URL` for `session` and `VAULT_AGENT_DATABASE_URL` for `agent`. Each URL requires a PostgreSQL host and username. The checker ignores `DATABASE_URL`.
+
+```sh
+bun --no-env-file run db:check:knowledge dev session
+bun --no-env-file run db:check:knowledge dev agent
+```
+
+Use `prod` only with the intended production credentials. The check runs a read-only transaction on PostgreSQL 17 and inspects system catalogs. It exercises each role switch, checks [effective grants](../../scripts/knowledge-access/grants.ts), routine signatures, definer settings, [row security, policy assignments and separation from public roles](../../scripts/knowledge-access/boundaries.ts). A nonzero exit means the login or the check needs investigation. It does not examine content, validate policy expressions, inspect every unrelated database principal or replace the migration and functional checks.
+
+The [runtime login check](../../lib/vault/knowledge/access/login.ts) also rejects administrative and cross-environment privileges and direct table or column rights for logins and function-only roles on each transaction.
+
 ## Check the first connection
 
 1. Use the signed-in, same-origin [session commands](knowledge-spaces.md#dashboard-commands) to create a disposable space and a project. Verify that an unrelated account cannot discover either. A separate Vault-only invitation flow is outside this setup.

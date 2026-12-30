@@ -7,6 +7,7 @@ import { applicationStage } from '@bubbles/database-access/environment';
 import type { KnowledgeContext } from '../database';
 import type { OAuthConfig } from '../oauth/config';
 import type { Consent } from '../oauth/resource';
+import { loginUrl } from '../access/login';
 import { parseCredential } from '../credentials';
 import { knowledgeClient, KnowledgeError, withCaller } from '../database';
 import { oauthConfig } from '../oauth/config';
@@ -29,8 +30,7 @@ export async function agentRequest(
   let oauth: OAuthConfig | null = null;
   try {
     const stage = applicationStage(process.env);
-    if (!stage || !process.env.VAULT_AGENT_DATABASE_URL?.trim())
-      throw new KnowledgeError('not_found');
+    if (!stage || !loginUrl('agent')) throw new KnowledgeError('not_found');
     if (
       request.method !== 'POST' ||
       new URL(request.url).search ||

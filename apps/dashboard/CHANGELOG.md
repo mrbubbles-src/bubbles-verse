@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 - Manage private spaces, category trees and revocable memberships through the opt-in, session-only Dashboard endpoint. Reject stale grant changes and privileged database logins.
+- Check dedicated Vault logins against expected privileges in a read-only transaction and refuse overprivileged service connections at runtime.
 - Add isolated, initially empty Knowledge Spaces with two-level categories, revocable memberships and immutable internal revisions. Keep the public Vault and Blog tables separate.
 - Add session-only management for scoped API and MCP connections. Separate agent and human logins, cap requests and allow revocation without replacing unrelated keys.
 - Add private submissions, review, version history, withdrawal and restoration. Check exact candidate and base revisions before release.

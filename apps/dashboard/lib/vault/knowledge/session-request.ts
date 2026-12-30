@@ -8,6 +8,7 @@ import { readBoundedJson } from '@/lib/http/bounded-json';
 import { applicationStage } from '@bubbles/database-access/environment';
 
 import type { KnowledgeSession } from './database';
+import { loginUrl } from './access/login';
 import { knowledgeClient } from './database';
 import { trustedOrigin } from './origin';
 import { knowledgeFailure, knowledgeReply } from './responses';
@@ -21,7 +22,7 @@ export async function knowledgeRequest<T>(
 ) {
   try {
     const stage = applicationStage(process.env);
-    if (!stage || !process.env.VAULT_KNOWLEDGE_DATABASE_URL?.trim())
+    if (!stage || !loginUrl('session'))
       return knowledgeReply({ error: 'not_found' }, 404);
     if (
       request.method !== 'POST' ||

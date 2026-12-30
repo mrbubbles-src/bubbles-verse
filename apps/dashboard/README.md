@@ -82,6 +82,8 @@ Run `bun run db:test:knowledge` for the [internal Knowledge Space services](docs
 
 Follow [Activating Vault knowledge](docs/development/knowledge-activation.md) for role provisioning, owner binding, first-client checks and shutdown. [Optional MCP OAuth](docs/development/knowledge-oauth.md) describes the external issuer contract and consent tests.
 
+Check each dedicated PostgreSQL login with the [read-only role checks](docs/development/knowledge-activation.md#verify-the-logins) before enabling traffic.
+
 Use the [private plugin guide](docs/development/knowledge-plugin.md) to package the skill and remote MCP settings offline or verify the portable format with `bun run vault:plugin:check`.
 
 After building `apps/the-coding-vault`, use `bun run db:test:stack` with OpenSSL on your PATH for the [compiled Dashboard and reader scenario](docs/development/knowledge-activation.md#local-publication-test). This replaces the local Dashboard build with a test build.

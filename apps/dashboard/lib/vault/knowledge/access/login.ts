@@ -6,6 +6,23 @@ import { sql } from 'drizzle-orm';
 
 import type { KnowledgeTransaction } from '../database';
 
+/** Require a named PostgreSQL login. Never let a malformed URL fall back to process defaults. */
+export function loginUrl(login: 'session' | 'agent') {
+  const raw = (
+    login === 'agent'
+      ? process.env.VAULT_AGENT_DATABASE_URL
+      : process.env.VAULT_KNOWLEDGE_DATABASE_URL
+  )?.trim();
+  const url = raw && URL.parse(raw);
+  return url &&
+    ['postgres:', 'postgresql:'].includes(url.protocol) &&
+    url.username &&
+    url.hostname &&
+    !url.hash
+    ? raw
+    : undefined;
+}
+
 export const stages = {
   development: {
     schema: 'coding_vault_dev',

@@ -6,6 +6,8 @@ import { createHmac } from 'node:crypto';
 
 import { applicationStage } from '@bubbles/database-access/environment';
 
+import { loginUrl } from '../access/login';
+
 export const scopes = [
   'vault:read',
   'vault:suggest',
@@ -47,7 +49,7 @@ export function oauthConfig(stage: ApplicationStage) {
   const bindingKey = process.env.VAULT_MCP_OAUTH_BINDING_KEY;
   if (
     applicationStage(process.env) !== stage ||
-    !process.env.VAULT_AGENT_DATABASE_URL?.trim() ||
+    !loginUrl('agent') ||
     !app ||
     app.pathname !== '/' ||
     !issuer ||

@@ -12,7 +12,7 @@ import { drizzle } from 'drizzle-orm/postgres-js';
 
 import type { OAuthCredential } from './oauth/token';
 import { knowledgeTables } from '@/drizzle/db/knowledge';
-import { restrictedLogin, stages } from './access/login';
+import { loginUrl, restrictedLogin, stages } from './access/login';
 
 export type KnowledgeSession = {
   stage: ApplicationStage;
@@ -54,13 +54,8 @@ export function knowledgeClient(
   stage: ApplicationStage,
   login: 'session' | 'agent' = 'session'
 ) {
-  const databaseUrl = (
-    login === 'agent'
-      ? process.env.VAULT_AGENT_DATABASE_URL
-      : process.env.VAULT_KNOWLEDGE_DATABASE_URL
-  )?.trim();
-  if (!databaseUrl || !URL.parse(databaseUrl)?.username)
-    throw new KnowledgeError('unavailable');
+  const databaseUrl = loginUrl(login);
+  if (!databaseUrl) throw new KnowledgeError('unavailable');
   return getCachedBubblesPostgresClient({
     appKey: 'vault-knowledge-' + login + '-' + stage,
     databaseUrl,

@@ -5,6 +5,7 @@
   "packageManager": "bun@1.4.5",
   "scripts": {
     "db:check": "node --env-file-if-exists=.env scripts/check-migrations.mts",
+    "db:check:knowledge": "bun --no-env-file --conditions=react-server scripts/knowledge-access/check.mts",
     "db:test": "node --test scripts/test-database/scenarios.mjs",
     "db:test:knowledge": "bun --no-env-file --conditions=react-server scripts/test-database/knowledge-service.mjs",
     "db:test:codex": "bun run db:test:knowledge --codex",

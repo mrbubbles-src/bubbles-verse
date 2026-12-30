@@ -5,6 +5,7 @@ import process from 'node:process';
 import { spaceCommand } from '../../lib/vault/knowledge/space-command';
 import { runSpaceCommand } from '../../lib/vault/knowledge/spaces';
 import { withTestDatabase } from './cluster.mjs';
+import { testKnowledgeAccess } from './knowledge-access.mjs';
 import { knowledgeActors, withKnowledgeLogin } from './knowledge-accounts.mjs';
 import { testApi } from './knowledge-api.mjs';
 import { testCodexOAuth } from './knowledge-codex-oauth.mjs';
@@ -90,6 +91,7 @@ await withTestDatabase(async (db, port) => {
             manage,
             membershipId,
           };
+          await testKnowledgeAccess(context, scope);
           await testCredentials(context);
           await testLoginIsolation(context, scope);
           await testSubmissions(context);
