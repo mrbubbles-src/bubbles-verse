@@ -211,6 +211,13 @@
       "when": 1798597269233,
       "tag": "0029_vault_readable_categories",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1798597687959,
+      "tag": "0030_vault_search_terms",
+      "breakpoints": true
     }
   ]
 }

@@ -6,7 +6,8 @@ This is an opt-in service. The public website and current Dashboard editor keep 
 
 1. From `apps/dashboard` run `bun run db:test` and `bun run db:test:codex` with PostgreSQL 17 tools and the Codex CLI. Build `apps/the-coding-vault` and run `bun run db:test:reader` in the Dashboard. These use disposable databases.
 2. Follow the [Dashboard migration procedure](database-migrations.md) on an isolated copy first. Check backups and recovery, histories, effective grants, Auth hooks, counts and existing public URLs. Rehearse with synthetic records only. Leave both new database URLs unset during migration.
-3. Check the [reader login](../../../the-coding-vault/README.md#read-dashboard-publications) for the actual environment. Confirm that neither reader nor writer, Supabase API roles or unrelated logins can read knowledge tables or execute knowledge routines. Check server logs, traces and proxy configuration for request bodies, SQL parameters, cookies and authorization headers before allowing sensitive content.
+3. If an earlier pilot already contains internal revisions, account for the table rewrite and extra storage when [migration 0030](../../drizzle/0030_vault_search_terms.sql) adds generated search terms. The public editorial tables retain their existing columns.
+4. Check the [reader login](../../../the-coding-vault/README.md#read-dashboard-publications) for the actual environment. Confirm that neither reader nor writer, Supabase API roles or unrelated logins can read knowledge tables or execute knowledge routines. Check server logs, traces and proxy configuration for request bodies, SQL parameters, cookies and authorization headers before allowing sensitive content.
 
 ## Local publication test
 

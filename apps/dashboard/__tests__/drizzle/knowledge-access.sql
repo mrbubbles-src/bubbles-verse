@@ -74,6 +74,7 @@ begin
       or has_any_column_privilege(reader,area||'.space_memberships','select')
       or has_any_column_privilege(reader,area||'.space_grants','select')
       or has_column_privilege(reader,area||'.knowledge_revisions','editorContent','select')
+      or has_column_privilege(reader,area||'.knowledge_revisions','bodyTerms','select')
       or has_column_privilege(reader,area||'.knowledge_revisions','sources','select')
       or has_column_privilege(reader,area||'.knowledge_revisions','baseRevisionId','select')
       or has_column_privilege(reader,area||'.knowledge_revisions','createdByMembershipId','select')
@@ -82,6 +83,8 @@ begin
     then raise exception 'Unexpected content or administration rights in %',area; end if;
     foreach actor in array array[role_prefix||'agent',role_prefix||'contributor'] loop
       if has_function_privilege(actor,area||'.knowledge_review_document(uuid,uuid)','execute')
+        or has_function_privilege(actor,area||'.knowledge_score(text,text,text,text[],text)','execute')
+        or has_function_privilege(actor,area||'.knowledge_score(text,text,text,text[],text,tsvector)','execute')
         or has_function_privilege(actor,area||'.knowledge_append(uuid,uuid,uuid,uuid,jsonb)','execute')
         or has_function_privilege(actor,area||'.knowledge_release(uuid,uuid,uuid,uuid)','execute')
         or has_function_privilege(actor,area||'.knowledge_lock(uuid,text[])','execute')

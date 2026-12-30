@@ -67,6 +67,16 @@ begin
     exception when foreign_key_violation then null; end;
     insert into knowledge_revisions(id,"spaceId","itemId","createdByMembershipId","categoryId",title,"editorContent","serializedContent")
       values(initial,first_space,item,membership,child,'First','{"blocks":[]}','One');
+    if not exists (
+      select from knowledge_revisions v where v.id=initial
+        and v."bodyTerms"=to_tsvector('simple','One')
+        and knowledge_score('one first',v.title,v.description,v.tags,v."serializedContent",v."bodyTerms")>0
+        and not exists (
+          select from unnest(array['first','one first','ne','unrelated','']) needle
+          where knowledge_score(needle,v.title,v.description,v.tags,v."serializedContent",v."bodyTerms")
+            is distinct from knowledge_score(needle,v.title,v.description,v.tags,v."serializedContent")
+        )
+    ) then raise exception 'Stored terms or scoring diverged from the article'; end if;
     begin
       insert into knowledge_revisions("spaceId","itemId","createdByMembershipId","categoryId",title,"editorContent","serializedContent")
         values(first_space,item,membership,foreign_category,'Wrong','{"blocks":[]}','Body');

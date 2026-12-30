@@ -119,6 +119,7 @@ export async function testRetrieval(context) {
   );
   assert.equal(results.results[0].itemId, second.itemId);
   assert(!JSON.stringify(results).includes('editorContent'));
+  assert(!JSON.stringify(results).includes('bodyTerms'));
   assert(!JSON.stringify(results).includes('sources'));
   assert(!JSON.stringify(results).includes(foreign.itemId));
   assert(!JSON.stringify(results).includes(pending.itemId));
@@ -162,6 +163,7 @@ export async function testRetrieval(context) {
   assert.equal(full.markdown, input.markdown);
   for (const key of [
     'editorContent',
+    'bodyTerms',
     'sources',
     'credentialId',
     'createdByMembershipId',
@@ -172,6 +174,13 @@ export async function testRetrieval(context) {
     status('not_found')
   );
   const changed = await submit(agent, correction(target, first));
+  const matchingIds = async (term) =>
+    (await search(agent, { target, query: term })).results.map(
+      (hit) => hit.itemId
+    );
+  assert.deepEqual(await matchingIds('route check'), [second.itemId]);
+  assert.deepEqual(await matchingIds('stable paging'), [first.itemId]);
+  assert.equal((await matchingIds('te_hand')).length, 2);
   await assert.rejects(read(agent, section), status('conflict'));
   await assert.rejects(read(agent, article), status('conflict'));
   await toggle(false);

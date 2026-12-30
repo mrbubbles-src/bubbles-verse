@@ -3,6 +3,7 @@ import type { PgSchema } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 import {
   check,
+  customType,
   foreignKey,
   index,
   jsonb,
@@ -13,6 +14,10 @@ import {
 
 import type { JsonValue } from '../schema';
 import { defineSpaces, instant } from './spaces';
+
+const searchTerms = customType<{ data: string }>({
+  dataType: () => 'tsvector',
+});
 
 /** Internal knowledge has no public slug, publication status or website relation. */
 export function defineKnowledge(scope: PgSchema) {
@@ -52,6 +57,9 @@ export function defineKnowledge(scope: PgSchema) {
         description: text().notNull().default(''),
         editorContent: jsonb().$type<JsonValue>().notNull(),
         serializedContent: text().notNull(),
+        bodyTerms: searchTerms().generatedAlwaysAs(
+          sql`to_tsvector('pg_catalog.simple'::regconfig,"serializedContent")`
+        ),
         tags: text()
           .array()
           .notNull()
