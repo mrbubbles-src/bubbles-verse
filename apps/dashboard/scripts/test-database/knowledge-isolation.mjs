@@ -57,6 +57,35 @@ export async function testLoginIsolation(context, scope) {
     'revoke usage on schema ' + area + ' from ' + agentLogin,
     () => list(agent)
   );
+  const foreign = scope === 'dev' ? 'coding_vault_prod' : 'coding_vault_dev';
+  await failClosed(
+    'grant usage on schema ' + foreign + ' to ' + prefix + 'reader',
+    'revoke usage on schema ' + foreign + ' from ' + prefix + 'reader',
+    () => list(member)
+  );
+  await failClosed(
+    'grant create on schema ' + area + ' to ' + prefix + 'agent',
+    'revoke create on schema ' + area + ' from ' + prefix + 'agent',
+    () => list(agent)
+  );
+  for (const [principal, session] of [
+    [agentLogin, agent],
+    [prefix + 'agent', agent],
+    [prefix + 'contributor', member],
+    [user, member],
+  ]) {
+    await failClosed(
+      'grant select (digest) on ' +
+        area +
+        '.knowledge_credentials to ' +
+        principal,
+      'revoke select (digest) on ' +
+        area +
+        '.knowledge_credentials from ' +
+        principal,
+      () => list(session)
+    );
+  }
   await failClosed(
     'grant ' +
       prefix +

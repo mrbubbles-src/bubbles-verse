@@ -12,6 +12,7 @@ import { drizzle } from 'drizzle-orm/postgres-js';
 
 import type { OAuthCredential } from './oauth/token';
 import { knowledgeTables } from '@/drizzle/db/knowledge';
+import { restrictedLogin, stages } from './access/login';
 
 export type KnowledgeSession = {
   stage: ApplicationStage;
@@ -49,23 +50,6 @@ export type KnowledgeContext = {
   schema: ReturnType<typeof sql.identifier>;
 };
 
-const stages = {
-  development: {
-    schema: 'coding_vault_dev',
-    read: sql`set local role bv_vault_dev_knowledge_reader`,
-    manage: sql`set local role bv_vault_dev_knowledge_manager`,
-    contribute: sql`set local role bv_vault_dev_knowledge_contributor`,
-    agent: sql`set local role bv_vault_dev_knowledge_agent`,
-  },
-  production: {
-    schema: 'coding_vault_prod',
-    read: sql`set local role bv_vault_prod_knowledge_reader`,
-    manage: sql`set local role bv_vault_prod_knowledge_manager`,
-    contribute: sql`set local role bv_vault_prod_knowledge_contributor`,
-    agent: sql`set local role bv_vault_prod_knowledge_agent`,
-  },
-} as const;
-
 export function knowledgeClient(
   stage: ApplicationStage,
   login: 'session' | 'agent' = 'session'
@@ -91,38 +75,6 @@ export function knowledgeClient(
   });
 }
 
-/** Reject administrative, inherited and cross-environment logins before any role switch. */
-async function requireRestrictedLogin(
-  tx: KnowledgeTransaction,
-  stage: ApplicationStage,
-  agent = false
-) {
-  const prefix =
-    stage === 'development'
-      ? 'bv_vault_dev_knowledge_'
-      : 'bv_vault_prod_knowledge_';
-  const roles = agent ? ['agent'] : ['reader', 'manager', 'contributor'];
-  const allowed = sql.join(
-    roles.map((role) => sql`${prefix + role}`),
-    sql`,`
-  );
-  const [login] = await tx.execute<{ limited: boolean }>(sql`
-    select current_user = session_user and rolcanlogin and not rolinherit and not
-      (rolsuper or rolcreaterole or rolcreatedb or rolbypassrls or rolreplication
-       or has_database_privilege(current_database(),'CREATE'))
-      and not exists (select 1 from pg_namespace n
-        where n.nspname in ('private','coding_vault_dev','coding_vault_prod','website_dev','website_prod','blog_dev','blog_prod')
-          and has_schema_privilege(n.oid,'USAGE,CREATE'))
-      and (select count(distinct roleid) from pg_auth_members where member=r.oid)=${roles.length}
-      and not exists (select 1 from pg_auth_members m join pg_roles g on m.roleid=g.oid
-        where m.member=r.oid and (m.admin_option or m.inherit_option or not m.set_option
-          or g.rolcanlogin or g.rolinherit or g.rolsuper or g.rolcreaterole or g.rolcreatedb
-          or g.rolbypassrls or g.rolreplication or exists(select from pg_auth_members where member=g.oid)
-          or g.rolname not in (${allowed}))) as limited
-      from pg_roles r where r.rolname=current_user`);
-  if (!login?.limited) throw new KnowledgeError('unavailable');
-}
-
 /** The identity comes only from the verified server session. All changes to the pool connection are local. */
 export function withKnowledge<T>(
   session: KnowledgeSession,
@@ -135,7 +87,8 @@ export function withKnowledge<T>(
   return drizzle(client).transaction(
     async (tx) => {
       await tx.execute(sql`set local search_path = pg_catalog`);
-      await requireRestrictedLogin(tx, stage);
+      if (!(await restrictedLogin(tx, stage)))
+        throw new KnowledgeError('unavailable');
       await tx.execute(config[mode]);
       await tx.execute(sql`select
       set_config('bubbles.knowledge_user',${principal.userId},true),
@@ -171,7 +124,8 @@ export async function withCaller<T>(
   const schema = sql.identifier(config.schema);
   const outcome = await drizzle(client).transaction(async (tx) => {
     await tx.execute(sql`set local search_path = pg_catalog`);
-    await requireRestrictedLogin(tx, stage, true);
+    if (!(await restrictedLogin(tx, stage, true)))
+      throw new KnowledgeError('unavailable');
     await tx.execute(config.agent);
     await tx.execute(sql`select
       set_config('bubbles.knowledge_user','',true),
