@@ -48,12 +48,14 @@ Use the returned IDs for later operations. No name or category is a repository p
 
 Use the same session and request rules for [`POST /api/vault/knowledge/credentials`](../../app/api/vault/knowledge/credentials/route.ts). The [credential contract](../../lib/vault/knowledge/credentials.ts) accepts four actions.
 
-- `issue` takes a `label`, an `audience` of `api` or `mcp`, 1–90 `days` (default 30) and 1–16 `assignments`. Each names one `spaceId` and an array of `actions` from `read` and `suggest`. The current account must have every requested grant. Save the returned token once in the client's secret store. Never log the body.
+- `issue` takes a `label`, an `audience` of `api` or `mcp`, 1–90 `days` (default 30) and up to 16 `assignments`. Each names one `spaceId` and an array of `actions` from `read` and `suggest`. The current account must have every requested grant. Save the returned token once in the client's secret store. Never log the body.
 - `list` returns the caller's connections and configured limits without secrets. The owner can supply a `userId`. Effective access always requires the current identity and corresponding membership grant as well.
 - `set_release` takes a `credentialId`, `spaceId` and boolean `enabled`. Only the owner can enable direct releases. A person may also disable this for their own connection. This switch affects both creations and edits.
 - `revoke` takes a `credentialId` and permanently disables that connection. Rotate by issuing a replacement, updating its client and revoking the old one. Disabling Dashboard access or removing a binding invalidates associated keys in both environments. Sign-out alone ends the browser session. Every agent operation also checks the active Auth user and GitHub binding.
 
 One account may hold 12 active connections per environment. Requests use fixed one-minute windows with limits of 60 per connection and 180 across the account. The server verifies the token's stage and audience and gives the database its SHA-256 digest. The authentication transaction locks the credential until the operation completes. A savepoint rolls back failed content changes while retaining their request count.
+
+[Migration 0022](../../drizzle/0022_vault_public_proposals.sql) separates public proposals and their version history from spaces and the public content tables. An optional `publicActions` array takes `read` and `suggest` independently of internal assignments. At least one public or internal permission is required. Only the pinned Vault owner with current Dashboard ownership can delegate public proposals to their connections. No credential can publish publicly. A public-only key has no internal grants.
 
 ## Supported Markdown
 

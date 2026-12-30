@@ -1,9 +1,9 @@
 import { vaultDevelopment, vaultProduction } from '../editorial';
-import { defineInbox } from './inbox';
+import { definePublications } from './publications';
 
 export const knowledgeTables = {
-  development: defineInbox(vaultDevelopment),
-  production: defineInbox(vaultProduction),
+  development: definePublications(vaultDevelopment),
+  production: definePublications(vaultProduction),
 } as const;
 
 export type KnowledgeTables = typeof knowledgeTables.development;
@@ -23,6 +23,9 @@ export const {
   credentialEvents: vaultDevCredentialEvents,
   proposals: vaultDevProposals,
   events: vaultDevKnowledgeEvents,
+  publicGrants: vaultDevPublicGrants,
+  publicVersions: vaultDevPublicVersions,
+  publicProposals: vaultDevPublicProposals,
 } = knowledgeTables.development;
 
 export const {
@@ -39,4 +42,7 @@ export const {
   credentialEvents: vaultProdCredentialEvents,
   proposals: vaultProdProposals,
   events: vaultProdKnowledgeEvents,
+  publicGrants: vaultProdPublicGrants,
+  publicVersions: vaultProdPublicVersions,
+  publicProposals: vaultProdPublicProposals,
 } = knowledgeTables.production;

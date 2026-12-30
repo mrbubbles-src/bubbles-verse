@@ -21,25 +21,33 @@ const assignments = z
         .refine((items) => new Set(items).size === items.length),
     })
   )
-  .min(1)
   .max(16)
   .refine(
     (items) => new Set(items.map((item) => item.spaceId)).size === items.length
   );
 
 export const credentialCommand = z.discriminatedUnion('action', [
-  z.strictObject({
-    action: z.literal('issue'),
-    label: z
-      .string()
-      .trim()
-      .min(1)
-      .max(80)
-      .regex(/^\P{Cc}+$/u),
-    audience: z.enum(['api', 'mcp']),
-    days: z.int().min(1).max(90).default(30),
-    assignments,
-  }),
+  z
+    .strictObject({
+      action: z.literal('issue'),
+      label: z
+        .string()
+        .trim()
+        .min(1)
+        .max(80)
+        .regex(/^\P{Cc}+$/u),
+      audience: z.enum(['api', 'mcp']),
+      days: z.int().min(1).max(90).default(30),
+      assignments: assignments.default([]),
+      publicActions: z
+        .array(z.enum(['read', 'suggest']))
+        .max(2)
+        .refine((items) => new Set(items).size === items.length)
+        .default([]),
+    })
+    .refine(
+      (input) => input.assignments.length + input.publicActions.length > 0
+    ),
   z.strictObject({ action: z.literal('list'), userId: z.uuid().optional() }),
   z.strictObject({ action: z.literal('revoke'), credentialId: z.uuid() }),
   z.strictObject({
@@ -82,7 +90,8 @@ export function runCredentialCommand(
   return withKnowledge(session, 'contribute', async ({ tx, schema }) => {
     if (input.action === 'list') {
       const credentials = await tx.execute(
-        sql`select * from ${schema}.knowledge_credentials_for(${input.userId ?? null}::uuid)`
+        sql`select c.*, ${schema}.knowledge_public_actions(c.id) as "publicActions"
+          from ${schema}.knowledge_credentials_for(${input.userId ?? null}::uuid) c`
       );
       return { credentials: [...credentials] };
     }
@@ -94,10 +103,13 @@ export function runCredentialCommand(
         credentialId +
         '.' +
         randomBytes(32).toString('hex');
+      const inputs = sql`${credentialId}::uuid,${input.label},${input.audience},${digest(token)},${input.days},${JSON.stringify(input.assignments)}::jsonb`;
+      const issue = input.publicActions.length
+        ? sql`${schema}.knowledge_issue_public(${inputs},array(select jsonb_array_elements_text(${JSON.stringify(input.publicActions)}::jsonb)))`
+        : sql`${schema}.knowledge_issue(${inputs})`;
       const [row] = await tx.execute<{
         expiresAt: string | null;
-      }>(sql`select ${schema}.knowledge_issue(
-        ${credentialId}::uuid,${input.label},${input.audience},${digest(token)},${input.days},${JSON.stringify(input.assignments)}::jsonb) as "expiresAt"`);
+      }>(sql`select ${issue} as "expiresAt"`);
       if (!row?.expiresAt) throw new KnowledgeError('not_found');
       return { credentialId, expiresAt: row.expiresAt, token };
     }

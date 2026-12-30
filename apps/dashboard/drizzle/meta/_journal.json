@@ -155,6 +155,13 @@
       "when": 1798590546719,
       "tag": "0021_vault_knowledge_retrieval",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1798590993945,
+      "tag": "0022_vault_public_proposals",
+      "breakpoints": true
     }
   ]
 }

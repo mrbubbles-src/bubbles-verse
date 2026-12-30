@@ -45,6 +45,27 @@ export async function testCredentials({
     assignments: [{ spaceId, actions: ['read', 'suggest'] }],
   };
   const list = { action: 'list' };
+  const pub = { ...issue, assignments: [], publicActions: ['read', 'suggest'] };
+  assert(!credentialCommand.safeParse({ ...pub, publicActions: [] }).success);
+  assert(
+    !credentialCommand.safeParse({ ...pub, publicActions: ['publish'] }).success
+  );
+  await assert.rejects(connection(member, pub), status('not_found'));
+  await assert.rejects(connection(outsider, pub), status('not_found'));
+  const publicOnly = await connection(owner, pub);
+  const details = (await connection(owner, list)).credentials.find(
+    (row) => row.id === publicOnly.credentialId
+  );
+  assert.deepEqual(details.publicActions, ['read', 'suggest']);
+  assert.deepEqual(details.assignments, []);
+  assert.deepEqual(
+    await scopes(agentFor(stage, agentClient, publicOnly.token)),
+    []
+  );
+  await connection(owner, {
+    action: 'revoke',
+    credentialId: publicOnly.credentialId,
+  });
   for (const actions of [
     ['release_internal'],
     ['read', 'read'],
