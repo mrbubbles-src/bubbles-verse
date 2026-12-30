@@ -19,10 +19,21 @@ The [OpenAI package examples](https://developers.openai.com/plugins/build/plugin
 4. Run `bun run vault:plugin:check` to let an isolated Codex client read the portable example package. It uses a temporary local marketplace with no installation or account access.
 5. For a later private connection, confirm the platform's exact callback URI, supported package format and authorized client ID with the issuer. Use a disposable connection and test scope reduction, denial, write confirmation and revocation before introducing sensitive material. Verify all five tools. If importing the ZIP is unsupported, register the protected HTTPS endpoint directly where the client supports it and provision the skill separately.
 
+## Confirm writes in Codex
+
+OAuth consent authorizes a connection. Confirming an individual write is a separate client setting. In a clean Codex CLI 0.172.0-alpha.2 profile a scripted write reached the inbox without a tool prompt after plugin installation. When you need a prompt, set the [per-plugin policy](https://developers.openai.com/codex/config-schema.json) in the client. The following example uses the temporary test marketplace. Substitute the exact installed `plugin@marketplace` ID.
+
+```toml
+[plugins."coding-vault@vault-fixture".mcp_servers.coding_vault]
+default_tools_approval_mode = "writes"
+```
+
+The policy only governs this client. Other clients can have different defaults. For mandatory review remove direct release in the Vault. Public proposals always require owner approval. For a manually configured MCP server, use the [direct server setting](knowledge-api.md#local-codex).
+
 ## Test an installed plugin locally
 
-Run `bun run db:test:plugin` with PostgreSQL 17 tools, OpenSSL and a Codex CLI supporting local plugins and OAuth client ID metadata documents (CIMD). The [test](../../scripts/test-database/knowledge-plugin.mjs) unpacks the portable ZIP into a temporary local marketplace. It runs `codex app-server` with an empty home, file-based fixture credentials and a private test CA trusted only by the child process. The plugin supplies the entire MCP configuration and skill.
+Run `bun run db:test:plugin` with PostgreSQL 17 tools, OpenSSL and a Codex CLI supporting local plugins and OAuth client ID metadata documents (CIMD). The [test](../../scripts/test-database/knowledge-plugin.mjs) unpacks the portable ZIP into a temporary local marketplace. It runs `codex app-server` with an empty home, file-based fixture credentials and a private test CA trusted only by the child process. The plugin supplies the server address and skill. The client sets the write confirmation policy above.
 
 The fixture serves the actual MCP handler over loopback HTTPS. It advertises a simulated issuer that supports CIMD. Codex CLI 0.172.0-alpha.2 identifies itself as `https://chatgpt.com/oauth/codex/client.json`. The fixture checks that exact identifier locally. A real authorization server must independently validate client metadata and redirect URIs.
 
-The first request discovers only `vault:read` and is declined. A separate grant allows reading and suggesting in one space. The test checks the five tools, submits a synthetic proposal, retries it, removes the connection's suggestion grant and verifies the change before uninstalling. The temporary profile and database are discarded. No model turn, account session or hosted importer is involved. See [OAuth operations](knowledge-oauth.md#operations) for the separate direct-client check.
+The first request discovers only `vault:read` and is declined. A separate grant allows reading and suggesting in one space. The test checks all five tools. Scripted local turns cancel one write before it reaches MCP, then confirm the same submission. The test retries it, removes the suggestion grant and verifies the change before uninstalling. The temporary profile and database are discarded. No model, account session or hosted importer is involved. See [OAuth operations](knowledge-oauth.md#operations) for the separate direct-client check.

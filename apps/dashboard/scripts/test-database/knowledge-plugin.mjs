@@ -10,7 +10,11 @@ import {
   toolCalls,
 } from '../test-helpers/local-codex.mjs';
 import { loopbackTls } from '../test-helpers/local-tls.mjs';
-import { pluginFixture } from '../test-helpers/plugin-marketplace.mjs';
+import { turnFixture } from '../test-helpers/local-turn.mjs';
+import {
+  marketplaceName,
+  pluginFixture,
+} from '../test-helpers/plugin-marketplace.mjs';
 import { connection } from './knowledge-credentials.mjs';
 import { withLocalAgent } from './knowledge-http.mjs';
 import { withFixtureIssuer } from './knowledge-issuer.mjs';
@@ -48,23 +52,38 @@ async function login(rpc, client, settings, fixture, grant, allow) {
   }
 }
 
-async function exercise(context, origin, settings, fixture, home, certFile) {
+async function exercise(
+  context,
+  origin,
+  settings,
+  fixture,
+  { home, certFile, writes }
+) {
   const { member, spaceId } = context;
   const resource = origin + '/api/mcp';
   const selection = await pluginFixture(home, { format: 'portable', resource });
-  // No direct MCP server or skill configuration. Both must come from the ZIP.
-  await writeFile(
-    join(home, 'config.toml'),
-    'mcp_oauth_credentials_store = "file"\n[features]\nplugins = true\n'
-  );
+  const pluginId = selection.pluginName + '@' + marketplaceName;
   const { credentialId } = await connection(member, {
     action: 'issue',
     label: 'Disposable plugin',
     audience: 'mcp_oauth',
     assignments: [{ spaceId, actions: ['read', 'suggest'] }],
   });
-  let client;
+  let client, scripted;
   try {
+    scripted = turnFixture(credentialId);
+    // The local overlay sets only the approval policy. The MCP connection and skill come from the ZIP.
+    await writeFile(
+      join(home, 'config.toml'),
+      [
+        'mcp_oauth_credentials_store = "file"',
+        ...scripted.config,
+        '[features]',
+        'plugins = true',
+        '[plugins."' + pluginId + '".mcp_servers.' + server + ']',
+        'default_tools_approval_mode = "writes"',
+      ].join('\n')
+    );
     client = start(executable('codex'), ['app-server', '--stdio'], home, {
       SSL_CERT_FILE: certFile,
       CODEX_CA_CERTIFICATE: certFile,
@@ -73,6 +92,7 @@ async function exercise(context, origin, settings, fixture, home, certFile) {
     const install = await rpc('plugin/install', selection);
     assert.equal(install.authPolicy, 'ON_INSTALL');
     const { plugin } = await rpc('plugin/read', selection);
+    assert.equal(plugin.summary.id, pluginId);
     assert.ok(plugin.summary.installed && plugin.summary.enabled);
     await rpc('config/mcpServer/reload', {});
     const before = await rpc('mcpServerStatus/list', {
@@ -123,6 +143,17 @@ async function exercise(context, origin, settings, fixture, home, certFile) {
       [spaceId]
     );
     const input = example(spaceId);
+    for (const choice of ['cancel', 'accept']) {
+      await scripted.turn(client, rpc, home, {
+        tool: 'submit_article',
+        args: input,
+        choice,
+        onPrompt() {
+          assert.deepEqual(writes, []);
+        },
+      });
+      assert.deepEqual(writes, choice === 'cancel' ? [] : [input.requestId]);
+    }
     const receipt = await call('submit_article', input);
     assert.equal(receipt.status, 'pending_review');
     assert.deepEqual(await call('submit_article', input), receipt);
@@ -147,13 +178,14 @@ async function exercise(context, origin, settings, fixture, home, certFile) {
     });
     assert.ok(!after.data.some(({ name }) => name === server));
     console.log(
-      'Verified portable plugin installation, read-only discovery, denial, consent, scoped submission, retry, restriction and removal'
+      'Verified portable plugin installation, read-only discovery, denial, consent, write prompts, cancellation, retry, restriction and removal'
     );
   } finally {
     if (client) {
       client.stop();
       await client.exit;
     }
+    if (scripted) await scripted.stop();
     await connection(member, { action: 'revoke', credentialId });
   }
 }
@@ -165,13 +197,22 @@ export async function testInstalledPlugin(context) {
     await mkdir(home);
     const { certFile, tls } = await loopbackTls(cwd);
     const fixture = authorizationFixture({ cimd: true });
+    const writes = [];
+    const onMessage = ({ method, params }) => {
+      if (method === 'tools/call' && params.name.startsWith('submit_'))
+        writes.push(params.arguments.requestId);
+    };
     await withFixtureIssuer(
       ({ settings }) =>
         withLocalAgent(
           context,
           (origin) =>
-            exercise(context, origin, settings, fixture, home, certFile),
-          { ...settings, tls }
+            exercise(context, origin, settings, fixture, {
+              home,
+              certFile,
+              writes,
+            }),
+          { ...settings, tls, onMessage }
         ),
       { handle: fixture.handle, client: clientId }
     );

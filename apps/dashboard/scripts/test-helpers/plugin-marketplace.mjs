@@ -6,6 +6,8 @@ import { unzipSync } from 'fflate';
 
 import { pluginArchive } from '../vault-plugin/archive';
 
+export const marketplaceName = 'vault-fixture';
+
 /** Only the archive built in memory for this test can enter this temporary marketplace. */
 export async function pluginFixture(cwd, settings) {
   const files = unzipSync(await pluginArchive(settings));
@@ -22,7 +24,7 @@ export async function pluginFixture(cwd, settings) {
   await writeFile(
     marketplacePath,
     JSON.stringify({
-      name: 'vault-fixture',
+      name: marketplaceName,
       plugins: [
         {
           name,

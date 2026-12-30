@@ -51,7 +51,7 @@ function stream(item) {
 }
 
 /** One scripted MCP tool call followed by a final message. Only disposable fixture data may enter here. */
-export function turnFixture(token) {
+export function turnFixture(privateValue) {
   let active;
   let failure;
   const api = serve({
@@ -69,8 +69,8 @@ export function turnFixture(token) {
         assert.ok(!request.headers.has('authorization'));
         const body = await request.json();
         assert.ok(
-          !JSON.stringify(body).includes(token),
-          'MCP credential reached the model input'
+          !JSON.stringify(body).includes(privateValue),
+          'Private connection data reached the model input'
         );
         if (++active.calls === 2)
           return stream({
