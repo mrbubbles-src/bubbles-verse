@@ -4,9 +4,15 @@ import test from 'node:test';
 
 import { withTestDatabase } from './cluster.mjs';
 import { testKnowledgeSessions } from './knowledge-sessions.mjs';
+import { testKnowledgeUpgrade } from './knowledge-upgrade.mjs';
 import { testReaderLogin } from './reader-access.mjs';
 
 const folder = new URL('../../__tests__/drizzle/', import.meta.url);
+
+test(
+  'Upgrade a populated pre-knowledge Dashboard and recover from a failed migration',
+  testKnowledgeUpgrade
+);
 
 test('Dashboard database contracts', async (t) => {
   await withTestDatabase(async (db, port) => {

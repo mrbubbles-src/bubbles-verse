@@ -3,6 +3,8 @@ import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import {
   appendFileSync,
+  copyFileSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   rmSync,
@@ -19,6 +21,26 @@ import postgres from 'postgres';
 
 const host = '127.0.0.1';
 const fixture = (file) => readFileSync(new URL(file, import.meta.url), 'utf8');
+const migrations = fileURLToPath(new URL('../../drizzle/', import.meta.url));
+
+/** Reproduce an earlier installation with the same SQL bytes and Drizzle migrator. */
+function initialJournal(root, through) {
+  if (!through) return migrations;
+  const journal = JSON.parse(
+    readFileSync(join(migrations, 'meta/_journal.json'), 'utf8')
+  );
+  const end = journal.entries.findIndex((entry) => entry.tag === through);
+  if (end < 0) throw new Error('Unknown fixture baseline');
+  const initial = join(root, 'baseline');
+  mkdirSync(join(initial, 'meta'), { recursive: true });
+  journal.entries = journal.entries.slice(0, end + 1);
+  writeFileSync(join(initial, 'meta/_journal.json'), JSON.stringify(journal));
+  for (const { tag } of journal.entries) {
+    const file = tag + '.sql';
+    copyFileSync(join(migrations, file), join(initial, file));
+  }
+  return initial;
+}
 
 export async function testPort() {
   const server = createServer().listen(0, host);
@@ -29,7 +51,7 @@ export async function testPort() {
 }
 
 /** Own the cluster from initdb through shutdown. Never migrate an existing URL. */
-export async function withTestDatabase(run) {
+export async function withTestDatabase(run, { through } = {}) {
   const port = await testPort();
   const password = randomBytes(32).toString('hex');
   const root = mkdtempSync(join(tmpdir(), 'dashboard-postgres-'));
@@ -79,15 +101,15 @@ export async function withTestDatabase(run) {
     });
     try {
       await sql.unsafe(fixture('./supabase.sql'));
-      await migrate(drizzle(sql), {
-        migrationsFolder: fileURLToPath(
-          new URL('../../drizzle/', import.meta.url)
-        ),
-        migrationsSchema: 'drizzle',
-        migrationsTable: '__dashboard_migrations',
-      });
+      const install = (migrationsFolder) =>
+        migrate(drizzle(sql), {
+          migrationsFolder,
+          migrationsSchema: 'drizzle',
+          migrationsTable: '__dashboard_migrations',
+        });
+      await install(initialJournal(root, through));
       await sql.unsafe(fixture('./owner.sql'));
-      return await run(sql, port);
+      return await run(sql, port, () => install(migrations));
     } finally {
       await sql.end();
     }

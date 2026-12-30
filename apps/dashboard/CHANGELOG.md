@@ -18,7 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Let readers browse categories with current releases without a submission grant. Keep empty internal destinations visible only to writers through agent search.
 - Reuse PostgreSQL search terms on immutable internal revisions. Keep ranking restricted to current releases.
 - Keep independent public article and insight proposals private until the pinned owner approves their exact version and public context.
-- Add `bun run db:test` for the migration and SQL scenarios in an isolated PostgreSQL cluster with a synthetic owner.
+- Add `bun run db:test` for SQL scenarios and a populated upgrade from 0014, including rollback and retry on isolated PostgreSQL.
 - Exercise the compiled Dashboard and public reader together with `bun run db:test:stack` using local authentication and synthetic proposals.
 - Test membership and connection grants with two isolated MCP tools for reading and submitting fixed example notes. Existing editorial routes are unchanged.
 - Run Dashboard functions in Frankfurt near Supabase to shorten database round trips on first visits.

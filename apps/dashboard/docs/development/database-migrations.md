@@ -10,6 +10,8 @@ Run `bun run db:check` from `apps/dashboard` before and after maintenance. It us
 
 Run `bun run db:test` from `apps/dashboard` as a regular user with PostgreSQL 17's `initdb` and `pg_ctl` on your path. The [test runner](../../scripts/test-database/scenarios.mjs) creates a disposable cluster on loopback with a random password, applies the full Drizzle journal, runs each SQL file under `__tests__/drizzle` in a rolled-back transaction and shuts down the cluster. It never uses `DATABASE_URL`.
 
+The [upgrade rehearsal](../../scripts/test-database/knowledge-upgrade.mjs) starts a separate cluster at 0014 with synthetic published posts, drafts, editor state, categories, tags and author profiles. It forces the last pending journal write to fail, checks rollback, retries the upgrade and runs it a second time. It compares all seeded editorial rows and verifies the reader and writer roles at each stage. The rehearsal covers a transactional failure on a fresh journal. Test backups and recovery for the target installation separately.
+
 The [Auth fixture](../../scripts/test-database/supabase.sql) reproduces the tables and functions used by the migrations and the original installation's default grants in `public`. The [test owner](../../scripts/test-database/owner.sql) exercises the real GitHub binding function. Verify hosted grants, active authentication hooks and real connection roles separately. A new Supabase project can have different default grants.
 
 ## Change procedure
