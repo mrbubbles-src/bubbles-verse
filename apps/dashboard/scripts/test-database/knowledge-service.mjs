@@ -9,6 +9,7 @@ import { knowledgeActors, withKnowledgeLogin } from './knowledge-accounts.mjs';
 import { testApi } from './knowledge-api.mjs';
 import { testCodex } from './knowledge-codex.mjs';
 import { testCredentials } from './knowledge-credentials.mjs';
+import { testLoginIsolation, testReinvite } from './knowledge-isolation.mjs';
 import { testPublicProposals } from './knowledge-public-proposals.mjs';
 import { testPublicReview } from './knowledge-public-review.mjs';
 import { testPublicRead } from './knowledge-public.mjs';
@@ -86,6 +87,7 @@ await withTestDatabase(async (db, port) => {
             membershipId,
           };
           await testCredentials(context);
+          await testLoginIsolation(context, scope);
           await testSubmissions(context);
           await testReview(context);
           await testApi(context);
@@ -99,16 +101,13 @@ await withTestDatabase(async (db, port) => {
             name: 'Search fixture',
           });
           const libraryMember = await manage({ ...grant, ...library });
-          await testRetrieval({
+          const isolated = {
             ...context,
             ...library,
             membershipId: libraryMember.membershipId,
-          });
-          await manage({
-            action: 'revoke_member',
-            ...library,
-            membershipId: libraryMember.membershipId,
-          });
+          };
+          await testRetrieval(isolated);
+          await testReinvite(isolated, grant);
         },
         true
       );

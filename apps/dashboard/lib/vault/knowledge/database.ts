@@ -105,14 +105,17 @@ async function requireRestrictedLogin(
     sql`,`
   );
   const [login] = await tx.execute<{ limited: boolean }>(sql`
-    select current_user = session_user and rolcanlogin and not
+    select current_user = session_user and rolcanlogin and not rolinherit and not
       (rolsuper or rolcreaterole or rolcreatedb or rolbypassrls or rolreplication
        or has_database_privilege(current_database(),'CREATE'))
       and not exists (select 1 from pg_namespace n
         where n.nspname in ('private','coding_vault_dev','coding_vault_prod','website_dev','website_prod','blog_dev','blog_prod')
           and has_schema_privilege(n.oid,'USAGE,CREATE'))
+      and (select count(distinct roleid) from pg_auth_members where member=r.oid)=${roles.length}
       and not exists (select 1 from pg_auth_members m join pg_roles g on m.roleid=g.oid
         where m.member=r.oid and (m.admin_option or m.inherit_option or not m.set_option
+          or g.rolcanlogin or g.rolinherit or g.rolsuper or g.rolcreaterole or g.rolcreatedb
+          or g.rolbypassrls or g.rolreplication or exists(select from pg_auth_members where member=g.oid)
           or g.rolname not in (${allowed}))) as limited
       from pg_roles r where r.rolname=current_user`);
   if (!login?.limited) throw new KnowledgeError('unavailable');

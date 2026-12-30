@@ -44,7 +44,7 @@ Use the returned IDs for later operations. No name or category is a repository p
 
 ## Personal connections
 
-[Migration 0018](../../drizzle/0018_vault_knowledge_credentials.sql) adds two non-login roles per stage. Add `bv_vault_<stage>_knowledge_contributor` to the dedicated session login with SET and no inheritance. Give a **different** login only `bv_vault_<stage>_knowledge_agent` with the same restrictions. Set `VAULT_AGENT_DATABASE_URL` only for the latter. Neither role receives base table access. Leaving the variables unset keeps the corresponding endpoints off.
+[Migration 0018](../../drizzle/0018_vault_knowledge_credentials.sql) adds two non-login roles per stage. Use two dedicated `LOGIN NOINHERIT` principals. Grant the session login exactly the reader, manager and `bv_vault_<stage>_knowledge_contributor` roles with `INHERIT FALSE, SET TRUE` and no admin option. Give a **different** login only `bv_vault_<stage>_knowledge_agent` with the same restrictions. Use `dev` or `prod` for the stage. Set `VAULT_AGENT_DATABASE_URL` only for the latter. Neither new role receives base table access. Missing, nested and extra memberships fail the login check. Leaving the variables unset keeps the corresponding endpoints off.
 
 Use the same session and request rules for [`POST /api/vault/knowledge/credentials`](../../app/api/vault/knowledge/credentials/route.ts). The [credential contract](../../lib/vault/knowledge/credentials.ts) accepts four actions.
 
