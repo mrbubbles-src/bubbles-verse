@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { loopbackTls } from '../test-helpers/local-tls.mjs';
 import { withFixtureIssuer } from './knowledge-issuer.mjs';
 import { checkMetadata } from './knowledge-oauth-http.mjs';
 import { example } from './knowledge-submissions.mjs';
@@ -12,48 +12,7 @@ import { example } from './knowledge-submissions.mjs';
 export async function withLocalIssuer(run) {
   const working = await mkdtemp(join(tmpdir(), 'vault-issuer-'));
   try {
-    const keyFile = join(working, 'issuer.key');
-    const certFile = join(working, 'issuer.pem');
-    const config = join(working, 'req.cnf');
-    await writeFile(
-      config,
-      [
-        '[req]',
-        'distinguished_name=subject',
-        'x509_extensions=ext',
-        '[subject]',
-        '[ext]',
-        'subjectAltName=IP:127.0.0.1',
-        'basicConstraints=critical,CA:TRUE',
-        'extendedKeyUsage=serverAuth',
-      ].join('\n')
-    );
-    execFileSync(
-      'openssl',
-      [
-        'req',
-        '-new',
-        '-x509',
-        '-newkey',
-        'rsa:2048',
-        '-nodes',
-        '-days',
-        '1',
-        '-config',
-        config,
-        '-subj',
-        '/CN=127.0.0.1',
-        '-keyout',
-        keyFile,
-        '-out',
-        certFile,
-      ],
-      { stdio: ['ignore', 'ignore', 'pipe'] }
-    );
-    const tls = {
-      cert: await readFile(certFile),
-      key: await readFile(keyFile),
-    };
+    const { certFile, tls } = await loopbackTls(working);
     return await withFixtureIssuer(
       async (fixture) => {
         const { settings } = fixture;

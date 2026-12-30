@@ -25,11 +25,14 @@ const routes = new Map([
 /** Serve the actual handlers on one loopback port using only the ephemeral database. */
 export async function withLocalAgent({ owner, agentUrl }, run, oauth = {}) {
   const server = serve({
+    tls: oauth.tls,
     hostname: '127.0.0.1',
     port: 0,
     development: false,
     fetch(request) {
       const route = routes.get(new URL(request.url).pathname);
+      if (route === mcp && request.method !== 'POST')
+        return new Response(null, { status: 405 });
       return route ? route(request) : new Response(null, { status: 404 });
     },
   });

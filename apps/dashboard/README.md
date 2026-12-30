@@ -84,7 +84,7 @@ Follow [Activating Vault knowledge](docs/development/knowledge-activation.md) fo
 
 Check each dedicated PostgreSQL login with the [read-only role checks](docs/development/knowledge-activation.md#verify-the-logins) before enabling traffic.
 
-Use the [private plugin guide](docs/development/knowledge-plugin.md) to package the skill and remote MCP settings offline or verify the portable format with `bun run vault:plugin:check`.
+Use the [private plugin guide](docs/development/knowledge-plugin.md) to package the skill and remote MCP settings offline. Verify discovery with `bun run vault:plugin:check` or exercise an isolated Codex installation and OAuth flow with `bun run db:test:plugin`.
 
 After building `apps/the-coding-vault`, use `bun run db:test:stack` with OpenSSL on your PATH for the [compiled Dashboard and reader scenario](docs/development/knowledge-activation.md#local-publication-test). This replaces the local Dashboard build with a test build.
 

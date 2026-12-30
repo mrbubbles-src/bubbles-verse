@@ -39,13 +39,7 @@ export function start(command, args, cwd, extra = {}) {
 }
 
 // Sequential calls only. The client never receives a model turn or user credentials.
-export async function connect(
-  client,
-  cwd,
-  server,
-  tools,
-  authStatus = 'bearerToken'
-) {
+export async function appServer(client) {
   let id = 0;
   const send = (message) =>
     client.send(JSON.stringify({ jsonrpc: '2.0', ...message }));
@@ -67,6 +61,28 @@ export async function connect(
     capabilities: { experimentalApi: true },
   });
   send({ method: 'initialized' });
+  return rpc;
+}
+
+export async function connect(
+  client,
+  cwd,
+  server,
+  tools,
+  authStatus = 'bearerToken'
+) {
+  const rpc = await appServer(client);
+  return toolCalls(rpc, cwd, server, tools, authStatus, 'coding-vault');
+}
+
+export async function toolCalls(
+  rpc,
+  cwd,
+  server,
+  tools,
+  authStatus,
+  skillName
+) {
   const inventory = await rpc('mcpServerStatus/list', {
     detail: 'toolsAndAuthOnly',
   });
@@ -74,9 +90,7 @@ export async function connect(
   assert.equal(link?.authStatus, authStatus);
   assert.deepEqual(Object.keys(link.tools).sort(), tools);
   const skills = await rpc('skills/list', { cwds: [cwd] });
-  assert(
-    skills.data[0]?.skills?.some((skill) => skill.name === 'coding-vault')
-  );
+  assert(skills.data[0]?.skills?.some((skill) => skill.name === skillName));
   const { thread } = await rpc('thread/start', {
     cwd,
     ephemeral: true,

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
 
 /** A single synthetic client and grant, no users, no registration and no refresh tokens. */
-export function authorizationFixture() {
+export function authorizationFixture({ cimd = false } = {}) {
   let pending;
   let exchanged = false;
   function consent(request, settings, grant, allowed) {
@@ -64,6 +64,7 @@ export function authorizationFixture() {
         code_challenge_methods_supported: ['S256'],
         token_endpoint_auth_methods_supported: ['none'],
         authorization_response_iss_parameter_supported: true,
+        ...(cimd && { client_id_metadata_document_supported: true }),
       });
     }
     if (request.method !== 'POST' || url.pathname !== '/token')
