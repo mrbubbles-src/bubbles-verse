@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Expose the GFM parser and EditorJS conversion through `@bubbles/markdown-editor/import` for server-side consumers.
 - Accept dropped Markdown files inside the import dialog using the same validation as the file picker.
 
 - Match highlighted code to the active Catppuccin palette and keep the preview gutter stable.

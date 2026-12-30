@@ -1,6 +1,6 @@
 import type { Language } from '@bubbles/ui/lib/languages';
 import type { OutputData } from '@editorjs/editorjs';
-import type { List, PhrasingContent } from 'mdast';
+import type { List, PhrasingContent, Root } from 'mdast';
 
 import { escapeAttribute, escapeText } from 'entities/escape';
 import remarkGfm from 'remark-gfm';
@@ -207,6 +207,18 @@ export function convertMarkdownToEditorJs(
   markdown: string,
   language: Language = 'en'
 ): ConversionResult {
+  return convertParsedMarkdown(parseMarkdownForImport(markdown), language);
+}
+
+/** Inspect the same GFM tree used for the editor import before converting it. */
+export function parseMarkdownForImport(markdown: string): Root {
+  return unified().use(remarkParse).use(remarkGfm).parse(markdown);
+}
+
+export function convertParsedMarkdown(
+  tree: Root,
+  language: Language = 'en'
+): ConversionResult {
   const { t, label } = editorCopy[language];
   const warnings: string[] = [];
   const unsupportedElements = new Set<string>();
@@ -225,8 +237,6 @@ export function convertMarkdownToEditorJs(
     warn(t('Unsupported element type "{0}"{1} was skipped.', type, location));
   };
 
-  const processor = unified().use(remarkParse).use(remarkGfm);
-  const tree = processor.parse(markdown);
   const blocks: EditorBlock[] = [];
 
   for (const node of tree.children) {

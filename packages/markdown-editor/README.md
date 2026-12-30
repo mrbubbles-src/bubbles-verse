@@ -19,6 +19,8 @@ This package now ships:
 
 ## Available Imports
 
+Use `@bubbles/markdown-editor/import` for server-side Markdown conversion without loading the editor UI. Use `parseMarkdownForImport` to validate the GFM syntax tree against the application's content policy and `convertParsedMarkdown` to convert that same tree. Check warnings and image placeholders before accepting unreviewed content. The importer alone is not an authorization or sanitization boundary.
+
 ```ts
 import {
   clearCreateDraft,
