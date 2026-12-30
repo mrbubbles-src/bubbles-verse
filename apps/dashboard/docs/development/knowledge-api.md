@@ -37,8 +37,24 @@ default_tools_approval_mode = "writes"
 
 The [Codex configuration](https://developers.openai.com/codex/config-schema.json) above requests a prompt for write tools. A client confirmation permits one tool invocation. The Vault checks effective access when the request arrives. The separate public approval still requires an owner session.
 
-- Run `bun run db:test:codex` with PostgreSQL 17 tools and a recent Codex CLI supporting `app-server`. The [client scenario](../../scripts/test-database/knowledge-codex.mjs) creates an isolated home, copies the skill, and starts an ephemeral client with a temporary MCP connection. It checks discovery and invokes all five tools directly. It verifies retries, direct release, section changes and a live downgrade on the same connection.
-- Run `bun run db:test:approvals` for the [confirmation scenario](../../scripts/test-database/knowledge-approval.mjs) on Codex CLI 0.172.0-alpha.2 or a compatible version. A [loopback stub](../../scripts/test-helpers/local-turn.mjs) supplies scripted Responses events. The test only answers requests for the exact synthetic tool and arguments under a disposable profile. It verifies that a read proceeds, declined or cancelled writes send no MCP tool call, and a confirmed change goes to review if direct release is removed while the prompt is open. No account or model is used. Check the actual dialogs separately in each intended client.
+For a separate [OAuth connection](knowledge-oauth.md), the following example uses a registered public client. Set the exact resource and client ID for that environment. Start with only the required scopes. Leave `bearer_token_env_var` out of this configuration.
+
+```toml
+[mcp_servers.coding_vault]
+url = "https://dashboard.example.test/api/mcp"
+oauth_resource = "https://dashboard.example.test/api/mcp"
+oauth.client_id = "vault-public-client"
+scopes = ["vault:read", "vault:suggest"]
+default_tools_approval_mode = "writes"
+```
+
+After the issuer and Vault connection are ready, run `codex mcp login coding_vault` in the intended profile. Complete consent in that client. Keep callback URLs and credentials private. These scopes allow reading and submitting internal proposals. Enabling direct release also requires consent for `vault:release_internal`.
+
+### Isolated client checks
+
+- Run `bun run db:test:codex` with PostgreSQL 17 tools and a Codex CLI supporting `app-server` and `mcp login --no-browser`. The [client scenario](../../scripts/test-database/knowledge-codex.mjs) creates an isolated home, copies the skill, and starts an ephemeral client with a temporary MCP connection. It checks discovery and invokes all five tools directly. It verifies retries, direct release, section changes and a live downgrade on the same connection. The [OAuth scenario](knowledge-oauth.md#operations) tests consent and refresh separately.
+- Run `bun run db:test:approvals` for the [confirmation scenario](../../scripts/test-database/knowledge-approval.mjs). A [loopback stub](../../scripts/test-helpers/local-turn.mjs) supplies scripted Responses events. The test only answers requests for the exact synthetic tool and arguments under a disposable profile. It verifies that a read proceeds, declined or cancelled writes send no MCP tool call, and a confirmed change goes to review if direct release is removed while the prompt is open. No account or model is used. Check the actual dialogs separately in each intended client.
+- With OpenSSL available, `bun run db:test:knowledge --codex --plugin --approvals` runs the above checks and the installed plugin scenario together. The combined run passed with Codex CLI 0.167.1 and 0.172.0-alpha.2 on Linux.
 
 A [private plugin](knowledge-plugin.md) can package the skill and transport metadata. The connection must still map to an independently authorized identity and a limited server-side grant. The Dashboard verifies access tokens from a separately configured authorization server. Do not copy personal bearer values into plugin manifests or assume the synthetic hosted pilot can access this service.
 
