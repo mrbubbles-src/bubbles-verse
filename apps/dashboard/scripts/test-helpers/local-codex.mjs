@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict';
-import { execFileSync, spawn } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { dirname } from 'node:path';
 import process from 'node:process';
 import { createInterface } from 'node:readline';
 
-export const executable = (name) =>
-  execFileSync('which', [name], { encoding: 'utf8' }).trim();
+export { executable } from './executable.mjs';
 
 export function start(command, args, cwd, extra = {}) {
   const child = spawn(command, args, {

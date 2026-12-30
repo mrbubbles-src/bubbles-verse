@@ -66,3 +66,15 @@ The [runtime login check](../../lib/vault/knowledge/access/login.ts) also reject
 ## Stop access
 
 For one client revoke its credential. For one person revoke the relevant membership. To stop [OAuth](knowledge-oauth.md) alone, remove its server settings and revoke its connections. To stop the service, block the new routes, disable the two dedicated logins, drain their sessions and remove the two server settings. Verify closed endpoints and unchanged website reads. Keep history and immutable versions for investigation. Use existing editorial controls to withdraw a previously approved public article when needed. Stopping private access does not withdraw public material or erase copies already sent to a client.
+
+## Recover from a backup
+
+A restored database can pass every role check while granting access that was revoked after the backup. A snapshot can also reintroduce a withdrawn publication. Its own event history ends at the recovery point.
+
+1. Keep the recovered copy isolated from the website, Dashboard, agent endpoints, background jobs and external clients. Identify the recovery point and compare the [migration history](database-migrations.md), access roles, owner binding and authentication configuration with the intended environment.
+2. Use a trusted record of decisions after that point. Reconcile disabled accounts and sessions, membership changes, token restrictions and revocations, OAuth grants, direct release settings, editorial decisions and withdrawals. If the record is incomplete, keep affected content and accounts offline. Revoke uncertain credentials and reauthorize the intended users before reconnecting.
+3. Check both dedicated logins. Exercise allowed and denied reads with disposable identities, confirm that pending work stayed private, and verify public search, metadata and caches before routing traffic to the copy. Never put real keys in a test script.
+
+From `apps/dashboard` run `bun run db:test:recovery` with PostgreSQL 17 `initdb`, `pg_ctl`, `pg_dump` and `pg_restore` available. The [rehearsal](../../scripts/test-database/knowledge-recovery.mjs) uses a synthetic logical backup and restores it in a single transaction into a new database in the same disposable cluster. It checks both logins, the private and public proposal queues, a key revoked before the snapshot and three changes made afterwards. The test replays those changes and verifies that the restored state matches the original access decisions.
+
+The test shares cluster roles between the two databases. It cannot verify a provider's backups, role recreation on another server, point-in-time recovery, external identity state, storage objects or deployed caches. Rehearse those separately before live use.

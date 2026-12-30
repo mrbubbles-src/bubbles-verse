@@ -19,6 +19,8 @@ import { drizzle } from 'drizzle-orm/postgres-js';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
 import postgres from 'postgres';
 
+import { executable } from '../test-helpers/executable.mjs';
+
 const host = '127.0.0.1';
 const fixture = (file) => readFileSync(new URL(file, import.meta.url), 'utf8');
 const migrations = fileURLToPath(new URL('../../drizzle/', import.meta.url));
@@ -48,6 +50,49 @@ export async function testPort() {
   const { port } = server.address();
   await new Promise((resolve) => server.close(resolve));
   return port;
+}
+
+/** Export only the disposable database. Restore into an empty sibling with the same cluster roles. */
+function backup(sql, root, port, password) {
+  const file = join(root, 'fixture.dump');
+  const passfile = join(root, 'pgpass');
+  writeFileSync(
+    passfile,
+    host + ':' + port + ':*:postgres:' + password + '\n',
+    {
+      flag: 'wx',
+      mode: 0o600,
+    }
+  );
+  const options = {
+    env: {
+      PGHOST: host,
+      PGPORT: String(port),
+      PGUSER: 'postgres',
+      PGPASSFILE: passfile,
+    },
+    timeout: 60000,
+  };
+  execFileSync(
+    executable('pg_dump'),
+    ['--no-password', '--format=custom', '--file', file, '--dbname=postgres'],
+    options
+  );
+  return async () => {
+    await sql`create database vault_recovery template template0`;
+    execFileSync(
+      executable('pg_restore'),
+      [
+        '--no-password',
+        '--single-transaction',
+        '--exit-on-error',
+        '--dbname=vault_recovery',
+        file,
+      ],
+      options
+    );
+    return 'vault_recovery';
+  };
 }
 
 /** Own the cluster from initdb through shutdown. Never migrate an existing URL. */
@@ -109,7 +154,12 @@ export async function withTestDatabase(run, { through } = {}) {
         });
       await install(initialJournal(root, through));
       await sql.unsafe(fixture('./owner.sql'));
-      return await run(sql, port, () => install(migrations));
+      return await run(
+        sql,
+        port,
+        () => install(migrations),
+        () => backup(sql, root, port, password)
+      );
     } finally {
       await sql.end();
     }

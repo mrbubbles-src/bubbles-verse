@@ -14,6 +14,7 @@
     "db:bench:knowledge": "bun --no-env-file --conditions=react-server scripts/test-database/knowledge-search-benchmark.mjs",
     "db:test:reader": "node --test scripts/test-database/public-vault.mjs",
     "db:test:stack": "bun --no-env-file --conditions=react-server scripts/test-database/knowledge-stack.mjs",
+    "db:test:recovery": "bun --no-env-file --conditions=react-server scripts/test-database/knowledge-recovery.mjs",
     "vault:pilot": "bun --no-env-file scripts/vault-mcp-pilot/serve.mjs",
     "vault:pilot:check": "node --test scripts/vault-mcp-pilot/check-client.mjs",
     "vault:plugin": "bun --no-env-file scripts/vault-plugin/build.mts",

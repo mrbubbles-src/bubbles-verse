@@ -22,6 +22,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Keep independent public article and insight proposals private until the pinned owner approves their exact version and public context.
 - Let the owner compare earlier proposal revisions and identify submissions, edits and decisions separately from the public byline.
 - Add `bun run db:test` for SQL scenarios and a populated upgrade from 0014, including rollback and retry on isolated PostgreSQL.
+- Rehearse a logical Vault backup and restore with `bun run db:test:recovery`. Verify restored grants and review queues, then reconcile revocations and withdrawals made after the snapshot.
 - Exercise the compiled Dashboard and public reader together with `bun run db:test:stack` using local authentication and synthetic proposals.
 - Test membership and connection grants with two isolated MCP tools for reading and submitting fixed example notes. Existing editorial routes are unchanged.
 - Run Dashboard functions in Frankfurt near Supabase to shorten database round trips on first visits.

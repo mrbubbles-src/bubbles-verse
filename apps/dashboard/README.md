@@ -90,6 +90,8 @@ Use `bun run db:bench:knowledge` to compare [search performance and result stabi
 
 After building `apps/the-coding-vault`, use `bun run db:test:stack` with OpenSSL on your PATH for the [compiled Dashboard and reader scenario](docs/development/knowledge-activation.md#local-publication-test). This replaces the local Dashboard build with a test build.
 
+Run `bun run db:test:recovery` with PostgreSQL 17 server and client tools to [rehearse a logical restore and reconcile access changes](docs/development/knowledge-activation.md#recover-from-a-backup) in an isolated cluster.
+
 Vitest runs `.test.ts` files in the Node environment and `.test.tsx` files in jsdom. Both projects share Next.js mocks. Only the DOM project loads Testing Library and the media query stub. Use `bun run test:run --project node` or `--project dom` for focused checks.
 
 `bun run typecheck` now runs `next typegen` first so Next's generated route types stay in sync before plain `tsc` validation runs.

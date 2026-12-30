@@ -7,10 +7,7 @@ const check = fileURLToPath(
   new URL('../knowledge-access/check.mts', import.meta.url)
 );
 
-export async function testKnowledgeAccess(
-  { sessionUrl, agentUrl, db, area },
-  scope
-) {
+export function knowledgeLoginChecks({ sessionUrl, agentUrl }, scope) {
   function verify(target, profile, url, diagnosis) {
     const setting =
       profile === 'session'
@@ -35,6 +32,17 @@ export async function testKnowledgeAccess(
   }
   const session = (reason) => verify(scope, 'session', sessionUrl, reason);
   const agent = (reason) => verify(scope, 'agent', agentUrl, reason);
+  return { session, agent, verify };
+}
+
+export async function testKnowledgeAccess(
+  { sessionUrl, agentUrl, db, area },
+  scope
+) {
+  const { session, agent, verify } = knowledgeLoginChecks(
+    { sessionUrl, agentUrl },
+    scope
+  );
   session();
   agent();
   verify('preview', 'agent', agentUrl, /Specify dev or prod/);
