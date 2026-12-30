@@ -16,7 +16,11 @@
       "passThroughEnv": [
         "WEBSITE_SYNC_SECRET",
         "VAULT_KNOWLEDGE_DATABASE_URL",
-        "VAULT_AGENT_DATABASE_URL"
+        "VAULT_AGENT_DATABASE_URL",
+        "VAULT_MCP_OAUTH_ISSUER",
+        "VAULT_MCP_OAUTH_JWKS_URL",
+        "VAULT_MCP_OAUTH_CLIENT_ID",
+        "VAULT_MCP_OAUTH_BINDING_KEY"
       ]
     },
     "build": {
@@ -35,7 +39,11 @@
         "DASHBOARD_OPENAI_API_KEY",
         "WEBSITE_SYNC_SECRET",
         "VAULT_KNOWLEDGE_DATABASE_URL",
-        "VAULT_AGENT_DATABASE_URL"
+        "VAULT_AGENT_DATABASE_URL",
+        "VAULT_MCP_OAUTH_ISSUER",
+        "VAULT_MCP_OAUTH_JWKS_URL",
+        "VAULT_MCP_OAUTH_CLIENT_ID",
+        "VAULT_MCP_OAUTH_BINDING_KEY"
       ]
     }
   }
