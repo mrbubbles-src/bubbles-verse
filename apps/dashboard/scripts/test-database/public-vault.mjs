@@ -9,6 +9,7 @@ const publicSlug = 'first/guides/page';
 const privateSlug = 'second/notes/page';
 const internalId = randomUUID();
 const privateIds = Array.from({ length: 4 }, () => randomUUID());
+const proposalIds = Array.from({ length: 3 }, () => randomUUID());
 const hidden = new RegExp(
   [
     'HiddenFixture',
@@ -16,6 +17,7 @@ const hidden = new RegExp(
     'CategoryDescriptionOnly',
     'ProtectedOnly',
     ...privateIds,
+    ...proposalIds,
   ].join('|')
 );
 
@@ -38,6 +40,29 @@ async function seedInternalRelease(db) {
   await db`insert into coding_vault_prod.knowledge_releases(
       "itemId","spaceId","revisionId","releasedByMembershipId")
     values (${internalId},${space},${revision},${member})`;
+}
+
+async function seedUnapprovedProposal(db) {
+  const [credential, proposal, version] = proposalIds;
+  await db`insert into coding_vault_prod.knowledge_credentials(id,"authUserId","githubProviderId",
+    label,audience,digest,"expiresAt") values(${credential},gen_random_uuid(),'4432',
+    'ProtectedOnlyClient','mcp',repeat('1',64),now()+interval '1 day')`;
+  const document = {
+    articleType: 'development_insight',
+    categoryId: 'first-note',
+    slug: 'first/guides/pending',
+    title: 'ProtectedOnlyHeading',
+    description: 'ProtectedOnlySummary',
+    tags: ['ProtectedOnlyTag'],
+    markdown: 'ProtectedOnlyDraft',
+    editorContent: { blocks: [] },
+    serializedContent: 'ProtectedOnlyReview',
+  };
+  await db`insert into coding_vault_prod.publication_versions(id,"proposalId","actorId",document)
+    values(${version},${proposal},gen_random_uuid(),${JSON.stringify(document)}::jsonb)`;
+  await db`insert into coding_vault_prod.publication_proposals(id,"credentialId","requestId","payloadHash",
+    reason,"originalId","candidateId") values(${proposal},${credential},gen_random_uuid(),repeat('2',64),
+      'ProtectedOnlyReason',${version},${version})`;
 }
 
 async function seed(db, id, label, slug) {
@@ -126,6 +151,7 @@ async function snapshot(origin, live) {
       '/vault/' + publicSlug,
       '/vault/' + privateSlug,
       '/vault/' + internalId,
+      '/vault/first/guides/pending',
       '/vault/unknown/notes/page',
     ]) {
       const path = '/' + lang + suffix;
@@ -192,6 +218,7 @@ test('public Vault responses follow only the released publication', async () => 
       await db`update coding_vault_prod.content_items set status='published',"publishedAt"=now() where id='first-note'`;
       const visible = await snapshot(origin, true);
       await seedInternalRelease(db);
+      await seedUnapprovedProposal(db);
       assert.deepEqual(await snapshot(origin, true), visible);
       await db`update coding_vault_prod.content_items set title='HiddenFixtureChanged' where id='second-note'`;
       assert.deepEqual(await snapshot(origin, true), visible);
