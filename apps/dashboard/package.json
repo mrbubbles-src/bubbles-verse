@@ -7,6 +7,7 @@
     "db:check": "node --env-file-if-exists=.env scripts/check-migrations.mts",
     "db:test": "node --test scripts/test-database/scenarios.mjs",
     "db:test:knowledge": "bun --no-env-file --conditions=react-server scripts/test-database/knowledge-service.mjs",
+    "db:test:codex": "bun run db:test:knowledge --codex",
     "db:test:reader": "node --test scripts/test-database/public-vault.mjs",
     "vault:pilot": "bun --no-env-file scripts/vault-mcp-pilot/serve.mjs",
     "vault:pilot:check": "node --test scripts/vault-mcp-pilot/check-client.mjs",

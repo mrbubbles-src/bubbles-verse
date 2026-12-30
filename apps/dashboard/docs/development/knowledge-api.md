@@ -21,3 +21,17 @@ See [finding knowledge](knowledge-spaces.md#finding-knowledge) and [submissions 
 HTTP returns 400 for invalid input, 401 for a failed credential, 403 for a transport policy violation, 404 for inaccessible or missing content, 409 for conflicting revisions or retries, 429 for exhausted budgets and 503 for unavailable infrastructure. Do not retry a denied request under another identity. Refresh the authorized outline on a revision conflict. After a lost write response, retry only the same command with the same request ID.
 
 Run `bun run db:test:knowledge` with PostgreSQL 17 tools to serve the [real handlers on loopback](../../scripts/test-database/knowledge-http.mjs) against both synthetic environments. The [private pilot](vault-agents.md) is a separate, fixed-sample service with its own tools.
+
+## Local Codex
+
+The [portable skill](../../../../.agents/skills/coding-vault/SKILL.md) contains workflow instructions only. Keep the token in the client's environment. In a separate Codex configuration for a permitted environment, register the endpoint with a scoped MCP credential. The example uses a local Dashboard running on its normal port.
+
+```toml
+[mcp_servers.coding_vault]
+url = "http://dashboard.mrbubbles.test:3004/api/mcp"
+bearer_token_env_var = "CODING_VAULT_TOKEN"
+```
+
+Run `bun run db:test:codex` with PostgreSQL 17 tools and a recent Codex CLI supporting `app-server`. The [client scenario](../../scripts/test-database/knowledge-codex.mjs) creates an isolated home, copies the skill, and starts an ephemeral client with a temporary MCP connection. It checks discovery and invokes all five tools without a model turn. It verifies retries, direct release, section changes and a live downgrade on the same connection. No real credentials or client configuration are used. This does not test interactive client confirmation or cancellation.
+
+A private hosted plugin can package the skill and transport metadata. The connection must still map to an independently authorized identity and a limited server-side grant. The direct bearer endpoint does not implement an OAuth authorization server. Do not copy personal bearer values into plugin manifests or assume the synthetic hosted pilot can access this service.

@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import process from 'node:process';
 
 import { spaceCommand } from '../../lib/vault/knowledge/space-command';
 import { runSpaceCommand } from '../../lib/vault/knowledge/spaces';
 import { withTestDatabase } from './cluster.mjs';
 import { knowledgeActors, withKnowledgeLogin } from './knowledge-accounts.mjs';
 import { testApi } from './knowledge-api.mjs';
+import { testCodex } from './knowledge-codex.mjs';
 import { testCredentials } from './knowledge-credentials.mjs';
 import { testRetrieval } from './knowledge-retrieval.mjs';
 import { testReview } from './knowledge-review.mjs';
@@ -84,6 +86,8 @@ await withTestDatabase(async (db, port) => {
           await testSubmissions(context);
           await testReview(context);
           await testApi(context);
+          if (scope === 'dev' && process.argv.includes('--codex'))
+            await testCodex(context);
           const library = await manage({
             action: 'create_space',
             name: 'Search fixture',
