@@ -123,8 +123,44 @@ export const testCodex = (context) =>
         itemId: first.itemId,
       });
       assert.equal(current.revisionId, next.revisionId);
+      const restrict = (remove) =>
+        connection(owner, { action: 'restrict', credentialId, target, remove });
+      await restrict('read');
+      const onlySubmit = (await call('search_vault', { mode: 'spaces' }))
+        .results[0];
+      assert.equal(onlySubmit.spaceId, spaceId);
+      assert.equal(onlySubmit.canRead, false);
+      assert.equal(onlySubmit.canSuggest, true);
+      assert.equal(onlySubmit.canRelease, false);
+      assert.deepEqual(
+        await call('get_article', { target, itemId: first.itemId }),
+        { error: 'not_found' }
+      );
+      assert.deepEqual(await call('submit_update', correction(target, next)), {
+        error: 'not_found',
+      });
+      const fresh = example(spaceId);
+      assert.equal(
+        (await call('submit_article', fresh)).status,
+        'pending_review'
+      );
+      await restrict('suggest');
+      assert.deepEqual(
+        (await call('search_vault', { mode: 'spaces' })).results,
+        []
+      );
+      assert.deepEqual(await call('submit_article', fresh), {
+        error: 'not_found',
+      });
+      assert.deepEqual(
+        await call('get_article', {
+          target: general.target,
+          itemId: 'published',
+        }),
+        published
+      );
       console.log(
-        'Verified Codex discovery, the skill, internal release, downgrade and separate public proposals.'
+        'Verified Codex discovery, the skill, internal release, downgrade, scoped removal and separate public proposals.'
       );
     } finally {
       client?.stop();

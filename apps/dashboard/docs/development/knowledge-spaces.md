@@ -79,6 +79,7 @@ Before rollout, compare both migration histories and test restore on a copy. Unt
 
 [`POST /api/vault/knowledge/read`](../../app/api/vault/knowledge/read/route.ts) accepts the [same search, article and section contracts](../../lib/vault/knowledge/retrieval.ts) used by agents. Use `mode: "spaces"` to discover readable or writable spaces. For other modes provide an explicit internal target with `kind` and `spaceId`.
 
+- `spaces` reports `canRead`, `canSuggest` and `canRelease` for the current connection. A suggestion-only connection can discover writable categories and submit new work. It cannot check for duplicates or edit an existing article. Each call checks its actual permissions again.
 - `targets` returns categories, including empty ones, only with `suggest`. Filter by a parent `categoryId` or a name `query`.
 - `articles` requires `read` and at least one of `query`, `tags` (all requested tags) or `categoryId` (including immediate children). [Migration 0021](../../drizzle/0021_vault_knowledge_retrieval.sql) limits ranking to current releases. It combines PostgreSQL simple full-text ranking with literal matches for code identifiers. Results contain no body, raw blocks, sources or actor identifiers.
 - Pages default to five entries and allow at most 20. Pass `nextCursor` as `cursor` with the same filters. Reauthorization precedes each page. A changed scope or query invalidates its cursor. Results reflect live data, so restart a search after content changes.
