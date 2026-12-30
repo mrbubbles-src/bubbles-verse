@@ -4,15 +4,22 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { connect, executable, start } from '../test-helpers/local-codex.mjs';
-import { issueFor } from './knowledge-api.mjs';
 import { connection } from './knowledge-credentials.mjs';
 import { withLocalAgent } from './knowledge-http.mjs';
+import { insight } from './knowledge-public-proposals.mjs';
+import { decide, preview } from './knowledge-public-review.mjs';
 import { correction, example } from './knowledge-submissions.mjs';
 
 export const testCodex = (context) =>
   withLocalAgent(context, async (origin) => {
     const { spaceId, owner } = context;
-    const { credentialId, token } = await issueFor(context, 'mcp');
+    const { credentialId, token } = await connection(owner, {
+      action: 'issue',
+      label: 'Loopback client',
+      audience: 'mcp',
+      assignments: [{ spaceId, actions: ['read', 'suggest'] }],
+      publicActions: ['read', 'suggest'],
+    });
     const toggle = (enabled) =>
       connection(owner, {
         action: 'set_release',
@@ -77,6 +84,31 @@ export const testCodex = (context) =>
       assert.equal(section.markdown, '## Change\n\nLimit rows.');
       const next = await call('submit_update', correction(target, first));
       assert.equal(next.status, 'released_internal');
+      const general = { ...insight(), title: 'Choosing a page size' };
+      const submitted = await call('submit_article', general);
+      assert.equal(submitted.status, 'pending_review');
+      assert.deepEqual(await call('submit_article', general), submitted);
+      const pending = await decide(owner, preview(submitted.proposalId));
+      assert.equal(pending.candidate.title, general.title);
+      assert(!JSON.stringify(pending.candidate).includes(spaceId));
+      const lookup = { target: general.target, query: general.title };
+      assert.deepEqual((await call('search_vault', lookup)).results, []);
+      const published = await call('get_article', {
+        target: general.target,
+        itemId: 'published',
+      });
+      const publicEdit = await call(
+        'submit_update',
+        correction(general.target, published)
+      );
+      assert.equal(publicEdit.status, 'pending_review');
+      assert.deepEqual(
+        await call('get_article', {
+          target: general.target,
+          itemId: 'published',
+        }),
+        published
+      );
       await toggle(false);
       assert.equal(
         (await call('submit_article', example(spaceId))).status,
@@ -92,7 +124,7 @@ export const testCodex = (context) =>
       });
       assert.equal(current.revisionId, next.revisionId);
       console.log(
-        'Verified the real Codex client, skill and five tools against disposable PostgreSQL.'
+        'Verified Codex discovery, the skill, internal release, downgrade and separate public proposals.'
       );
     } finally {
       client?.stop();
