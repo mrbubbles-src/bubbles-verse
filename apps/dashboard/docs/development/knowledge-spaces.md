@@ -23,6 +23,21 @@ Use the existing verified Dashboard binding for the first owner after confirming
 
 The [space service](../../lib/vault/knowledge/spaces.ts) uses the separate server-only `VAULT_KNOWLEDGE_DATABASE_URL`. It never falls back to the Dashboard URL. Its [transaction wrapper](../../lib/vault/knowledge/database.ts) rejects privileged, inherited and cross-environment role memberships. The server supplies account and session IDs for each operation. Reader transactions are read-only. Management checks the pinned owner inside the transaction before processing any command.
 
+## Dashboard commands
+
+Send same-origin JSON to [`POST /api/vault/knowledge/spaces`](../../app/api/vault/knowledge/spaces/route.ts). This browser entry point requires a verified session. It rejects bearer credentials, URL parameters, unknown fields and payloads over 16 KiB. Previews and missing connections return 404. Responses are private and uncached. The [command schema](../../lib/vault/knowledge/space-command.ts) is authoritative.
+
+| Action                                         | Input and access                                                                                                                           |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `list`, `categories`                           | List readable spaces. Supply `spaceId` for a category tree.                                                                                |
+| `manage`                                       | Owner only. Omit `spaceId` to include archived spaces or set it to list members and categories.                                            |
+| `create_space`, `rename_space`, `set_archived` | Owner only. Provide `name` for creation or renaming and `archived` to change availability. Supply `spaceId` after creation.                |
+| `create_category`, `edit_category`             | Owner only. Supply `spaceId`, `name`, `sortOrder` and a nullable `parentId`. Editing requires `categoryId`.                                |
+| `add_member`                                   | Owner only. Provide `spaceId`, the existing Supabase `userId` and `actions`. The server resolves the bound GitHub ID.                      |
+| `set_grants`, `revoke_member`                  | Owner only. Provide `spaceId` and `membershipId`. Grant replacement requires `expected` and `actions` arrays. Reload after a 409 conflict. |
+
+Use the returned IDs for later operations. No name or category is a repository path. Grant names are `read`, `suggest`, `edit`, `review` and `release_internal`. Management does not expose a public publishing operation.
+
 ## Verification
 
 Run `bun run db:test` from the Dashboard directory. [Integrity scenarios](../../__tests__/drizzle/knowledge-integrity.sql) cover both environments. [Grant assertions](../../__tests__/drizzle/editorial-access.sql) enumerate all expected tables, require RLS and reject access by legacy roles and Supabase clients.

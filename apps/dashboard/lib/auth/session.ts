@@ -23,23 +23,28 @@ export type DashboardManagerSession = DashboardSession;
 type DashboardAccessResult =
   { session: DashboardSession; status: 200 } | { status: 401 | 403 };
 
-/**
- * Checks the signed-in user and current allowlist row for pages and API routes.
- * Returns the session or the HTTP status that explains why access was denied.
- */
-export async function checkDashboardAccess(): Promise<DashboardAccessResult> {
+/** Verified identity only. Each consumer still needs its own live authorization check. */
+export async function verifiedDashboardIdentity() {
   const supabase = await createDashboardServerSupabaseClient();
   const {
     data: { user },
     error,
   } = await supabase.auth.getUser();
 
-  if (error || !user) return { status: 401 };
+  if (error || !user) return { status: 401 } as const;
 
   const claims = await supabase.auth.getClaims();
-  if (claims.error) return { status: 401 };
+  if (claims.error) return { status: 401 } as const;
   const principal = dashboardPrincipal(user, claims.data?.claims);
-  if (!principal) return { status: 403 };
+  if (!principal) return { status: 403 } as const;
+  return { status: 200, principal, user } as const;
+}
+
+/** Checks the signed-in user and current allowlist row for pages and API routes. */
+export async function checkDashboardAccess(): Promise<DashboardAccessResult> {
+  const identity = await verifiedDashboardIdentity();
+  if (identity.status !== 200) return identity;
+  const { principal, user } = identity;
 
   const { githubUsername } = principal;
   const accessEntry = await getDashboardAccessForSession(principal);
