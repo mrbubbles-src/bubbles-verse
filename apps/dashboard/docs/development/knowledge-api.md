@@ -18,7 +18,9 @@ The [operations](../../lib/vault/knowledge/agent/operations.ts) share input vali
 
 See [finding knowledge](knowledge-spaces.md#finding-knowledge) and [submissions and retries](knowledge-inbox.md#submit). The server checks authorization on every operation. A changed membership, disabled account or revoked token takes effect without restarting a client. A release must have both grants and an explicit `internal_if_allowed` intent.
 
-HTTP returns 400 for invalid input, 401 for a failed credential, 403 for a transport policy violation, 404 for inaccessible or missing content, 409 for conflicting revisions or retries, 429 for exhausted budgets and 503 for unavailable infrastructure. Do not retry a denied request under another identity. Refresh the authorized outline on a revision conflict. After a lost write response, retry only the same command with the same request ID.
+The [search result contract](../../lib/vault/knowledge/search-results.ts) checks the selected audience, permitted fields and page size after the database applies access controls. Every row must match, including the extra row used to detect another page. An unexpected column or target fails the whole response without exposing the row or a validation trace.
+
+HTTP returns 400 for invalid input, 401 for a failed credential, 403 for a transport policy violation, 404 for inaccessible or missing content, 409 for conflicting revisions or retries, 429 for exhausted budgets and 503 for unavailable infrastructure or an unexpected result shape. Do not retry a denied request under another identity. Refresh the authorized outline on a revision conflict. After a lost write response, retry only the same command with the same request ID.
 
 Run `bun run db:test:knowledge` with PostgreSQL 17 tools to serve the [real handlers on loopback](../../scripts/test-database/knowledge-http.mjs) against both synthetic environments. The [private pilot](vault-agents.md) is a separate, fixed-sample service with its own tools.
 

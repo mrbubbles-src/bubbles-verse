@@ -6,9 +6,11 @@ import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 
 import type { KnowledgeCaller, KnowledgeContext } from './database';
+import type { SearchSelection } from './search-results';
 import { KnowledgeError, withCaller } from './database';
 import { outline, sectionText } from './markdown';
 import { articleType, publicId, publicVersion } from './publications/fields';
+import { searchRows } from './search-results';
 import { checkedResult, sectionId } from './submissions';
 import { internalTarget } from './target';
 
@@ -80,7 +82,7 @@ type Article = z.infer<typeof articleInput> | z.infer<typeof sectionInput>;
 export type SearchPage = {
   error?: 'invalid' | 'not_found';
   scope: unknown;
-  rows: Record<string, unknown>[];
+  rows: unknown;
 };
 
 export function pageOptions<T extends z.infer<z.ZodObject<typeof paging>>>(
@@ -92,11 +94,11 @@ export function pageOptions<T extends z.infer<z.ZodObject<typeof paging>>>(
 }
 
 /** Cursors bind pagination to the query and live permissions. Never expose the scope or use a cursor for authorization. */
-export function pageResult<T extends z.infer<z.ZodObject<typeof paging>>>(
-  input: T,
-  page: SearchPage | undefined
-) {
-  const { scope, rows } = checkedResult(page);
+export function pageResult<
+  T extends z.infer<z.ZodObject<typeof paging>> & SearchSelection,
+>(input: T, page: SearchPage | undefined) {
+  const { scope, rows: candidates } = checkedResult(page);
+  const rows = searchRows(input, scope, candidates);
   const { offset, ...filters } = pageOptions(input);
   const cursor = (position: number) =>
     position +

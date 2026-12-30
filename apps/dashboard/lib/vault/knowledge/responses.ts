@@ -26,7 +26,11 @@ const status = {
 
 /** Never forward a query, parameter, internal identifier or validation trace. */
 export function knowledgeFailure(error: unknown) {
-  if (error instanceof KnowledgeError)
+  if (
+    error instanceof KnowledgeError &&
+    typeof error.reason === 'string' &&
+    Object.hasOwn(status, error.reason)
+  )
     return knowledgeReply({ error: error.reason }, status[error.reason]);
   const cause = error instanceof Error && error.cause ? error.cause : error;
   const code =

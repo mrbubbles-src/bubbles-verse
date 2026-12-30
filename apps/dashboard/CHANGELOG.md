@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Expose five scoped knowledge operations over versioned HTTP and MCP when a separate agent database login is configured.
 - Let readers browse categories with current releases without a submission grant. Keep empty internal destinations visible only to writers through agent search.
 - Reuse PostgreSQL search terms on immutable internal revisions. Keep ranking restricted to current releases.
+- Reject unexpected search fields, scope mismatches and invalid page sizes before returning results to sessions, API clients or MCP.
 - Keep independent public article and insight proposals private until the pinned owner approves their exact version and public context.
 - Add `bun run db:test` for SQL scenarios and a populated upgrade from 0014, including rollback and retry on isolated PostgreSQL.
 - Exercise the compiled Dashboard and public reader together with `bun run db:test:stack` using local authentication and synthetic proposals.
