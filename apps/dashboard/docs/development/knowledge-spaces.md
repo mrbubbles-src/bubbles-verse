@@ -70,3 +70,12 @@ The [session tests](../../scripts/test-database/knowledge-sessions.mjs) reuse a 
 Run `bun run db:test:knowledge` with the same PostgreSQL 17 tools to exercise the actual TypeScript services and restricted logins against a fresh database. No project credentials are needed.
 
 Before rollout, compare both migration histories and test restore on a copy. Until activation the application can run against the previous editorial contract. If a rehearsal fails, roll back the transaction. Preserve any populated tables and repair forward after an installation.
+
+## Finding knowledge
+
+[`POST /api/vault/knowledge/read`](../../app/api/vault/knowledge/read/route.ts) accepts the [same search, article and section contracts](../../lib/vault/knowledge/retrieval.ts) used by agents. Use `mode: "spaces"` to discover readable or writable spaces. For other modes provide an explicit internal target with `kind` and `spaceId`.
+
+- `targets` returns categories, including empty ones, only with `suggest`. Filter by a parent `categoryId` or a name `query`.
+- `articles` requires `read` and at least one of `query`, `tags` (all requested tags) or `categoryId` (including immediate children). [Migration 0021](../../drizzle/0021_vault_knowledge_retrieval.sql) limits ranking to current releases. It combines PostgreSQL simple full-text ranking with literal matches for code identifiers. Results contain no body, raw blocks, sources or actor identifiers.
+- Pages default to five entries and allow at most 20. Pass `nextCursor` as `cursor` with the same filters. Reauthorization precedes each page. A changed scope or query invalidates its cursor. Results reflect live data, so restart a search after content changes.
+- Use `itemId` with the same target to read one current article. Set `outlineOnly` to retrieve the headings first. For a section, send `itemId`, `revisionId` and `sectionId` together. A stale revision yields 409 while the item is still readable. An unknown, inaccessible or withdrawn item yields 404.

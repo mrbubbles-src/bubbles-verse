@@ -1,0 +1,153 @@
+import 'server-only';
+
+import { createHash } from 'node:crypto';
+
+import { sql } from 'drizzle-orm';
+import { z } from 'zod';
+
+import type { KnowledgeCaller } from './database';
+import { KnowledgeError, withCaller } from './database';
+import { outline, sectionText } from './markdown';
+import { checkedResult, internalTarget, sectionId } from './submissions';
+
+export const paging = {
+  query: z
+    .string()
+    .trim()
+    .min(1)
+    .max(180)
+    .regex(/^\P{Cc}+$/u)
+    .optional(),
+  limit: z.int().min(1).max(20).default(5),
+  cursor: z
+    .string()
+    .regex(/^[1-9]\d{0,6}\.[a-f0-9]{64}$/)
+    .optional(),
+};
+
+export const articleFilters = {
+  tags: z
+    .array(
+      z
+        .string()
+        .trim()
+        .min(1)
+        .max(48)
+        .regex(/^\P{Cc}+$/u)
+    )
+    .max(8)
+    .optional(),
+  categoryId: z.uuid().toLowerCase().optional(),
+};
+
+export const searchInput = z
+  .strictObject({
+    mode: z.enum(['articles', 'spaces', 'targets']).default('articles'),
+    target: internalTarget.optional(),
+    ...paging,
+    ...articleFilters,
+  })
+  .refine(({ mode, target, query, tags, categoryId }) => {
+    if (mode === 'spaces') return !target && !categoryId && !tags;
+    if (!target) return false;
+    return mode === 'targets'
+      ? !tags
+      : Boolean(query || categoryId || tags?.length);
+  }, 'Select an explicit target and at least one article filter, or discover spaces first.');
+
+const article = {
+  target: internalTarget,
+  itemId: z.uuid().toLowerCase(),
+};
+export const articleInput = z.strictObject({
+  ...article,
+  revisionId: z.uuid().toLowerCase().optional(),
+  outlineOnly: z.boolean().default(false),
+});
+export const sectionInput = z.strictObject({
+  ...article,
+  revisionId: z.uuid().toLowerCase(),
+  sectionId,
+});
+
+type Search = z.infer<typeof searchInput>;
+type Article = z.infer<typeof articleInput> | z.infer<typeof sectionInput>;
+export type SearchPage = {
+  error?: 'invalid' | 'not_found';
+  scope: unknown;
+  rows: Record<string, unknown>[];
+};
+
+export function pageOptions<T extends z.infer<z.ZodObject<typeof paging>>>(
+  input: T
+) {
+  const { cursor, ...options } = input;
+  const offset = cursor ? Number(cursor.split('.')[0]) : 0;
+  return { ...options, offset };
+}
+
+/** Cursors bind pagination to the query and live permissions. Never expose the scope or use a cursor for authorization. */
+export function pageResult<T extends z.infer<z.ZodObject<typeof paging>>>(
+  input: T,
+  page: SearchPage | undefined
+) {
+  const { scope, rows } = checkedResult(page);
+  const { offset, ...filters } = pageOptions(input);
+  const cursor = (position: number) =>
+    position +
+    '.' +
+    createHash('sha256')
+      .update(JSON.stringify([scope, filters, position]))
+      .digest('hex');
+  if (input.cursor && input.cursor !== cursor(offset))
+    throw new KnowledgeError('conflict');
+  return {
+    results: rows.slice(0, input.limit),
+    nextCursor: rows.length > input.limit ? cursor(offset + input.limit) : null,
+  };
+}
+
+export function searchKnowledge(session: KnowledgeCaller, input: Search) {
+  return withCaller(session, async ({ tx, schema }) => {
+    const [page] = await tx.execute<{
+      result: SearchPage;
+    }>(sql`select ${schema}.knowledge_search(
+      ${input.target?.spaceId ?? null}::uuid,${JSON.stringify(pageOptions(input))}::jsonb) as result`);
+    return pageResult(input, page?.result);
+  });
+}
+
+const document = z.strictObject({
+  itemId: z.uuid(),
+  revisionId: z.uuid(),
+  title: z.string(),
+  description: z.string(),
+  tags: z.array(z.string()),
+  categoryId: z.uuid().nullable(),
+  markdown: z.string(),
+});
+
+export function readKnowledge(session: KnowledgeCaller, input: Article) {
+  return withCaller(session, async ({ tx, schema }) => {
+    const [row] = await tx.execute<{
+      result: unknown;
+    }>(sql`select ${schema}.knowledge_article(
+      ${input.target.spaceId}::uuid,${input.itemId}::uuid) as result`);
+    if (!row?.result) throw new KnowledgeError('not_found');
+    const { markdown, ...info } = document.parse(row.result);
+    if (input.revisionId && input.revisionId !== info.revisionId)
+      throw new KnowledgeError('conflict');
+    if ('sectionId' in input)
+      return {
+        itemId: info.itemId,
+        revisionId: info.revisionId,
+        sectionId: input.sectionId,
+        markdown: sectionText(markdown, input.sectionId),
+      };
+    return {
+      ...info,
+      sections: outline(markdown),
+      ...(!input.outlineOnly && { markdown }),
+    };
+  });
+}

@@ -148,6 +148,13 @@
       "when": 1798590390683,
       "tag": "0020_vault_knowledge_review",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1798590546719,
+      "tag": "0021_vault_knowledge_retrieval",
+      "breakpoints": true
     }
   ]
 }

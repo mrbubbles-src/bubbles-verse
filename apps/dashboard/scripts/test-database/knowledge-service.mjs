@@ -6,6 +6,7 @@ import { runSpaceCommand } from '../../lib/vault/knowledge/spaces';
 import { withTestDatabase } from './cluster.mjs';
 import { knowledgeActors, withKnowledgeLogin } from './knowledge-accounts.mjs';
 import { testCredentials } from './knowledge-credentials.mjs';
+import { testRetrieval } from './knowledge-retrieval.mjs';
 import { testReview } from './knowledge-review.mjs';
 import { testSubmissions } from './knowledge-submissions.mjs';
 
@@ -81,6 +82,21 @@ await withTestDatabase(async (db, port) => {
           await testCredentials(context);
           await testSubmissions(context);
           await testReview(context);
+          const library = await manage({
+            action: 'create_space',
+            name: 'Search fixture',
+          });
+          const libraryMember = await manage({ ...grant, ...library });
+          await testRetrieval({
+            ...context,
+            ...library,
+            membershipId: libraryMember.membershipId,
+          });
+          await manage({
+            action: 'revoke_member',
+            ...library,
+            membershipId: libraryMember.membershipId,
+          });
         },
         true
       );
