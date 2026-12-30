@@ -1,0 +1,31 @@
+# Internal submissions and review
+
+The [submission service](../../lib/vault/knowledge/submissions.ts) accepts one command at a time through [`POST /api/vault/knowledge/submissions`](../../app/api/vault/knowledge/submissions/route.ts). Use the same verified browser session as for [space commands](knowledge-spaces.md). JSON bodies are limited to 64 KiB.
+
+## Submit
+
+Use a fresh UUID for `requestId` per logical operation. Retry with exactly the same fields. The target is always explicit. Here is a new article in a space without a category.
+
+```json
+{
+  "target": {
+    "kind": "internal",
+    "spaceId": "476a9d77-2b44-40ed-bdfe-eb4735c090f8"
+  },
+  "requestId": "c4228766-6b85-46db-af55-d60aeb92a5c1",
+  "reason": "Verified a bounded query in a test fixture.",
+  "title": "Paging a list",
+  "description": "Use a bounded query and stable ordering.",
+  "categoryId": null,
+  "markdown": "## Change\n\nLimit the number of rows before sending the response.",
+  "tags": ["pagination"],
+  "sources": ["Synthetic fixture"],
+  "intent": "review_only"
+}
+```
+
+An update takes the same `target`, `requestId`, `reason` and `intent` plus `itemId`, `baseRevisionId`, `sectionId` and replacement `markdown` including the section heading. The server preserves metadata and all other blocks. Read the current release again after a conflict.
+
+Both operations require `suggest`. Updates also require `read`. With `internal_if_allowed` the caller can request a direct release. The service defaults to `review_only`. [Migration 0019](../../drizzle/0019_vault_knowledge_submissions.sql) checks the active membership and, for an agent, its current connection grants. The database locks the space and checks authorization again before processing a retry or writing the candidate.
+
+The receipt contains `proposalId`, `itemId`, `revisionId` and either `released_internal` or `pending_review`. It describes the original operation. A later review does not change this receipt. Reusing an ID with different content in the same membership and connection returns 409. A new connection or membership has its own retry namespace. Requests without access return 404, including retries. No internal submission creates a public draft.

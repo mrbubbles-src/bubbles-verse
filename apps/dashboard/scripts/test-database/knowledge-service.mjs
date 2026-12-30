@@ -6,11 +6,12 @@ import { runSpaceCommand } from '../../lib/vault/knowledge/spaces';
 import { withTestDatabase } from './cluster.mjs';
 import { knowledgeActors, withKnowledgeLogin } from './knowledge-accounts.mjs';
 import { testCredentials } from './knowledge-credentials.mjs';
+import { testSubmissions } from './knowledge-submissions.mjs';
 
 await withTestDatabase(async (db, port) => {
   const actors = await knowledgeActors(db);
   for (const scope of ['dev', 'prod']) {
-    await withKnowledgeLogin(db, port, scope, async (client) => {
+    await withKnowledgeLogin(db, port, scope, async (client, sessionUrl) => {
       const stage = scope === 'dev' ? 'development' : 'production';
       const sessionFor = ({ id, session }) => ({
         stage,
@@ -62,7 +63,7 @@ await withTestDatabase(async (db, port) => {
         port,
         scope,
         async (agentClient, agentUrl) => {
-          await testCredentials({
+          const context = {
             db,
             area,
             member,
@@ -72,7 +73,12 @@ await withTestDatabase(async (db, port) => {
             other,
             agentClient,
             agentUrl,
-          });
+            sessionUrl,
+            manage,
+            membershipId,
+          };
+          await testCredentials(context);
+          await testSubmissions(context);
         },
         true
       );

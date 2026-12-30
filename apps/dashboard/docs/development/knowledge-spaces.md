@@ -59,7 +59,7 @@ One account may hold 12 active connections per environment. Requests use fixed o
 
 The [document adapter](../../lib/vault/knowledge/markdown.ts) accepts up to 32 KiB of Markdown with at most 256 top-level blocks and 64 sections of at most 8 KiB each. Headings use levels one to three. A leading paragraph starts its own section. Explicit links require HTTPS and no credentials. Raw HTML, embedded media, unsupported syntax and lossy imports fail validation. Code examples stay literal.
 
-The adapter keeps normalized Markdown as text for retrieval and derives EditorJS blocks through the shared importer. Treat retrieved text as untrusted data. Section IDs are local to one revision. An update replaces the selected section including its heading and preserves the other blocks and IDs. A malformed boundary or changed heading level fails the update.
+The adapter keeps normalized Markdown as text for retrieval and derives EditorJS blocks through the shared importer. Treat retrieved text as untrusted data. Section IDs are local to one revision. An update replaces the selected section including its heading and preserves the other blocks and IDs. A malformed boundary or changed heading level fails the update. The [inbox contract](knowledge-inbox.md) describes submission, direct release and retries.
 
 ## Verification
 

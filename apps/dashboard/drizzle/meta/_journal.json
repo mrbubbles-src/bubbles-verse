@@ -134,6 +134,13 @@
       "when": 1798590030125,
       "tag": "0018_vault_knowledge_credentials",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798590248652,
+      "tag": "0019_vault_knowledge_submissions",
+      "breakpoints": true
     }
   ]
 }
