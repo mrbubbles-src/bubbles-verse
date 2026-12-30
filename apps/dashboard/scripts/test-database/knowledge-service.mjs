@@ -7,6 +7,7 @@ import { runSpaceCommand } from '../../lib/vault/knowledge/spaces';
 import { withTestDatabase } from './cluster.mjs';
 import { knowledgeActors, withKnowledgeLogin } from './knowledge-accounts.mjs';
 import { testApi } from './knowledge-api.mjs';
+import { testCodexOAuth } from './knowledge-codex-oauth.mjs';
 import { testCodex } from './knowledge-codex.mjs';
 import { testCredentials } from './knowledge-credentials.mjs';
 import { testLoginIsolation, testReinvite } from './knowledge-isolation.mjs';
@@ -100,8 +101,10 @@ await withTestDatabase(async (db, port) => {
           await testRestrictions(context);
           await testConsent(context);
           if (scope === 'dev') await testOAuthHttp(context);
-          if (scope === 'dev' && process.argv.includes('--codex'))
+          if (scope === 'dev' && process.argv.includes('--codex')) {
+            await testCodexOAuth(context);
             await testCodex(context);
+          }
           const library = await manage({
             action: 'create_space',
             name: 'Search fixture',

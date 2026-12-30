@@ -39,7 +39,13 @@ export function start(command, args, cwd, extra = {}) {
 }
 
 // Sequential calls only. The client never receives a model turn or user credentials.
-export async function connect(client, cwd, server, tools) {
+export async function connect(
+  client,
+  cwd,
+  server,
+  tools,
+  authStatus = 'bearerToken'
+) {
   let id = 0;
   const send = (message) =>
     client.send(JSON.stringify({ jsonrpc: '2.0', ...message }));
@@ -65,7 +71,7 @@ export async function connect(client, cwd, server, tools) {
     detail: 'toolsAndAuthOnly',
   });
   const link = inventory.data.find((item) => item.name === server);
-  assert.equal(link?.authStatus, 'bearerToken');
+  assert.equal(link?.authStatus, authStatus);
   assert.deepEqual(Object.keys(link.tools).sort(), tools);
   const skills = await rpc('skills/list', { cwds: [cwd] });
   assert(
