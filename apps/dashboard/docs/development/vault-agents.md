@@ -1,6 +1,6 @@
-# Vault agent access
+# Synthetic Vault MCP pilot
 
-The [agent policy](../../lib/vault/agent-access.ts) evaluates an authenticated connection for one explicit target. It is isolated from the existing Dashboard editor and public reader.
+This pilot uses fixed sample notes and a [standalone policy](../../lib/vault/agent-access.ts) to test one authenticated connection and explicit target at a time. For database-backed calls see the [Vault API and MCP](knowledge-api.md) and [activation guide](knowledge-activation.md). Those calls check live memberships and token grants in PostgreSQL.
 
 Resolve the current membership and connection grant on the server for the same identity, membership ID and target. Include account, credential, consent and target validity in this lookup. A missing grant denies access. Fetch fresh grants before returning a replay and within the transaction that commits a change. A new membership must have a new ID.
 

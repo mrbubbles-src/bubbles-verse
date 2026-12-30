@@ -1,0 +1,48 @@
+# Activating Vault knowledge
+
+This is an opt-in service. The public website and current Dashboard editor keep their original connections and publication rights. An agent's public proposal can reach those tables only through the [owner review](knowledge-inbox.md). The [fixed-sample pilot](vault-agents.md) has its own identity and storage.
+
+## Before provisioning
+
+1. From `apps/dashboard` run `bun run db:test` and `bun run db:test:codex` with PostgreSQL 17 tools and the Codex CLI. Build `apps/the-coding-vault` and run `bun run db:test:reader` in the Dashboard. These use disposable databases.
+2. Follow the [Dashboard migration procedure](database-migrations.md) on an isolated copy first. Check backups and recovery, histories, effective grants, Auth hooks, counts and existing public URLs. Rehearse with synthetic records only. Leave both new database URLs unset during migration.
+3. Check the [reader login](../../../the-coding-vault/README.md#read-dashboard-publications) for the actual environment. Confirm that neither reader nor writer, Supabase API roles or unrelated logins can read knowledge tables or execute knowledge routines. Check server logs, traces and proxy configuration for request bodies, SQL parameters, cookies and authorization headers before allowing sensitive content.
+
+## Configure one environment
+
+Use two new, independent logins with no inherited or direct application privileges. The example grants are for **development** on PostgreSQL 17. Provision credentials securely outside this SQL. Check that the database or pooler preserves the intended login as `session_user` and keeps each transaction on one connection.
+
+```sql
+create role vault_local_session login noinherit;
+create role vault_local_agent login noinherit;
+grant bv_vault_dev_knowledge_reader, bv_vault_dev_knowledge_manager,
+      bv_vault_dev_knowledge_contributor
+  to vault_local_session with inherit false, set true;
+grant bv_vault_dev_knowledge_agent
+  to vault_local_agent with inherit false, set true;
+```
+
+Have the intended Dashboard owner sign in through GitHub. Verify the Auth UUID and numeric GitHub provider ID independently. In a trusted maintenance transaction, bind those two values as `owner_uuid` and `provider_id` in psql. The following development example requires an active verified session with Dashboard ownership. Check for **exactly one** inserted row before committing. Roll back on a mismatch. Never overwrite an existing owner to fix a login problem.
+
+```sql
+insert into coding_vault_dev.knowledge_owner ("authUserId", "githubProviderId")
+select distinct s.user_id, b.github_provider_id
+from auth.sessions s
+cross join lateral private.dashboard_bound_login(s.user_id, s.id) b
+where s.user_id = :'owner_uuid'::uuid
+  and b.github_provider_id = :'provider_id'
+  and b.user_role = 'owner';
+```
+
+Set `NEXT_PUBLIC_APP_URL` to the actual Dashboard origin. Supply `VAULT_KNOWLEDGE_DATABASE_URL` to the Dashboard server with the session login. Supply `VAULT_AGENT_DATABASE_URL` separately with the agent login when ready for clients. Keep both out of public variables, the reader and preview environments. Production uses its own logins, `prod` roles, `coding_vault_prod` owner and HTTPS origin.
+
+## Check the first connection
+
+1. Use the signed-in, same-origin [session commands](knowledge-spaces.md#dashboard-commands) to create a disposable space and a project. Verify that an unrelated account cannot discover either. A separate Vault-only invitation flow is outside this setup.
+2. Issue an `mcp` credential for the space with `read` and `suggest` only. Configure the [local client](knowledge-api.md#local-codex) through its secret store. Use a separate credential for HTTP API checks. Never pass a browser cookie to the agent.
+3. Submit an example. Check the [inbox](knowledge-inbox.md), approve the exact version and retrieve a section. Enable direct release for that connection and space. Confirm a new release, turn it off, then verify both a creation and an update wait for review with the same token. Revoke the connection and verify access stops.
+4. In development only, test a separately written public proposal with an owner connection. Inspect the complete article, byline, metadata and path. Before approval the website, search, social cards and sitemap must be unchanged. Confirm that a later edit requires a fresh review. Keep real project data out of this check.
+
+## Stop access
+
+For one client revoke its credential. For one person revoke the relevant membership. To stop the service, block the new routes, disable the two dedicated logins, drain their sessions and remove the two server settings. Verify closed endpoints and unchanged website reads. Keep history and immutable versions for investigation. Use existing editorial controls to withdraw a previously approved public article when needed. Stopping private access does not withdraw public material or erase copies already sent to a client.
