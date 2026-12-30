@@ -5,6 +5,7 @@ import { cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import process from 'node:process';
+import { setTimeout as delay } from 'node:timers/promises';
 
 import { connect, executable, start } from '../test-helpers/local-codex.mjs';
 import { connection } from './knowledge-credentials.mjs';
@@ -109,6 +110,14 @@ async function exercise(context, origin, settings, fixture) {
     );
     await login(cwd, settings, grant, fixture, false);
     await login(cwd, settings, grant, fixture, true);
+    // A broader Vault grant after consent must not widen a refreshed token.
+    await connection(context.owner, {
+      action: 'set_release',
+      credentialId,
+      spaceId,
+      enabled: true,
+    });
+    await delay(fixture.initialLifetime * 1000);
     client = start(executable('codex'), ['app-server', '--stdio'], cwd);
     const call = await connect(
       client,
@@ -124,16 +133,18 @@ async function exercise(context, origin, settings, fixture) {
       'oAuth'
     );
     const spaces = await call('search_vault', { mode: 'spaces' });
+    assert.equal(fixture.renewals(), 1);
     assert.deepEqual(
       spaces.results.map((space) => space.spaceId),
       [spaceId]
     );
+    assert.equal(spaces.results[0].canRelease, false);
     const input = example(spaceId);
     const submitted = await call('submit_article', input);
     assert.equal(submitted.status, 'pending_review');
     assert.deepEqual(await call('submit_article', input), submitted);
     console.log(
-      'Verified Codex OAuth denial, code exchange with PKCE and MCP calls on a scoped connection'
+      'Verified Codex OAuth denial, PKCE, automatic refresh and unchanged consent after a broader live grant'
     );
   } finally {
     if (client) {
@@ -146,7 +157,7 @@ async function exercise(context, origin, settings, fixture) {
 }
 
 export function testCodexOAuth(context) {
-  const fixture = authorizationFixture();
+  const fixture = authorizationFixture({ refresh: true });
   return withFixtureIssuer(
     ({ settings }) =>
       withLocalAgent(

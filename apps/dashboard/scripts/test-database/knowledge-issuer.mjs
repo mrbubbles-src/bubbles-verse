@@ -38,7 +38,14 @@ export async function withFixtureIssuer(run, { tls, handle, client } = {}) {
     ...oauthSettings(server.url.origin),
     ...(client && { client }),
   };
-  const mint = (connectionId, userId, resource, scope, extra = {}) =>
+  const mint = (
+    connectionId,
+    userId,
+    resource,
+    scope,
+    extra = {},
+    lifetime = 300
+  ) =>
     new SignJWT({
       vault_connection_id: connectionId,
       client_id: settings.client,
@@ -51,7 +58,7 @@ export async function withFixtureIssuer(run, { tls, handle, client } = {}) {
       .setProtectedHeader({ typ: 'at+jwt', alg: 'RS256', kid })
       .setJti(randomUUID())
       .setIssuedAt()
-      .setExpirationTime('5m')
+      .setExpirationTime(Math.floor(Date.now() / 1000) + lifetime)
       .sign(privateKey);
   try {
     await run({ settings, mint, keyRequests: () => keyRequests });

@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
 
-/** A single synthetic client and grant, no users, no registration and no refresh tokens. */
-export function authorizationFixture({ cimd = false } = {}) {
+/** A single synthetic client and grant. No users, persistent state or registration. */
+export function authorizationFixture({ cimd = false, refresh = false } = {}) {
+  const initialLifetime = refresh ? 1 : 300;
   let pending;
+  let renewal;
+  let renewals = 0;
   let exchanged = false;
   function consent(request, settings, grant, allowed) {
     const url = new URL(request);
@@ -60,7 +63,9 @@ export function authorizationFixture({ cimd = false } = {}) {
         token_endpoint: issuer + '/token',
         scopes_supported: ['vault:read', 'vault:suggest'],
         response_types_supported: ['code'],
-        grant_types_supported: ['authorization_code'],
+        grant_types_supported: refresh
+          ? ['authorization_code', 'refresh_token']
+          : ['authorization_code'],
         code_challenge_methods_supported: ['S256'],
         token_endpoint_auth_methods_supported: ['none'],
         authorization_response_iss_parameter_supported: true,
@@ -70,6 +75,21 @@ export function authorizationFixture({ cimd = false } = {}) {
     if (request.method !== 'POST' || url.pathname !== '/token')
       return new Response(null, { status: 404 });
     const body = new URLSearchParams(await request.text());
+    if (refresh && body.get('grant_type') === 'refresh_token') {
+      if (
+        !renewal ||
+        body.get('refresh_token') !== renewal.token ||
+        body.get('client_id') !== client ||
+        request.headers.has('authorization') ||
+        body.get('resource') !== renewal.grant.resource ||
+        (body.has('scope') &&
+          body.get('scope').split(' ').sort().join(' ') !==
+            [...renewal.grant.scopes].sort().join(' '))
+      )
+        return Response.json({ error: 'invalid_grant' }, { status: 400 });
+      renewals++;
+      return issue(mint, renewal.grant, 300);
+    }
     const grant = pending;
     pending = undefined;
     const verifier = body.get('code_verifier') ?? '';
@@ -88,23 +108,38 @@ export function authorizationFixture({ cimd = false } = {}) {
       return Response.json({ error: 'invalid_grant' }, { status: 400 });
     }
     exchanged = true;
+    return issue(mint, grant, initialLifetime);
+  }
+
+  async function issue(mint, grant, lifetime) {
+    const token = refresh ? randomUUID() : null;
+    if (token) renewal = { token, grant };
     const access_token = await mint(
       grant.id,
       grant.userId,
       grant.resource,
-      grant.scope
+      grant.scope,
+      {},
+      lifetime
     );
     return Response.json(
       {
         access_token,
         token_type: 'Bearer',
         scope: grant.scope,
-        expires_in: 300,
+        expires_in: lifetime,
+        ...(token && { refresh_token: token }),
       },
       {
         headers: { 'cache-control': 'no-store', pragma: 'no-cache' },
       }
     );
   }
-  return { consent, handle, exchanged: () => exchanged };
+  return {
+    consent,
+    handle,
+    initialLifetime,
+    exchanged: () => exchanged,
+    renewals: () => renewals,
+  };
 }
