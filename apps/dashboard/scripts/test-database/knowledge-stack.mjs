@@ -3,8 +3,8 @@ import { randomUUID } from 'node:crypto';
 
 import { app, withLocalDashboard } from './dashboard-fixture.mjs';
 import { modern } from './knowledge-api.mjs';
+import { checkPublic, testPublishedReference } from './knowledge-exposure.mjs';
 import { testCompiledOAuth } from './knowledge-oauth-stack.mjs';
-import { assertMissingArticle } from './reader.mjs';
 
 function clients(origin, ownerCookie) {
   const call = async (suffix, body, headers = {}, status = 200) => {
@@ -51,68 +51,6 @@ function clients(origin, ownerCookie) {
   };
 
   return { browser, api, tools, call };
-}
-
-async function checkPublic(site, hidden, visible) {
-  const slug = '/vault/backend/performance/paging';
-  async function read(suffix, flight = false) {
-    const res = await fetch(site + suffix + (flight ? '?_rsc' : ''), {
-      headers: flight ? { RSC: '1' } : {},
-      redirect: 'error',
-      signal: AbortSignal.timeout(15000),
-    });
-    const text = await res.text();
-    const headers = JSON.stringify([...res.headers]);
-    if (
-      hidden.some((marker) => text.includes(marker) || headers.includes(marker))
-    )
-      throw new Error('Unexpected protected field in ' + suffix);
-    if (!visible) {
-      assert(!text.includes('Limit rows before transfer.'));
-      assert(!text.includes('Generic paging'));
-    }
-    if (flight)
-      assert.match(res.headers.get('content-type'), /text\/x-component/);
-    return { status: res.status, text };
-  }
-  for (const suffix of [
-    '/sitemap.xml',
-    '/robots.txt',
-    '/llms.txt',
-    '/de/guide.md',
-    '/en/guide.md',
-    '/api/vault/categories',
-    '/de/vault',
-    '/en/vault',
-    '/de' + slug,
-    '/en' + slug,
-  ]) {
-    const html = await read(suffix);
-    if (suffix === '/sitemap.xml')
-      assert.equal(html.text.includes(slug), visible);
-    if (!suffix.endsWith(slug)) {
-      assert.equal(html.status, 200, suffix);
-      continue;
-    }
-    const rsc = await read(suffix, true);
-    const card = await fetch(site + '/api/og' + suffix, {
-      redirect: 'error',
-      signal: AbortSignal.timeout(15000),
-    });
-    assert.equal(card.status, visible ? 200 : 404);
-    const bytes = await card.arrayBuffer();
-    if (!visible) {
-      assert.equal(bytes.byteLength, 0);
-      assertMissingArticle(html, rsc);
-      continue;
-    }
-    assert.match(card.headers.get('content-type'), /^image\//);
-    for (const result of [html, rsc]) {
-      assert.equal(result.status, 200);
-      assert(result.text.includes('Generic paging'));
-      assert(result.text.includes('Limit rows before transfer.'));
-    }
-  }
 }
 
 await withLocalDashboard(
@@ -327,6 +265,18 @@ await withLocalDashboard(
     ];
     await checkPublic(site, hidden, false);
     assert.equal((await browser('publications', accept)).status, 'published');
+    hidden.push(
+      ...(await testPublishedReference({
+        browser,
+        tools,
+        api,
+        auth,
+        spaceId,
+        itemId: direct.itemId,
+        token: mcpKey.token,
+        memberCookie,
+      }))
+    );
     await checkPublic(site, hidden, true);
     const found = await tools(
       'search_vault',
