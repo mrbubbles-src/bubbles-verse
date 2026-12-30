@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import test from 'node:test';
 
 import { withTestDatabase } from './cluster.mjs';
@@ -7,7 +7,38 @@ import { withLocalReader } from './reader.mjs';
 
 const publicSlug = 'first/guides/page';
 const privateSlug = 'second/notes/page';
-const hidden = /HiddenFixture|RawEditorOnly|CategoryDescriptionOnly/;
+const internalId = randomUUID();
+const privateIds = Array.from({ length: 4 }, () => randomUUID());
+const hidden = new RegExp(
+  [
+    'HiddenFixture',
+    'RawEditorOnly',
+    'CategoryDescriptionOnly',
+    'ProtectedOnly',
+    ...privateIds,
+  ].join('|')
+);
+
+async function seedInternalRelease(db) {
+  const [space, member, category, revision] = privateIds;
+  await db`insert into coding_vault_prod.knowledge_spaces(id,name)
+    values (${space},'ProtectedOnlySpace')`;
+  await db`insert into coding_vault_prod.space_memberships(id,"spaceId","authUserId","githubProviderId")
+    values (${member},${space},gen_random_uuid(),'9001')`;
+  await db`insert into coding_vault_prod.space_categories(id,"spaceId",name)
+    values (${category},${space},'ProtectedOnlyGroup')`;
+  await db`insert into coding_vault_prod.knowledge_items(id,"spaceId","authorMembershipId")
+    values (${internalId},${space},${member})`;
+  await db`insert into coding_vault_prod.knowledge_revisions(
+      id,"spaceId","itemId","createdByMembershipId","categoryId",title,description,
+      "editorContent","serializedContent",tags,sources)
+    values (${revision},${space},${internalId},${member},${category},'ProtectedOnlyTitle',
+      'ProtectedOnlyDescription','{"blocks":[],"extra":"ProtectedOnlyState"}',
+      'ProtectedOnlyBody','{ProtectedOnlyTag}','{ProtectedOnlySource}')`;
+  await db`insert into coding_vault_prod.knowledge_releases(
+      "itemId","spaceId","revisionId","releasedByMembershipId")
+    values (${internalId},${space},${revision},${member})`;
+}
 
 async function seed(db, id, label, slug) {
   const [parent, child] = slug.split('/');
@@ -41,6 +72,10 @@ async function snapshot(origin, live) {
     const text = await response.text();
     assert.doesNotMatch(text, hidden, path);
     assert.doesNotMatch(JSON.stringify([...response.headers]), hidden, path);
+    if (!path.includes(internalId)) {
+      assert(!text.includes(internalId), path);
+      assert(!JSON.stringify([...response.headers]).includes(internalId), path);
+    }
     if (flight)
       assert.match(response.headers.get('content-type'), /text\/x-component/);
     if (!live) assert.doesNotMatch(text, /PublishedFixture/, path);
@@ -52,6 +87,7 @@ async function snapshot(origin, live) {
     '/robots.txt',
     '/llms.txt',
     '/api/vault/categories',
+    '/api/auth/user',
     '/de/guide.md',
     '/en/guide.md',
   ]) {
@@ -89,6 +125,7 @@ async function snapshot(origin, live) {
       '/vault',
       '/vault/' + publicSlug,
       '/vault/' + privateSlug,
+      '/vault/' + internalId,
       '/vault/unknown/notes/page',
     ]) {
       const path = '/' + lang + suffix;
@@ -154,6 +191,8 @@ test('public Vault responses follow only the released publication', async () => 
       assert.deepEqual(await snapshot(origin, false), empty);
       await db`update coding_vault_prod.content_items set status='published',"publishedAt"=now() where id='first-note'`;
       const visible = await snapshot(origin, true);
+      await seedInternalRelease(db);
+      assert.deepEqual(await snapshot(origin, true), visible);
       await db`update coding_vault_prod.content_items set title='HiddenFixtureChanged' where id='second-note'`;
       assert.deepEqual(await snapshot(origin, true), visible);
       await db`update coding_vault_prod.content_items set status='draft',"publishedAt"=null where id='first-note'`;
