@@ -3,7 +3,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import test from 'node:test';
 
 import { withTestDatabase } from './cluster.mjs';
-import { withLocalReader } from './reader.mjs';
+import { assertMissingArticle, withLocalReader } from './reader.mjs';
 
 const publicSlug = 'first/guides/page';
 const privateSlug = 'second/notes/page';
@@ -187,9 +187,7 @@ async function snapshot(origin, live) {
           assert.match(html.text, /hrefLang="en"/);
         }
       } else {
-        assert.ok([200, 404].includes(html.status));
-        assert.match(html.text, /name="robots" content="noindex"/);
-        assert.match(rsc.text, /NEXT_HTTP_ERROR_FALLBACK;404/);
+        assertMissingArticle(html, rsc);
       }
       if (article) {
         const card = await fetch(origin + '/api/og' + path, {

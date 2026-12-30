@@ -82,6 +82,8 @@ Run `bun run db:test:knowledge` for the [internal Knowledge Space services](docs
 
 Follow [Activating Vault knowledge](docs/development/knowledge-activation.md) for role provisioning, owner binding, first-client checks and shutdown.
 
+After building `apps/the-coding-vault`, use `bun run db:test:stack` for the [compiled Dashboard and reader scenario](docs/development/knowledge-activation.md#local-publication-test). This replaces the local Dashboard build with a test build.
+
 Vitest runs `.test.ts` files in the Node environment and `.test.tsx` files in jsdom. Both projects share Next.js mocks. Only the DOM project loads Testing Library and the media query stub. Use `bun run test:run --project node` or `--project dom` for focused checks.
 
 `bun run typecheck` now runs `next typegen` first so Next's generated route types stay in sync before plain `tsc` validation runs.

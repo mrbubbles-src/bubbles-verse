@@ -8,6 +8,12 @@ This is an opt-in service. The public website and current Dashboard editor keep 
 2. Follow the [Dashboard migration procedure](database-migrations.md) on an isolated copy first. Check backups and recovery, histories, effective grants, Auth hooks, counts and existing public URLs. Rehearse with synthetic records only. Leave both new database URLs unset during migration.
 3. Check the [reader login](../../../the-coding-vault/README.md#read-dashboard-publications) for the actual environment. Confirm that neither reader nor writer, Supabase API roles or unrelated logins can read knowledge tables or execute knowledge routines. Check server logs, traces and proxy configuration for request bodies, SQL parameters, cookies and authorization headers before allowing sensitive content.
 
+## Local publication test
+
+Build `apps/the-coding-vault` first. In `apps/dashboard` run `bun run db:test:stack` with Bun, Node.js and the PostgreSQL 17 tools available. Use a disposable checkout without real environment files. This command replaces the local Dashboard `.next` output. Rebuild normally before using that output for another purpose.
+
+The [fixture](../../scripts/test-database/dashboard-fixture.mjs) builds the Dashboard against a loopback Supabase Auth stand-in, then runs both compiled Next.js apps with separate logins on disposable PostgreSQL. The [test](../../scripts/test-database/knowledge-stack.mjs) exercises browser session endpoints, MCP and HTTP grants, live downgrade, private review, separate public submission, owner approval and revocation. It checks both languages, HTML, streamed data, metadata, cards, API and sitemap before and after approval. The test covers local HTTP behavior. It cannot verify the hosted OAuth flow, deployed runtime or real database grants.
+
 ## Configure one environment
 
 Use two new, independent logins with no inherited or direct application privileges. The example grants are for **development** on PostgreSQL 17. Provision credentials securely outside this SQL. Check that the database or pooler preserves the intended login as `session_user` and keeps each transaction on one connection.

@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Expose five scoped knowledge operations over versioned HTTP and MCP when a separate agent database login is configured.
 - Keep independent public article and insight proposals private until the pinned owner approves their exact version and public context.
 - Add `bun run db:test` for the migration and SQL scenarios in an isolated PostgreSQL cluster with a synthetic owner.
+- Exercise the compiled Dashboard and public reader together with `bun run db:test:stack` using local authentication and synthetic proposals.
 - Test membership and connection grants with two isolated MCP tools for reading and submitting fixed example notes. Existing editorial routes are unchanged.
 - Run Dashboard functions in Frankfurt near Supabase to shorten database round trips on first visits.
 - Reuse visited pages for up to five minutes in a tab. Refresh after saves and recheck other open tabs on account changes.
