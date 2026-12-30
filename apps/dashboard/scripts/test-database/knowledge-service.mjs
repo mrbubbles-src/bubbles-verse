@@ -5,6 +5,7 @@ import { spaceCommand } from '../../lib/vault/knowledge/space-command';
 import { runSpaceCommand } from '../../lib/vault/knowledge/spaces';
 import { withTestDatabase } from './cluster.mjs';
 import { knowledgeActors, withKnowledgeLogin } from './knowledge-accounts.mjs';
+import { testCredentials } from './knowledge-credentials.mjs';
 
 await withTestDatabase(async (db, port) => {
   const actors = await knowledgeActors(db);
@@ -56,6 +57,25 @@ await withTestDatabase(async (db, port) => {
         status('not_found')
       );
       const { membershipId } = await manage(grant);
+      await withKnowledgeLogin(
+        db,
+        port,
+        scope,
+        async (agentClient, agentUrl) => {
+          await testCredentials({
+            db,
+            area,
+            member,
+            owner,
+            outsider,
+            spaceId,
+            other,
+            agentClient,
+            agentUrl,
+          });
+        },
+        true
+      );
       assert.deepEqual(await run(member, list), {
         spaces: [{ id: spaceId, name: 'Updated' }],
       });

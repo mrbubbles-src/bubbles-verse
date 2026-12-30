@@ -42,6 +42,19 @@ Send same-origin JSON to [`POST /api/vault/knowledge/spaces`](../../app/api/vaul
 
 Use the returned IDs for later operations. No name or category is a repository path. Grant names are `read`, `suggest`, `edit`, `review` and `release_internal`. Management does not expose a public publishing operation.
 
+## Personal connections
+
+[Migration 0018](../../drizzle/0018_vault_knowledge_credentials.sql) adds two non-login roles per stage. Add `bv_vault_<stage>_knowledge_contributor` to the dedicated session login with SET and no inheritance. Give a **different** login only `bv_vault_<stage>_knowledge_agent` with the same restrictions. Set `VAULT_AGENT_DATABASE_URL` only for the latter. Neither role receives base table access. Leaving the variables unset keeps the corresponding endpoints off.
+
+Use the same session and request rules for [`POST /api/vault/knowledge/credentials`](../../app/api/vault/knowledge/credentials/route.ts). The [credential contract](../../lib/vault/knowledge/credentials.ts) accepts four actions.
+
+- `issue` takes a `label`, an `audience` of `api` or `mcp`, 1–90 `days` (default 30) and 1–16 `assignments`. Each names one `spaceId` and an array of `actions` from `read` and `suggest`. The current account must have every requested grant. Save the returned token once in the client's secret store. Never log the body.
+- `list` returns the caller's connections and configured limits without secrets. The owner can supply a `userId`. Effective access always requires the current identity and corresponding membership grant as well.
+- `set_release` takes a `credentialId`, `spaceId` and boolean `enabled`. Only the owner can enable direct releases. A person may also disable this for their own connection. This switch affects both creations and edits.
+- `revoke` takes a `credentialId` and permanently disables that connection. Rotate by issuing a replacement, updating its client and revoking the old one. Disabling Dashboard access or removing a binding invalidates associated keys in both environments. Sign-out alone ends the browser session. Every agent operation also checks the active Auth user and GitHub binding.
+
+One account may hold 12 active connections per environment. Requests use fixed one-minute windows with limits of 60 per connection and 180 across the account. The server verifies the token's stage and audience and gives the database its SHA-256 digest. The authentication transaction locks the credential until the operation completes. A savepoint rolls back failed content changes while retaining their request count.
+
 ## Supported Markdown
 
 The [document adapter](../../lib/vault/knowledge/markdown.ts) accepts up to 32 KiB of Markdown with at most 256 top-level blocks and 64 sections of at most 8 KiB each. Headings use levels one to three. A leading paragraph starts its own section. Explicit links require HTTPS and no credentials. Raw HTML, embedded media, unsupported syntax and lossy imports fail validation. Code examples stay literal.

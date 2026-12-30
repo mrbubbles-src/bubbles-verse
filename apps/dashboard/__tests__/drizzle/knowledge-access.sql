@@ -1,4 +1,4 @@
--- Catalog checks for the two server roles and the functions used by their policies.
+-- Catalog checks for server roles and the functions used by their policies.
 do $checks$
 declare
   area text;
@@ -15,7 +15,7 @@ begin
     role_prefix := 'bv_' || replace(area,'coding_','') || '_knowledge_';
     reader := role_prefix || 'reader';
     manager := role_prefix || 'manager';
-    foreach actor in array array[reader,manager] loop
+    foreach actor in array array[reader,manager,role_prefix||'contributor',role_prefix||'agent'] loop
       if not exists (select 1 from pg_roles where rolname=actor and not rolcanlogin
           and not rolinherit and not rolbypassrls and not rolsuper and not rolcreaterole
           and not rolcreatedb and not rolreplication)
@@ -39,6 +39,8 @@ begin
       for rel in select oid from pg_class where relnamespace=area::regnamespace and relkind='r' loop
         if has_table_privilege(actor,rel,'truncate,trigger,references,maintain')
           or has_any_column_privilege(actor,rel,'references')
+          or (actor not in (reader,manager) and (has_any_column_privilege(actor,rel,'select,insert,update')
+                                                 or has_table_privilege(actor,rel,'delete')))
           or (actor=reader and (has_any_column_privilege(actor,rel,'insert,update')
                               or has_table_privilege(actor,rel,'delete')))
         then raise exception 'Unexpected write privileges on %',rel; end if;
@@ -49,7 +51,12 @@ begin
         then raise exception 'Independent application table exposed to %',actor; end if;
       end loop;
     end loop;
-    if has_any_column_privilege(manager,area||'.knowledge_revisions','select,insert,update')
+    if has_function_privilege(role_prefix||'agent',area||'.knowledge_issue(uuid,text,text,text,integer,jsonb)','execute')
+      or has_function_privilege(role_prefix||'agent',area||'.knowledge_revoke(uuid)','execute')
+      or has_function_privilege(role_prefix||'agent',area||'.knowledge_set_release(uuid,uuid,boolean)','execute')
+      or has_function_privilege(role_prefix||'agent',area||'.knowledge_credentials_for(uuid)','execute')
+      or has_function_privilege(role_prefix||'contributor',area||'.knowledge_authenticate()','execute')
+      or has_any_column_privilege(manager,area||'.knowledge_revisions','select,insert,update')
       or has_any_column_privilege(manager,area||'.knowledge_releases','select,insert,update')
       or has_table_privilege(manager,area||'.knowledge_releases','delete')
       or has_any_column_privilege(reader,area||'.space_memberships','select')

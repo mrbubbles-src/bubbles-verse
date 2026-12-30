@@ -35,19 +35,18 @@ export async function knowledgeActors(db) {
 }
 
 /** A single reused, non-admin connection with roles for only one environment. */
-export async function withKnowledgeLogin(db, port, stage, run) {
-  const login = 'fixture_knowledge_' + stage;
+export async function withKnowledgeLogin(db, port, stage, run, agent = false) {
+  const login = 'fixture_knowledge_' + stage + (agent ? '_agent' : '');
   const secret = randomBytes(32).toString('hex');
   const prefix = 'bv_vault_' + stage + '_knowledge_';
   await db.unsafe(
     'create role ' + login + " login noinherit password '" + secret + "'"
   );
+  const roles = agent ? ['agent'] : ['reader', 'manager', 'contributor'];
   await db.unsafe(
     'grant ' +
-      prefix +
-      'reader,' +
-      prefix +
-      'manager to ' +
+      roles.map((role) => prefix + role).join(',') +
+      ' to ' +
       login +
       ' with inherit false, set true'
   );

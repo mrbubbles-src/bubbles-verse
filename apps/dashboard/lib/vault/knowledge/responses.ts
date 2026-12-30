@@ -17,6 +17,8 @@ export function knowledgeReply(data: unknown, status = 200) {
 
 const status = {
   invalid: 400,
+  unauthorized: 401,
+  rate_limited: 429,
   not_found: 404,
   conflict: 409,
   unavailable: 503,
