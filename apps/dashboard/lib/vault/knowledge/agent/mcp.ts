@@ -3,6 +3,8 @@ import 'server-only';
 import { createMcpHandler, McpServer } from '@modelcontextprotocol/server';
 
 import type { KnowledgeContext } from '../database';
+import type { Consent } from '../oauth/resource';
+import { scopeChallenge, securitySchemes } from '../oauth/tools';
 import { knowledgeFailure, knowledgeReply } from '../responses';
 import { operations } from './operations';
 import { agentRequest, bodyLimit } from './request';
@@ -22,7 +24,11 @@ const descriptions: Record<Name, string> = {
     'Replace one section, including its heading, at an exact base revision after an explicit request. An internal_if_allowed request can immediately replace the current internal release. Public changes always await review.',
 };
 
-function tools(context: KnowledgeContext) {
+function tools(
+  context: KnowledgeContext,
+  consent: Consent | null,
+  deny: (challenge: string) => void
+) {
   const server = new McpServer({ name: 'coding-vault', version: '1.0.0' });
   for (const name of Object.keys(operations) as Name[]) {
     const operation = operations[name];
@@ -32,6 +38,7 @@ function tools(context: KnowledgeContext) {
       {
         description: descriptions[name],
         inputSchema: operation.schema,
+        ...(consent && { _meta: { securitySchemes: securitySchemes(name) } }),
         annotations: {
           readOnlyHint: !write,
           openWorldHint: false,
@@ -43,6 +50,20 @@ function tools(context: KnowledgeContext) {
       },
       async (input: unknown) => {
         try {
+          const challenge = consent && scopeChallenge(name, input, consent);
+          if (challenge) {
+            deny(challenge);
+            return {
+              isError: true,
+              _meta: { 'mcp/www_authenticate': [challenge] },
+              content: [
+                {
+                  type: 'text' as const,
+                  text: JSON.stringify({ error: 'insufficient_scope' }),
+                },
+              ],
+            };
+          }
           // Roll back before translating an error into a successful JSON-RPC envelope.
           const result = await context.tx.transaction((tx) =>
             operation.execute({ ...context, tx }, input)
@@ -69,7 +90,7 @@ function tools(context: KnowledgeContext) {
 
 /** One finite exchange per request. Never pass a browser cookie, bearer or arbitrary client header into a tool. */
 export function mcpRequest(request: Request) {
-  return agentRequest(request, 'mcp', async (ctx, body) => {
+  return agentRequest(request, 'mcp', async (ctx, body, consent) => {
     if (
       !body ||
       typeof body !== 'object' ||
@@ -89,10 +110,17 @@ export function mcpRequest(request: Request) {
       const value = request.headers.get(key);
       if (value) headers.set(key, value);
     }
-    const handler = createMcpHandler(() => tools(ctx), {
-      maxRequestBodySize: bodyLimit,
-      maxSubscriptions: 0,
-    });
+    let challenge: string | undefined;
+    const handler = createMcpHandler(
+      () =>
+        tools(ctx, consent, (value) => {
+          challenge = value;
+        }),
+      {
+        maxRequestBodySize: bodyLimit,
+        maxSubscriptions: 0,
+      }
+    );
     const output = await handler.fetch(
       new Request(request.url, {
         method: 'POST',
@@ -105,9 +133,10 @@ export function mcpRequest(request: Request) {
     // this transaction, then return it only once commit succeeds.
     const bytes = output.body ? await output.arrayBuffer() : null;
     const response = new Response(bytes, {
-      status: output.status,
+      status: challenge ? 403 : output.status,
       headers: output.headers,
     });
+    if (challenge) response.headers.set('WWW-Authenticate', challenge);
     response.headers.set('Cache-Control', 'private, no-store');
     response.headers.set('Vary', 'Origin, Authorization');
     response.headers.set('X-Content-Type-Options', 'nosniff');

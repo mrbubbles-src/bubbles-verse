@@ -3,6 +3,7 @@ import process from 'node:process';
 import { clearCachedBubblesPostgresClientsForTests } from '@bubbles/database-access/postgres';
 import { serve } from 'bun';
 
+import { GET as metadata } from '../../app/.well-known/oauth-protected-resource/api/mcp/route';
 import { POST as mcp } from '../../app/api/mcp/route';
 import { POST as article } from '../../app/api/v1/vault/articles/read/route';
 import { POST as section } from '../../app/api/v1/vault/articles/section/route';
@@ -12,6 +13,7 @@ import { POST as update } from '../../app/api/v1/vault/submissions/updates/route
 import { knowledgeClient } from '../../lib/vault/knowledge/database';
 
 const routes = new Map([
+  ['/.well-known/oauth-protected-resource/api/mcp', metadata],
   ['/api/mcp', mcp],
   ['/api/v1/vault/search', search],
   ['/api/v1/vault/articles/read', article],
