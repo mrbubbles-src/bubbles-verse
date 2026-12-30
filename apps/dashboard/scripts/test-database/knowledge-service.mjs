@@ -8,6 +8,7 @@ import { withTestDatabase } from './cluster.mjs';
 import { testKnowledgeAccess } from './knowledge-access.mjs';
 import { knowledgeActors, withKnowledgeLogin } from './knowledge-accounts.mjs';
 import { testApi } from './knowledge-api.mjs';
+import { testApproval } from './knowledge-approval.mjs';
 import { testCodexOAuth } from './knowledge-codex-oauth.mjs';
 import { testCodex } from './knowledge-codex.mjs';
 import { testCredentials } from './knowledge-credentials.mjs';
@@ -112,6 +113,8 @@ await withTestDatabase(async (db, port) => {
           }
           if (scope === 'dev' && process.argv.includes('--plugin'))
             await testInstalledPlugin(context);
+          if (scope === 'dev' && process.argv.includes('--approvals'))
+            await testApproval(context);
           const library = await manage({
             action: 'create_space',
             name: 'Search fixture',

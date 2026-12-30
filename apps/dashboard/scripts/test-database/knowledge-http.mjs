@@ -23,16 +23,21 @@ const routes = new Map([
 ]);
 
 /** Serve the actual handlers on one loopback port using only the ephemeral database. */
-export async function withLocalAgent({ owner, agentUrl }, run, oauth = {}) {
+export async function withLocalAgent(
+  { owner, agentUrl },
+  run,
+  { tls, onMessage, ...oauth } = {}
+) {
   const server = serve({
-    tls: oauth.tls,
+    tls,
     hostname: '127.0.0.1',
     port: 0,
     development: false,
-    fetch(request) {
+    async fetch(request) {
       const route = routes.get(new URL(request.url).pathname);
       if (route === mcp && request.method !== 'POST')
         return new Response(null, { status: 405 });
+      if (route === mcp && onMessage) onMessage(await request.clone().json());
       return route ? route(request) : new Response(null, { status: 404 });
     },
   });

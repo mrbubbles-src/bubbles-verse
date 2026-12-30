@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Let the owner link a private release to an independently published article. Resolve references on demand for authorized readers while both editions remain current.
 - Support optional OAuth connections for MCP with explicit consent, issuer and resource checks, and live per-connection restrictions. Exercise authorization with a disposable Codex client and HTTPS key service.
 - Package the Vault skill and remote MCP endpoint in a local ZIP. Exercise a temporary Codex plugin installation, consent, submission, live restrictions and removal against loopback services.
+- Test Codex write confirmations with scripted local turns. Verify that cancelling a request sends no MCP tool call and that pending confirmations honor permission changes.
 - Expose five scoped knowledge operations over versioned HTTP and MCP when a separate agent database login is configured.
 - Let readers browse categories with current releases without a submission grant. Keep empty internal destinations visible only to writers through agent search.
 - Reuse PostgreSQL search terms on immutable internal revisions. Keep ranking restricted to current releases and compare matching pages with `bun run db:bench:knowledge`.
