@@ -17,7 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Test Codex write confirmations with scripted local turns. Verify that cancelling a request sends no MCP tool call and that pending confirmations honor permission changes.
 - Expose five scoped knowledge operations over versioned HTTP and MCP when a separate agent database login is configured.
 - Let readers browse categories with current releases without a submission grant. Keep empty internal destinations visible only to writers through agent search.
-- Reuse PostgreSQL search terms on immutable internal revisions. Keep ranking restricted to current releases and compare matching pages with `bun run db:bench:knowledge`.
+- Reuse PostgreSQL search terms on immutable internal revisions. Keep ranking restricted to current releases and compare matching pages with `bun run db:bench:knowledge`. Add `--mixed` to measure concurrent readers, revision history and insert costs.
 - Reject unexpected search fields, scope mismatches and invalid page sizes before returning results to sessions, API clients or MCP.
 - Keep independent public article and insight proposals private until the pinned owner approves their exact version and public context.
 - Let the owner compare earlier proposal revisions and identify submissions, edits and decisions separately from the public byline.

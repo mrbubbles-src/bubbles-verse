@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
+import process from 'node:process';
 
 import { withTestDatabase } from './cluster.mjs';
 import { knowledgeActors, withKnowledgeLogin } from './knowledge-accounts.mjs';
 import { agentFor, connection } from './knowledge-credentials.mjs';
 import { execute } from './knowledge-public.mjs';
+import { mixedSearch } from './knowledge-search-mixed.mjs';
 
 // Each article has a distinct code identifier and the same bounded body.
 // This intentionally measures text processing with a controlled vocabulary.
@@ -72,6 +74,7 @@ async function measure(db, agent, { spaceId, categoryId }) {
 
 await withTestDatabase(
   async (db, port, upgrade) => {
+    if (process.argv.includes('--mixed')) return mixedSearch(db, port, upgrade);
     const { owner } = await knowledgeActors(db);
     const target = await seed(db, owner);
     await withKnowledgeLogin(db, port, 'dev', async (client) => {
