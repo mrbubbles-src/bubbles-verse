@@ -21,7 +21,7 @@ const routes = new Map([
 ]);
 
 /** Serve the actual handlers on one loopback port using only the ephemeral database. */
-export async function withLocalAgent({ owner, agentUrl }, run) {
+export async function withLocalAgent({ owner, agentUrl }, run, oauth = {}) {
   const server = serve({
     hostname: '127.0.0.1',
     port: 0,
@@ -44,6 +44,10 @@ export async function withLocalAgent({ owner, agentUrl }, run) {
       ? origin.replace('http:', 'https:')
       : origin,
     VAULT_AGENT_DATABASE_URL: agentUrl,
+    VAULT_MCP_OAUTH_ISSUER: oauth.issuer ?? '',
+    VAULT_MCP_OAUTH_JWKS_URL: oauth.keys ?? '',
+    VAULT_MCP_OAUTH_CLIENT_ID: oauth.client ?? '',
+    VAULT_MCP_OAUTH_BINDING_KEY: oauth.binding ?? '',
   };
   const old = Object.fromEntries(
     Object.keys(values).map((key) => [key, process.env[key]])

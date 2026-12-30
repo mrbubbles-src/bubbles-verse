@@ -10,6 +10,7 @@ import { testApi } from './knowledge-api.mjs';
 import { testCodex } from './knowledge-codex.mjs';
 import { testCredentials } from './knowledge-credentials.mjs';
 import { testLoginIsolation, testReinvite } from './knowledge-isolation.mjs';
+import { testConsent } from './knowledge-oauth-consent.mjs';
 import { testPublicProposals } from './knowledge-public-proposals.mjs';
 import { testPublicReview } from './knowledge-public-review.mjs';
 import { testPublicRead } from './knowledge-public.mjs';
@@ -96,6 +97,7 @@ await withTestDatabase(async (db, port) => {
           const records = await testPublicProposals(context);
           await testPublicReview(context, records);
           await testRestrictions(context);
+          await testConsent(context);
           if (scope === 'dev' && process.argv.includes('--codex'))
             await testCodex(context);
           const library = await manage({

@@ -23,7 +23,7 @@ export function defineCredentials(scope: PgSchema) {
         authUserId: uuid().notNull(),
         githubProviderId: text().notNull(),
         label: text().notNull(),
-        audience: text({ enum: ['api', 'mcp'] }).notNull(),
+        audience: text({ enum: ['api', 'mcp', 'mcp_oauth'] }).notNull(),
         digest: text().notNull().unique(),
         createdAt: instant().notNull().defaultNow(),
         expiresAt: instant().notNull(),
@@ -44,7 +44,7 @@ export function defineCredentials(scope: PgSchema) {
         ),
         check(
           'knowledge_credential_audience',
-          sql`${t.audience} in ('api','mcp')`
+          sql`${t.audience} in ('api','mcp','mcp_oauth')`
         ),
         check(
           'knowledge_credential_digest',

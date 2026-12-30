@@ -7,8 +7,9 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 
-import type { AgentSession, KnowledgeSession } from './database';
+import type { KnowledgeSession } from './database';
 import { KnowledgeError, withKnowledge } from './database';
+import { oauthConfig } from './oauth/config';
 import { destination } from './target';
 
 const assignments = z
@@ -37,7 +38,7 @@ export const credentialCommand = z.discriminatedUnion('action', [
         .min(1)
         .max(80)
         .regex(/^\P{Cc}+$/u),
-      audience: z.enum(['api', 'mcp']),
+      audience: z.enum(['api', 'mcp', 'mcp_oauth']),
       days: z.int().min(1).max(90).default(30),
       assignments: assignments.default([]),
       publicActions: z
@@ -72,7 +73,7 @@ export const credentialCommand = z.discriminatedUnion('action', [
 
 const digest = (token: string) =>
   createHash('sha256').update(token).digest('hex');
-type Audience = AgentSession['credential']['audience'];
+type Audience = 'api' | 'mcp';
 const prefix = (stage: ApplicationStage, audience: Audience) =>
   'cv1.' + (stage === 'production' ? 'prod' : 'dev') + '.' + audience + '.';
 
@@ -81,7 +82,7 @@ export function parseCredential(
   header: string | null,
   stage: ApplicationStage,
   audience: Audience
-): AgentSession['credential'] {
+) {
   const token = header?.match(
     /^Bearer (cv1\.(?:dev|prod)\.(?:mcp|api)\.([a-f0-9-]{36})\.[a-f0-9]{64})$/
   );
@@ -111,11 +112,20 @@ export function runCredentialCommand(
     if (input.action === 'issue') {
       const credentialId = randomUUID();
       const token =
-        prefix(session.stage, input.audience) +
-        credentialId +
-        '.' +
-        randomBytes(32).toString('hex');
-      const inputs = sql`${credentialId}::uuid,${input.label},${input.audience},${digest(token)},${input.days},${JSON.stringify(input.assignments)}::jsonb`;
+        input.audience === 'mcp_oauth'
+          ? null
+          : prefix(session.stage, input.audience) +
+            credentialId +
+            '.' +
+            randomBytes(32).toString('hex');
+      const proof = token
+        ? digest(token)
+        : oauthConfig(session.stage)?.proof(
+            session.principal.userId.toLowerCase(),
+            credentialId
+          );
+      if (!proof) throw new KnowledgeError('not_found');
+      const inputs = sql`${credentialId}::uuid,${input.label},${input.audience},${proof},${input.days},${JSON.stringify(input.assignments)}::jsonb`;
       const issue = input.publicActions.length
         ? sql`${schema}.knowledge_issue_public(${inputs},array(select jsonb_array_elements_text(${JSON.stringify(input.publicActions)}::jsonb)))`
         : sql`${schema}.knowledge_issue(${inputs})`;
@@ -123,7 +133,11 @@ export function runCredentialCommand(
         expiresAt: string | null;
       }>(sql`select ${issue} as "expiresAt"`);
       if (!row?.expiresAt) throw new KnowledgeError('not_found');
-      return { credentialId, expiresAt: row.expiresAt, token };
+      return {
+        credentialId,
+        expiresAt: row.expiresAt,
+        ...(token && { token }),
+      };
     }
     if (input.action === 'history') {
       const [row] = await tx.execute<{

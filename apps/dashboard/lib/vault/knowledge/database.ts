@@ -10,6 +10,7 @@ import { getCachedBubblesPostgresClient } from '@bubbles/database-access/postgre
 import { sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/postgres-js';
 
+import type { OAuthCredential } from './oauth/token';
 import { knowledgeTables } from '@/drizzle/db/knowledge';
 
 export type KnowledgeSession = {
@@ -21,7 +22,8 @@ export type KnowledgeSession = {
 export type AgentSession = {
   stage: ApplicationStage;
   client: BubblesPostgresClient;
-  credential: { id: string; digest: string; audience: 'api' | 'mcp' };
+  credential:
+    { id: string; digest: string; audience: 'api' | 'mcp' } | OAuthCredential;
 };
 
 export class KnowledgeError extends Error {
@@ -139,6 +141,9 @@ export function withKnowledge<T>(
       set_config('bubbles.knowledge_user',${principal.userId},true),
       set_config('bubbles.knowledge_session',${principal.sessionId},true),
       set_config('bubbles.knowledge_authenticated','',true),
+      set_config('bubbles.knowledge_audience','',true),
+      set_config('bubbles.knowledge_oauth_scopes','',true),
+      set_config('bubbles.knowledge_oauth_exp','',true),
       set_config('bubbles.knowledge_credential','',true)`);
       if (mode === 'manage') {
         const [row] = await tx.execute<{ allowed: boolean }>(
@@ -161,6 +166,7 @@ export async function withCaller<T>(
 ): Promise<T> {
   if ('principal' in session) return withKnowledge(session, 'contribute', work);
   const { client, credential, stage } = session;
+  const consent = credential.audience === 'mcp_oauth' ? credential : null;
   const config = stages[stage];
   const schema = sql.identifier(config.schema);
   const outcome = await drizzle(client).transaction(async (tx) => {
@@ -173,6 +179,8 @@ export async function withCaller<T>(
       set_config('bubbles.knowledge_authenticated','',true),
       set_config('bubbles.knowledge_credential',${credential.id},true),
       set_config('bubbles.knowledge_proof',${credential.digest},true),
+      set_config('bubbles.knowledge_oauth_scopes',${consent?.scopes.join(' ') ?? ''},true),
+      set_config('bubbles.knowledge_oauth_exp',${consent?.expires.toString() ?? ''},true),
       set_config('bubbles.knowledge_audience',${credential.audience},true)`);
     const [result] = await tx.execute<{ outcome: string }>(
       sql`select ${schema}.knowledge_authenticate() as outcome`
