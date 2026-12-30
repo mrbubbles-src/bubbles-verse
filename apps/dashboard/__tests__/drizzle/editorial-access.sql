@@ -1,4 +1,4 @@
--- Read-only catalogue assertions. Run after 0010 as the migration owner.
+-- Read-only catalogue assertions. Run after the current migrations as the migration owner.
 do $checks$
 declare
   scope text;
@@ -7,6 +7,11 @@ declare
   writer text;
   reader text;
   rel regclass;
+  table_name text;
+  expected text[];
+  protected_tables constant text[]:=array['knowledge_owner','knowledge_spaces',
+    'space_categories','space_memberships','space_grants','knowledge_items',
+    'knowledge_revisions','knowledge_releases'];
   scopes constant text[]:=array['coding_vault_dev','coding_vault_prod','blog_dev','blog_prod'];
 begin
   if coalesce(to_regclass('public.content_items'),to_regclass('public.content_item_tags'),
@@ -17,9 +22,14 @@ begin
   foreach scope in array scopes loop
     writer:='bv_'||replace(scope,'coding_','')||'_writer';
     reader:='bv_'||replace(scope,'coding_','')||'_reader';
-    if (select count(*) from pg_class c join pg_namespace n on c.relnamespace=n.oid
-        where n.nspname=scope and c.relkind='r' and c.relrowsecurity) <>
-          (case when scope like 'blog%' then 2 else 4 end)
+    expected:=array['content_items','content_item_tags'];
+    if scope like 'coding_vault%' then
+      expected:=expected||array['vault_entries','vault_categories']||protected_tables;
+    end if;
+    if array(select relname::text from pg_class where relnamespace=scope::regnamespace
+             and relkind in ('r','p') order by 1) <> array(select unnest(expected) order by 1)
+      or exists(select from pg_class where relnamespace=scope::regnamespace
+                and relkind in ('r','p') and not relrowsecurity)
       or exists(select from pg_constraint fk join pg_class t on t.oid=fk.conrelid
                 join pg_class parent on parent.oid=fk.confrelid
                 where fk.contype='f' and t.relnamespace=scope::regnamespace
@@ -48,8 +58,15 @@ begin
       end loop;
     end loop;
 
-    for rel in select oid from pg_class where relnamespace=scope::regnamespace and relkind='r' loop
-      if not has_table_privilege(writer,rel,'select') or not has_table_privilege(writer,rel,'insert')
+    for rel,table_name in select oid,relname from pg_class
+        where relnamespace=scope::regnamespace and relkind in ('r','p') loop
+      if table_name=any(protected_tables) then
+        foreach actor in array array[reader,writer,'bv_author_card_reader','supabase_auth_admin'] loop
+          if has_table_privilege(actor,rel,'select,insert,update,delete,truncate,trigger,references,maintain')
+             or has_any_column_privilege(actor,rel,'select,insert,update,references')
+          then raise exception 'Protected knowledge visible to % on %',actor,rel; end if;
+        end loop;
+      elsif not has_table_privilege(writer,rel,'select') or not has_table_privilege(writer,rel,'insert')
         or not has_table_privilege(writer,rel,'update') or not has_table_privilege(writer,rel,'delete')
         or has_table_privilege(writer,rel,'truncate,trigger,references')
         or not has_any_column_privilege(reader,rel,'select')
@@ -58,7 +75,7 @@ begin
       then raise exception 'Unexpected reader/writer grants on %',rel; end if;
       foreach actor in array array['anon','authenticated','service_role'] loop
         if has_schema_privilege(actor,scope,'usage')
-           or has_table_privilege(actor,rel,'select,insert,update,delete,truncate,trigger,references')
+           or has_table_privilege(actor,rel,'select,insert,update,delete,truncate,trigger,references,maintain')
            or has_any_column_privilege(actor,rel,'select,insert,update,references')
         then raise exception 'Direct API access for % to %',actor,rel; end if;
       end loop;

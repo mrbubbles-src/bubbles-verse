@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Add isolated, initially empty Knowledge Spaces with two-level categories, revocable memberships and immutable internal revisions. Keep the public Vault and Blog tables separate.
 - Add `bun run db:test` for the migration and SQL scenarios in an isolated PostgreSQL cluster with a synthetic owner.
 - Test membership and connection grants with two isolated MCP tools for reading and submitting fixed example notes. Existing editorial routes are unchanged.
 - Run Dashboard functions in Frankfurt near Supabase to shorten database round trips on first visits.

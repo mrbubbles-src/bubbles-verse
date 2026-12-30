@@ -9,6 +9,7 @@ The Dashboard owns the migrations for both apps. The [Vault section](../../app/%
 
 ## Reading and writing
 
+- [Internal knowledge](knowledge-spaces.md) lives in separate tables in each Vault schema. Neither the existing writer nor the public reader gets access to those tables.
 - Use [the server environment](../../../../packages/database-access/README.md) to choose one of the [fixed table sets](../../drizzle/db/editorial.ts). Previews, local production builds and unknown environments have no editorial data target.
 - Keep Dashboard session and owner/editor checks in front of [Vault transactions](../../lib/vault/database.ts). Each transaction uses a matching `bv_vault_dev_writer` or `bv_vault_prod_writer` role. Writers can reference the registered module. The app and content type are constrained to `vault` / `vault_entry` or `blog` / `blog_post`.
 - The [public Vault](../../../the-coding-vault/README.md) uses read-only transactions and the matching reader role. Readers see published Markdown, the associated taxonomy and permitted attribution fields. Editor state, drafts and login identifiers remain inaccessible. Supabase client roles have no direct access to the four schemas.
