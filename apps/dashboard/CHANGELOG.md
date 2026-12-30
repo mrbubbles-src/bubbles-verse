@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Manage private spaces, category trees and revocable memberships through the opt-in, session-only Dashboard endpoint. Reject stale grant changes and privileged database logins.
 - Add isolated, initially empty Knowledge Spaces with two-level categories, revocable memberships and immutable internal revisions. Keep the public Vault and Blog tables separate.
 - Add session-only management for scoped API and MCP connections. Separate agent and human logins, cap requests and allow revocation without replacing unrelated keys.
+- Add private submissions, review, version history, withdrawal and restoration. Check exact candidate and base revisions before release.
 - Add `bun run db:test` for the migration and SQL scenarios in an isolated PostgreSQL cluster with a synthetic owner.
 - Test membership and connection grants with two isolated MCP tools for reading and submitting fixed example notes. Existing editorial routes are unchanged.
 - Run Dashboard functions in Frankfurt near Supabase to shorten database round trips on first visits.

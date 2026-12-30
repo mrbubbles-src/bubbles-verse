@@ -6,6 +6,7 @@ import { runSpaceCommand } from '../../lib/vault/knowledge/spaces';
 import { withTestDatabase } from './cluster.mjs';
 import { knowledgeActors, withKnowledgeLogin } from './knowledge-accounts.mjs';
 import { testCredentials } from './knowledge-credentials.mjs';
+import { testReview } from './knowledge-review.mjs';
 import { testSubmissions } from './knowledge-submissions.mjs';
 
 await withTestDatabase(async (db, port) => {
@@ -79,6 +80,7 @@ await withTestDatabase(async (db, port) => {
           };
           await testCredentials(context);
           await testSubmissions(context);
+          await testReview(context);
         },
         true
       );

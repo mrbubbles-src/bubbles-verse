@@ -55,6 +55,9 @@ begin
       or has_function_privilege(role_prefix||'agent',area||'.knowledge_revoke(uuid)','execute')
       or has_function_privilege(role_prefix||'agent',area||'.knowledge_set_release(uuid,uuid,boolean)','execute')
       or has_function_privilege(role_prefix||'agent',area||'.knowledge_credentials_for(uuid)','execute')
+      or has_function_privilege(role_prefix||'agent',area||'.knowledge_decide(uuid,uuid,uuid,text,text,jsonb)','execute')
+      or has_function_privilege(role_prefix||'agent',area||'.knowledge_review_page(uuid,jsonb)','execute')
+      or has_function_privilege(role_prefix||'agent',area||'.knowledge_recover(uuid,uuid,uuid,uuid,text)','execute')
       or has_function_privilege(role_prefix||'contributor',area||'.knowledge_authenticate()','execute')
       or has_any_column_privilege(manager,area||'.knowledge_revisions','select,insert,update')
       or has_any_column_privilege(manager,area||'.knowledge_releases','select,insert,update')
@@ -68,6 +71,13 @@ begin
       or has_column_privilege(manager,area||'.space_categories','spaceId','update')
       or has_column_privilege(manager,area||'.space_memberships','authUserId','update')
     then raise exception 'Unexpected content or administration rights in %',area; end if;
+    foreach actor in array array[role_prefix||'agent',role_prefix||'contributor'] loop
+      if has_function_privilege(actor,area||'.knowledge_review_document(uuid,uuid)','execute')
+        or has_function_privilege(actor,area||'.knowledge_append(uuid,uuid,uuid,uuid,jsonb)','execute')
+        or has_function_privilege(actor,area||'.knowledge_release(uuid,uuid,uuid,uuid)','execute')
+        or has_function_privilege(actor,area||'.knowledge_lock(uuid,text[])','execute')
+        then raise exception 'Internal write or read helper exposed to %',actor; end if;
+    end loop;
   end loop;
 end
 $checks$;
