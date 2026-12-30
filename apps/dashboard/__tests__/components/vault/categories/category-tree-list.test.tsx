@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -236,6 +242,7 @@ describe('CategoryManager', () => {
         ],
       },
     ]);
+    await waitFor(() => expect(button('Abbrechen')).toBeEnabled());
     expect(button('Silver nach oben')).toBeDisabled();
     await user.click(button('Abbrechen'));
     expect(screen.getByLabelText('Suche')).toHaveValue('Zinc');
@@ -275,6 +282,9 @@ describe('CategoryManager', () => {
     ]);
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Es wurde nichts geändert'
+    );
+    await waitFor(() =>
+      expect(button('Gold nach Zinc verschieben')).toBeEnabled()
     );
     await user.click(button('Gold nach Zinc verschieben'));
     expect(button('Reihenfolge speichern')).toBeDisabled();
