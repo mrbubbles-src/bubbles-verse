@@ -34,7 +34,7 @@ bearer_token_env_var = "CODING_VAULT_TOKEN"
 
 Run `bun run db:test:codex` with PostgreSQL 17 tools and a recent Codex CLI supporting `app-server`. The [client scenario](../../scripts/test-database/knowledge-codex.mjs) creates an isolated home, copies the skill, and starts an ephemeral client with a temporary MCP connection. It checks discovery and invokes all five tools without a model turn. It verifies retries, direct release, section changes and a live downgrade on the same connection. No real credentials or client configuration are used. This does not test interactive client confirmation or cancellation.
 
-A private hosted plugin can package the skill and transport metadata. The connection must still map to an independently authorized identity and a limited server-side grant. The Dashboard verifies access tokens from a separately configured authorization server. Do not copy personal bearer values into plugin manifests or assume the synthetic hosted pilot can access this service.
+A [private plugin](knowledge-plugin.md) can package the skill and transport metadata. The connection must still map to an independently authorized identity and a limited server-side grant. The Dashboard verifies access tokens from a separately configured authorization server. Do not copy personal bearer values into plugin manifests or assume the synthetic hosted pilot can access this service.
 
 ## Public reads
 

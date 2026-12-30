@@ -62,6 +62,7 @@
         "drizzle-kit": "catalog:database",
         "eslint": "catalog:tooling",
         "eslint-config-next": "catalog:",
+        "fflate": "0.8.3",
         "jsdom": "catalog:testing",
         "tailwindcss": "catalog:tooling",
         "typescript": "catalog:tooling",

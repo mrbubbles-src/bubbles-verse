@@ -1,0 +1,8 @@
+{
+  "format": "openai",
+  "resource": "https://dashboard.example.test/api/mcp",
+  "issuer": "https://auth.example.test",
+  "authorizationUrl": "https://auth.example.test/authorize",
+  "tokenUrl": "https://auth.example.test/token",
+  "clientId": "vault-public-client"
+}
