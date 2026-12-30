@@ -78,7 +78,7 @@ bun run build
 
 Run `bun run db:test` with PostgreSQL 17 tools on your path to exercise the [SQL contracts in a disposable local cluster](docs/development/database-migrations.md#local-contract-tests).
 
-Run `bun run db:test:knowledge` for the [internal Knowledge Space services](docs/development/knowledge-spaces.md). Their Dashboard endpoints require a dedicated database login and a verified session. The [synthetic MCP pilot](docs/development/vault-agents.md) is a separate test with no database access.
+Run `bun run db:test:knowledge` for the [internal Knowledge Space services](docs/development/knowledge-spaces.md). Their Dashboard endpoints require a dedicated database login and a verified session. The [API and MCP endpoints](docs/development/knowledge-api.md) have a separate agent login. The [synthetic MCP pilot](docs/development/vault-agents.md) is a separate test with no database access.
 
 Vitest runs `.test.ts` files in the Node environment and `.test.tsx` files in jsdom. Both projects share Next.js mocks. Only the DOM project loads Testing Library and the media query stub. Use `bun run test:run --project node` or `--project dom` for focused checks.
 

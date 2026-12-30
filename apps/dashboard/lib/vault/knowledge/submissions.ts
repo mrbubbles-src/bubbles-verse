@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 
-import type { KnowledgeCaller } from './database';
+import type { KnowledgeCaller, KnowledgeContext } from './database';
 import { KnowledgeError, withCaller } from './database';
 import {
   articleFields,
@@ -108,27 +108,33 @@ export function submitKnowledge(
   session: KnowledgeCaller,
   input: Submission
 ): Promise<Receipt> {
+  return withCaller(session, (context) => submitInContext(context, input));
+}
+
+export async function submitInContext(
+  { tx, schema }: KnowledgeContext,
+  input: Submission
+) {
   const update = 'itemId' in input;
   const hash = createHash('sha256').update(JSON.stringify(input)).digest('hex');
-  return withCaller(session, async ({ tx, schema }) => {
-    const params = sql`${input.target.spaceId}::uuid,${input.requestId}::uuid,${hash},
+
+  const params = sql`${input.target.spaceId}::uuid,${input.requestId}::uuid,${hash},
         ${update ? input.itemId : null}::uuid,${update ? input.baseRevisionId : null}::uuid`;
-    const [prepared] = await tx.execute<{ result: Outcome }>(
-      sql`select ${schema}.knowledge_prepare(${params}) as result`
-    );
-    const { source, receipt } = checkedResult(prepared?.result);
-    if (receipt) return receiptSchema.parse(receipt);
-    let doc;
-    if (update) {
-      if (!source) throw new KnowledgeError('unavailable');
-      doc = replaceSection(source, input.sectionId, input.markdown);
-    } else {
-      doc = draftDocument(input);
-    }
-    const [saved] = await tx.execute<{
-      result: Outcome;
-    }>(sql`select ${schema}.knowledge_submit(${params},
+  const [prepared] = await tx.execute<{ result: Outcome }>(
+    sql`select ${schema}.knowledge_prepare(${params}) as result`
+  );
+  const { source, receipt } = checkedResult(prepared?.result);
+  if (receipt) return receiptSchema.parse(receipt);
+  let doc;
+  if (update) {
+    if (!source) throw new KnowledgeError('unavailable');
+    doc = replaceSection(source, input.sectionId, input.markdown);
+  } else {
+    doc = draftDocument(input);
+  }
+  const [saved] = await tx.execute<{
+    result: Outcome;
+  }>(sql`select ${schema}.knowledge_submit(${params},
         ${input.intent},${input.reason},${JSON.stringify(doc)}::jsonb) as result`);
-    return receiptSchema.parse(checkedResult(saved?.result).receipt);
-  });
+  return receiptSchema.parse(checkedResult(saved?.result).receipt);
 }

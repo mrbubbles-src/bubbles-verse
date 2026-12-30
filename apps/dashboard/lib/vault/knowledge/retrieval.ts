@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 
-import type { KnowledgeCaller } from './database';
+import type { KnowledgeCaller, KnowledgeContext } from './database';
 import { KnowledgeError, withCaller } from './database';
 import { outline, sectionText } from './markdown';
 import { checkedResult, internalTarget, sectionId } from './submissions';
@@ -108,13 +108,18 @@ export function pageResult<T extends z.infer<z.ZodObject<typeof paging>>>(
 }
 
 export function searchKnowledge(session: KnowledgeCaller, input: Search) {
-  return withCaller(session, async ({ tx, schema }) => {
-    const [page] = await tx.execute<{
-      result: SearchPage;
-    }>(sql`select ${schema}.knowledge_search(
+  return withCaller(session, (context) => searchInContext(context, input));
+}
+
+export async function searchInContext(
+  { tx, schema }: KnowledgeContext,
+  input: Search
+) {
+  const [page] = await tx.execute<{
+    result: SearchPage;
+  }>(sql`select ${schema}.knowledge_search(
       ${input.target?.spaceId ?? null}::uuid,${JSON.stringify(pageOptions(input))}::jsonb) as result`);
-    return pageResult(input, page?.result);
-  });
+  return pageResult(input, page?.result);
 }
 
 const document = z.strictObject({
@@ -128,26 +133,31 @@ const document = z.strictObject({
 });
 
 export function readKnowledge(session: KnowledgeCaller, input: Article) {
-  return withCaller(session, async ({ tx, schema }) => {
-    const [row] = await tx.execute<{
-      result: unknown;
-    }>(sql`select ${schema}.knowledge_article(
+  return withCaller(session, (context) => readInContext(context, input));
+}
+
+export async function readInContext(
+  { tx, schema }: KnowledgeContext,
+  input: Article
+) {
+  const [row] = await tx.execute<{
+    result: unknown;
+  }>(sql`select ${schema}.knowledge_article(
       ${input.target.spaceId}::uuid,${input.itemId}::uuid) as result`);
-    if (!row?.result) throw new KnowledgeError('not_found');
-    const { markdown, ...info } = document.parse(row.result);
-    if (input.revisionId && input.revisionId !== info.revisionId)
-      throw new KnowledgeError('conflict');
-    if ('sectionId' in input)
-      return {
-        itemId: info.itemId,
-        revisionId: info.revisionId,
-        sectionId: input.sectionId,
-        markdown: sectionText(markdown, input.sectionId),
-      };
+  if (!row?.result) throw new KnowledgeError('not_found');
+  const { markdown, ...info } = document.parse(row.result);
+  if (input.revisionId && input.revisionId !== info.revisionId)
+    throw new KnowledgeError('conflict');
+  if ('sectionId' in input)
     return {
-      ...info,
-      sections: outline(markdown),
-      ...(!input.outlineOnly && { markdown }),
+      itemId: info.itemId,
+      revisionId: info.revisionId,
+      sectionId: input.sectionId,
+      markdown: sectionText(markdown, input.sectionId),
     };
-  });
+  return {
+    ...info,
+    sections: outline(markdown),
+    ...(!input.outlineOnly && { markdown }),
+  };
 }

@@ -1,40 +1,16 @@
 import 'server-only';
 
-import type { ApplicationStage } from '@bubbles/database-access/environment';
 import type { z } from 'zod';
 
 import { verifiedDashboardIdentity } from '@/lib/auth/session';
 import { readBoundedJson } from '@/lib/http/bounded-json';
-import { dashboardOrigin } from '@/lib/project-texts/access';
 
 import { applicationStage } from '@bubbles/database-access/environment';
 
 import type { KnowledgeSession } from './database';
 import { knowledgeClient } from './database';
+import { trustedOrigin } from './origin';
 import { knowledgeFailure, knowledgeReply } from './responses';
-
-const localHosts = new Set([
-  'localhost',
-  '127.0.0.1',
-  '[::1]',
-  'dashboard.mrbubbles.test',
-]);
-const localPeers = new Set(['::1', '127.0.0.1', '::ffff:127.0.0.1']);
-
-function sameOrigin(headers: Headers, stage: ApplicationStage) {
-  const origin = dashboardOrigin(headers);
-  const site = headers.get('sec-fetch-site');
-  if (
-    !origin ||
-    headers.get('origin') !== origin ||
-    (site && site !== 'same-origin')
-  )
-    return false;
-  const configured = new URL(origin);
-  if (stage === 'production') return configured.protocol === 'https:';
-  const peer = headers.get('x-forwarded-for');
-  return localHosts.has(configured.hostname) && (!peer || localPeers.has(peer));
-}
 
 /** Browser-only POST. Reject bearer credentials instead of trying an alternate identity. */
 export async function knowledgeRequest<T>(
@@ -51,7 +27,7 @@ export async function knowledgeRequest<T>(
       request.method !== 'POST' ||
       new URL(request.url).search ||
       request.headers.has('authorization') ||
-      !sameOrigin(request.headers, stage)
+      !trustedOrigin(request.headers, stage, 'browser')
     )
       return knowledgeReply({ error: 'forbidden' }, 403);
     const identity = await verifiedDashboardIdentity();

@@ -31,6 +31,7 @@
     "@bubbles/theme": "workspace:*",
     "@bubbles/ui": "workspace:*",
     "@bubbles/website-content": "workspace:*",
+    "@modelcontextprotocol/server": "2.4.0",
     "@supabase/ssr": "catalog:supabase",
     "@supabase/supabase-js": "catalog:supabase",
     "drizzle-orm": "catalog:database",
@@ -47,7 +48,6 @@
   "devDependencies": {
     "@bubbles/eslint-config": "workspace:*",
     "@bubbles/typescript-config": "workspace:*",
-    "@modelcontextprotocol/server": "2.4.0",
     "@testing-library/jest-dom": "catalog:testing",
     "@testing-library/react": "catalog:testing",
     "@testing-library/user-event": "catalog:testing",
