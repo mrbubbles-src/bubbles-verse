@@ -176,6 +176,13 @@
       "when": 1798591240051,
       "tag": "0024_vault_knowledge_public_inbox",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798591343972,
+      "tag": "0025_vault_knowledge_public_review",
+      "breakpoints": true
     }
   ]
 }
