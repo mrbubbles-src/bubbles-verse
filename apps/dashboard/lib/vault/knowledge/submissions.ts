@@ -13,11 +13,8 @@ import {
   maxSectionBytes,
   replaceSection,
 } from './markdown';
+import { internalTarget } from './target';
 
-export const internalTarget = z.strictObject({
-  kind: z.literal('internal'),
-  spaceId: z.uuid().toLowerCase(),
-});
 export const explanation = z
   .string()
   .trim()

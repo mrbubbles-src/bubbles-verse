@@ -101,11 +101,11 @@ export function defineCredentials(scope: PgSchema) {
         index('credential_event_idx').on(t.credentialId, t.createdAt),
         check(
           'credential_event_type',
-          sql`${t.event} in ('issued','revoked','disabled','release_enabled','release_disabled')`
+          sql`${t.event} in ('issued','revoked','disabled','release_enabled','release_disabled','read_removed','suggest_removed')`
         ),
         check(
           'credential_event_target',
-          sql`(${t.event} in ('release_enabled','release_disabled')) = (${t.membershipId} is not null)`
+          sql`${t.event} in ('read_removed','suggest_removed') or (${t.event} in ('release_enabled','release_disabled')) = (${t.membershipId} is not null)`
         ),
       ]
     )

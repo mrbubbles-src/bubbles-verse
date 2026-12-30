@@ -183,6 +183,13 @@
       "when": 1798591343972,
       "tag": "0025_vault_knowledge_public_review",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1798591819052,
+      "tag": "0026_vault_credential_restrictions",
+      "breakpoints": true
     }
   ]
 }

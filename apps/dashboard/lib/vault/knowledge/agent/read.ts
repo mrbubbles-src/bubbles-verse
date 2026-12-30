@@ -10,7 +10,6 @@ import {
   publicId,
   publicSearch,
   publicSection,
-  publicTarget,
   readPublic,
   searchPublic,
 } from '../publications/reader';
@@ -21,12 +20,7 @@ import {
   searchInput,
   sectionInput,
 } from '../retrieval';
-import { internalTarget } from '../submissions';
-
-export const destination = z.discriminatedUnion('kind', [
-  publicTarget,
-  internalTarget,
-]);
+import { destination } from '../target';
 
 // MCP requires an object at the schema root. Validate the selected branch again
 // so public-only fields cannot be smuggled into an internal operation or vice versa.

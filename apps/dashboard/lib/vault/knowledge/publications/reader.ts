@@ -14,6 +14,7 @@ import {
 } from '../markdown';
 import { articleFilters, pageOptions, pageResult, paging } from '../retrieval';
 import { sectionId } from '../submissions';
+import { publicTarget } from '../target';
 
 export const publicId = z
   .string()
@@ -21,7 +22,6 @@ export const publicId = z
   .max(200)
   .regex(/^\P{Cc}+$/u);
 export const publicVersion = z.string().regex(/^[0-9a-f]{64}$/);
-export const publicTarget = z.strictObject({ kind: z.literal('public') });
 export const articleType = z.enum(['knowledge_article', 'development_insight']);
 
 export const publicSearch = z

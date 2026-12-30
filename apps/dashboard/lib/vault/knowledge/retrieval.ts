@@ -8,7 +8,8 @@ import { z } from 'zod';
 import type { KnowledgeCaller, KnowledgeContext } from './database';
 import { KnowledgeError, withCaller } from './database';
 import { outline, sectionText } from './markdown';
-import { checkedResult, internalTarget, sectionId } from './submissions';
+import { checkedResult, sectionId } from './submissions';
+import { internalTarget } from './target';
 
 export const paging = {
   query: z

@@ -13,6 +13,7 @@ import { testLoginIsolation, testReinvite } from './knowledge-isolation.mjs';
 import { testPublicProposals } from './knowledge-public-proposals.mjs';
 import { testPublicReview } from './knowledge-public-review.mjs';
 import { testPublicRead } from './knowledge-public.mjs';
+import { testRestrictions } from './knowledge-restrictions.mjs';
 import { testRetrieval } from './knowledge-retrieval.mjs';
 import { testReview } from './knowledge-review.mjs';
 import { testSubmissions } from './knowledge-submissions.mjs';
@@ -94,6 +95,7 @@ await withTestDatabase(async (db, port) => {
           await testPublicRead(context);
           const records = await testPublicProposals(context);
           await testPublicReview(context, records);
+          await testRestrictions(context);
           if (scope === 'dev' && process.argv.includes('--codex'))
             await testCodex(context);
           const library = await manage({

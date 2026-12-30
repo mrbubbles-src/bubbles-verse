@@ -9,6 +9,7 @@ import { z } from 'zod';
 
 import type { AgentSession, KnowledgeSession } from './database';
 import { KnowledgeError, withKnowledge } from './database';
+import { destination } from './target';
 
 const assignments = z
   .array(
@@ -50,6 +51,17 @@ export const credentialCommand = z.discriminatedUnion('action', [
     ),
   z.strictObject({ action: z.literal('list'), userId: z.uuid().optional() }),
   z.strictObject({ action: z.literal('revoke'), credentialId: z.uuid() }),
+  z.strictObject({
+    action: z.literal('restrict'),
+    credentialId: z.uuid(),
+    target: destination,
+    remove: z.enum(['read', 'suggest']),
+  }),
+  z.strictObject({
+    action: z.literal('history'),
+    credentialId: z.uuid(),
+    offset: z.int().min(0).max(100_000).default(0),
+  }),
   z.strictObject({
     action: z.literal('set_release'),
     credentialId: z.uuid(),
@@ -113,10 +125,27 @@ export function runCredentialCommand(
       if (!row?.expiresAt) throw new KnowledgeError('not_found');
       return { credentialId, expiresAt: row.expiresAt, token };
     }
-    const change =
-      input.action === 'revoke'
-        ? sql`${schema}.knowledge_revoke(${input.credentialId}::uuid)`
-        : sql`${schema}.knowledge_set_release(${input.credentialId}::uuid,${input.spaceId}::uuid,${input.enabled})`;
+    if (input.action === 'history') {
+      const [row] = await tx.execute<{
+        events: unknown[] | null;
+      }>(sql`select ${schema}.knowledge_credential_history(
+        ${input.credentialId}::uuid,${input.offset}) as events`);
+      if (!row?.events) throw new KnowledgeError('not_found');
+      return { events: row.events };
+    }
+    let change;
+    switch (input.action) {
+      case 'revoke':
+        change = sql`${schema}.knowledge_revoke(${input.credentialId}::uuid)`;
+        break;
+      case 'set_release':
+        change = sql`${schema}.knowledge_set_release(${input.credentialId}::uuid,${input.spaceId}::uuid,${input.enabled})`;
+        break;
+      case 'restrict':
+        change = sql`${schema}.knowledge_restrict(${input.credentialId}::uuid,
+          ${input.target.kind === 'internal' ? input.target.spaceId : null}::uuid,${input.remove})`;
+        break;
+    }
     const [row] = await tx.execute<{ ok: boolean }>(
       sql`select ${change} as ok`
     );

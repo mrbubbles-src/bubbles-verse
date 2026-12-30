@@ -53,6 +53,8 @@ begin
     end loop;
     if has_function_privilege(role_prefix||'agent',area||'.knowledge_issue(uuid,text,text,text,integer,jsonb)','execute')
       or has_function_privilege(role_prefix||'agent',area||'.knowledge_revoke(uuid)','execute')
+      or has_function_privilege(role_prefix||'agent',area||'.knowledge_restrict(uuid,uuid,text)','execute')
+      or has_function_privilege(role_prefix||'agent',area||'.knowledge_credential_history(uuid,integer)','execute')
       or has_function_privilege(role_prefix||'agent',area||'.knowledge_set_release(uuid,uuid,boolean)','execute')
       or has_function_privilege(role_prefix||'agent',area||'.knowledge_credentials_for(uuid)','execute')
       or has_function_privilege(role_prefix||'agent',area||'.knowledge_issue_public(uuid,text,text,text,integer,jsonb,text[])','execute')

@@ -15,7 +15,8 @@ import {
   newArticle,
   submitInContext,
 } from '../submissions';
-import { destination, validate } from './read';
+import { destination } from '../target';
+import { validate } from './read';
 
 export const createSchema = z.strictObject({
   ...newArticle.shape,

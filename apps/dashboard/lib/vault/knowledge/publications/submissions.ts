@@ -16,13 +16,8 @@ import {
   replaceSection,
 } from '../markdown';
 import { checkedResult, explanation, sectionId } from '../submissions';
-import {
-  articleType,
-  publicId,
-  publicTarget,
-  publicText,
-  publicVersion,
-} from './reader';
+import { publicTarget } from '../target';
+import { articleType, publicId, publicText, publicVersion } from './reader';
 
 const fields = {
   target: publicTarget,
